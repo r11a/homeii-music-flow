@@ -1,5 +1,9 @@
+import { renderRecommendationShelves } from "./recommendation-shelves.js";
 import { actionIconSvg } from "./action-menu.js";
 import { mountRadioPinEditor } from "./radio-shortcuts.js";
+import { advancedMaEntries } from "./advanced-ma.js";
+import { renderListeningStatistics } from "./listening-statistics.js";
+import { refreshMaCapabilities } from "./ma-capabilities.js";
 // Small views backed by the existing Engine and player controls.
 export async function refreshArtworkLighting(card, force = false) {
   if (!card._state.engineCapabilities?.artwork_lighting) return null;
@@ -17,9 +21,11 @@ export async function setArtworkLighting(card, enabled, {useLocalMapping = false
   const player = card._state.selectedPlayer;
   const snapshot = await refreshArtworkLighting(card, true);
   const rule = snapshot?.rules?.[player];
+  if (enabled && rule?.owner === "music_assistant") throw new Error(card._m("Lighting is managed by Music Assistant. Change its owner in Smart → Lighting first.", "התאורה מנוהלת על ידי Music Assistant. שנה את הגורם המנהל בחכם ← תאורה."));
   const lights = useLocalMapping || !rule ? card._ambientLightEntitiesForPlayer({entity_id:player}) : rule.lights;
   const result = await card._homeiiEngineCommand("lighting/set", {
     player, lights, enabled,
+    ...(rule?.owner ? {owner:rule.owner} : {}),
     brightness:card._ambientLightBrightness(), transition:card._ambientLightTransition(), cooldown:Math.max(1,card._ambientLightCooldown()),
   });
   card._state.artworkLighting = result;
@@ -53,7 +59,12 @@ export async function renderListeningTools(card, body, page) {
     return;
   }
   if (page === "smart") {
+    if (card._state.engineCapabilities?.ma_capability_discovery && !card._state.maCapabilities?.discovery?.commands) {
+      try { await refreshMaCapabilities(card); } catch { /* Existing Engine tools remain usable. */ }
+      if(card._state.menuPage!==page || !body.isConnected)return;
+    }
     const entries = [
+      ...advancedMaEntries(card),
       ...(card._state.engineCapabilities?.listening_scenes ? [["listening_scenes","playlist","Scenes","סצנות"]] : []),
       ["announcements","announcement","Announce","כריזה"],
       ["sleep_timer","timer","Timers","טיימרים"],
@@ -122,18 +133,7 @@ export async function renderListeningTools(card, body, page) {
     } catch(error){if(card._state.menuPage === page && body.isConnected) body.innerHTML=`<div role="alert">${card._esc(card._mediaControlFailureMessage(error))}</div>`;}
     return;
   }
-  if (page === "recommendations") {
-    body.innerHTML = `<div class="state-box" role="status">${t("Loading recommendations…","טוען המלצות…")}</div>`;
-    try {
-      const raw = await card._loadRecommendationFolders();
-      if (card._state.menuPage !== page || !body.isConnected) return;
-      const entries = card._flattenNativeRecommendations(raw,100);
-      const sections = new Map();
-      for (const item of entries) { const key = item.folder_name || card._m("For you","בשבילך"); if (!sections.has(key)) sections.set(key,[]); sections.get(key).push(item); }
-      body.innerHTML = `<section class="recommendation-home"><h2>${t("Made for your listening","המוזיקה שלך, מחדש")}</h2>${[...sections].map(([name,items]) => `<section><h3>${card._esc(name)}</h3><div class="recommendation-shelf">${items.map(item => `<button data-media-uri="${card._esc(item.uri)}" data-media-type="${card._esc(item.media_type)}" data-media-name="${card._esc(item.name)}" data-media-image="${card._esc(item.image || "")}"><span class="recommendation-art">${item.image ? card._imgHtml(item.image,"",{loading:"lazy",fallbackIcon:"album"}) : actionIconSvg(card,"album")}</span><strong>${card._esc(item.name)}</strong><span>${card._esc(item.artist || item.provider_label || "")}</span></button>`).join("")}</div></section>`).join("") || `<p>${t("No recommendations returned by Music Assistant yet.","Music Assistant עדיין לא החזיר המלצות.")}</p>`}</section>`;
-    } catch(error) { if (card._state.menuPage === page && body.isConnected) body.innerHTML = `<div role="alert">${card._esc(card._mediaControlFailureMessage(error))}</div>`; }
-    return;
-  }
+  if (page === "recommendations") return renderRecommendationShelves(card, body);
   if (page === "lighting") {
     if (card._state.engineCapabilities?.artwork_lighting) {
       body.innerHTML = `<div class="state-box" role="status">${t("Loading lighting settings…", "טוען הגדרות תאורה…")}</div>`;
@@ -152,12 +152,19 @@ export async function renderListeningTools(card, body, page) {
       const form = document.createElement("form"); form.className="smart-settings";
       form.innerHTML = `<h3>${t("Lights assigned to this player","תאורה המשויכת לנגן")}</h3>${availableLights.map(([id,state])=>`<label><span>${card._esc(state.attributes.friendly_name || id)}</span><input type="checkbox" name="light" value="${card._esc(id)}" ${lights.includes(id)?"checked":""}></label>`).join("")}<label>${t("Maximum brightness (%)","עוצמת תאורה מרבית (%)")}<input name="brightness" type="number" min="1" max="100" value="${Number(rule?.brightness) || card._ambientLightBrightness()}" required></label><label>${t("Transition (seconds)","מעבר בשניות")}<input name="transition" type="number" min="0" max="120" value="${Number(rule?.transition ?? card._ambientLightTransition())}" required></label><button type="submit">${t("Save mapping to Engine","שמירת שיוך במנוע")}</button><p role="status">${status?.updated_at ? `${t("Last update","עדכון אחרון")}: ${card._esc(status.updated_at)} · ${card._esc(status.media_title || "")} · ${card._esc(status.state)}` : t("No confirmed lighting update yet","אין עדיין עדכון תאורה מאומת")}</p>`;
       body.append(form);
+      const owners=card._state.maCapabilities?.lighting?.owner_selection;
+      if (owners?.includes("music_assistant")) {
+        const providers=card._state.maCapabilities.lighting.providers || [];
+        form.insertAdjacentHTML("afterbegin", `<label>${t("Lighting control","ניהול התאורה")}<select name="owner"><option value="homeii">HOMEii Engine</option><option value="music_assistant" ${rule?.owner==="music_assistant"?"selected":""}>Music Assistant</option></select></label><p class="ma-feature-note">${t("Choose one system for these lights. Selecting Music Assistant stops HOMEii updates; configure the lights in MA separately.","בחר מערכת אחת לתאורה הזאת. בחירת Music Assistant מפסיקה עדכוני HOMEii; יש להגדיר את התאורה בנפרד ב־MA.")} ${providers.length?`${t("Detected in MA","זוהו ב־MA")}: ${providers.map(provider=>card._esc(provider.name||provider.domain)).join(" · ")}`:""}</p><button type="button" class="chip-btn" data-menu-action="open_app">${t("Open Music Assistant","פתיחת Music Assistant")}</button>`);
+        if(rule?.owner==="music_assistant")body.querySelector('.settings-pills')?.remove();
+      }
       form.onsubmit = async event => {
         event.preventDefault(); event.stopPropagation();
         const button=form.querySelector('[type="submit"]');button.disabled=true;
         try {
           const nextLights=[...form.querySelectorAll('[name="light"]:checked')].map(input=>input.value);
-          const result=await card._homeiiEngineCommand("lighting/set",{player,lights:nextLights,enabled:!!rule?.enabled && nextLights.length>0,brightness:Number(form.elements.brightness.value),transition:Number(form.elements.transition.value),cooldown:rule?.cooldown || 8});
+          const owner=form.elements.owner?.value || rule?.owner || "homeii";
+          const result=await card._homeiiEngineCommand("lighting/set",{player,lights:nextLights,enabled:owner==="homeii" && !!rule?.enabled && nextLights.length>0,...(owners?{owner}:{}),brightness:Number(form.elements.brightness.value),transition:Number(form.elements.transition.value),cooldown:rule?.cooldown || 8});
           card._state.artworkLighting=result;card._lightingReadAt=Date.now();
           form.querySelector('[role="status"]').textContent=card._m("Mapping saved in the Engine","השיוך נשמר במנוע");
         } catch(error){form.querySelector('[role="status"]').textContent=card._mediaControlFailureMessage(error);}
@@ -179,39 +186,7 @@ export async function renderListeningTools(card, body, page) {
     }
     return;
   }
-  body.innerHTML = `<div class="state-box" role="status">${t("Loading listening statistics…", "טוען סטטיסטיקות האזנה…")}</div>`;
-  try {
-    const stats = await card._homeiiEngineGetPlaybackStats();
-    if (card._state.menuPage !== page || !body.isConnected) return;
-    if (!stats || !Number.isFinite(Number(stats.today_minutes))) throw new Error(card._m("Listening statistics are unavailable.", "סטטיסטיקות האזנה אינן זמינות."));
-    const number = value => card._esc(Number.isFinite(Number(value)) ? Math.max(0, Number(value)).toLocaleString(undefined, {maximumFractionDigits:1}) : "—");
-    const playerName = player => {
-      const known = card._playerByEntityId?.(player?.entity_id);
-      return (known && card._playerDisplayName?.(known)) || player?.friendly_name || player?.entity_id || "";
-    };
-    const top = stats.top_player_today;
-    const leader = playerName(top);
-    body.innerHTML = `<section class="listening-stats"><h2>${t("Listening today", "ההאזנה היום")}</h2><p>${card._esc(stats.day || "")}</p><div class="listening-stats-summary"><div><strong>${number(stats.today_minutes)}</strong><span>${t("Minutes", "דקות")}</span></div><div><strong>${number(stats.today_sessions)}</strong><span>${t("Sessions", "הפעלות")}</span></div></div>${leader ? `<div class="listening-stats-leader"><span>${t("Most active player today", "הנגן הפעיל ביותר היום")}</span><strong>${card._esc(leader)}</strong></div>` : ""}${(Array.isArray(stats.players_today) ? stats.players_today : []).map(player => `<div class="listening-stats-row"><span>${card._esc(playerName(player))}</span><strong>${number(player.minutes)} ${t("min", "דק׳")}</strong></div>`).join("")}<p>${t("Totals are measured across players and may include simultaneous playback.", "הסיכום נמדד על פני הנגנים ועשוי לכלול ניגון מקביל.")}</p></section>`;
-    // MA 2.11 statistics enrich the Engine's per-player measurements when available.
-    if (typeof card._homeiiEngineMaCommand === "function") card._homeiiEngineMaCommand("statistics/top_items", { media_type: "track", period: "week", limit: 5, timezone: card._hass?.config?.time_zone || "UTC" })
-      .then(response => {
-        if (card._state.menuPage !== page || !body.isConnected) return;
-        const tracks = response?.data;
-        if (!Array.isArray(tracks) || !tracks.length) return;
-        body.querySelector(".listening-stats")?.insertAdjacentHTML("beforeend", `<div class="listening-stats-leader"><span>${t("Most played this week", "המושמעים ביותר השבוע")}</span></div>${tracks.map((track, index) => `<div class="listening-stats-row"><span>${index + 1}. ${card._esc(track.item?.name || track.name || "")}</span><strong>${number(track.play_count)} ${t("plays", "השמעות")}</strong></div>`).join("")}`);
-      })
-      .catch(() => {});
-    if (typeof card._homeiiEngineMaCommand === "function") card._homeiiEngineMaCommand("statistics/genre_distribution", {period:"week",limit:5,timezone:card._hass?.config?.time_zone || "UTC"})
-      .then(response=>{
-        if (card._state.menuPage!==page || !body.isConnected) return;
-        const genres=Array.isArray(response?.data) ? response.data.filter(item=>item?.name && Number(item.value)>0) : [];
-        if (!genres.length) return;
-        const maximum=Math.max(...genres.map(item=>Number(item.value)));
-        body.querySelector(".listening-stats")?.insertAdjacentHTML("beforeend", `<div class="listening-stats-leader"><span>${t("Your week in genres", "השבוע שלך בסגנונות")}</span></div>${genres.map(item=>`<div class="listening-stats-row"><span>${card._esc(item.name)}</span><meter min="0" max="${maximum}" value="${Number(item.value)}" aria-label="${card._esc(item.name)}"></meter><strong>${number(item.value)}</strong></div>`).join("")}<p>${t("Based on completed plays with known genres in your MA account.", "לפי השמעות שהושלמו עם סגנון מזוהה בחשבון MA שלך.")}</p>`);
-      }).catch(()=>{});
-  } catch (error) {
-    if (card._state.menuPage === page && body.isConnected) body.innerHTML = `<div class="state-box" role="alert">${card._esc(card._mediaControlFailureMessage(error))}</div>`;
-  }
+  await renderListeningStatistics(card, body);
 }
 
 export function applyInterfacePreferences(card, values = {}) {

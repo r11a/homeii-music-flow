@@ -24,3 +24,32 @@ it('provides a next step for failed connections without presenting unknown check
  expect(rows.find(row=>row.title==='Music library').detail).toContain('native Music Assistant');
  expect(rows.find(row=>row.title==='Music search').status).toBe('info');
 });
+it('reports role restrictions and provider availability without exposing account identity',()=>{
+ const card={_state:{maCapabilities:{server:{version:'2.11.0rc1'},discovery:{commands:true,permissions:true,providers:true},user:{role:'guest',username:'secret-user',token:'secret-token'},commands:{'player_queues/play':{available:true,permitted:false}},providers:[{available:true,name:'secret-name'},{available:false}]},maQueueState:{queue_id:'q',items:3,crossfade_available:false}},_m:a=>a,_getSelectedPlayer:()=>({state:'idle',attributes:{playback_method:'flow'}})};
+ const rows=liveDiagnosticRows(card,{available:true},true);
+ expect(rows.find(row=>row.title==='Music Assistant permissions').status).toBe('warn');
+ expect(rows.find(row=>row.title==='Music Assistant permissions').detail).toContain('guest');
+ expect(rows.find(row=>row.title==='Music providers').status).toBe('warn');
+ expect(rows.find(row=>row.title==='Playback method').detail).toContain('flow');
+ expect(JSON.stringify(rows)).not.toContain('secret-');
+ expect(JSON.stringify(rows)).not.toContain('administrator');
+});
+it('does not turn stale capability and connection metadata green after a degraded refresh',()=>{
+ const card={_state:{engineStatus:'degraded',maCapabilities:{discovery:{commands:true,permissions:true,providers:true},user:{role:'member'},providers:[{available:true}]},engineRequiredConnections:{music_assistant:{ok:true}}},_m:a=>a};
+ const rows=liveDiagnosticRows(card,{available:true},true);
+ expect(rows.find(row=>row.title==='Flow Engine').status).toBe('warn');
+ expect(rows.find(row=>row.title==='Music Assistant').status).toBe('info');
+ expect(rows.find(row=>row.title==='Music providers').status).toBe('info');
+});
+it('reports server-granted legacy guest permissions without inferring a restriction from the role name',()=>{
+ const card={_state:{maCapabilities:{discovery:{permissions:true},user:{role:'guest'},commands:{'players/cmd/play':{available:true,permitted:true}}}},_m:a=>a};
+ const row=liveDiagnosticRows(card,{available:true},true).find(row=>row.title==='Music Assistant permissions');
+ expect(row.status).toBe('ok');
+ expect(row.detail).toContain('guest');
+});
+it.each(['user','service'])('preserves the MA 2.10 %s role name',role=>{
+ const card={_state:{maCapabilities:{discovery:{permissions:true},user:{role},commands:{}}},_m:a=>a};
+ const row=liveDiagnosticRows(card,{available:true},true).find(row=>row.title==='Music Assistant permissions');
+ expect(row.detail).toContain(role);
+ expect(row.detail).not.toContain('Unknown');
+});

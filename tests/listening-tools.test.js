@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* global document */
 import {describe, it, expect, vi} from "vitest";
-import {renderListeningTools} from "../src/core/media/listening-tools.js";
+import {renderListeningTools, setArtworkLighting} from "../src/core/media/listening-tools.js";
 
 function setup(page) {
   const body = document.createElement("div"); document.body.replaceChildren(body);
@@ -9,6 +9,41 @@ function setup(page) {
   return {body,card};
 }
 describe("listening tools", () => {
+  it.each([undefined,{discovery:{commands:true},commands:{}}])("keeps existing Engine tools when MA has no newer commands",async(capabilities)=>{
+    const {body,card}=setup("smart");card._iconSvg=()=>"";
+    card._state.maCapabilities=capabilities;
+    card._state.engineCapabilities={timers:true,announcements:true,artwork_lighting:true,playback_statistics:true};
+    await renderListeningTools(card,body,"smart");
+    const pages=[...body.querySelectorAll('[data-menu-nav]')].map(button=>button.dataset.menuNav);
+    for(const page of ["sleep_timer","announcements","lighting","playback_stats"])expect(pages).toContain(page);
+    for(const page of ["smart_mixes","live_sources","listening_progress","ma_assistant"])expect(pages).not.toContain(page);
+  });
+  it("keeps Engine lighting payloads compatible without MA lighting discovery",async()=>{
+    const {body,card}=setup("lighting");card._state.selectedPlayer="media_player.kitchen";
+    card._state.engineCapabilities={artwork_lighting:true};
+    card._hass={states:{"light.kitchen":{attributes:{friendly_name:"Kitchen light",supported_color_modes:["rgb"]}}}};
+    card._ambientLightEnabled=()=>true;card._ambientLightEntitiesForPlayer=()=>["light.kitchen"];
+    card._ambientLightBrightness=()=>70;card._ambientLightTransition=()=>2;card._ambientLightCooldown=()=>8;
+    card._settingsPill=()=>'<button data-setting-ambient-light>Toggle</button>';
+    const snapshot={rules:{"media_player.kitchen":{lights:["light.kitchen"],enabled:true,brightness:70,transition:2,cooldown:8}}};
+    card._homeiiEngineCommand=vi.fn().mockResolvedValue(snapshot);
+    await renderListeningTools(card,body,"lighting");
+    expect(body.querySelector('[name="owner"]')).toBeNull();expect(body.querySelector('[data-setting-ambient-light]')).not.toBeNull();
+    body.querySelector("form").dispatchEvent(new globalThis.Event("submit",{cancelable:true,bubbles:true}));await Promise.resolve();
+    expect(card._homeiiEngineCommand).toHaveBeenLastCalledWith("lighting/set",{player:"media_player.kitchen",lights:["light.kitchen"],enabled:true,brightness:70,transition:2,cooldown:8});
+    await setArtworkLighting(card,false);
+    expect(card._homeiiEngineCommand).toHaveBeenLastCalledWith("lighting/set",{player:"media_player.kitchen",lights:["light.kitchen"],enabled:false,brightness:70,transition:2,cooldown:8});
+  });
+  it("keeps MA account statistics usable when Engine player totals fail", async()=>{
+    const {body,card}=setup("playback_stats");
+    card._state.maCapabilities={commands:{"statistics/top_items":{available:true}}};
+    card._homeiiEngineGetPlaybackStats=vi.fn().mockRejectedValue(new Error("Totals offline"));
+    card._callEngineMaCommand=vi.fn().mockResolvedValue([{item:{name:"Artist One"},play_count:4}]);
+    await renderListeningTools(card,body,"playback_stats");
+    expect(body.textContent).toContain("Artist One");
+    expect(body.querySelector('select')).not.toBeNull();
+    expect(card._callEngineMaCommand.mock.calls.every(([,args])=>!('all_users' in args) && !('users' in args))).toBe(true);
+  });
   it("discards statistics arriving after navigation", async () => {
     const {body,card} = setup("playback_stats"); let resolve;
     card._homeiiEngineGetPlaybackStats = () => new Promise(done=>{resolve=done;});

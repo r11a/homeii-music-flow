@@ -27,7 +27,7 @@ function fixture(search) {
     _mediaSearchSectionsHtml:r=>r.tracks.map(item=>item.name).join(' ') || 'No results',
     _loadingStateHtml:()=>'<span>Loading</span>',_hydrateImages:vi.fn(),_searchPreviewResults:async()=>results(),
     _withTimeout:promise=>promise,_musicAssistantTimeoutMs:()=>20000,_timeoutMessage:String,
-    _emptySearchResults:()=>results(),_mergeSearchResults:(a,b)=>({tracks:[...a.tracks,...b.tracks]}),
+    _emptySearchResults:()=>results(),_mergeSearchResults:(a,b)=>({tracks:[...new Map([...a.tracks,...b.tracks].map(item=>[item.uri,item])).values()]}),
     _search:vi.fn(search),_debugLog:vi.fn(),_i18n:String,_esc:String,_m:text=>text};
   return {card,body,render:()=>prototype._renderMobileMediaResults.call(card)};
 }
@@ -43,13 +43,29 @@ describe('search failure and late response handling',()=>{
     const pending=render();await vi.advanceTimersByTimeAsync(650);await pending;
     expect(card._searchPreviewResults).not.toHaveBeenCalled();
     expect(card._search.mock.calls.filter(([,options])=>options.fastOnly)).toHaveLength(1);
-    expect(card._search.mock.calls.filter(([,options])=>options.providerOnly)).toHaveLength(1);
+    expect(card._search.mock.calls.filter(([,options])=>options.providerOnly)).toHaveLength(2);
   });
   it('preserves Hebrew and sends only the requested media type to the Engine',async()=>{
     const card={_homeiiEngineEnabled:()=>true,_ensureHomeiiEngineReadyForAction:async()=>true,
       _homeiiEngineSearch:vi.fn(async()=>({groups:{tracks:[]}})),_state:{},_normalizeSearchResponse:value=>value};
     await prototype._search.call(card,'אביתר בנאי',{providerOnly:true,mediaTypes:['track'],limit:10});
     expect(card._homeiiEngineSearch).toHaveBeenCalledWith(expect.objectContaining({query:'אביתר בנאי',media_types:['track'],provider_only:true}));
+  });
+  it('shows fast provider tracks before a slow playlist search finishes',async()=>{
+    let finish;
+    const slow=new Promise(resolve=>{finish=resolve;});
+    const {body,render}=fixture(async(_query,options)=>options.fastOnly?results():options.mediaTypes?.includes('playlist')?slow:results('Fast provider track'));
+    const request=render();await vi.advanceTimersByTimeAsync(650);
+    expect(body.textContent).toContain('Fast provider track');
+    finish(results('Playlist result'));await request;
+    expect(body.textContent).toContain('Fast provider track');
+    expect(body.textContent).toContain('Playlist result');
+  });
+  it('does not turn the provider soft timeout into a confident zero-match result',async()=>{
+    const card={_homeiiEngineEnabled:()=>true,_ensureHomeiiEngineReadyForAction:async()=>true,
+      _homeiiEngineSearch:async()=>({groups:{tracks:[]},status:{state:'delayed'}}),_state:{},_normalizeSearchResponse:value=>value,
+      _m:text=>text,_debugLog:vi.fn(),_handleMusicAssistantIssue:vi.fn(),_emptySearchResults:()=>results()};
+    await expect(prototype._search.call(card,'music',{providerOnly:true,strict:true})).rejects.toMatchObject({code:'provider_search_delayed'});
   });
   it('allows a preferred section order without hiding unspecified sections or changing defaults',()=>{
     const card={_config:{},_layoutModeConfig:()=> 'mobile',_i18n:String,_esc:String,_mediaItemsListHtml:(items,type)=>`<p>${type}</p>`};
@@ -88,6 +104,22 @@ describe('search failure and late response handling',()=>{
     const next=render();await vi.advanceTimersByTimeAsync(650);await next;
     resolveOld(results('Old result'));await old;
     expect(body.textContent).toBe('New result');
+  });
+  it('does not launch delayed provider work after the mobile query is cleared',async()=>{
+    let finishLibrary;
+    const {card,body,render}=fixture(()=>new Promise(resolve=>{finishLibrary=resolve;}));
+    const request=render();card._state.mediaQuery='';await render();
+    finishLibrary(results('Old result'));await vi.advanceTimersByTimeAsync(650);await request;
+    expect(body.textContent).toBe('');
+    expect(card._search).toHaveBeenCalledExactlyOnceWith('music',{fastOnly:true,limit:25,strict:true});
+  });
+  it('discards a provider response that arrives after the mobile query is cleared',async()=>{
+    let finishProvider;
+    const provider=new Promise(resolve=>{finishProvider=resolve;});
+    const {card,body,render}=fixture(async(query,options)=>options.fastOnly?results():provider);
+    const request=render();await vi.advanceTimersByTimeAsync(650);
+    card._state.mediaQuery='';await render();finishProvider(results('Old provider result'));await request;
+    expect(body.textContent).toBe('');
   });
   it('preserves an authoritative successful empty result',async()=>{
     const {body,render}=fixture(async()=>results());

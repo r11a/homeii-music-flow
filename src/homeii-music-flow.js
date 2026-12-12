@@ -1,12 +1,19 @@
 import { renderListeningScenes } from "./core/media/listening-scenes.js";
+import { bindSavedSpeakerGroups, savedSpeakerGroupsHtml, savedSpeakerGroupShortcutsHtml } from "./core/media/saved-speaker-groups.js";
 import { dictateWithAssist } from "./core/media/assist-dictation.js";
 import { syncScreenDock } from "./core/media/screen-dock.js";
 import { playerVolumeControlsHtml, openVolumeWheel, closeVolumeWheel } from "./core/media/player-volume.js";
 import { bindQueueDrag } from "./core/media/queue-drag.js";
 import { renderListeningTools, refreshArtworkLighting, setArtworkLighting, applyInterfacePreferences, saveNightPreferences } from "./core/media/listening-tools.js";
+import { renderAdvancedMa, advancedMaHeading, mountNativeTimer } from "./core/media/advanced-ma.js";
+import { mountLibraryDetailControls } from "./core/media/library-detail.js";
+import { captureStartupLibraryView, cancelStartupLibraryView } from "./core/media/library-startup.js";
+import { libraryProviderSelectorHtml, getProviderLibraryItems, selectedLibraryProvider } from "./core/media/library-provider.js";
+import { isEndlessMix, maCommandAvailable } from "./core/media/ma-capabilities.js";
+import { normalizeAnnouncementResults, showAnnouncementFeedback } from "./core/media/feedback.js";
 import { renderAiRadio } from "./core/media/ai-radio.js";
 import { playerChoiceHtml, bindPlayerGrouping } from "./core/media/player-choice.js";
-import { renderSavedPlaylists } from "./core/media/playlist-actions.js";
+import { renderSavedPlaylists, mountQueuePlaylistSave } from "./core/media/playlist-actions.js";
 import { mountLiveDiagnostics } from "./core/media/live-diagnostics.js";
 import { renderVolumeRules } from "./core/media/volume-rules.js";
 import { actionIconSvg, actionMenuHtml, mediaActionSheetHtml, handleMediaActionClick } from "./core/media/action-menu.js";
@@ -115,9 +122,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.1.2";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v612";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v612";
+const HOMEII_CARD_VERSION = "6.2.0";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v620";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v620";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -318,6 +325,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._state.menuStack = [];
     this._state.mediaQuery = "";
     this._state.libraryTabSearchQueries = {};
+    this._state.libraryProviderInstance = "";
     this._state.libraryTabSearchDrafts = {};
     this._state.libraryTabSearchOpen = false;
     this._state.libraryTabSearchFocusId = "";
@@ -2697,6 +2705,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   async _startQuickMix() {
+    if (!this._supportsMusicAssistantRadioMode()) return;
     try {
       const entry = await this._resolveQuickMixEntry();
       if (!entry?.uri || !this._supportsMusicAssistantRadioMode(entry.media_type || "")) {
@@ -3256,24 +3265,36 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     }
     const required = options?.required === true
       || (options?.respectRequiredMode !== false && HomeiiEngineFoundation.homeiiEngineModeRequiresEngine(mode));
-    const timeoutMs = HomeiiEngineFoundation.clampHomeiiEngineTimeoutMs(options?.timeoutMs, this._homeiiEngineTimeoutMs());
+    // Explicit operation deadlines may exceed the configurable connectivity probe.
+    const requestedTimeout = Number(options?.timeoutMs);
+    const timeoutMs = Number.isFinite(requestedTimeout) && requestedTimeout > 0
+      ? Math.max(1000, Math.min(60000, requestedTimeout)) : this._homeiiEngineTimeoutMs();
     try {
       const result = await this._callHomeAssistantWs(this._homeiiEngineMessage(command, payload), { timeoutMs });
+      if (options.isCurrent?.() === false) return null;
       this._state.engineLastTransport = "websocket";
       this._state.engineStatus = "connected";
       this._state.engineAvailable = true;
       this._state.engineLastError = "";
       return result;
     } catch (error) {
+      if (options.isCurrent?.() === false) return null;
+      // Replacing a playback request is normal user intent, not a lost Engine.
+      if (error?.code === "playback_superseded") {
+        if (required) throw error;
+        return null;
+      }
       if (this._homeiiEngineHttpFallbackAllowed(command)) {
         try {
           const result = await this._homeiiEngineHttpCommand(command, payload, { timeoutMs });
+          if (options.isCurrent?.() === false) return null;
           this._state.engineLastTransport = "http";
           this._state.engineStatus = "connected";
           this._state.engineAvailable = true;
           this._state.engineLastError = "";
           return result;
         } catch (httpError) {
+          if (options.isCurrent?.() === false) return null;
           this._debugLog?.("debug", "HOMEii Flow Engine HTTP fallback failed", command, httpError?.message || httpError);
         }
       }
@@ -3294,7 +3315,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
 
   async _refreshHomeiiEngineContext({ force = false } = {}) {
     const mode = this._homeiiEngineMode();
+    const connection = this._hass?.connection;
+    const config = this._config;
+    const identityKey = () => JSON.stringify([this._homeiiEngineMode(), this._config?.card_id || "", this._homeiiEngineConfiguredInstanceId(), this._homeiiEngineConfiguredProfileId()]);
+    const key = identityKey();
+    const matchesIdentity = request => request?.connection === connection && request?.config === config && request?.key === key;
     if (!HomeiiEngineFoundation.homeiiEngineModeAllowsCalls(mode)) {
+      this._homeiiEngineContextRequest = null;
       this._state.engineStatus = "off";
       this._state.engineAvailable = false;
       this._state.engineVersion = "";
@@ -3308,93 +3335,113 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       return null;
     }
     const now = Date.now();
-    if (!force && this._state.engineLastChecked && now - this._state.engineLastChecked < 30000) {
+    if (matchesIdentity(this._homeiiEngineContextRequest)) return this._homeiiEngineContextRequest.promise;
+    const sameContext = !this._homeiiEngineContextIdentity || matchesIdentity(this._homeiiEngineContextIdentity);
+    if (!force && sameContext && this._state.engineLastChecked && now - this._state.engineLastChecked < 30000) {
       return this._state.engineContext;
     }
-    this._state.engineStatus = "checking";
-    this._state.engineLastChecked = now;
-    let result = await this._homeiiEngineCommand("bootstrap/get", {
-      card_version: HOMEII_CARD_VERSION,
-      selected_player: this._state?.selectedPlayer || "",
-    }, {
-      required: false,
-      respectRequiredMode: false,
-      timeoutMs: Math.max(20000, this._homeiiEngineTimeoutMs()),
-    });
-    if (!result) {
-      result = await this._homeiiEngineCommand("get_context", {
+    const request = { connection, config, key, promise: null };
+    this._homeiiEngineContextRequest = request;
+    this._homeiiEngineContextIdentity = request;
+    const isCurrent = () => this._homeiiEngineContextRequest === request
+      && this._hass?.connection === connection && this._config === config && identityKey() === key;
+    request.promise = (async () => {
+      this._state.engineStatus = "checking";
+      this._state.engineLastChecked = now;
+      let result = await this._homeiiEngineCommand("bootstrap/get", {
         card_version: HOMEII_CARD_VERSION,
         selected_player: this._state?.selectedPlayer || "",
       }, {
         required: false,
         respectRequiredMode: false,
-        timeoutMs: Math.max(10000, this._homeiiEngineTimeoutMs()),
+        isCurrent,
+        timeoutMs: Math.max(20000, this._homeiiEngineTimeoutMs()),
       });
-    }
-    if (!result) {
-      if (this._state.engineContext && this._state.engineVersion) {
-        this._state.engineStatus = "degraded";
-        this._state.engineAvailable = true;
-        this._state.engineConsecutiveFailures = Number(this._state.engineConsecutiveFailures || 0) + 1;
-        return this._state.engineContext;
+      if (!isCurrent()) return null;
+      if (!result) {
+        result = await this._homeiiEngineCommand("get_context", {
+          card_version: HOMEII_CARD_VERSION,
+          selected_player: this._state?.selectedPlayer || "",
+        }, {
+          required: false,
+          respectRequiredMode: false,
+          isCurrent,
+          timeoutMs: Math.max(10000, this._homeiiEngineTimeoutMs()),
+        });
       }
-      this._state.engineStatus = this._homeiiEngineRequired() ? "required_missing" : "missing";
-      this._state.engineAvailable = false;
-      this._state.engineVersion = "";
-      this._state.engineCapabilities = {};
-      this._state.engineContext = null;
-      this._state.engineRequiredConnections = null;
-      this._state.engineInstanceId = "";
-      this._state.engineProfileId = "";
-      return null;
-    }
-    const hadItemArtworkProxy = this._state.engineCapabilities?.item_artwork_proxy === true;
-    const previousEngineVersion = String(this._state.engineVersion || "").trim();
-    const context = HomeiiEngineFoundation.normalizeHomeiiEngineContext(result);
-    this._state.engineStatus = "connected";
-    this._state.engineAvailable = true;
-    this._state.engineLastGoodAt = Date.now();
-    this._state.engineConsecutiveFailures = 0;
-    this._state.engineVersion = context.version;
-    this._state.engineCapabilities = context.capabilities;
-    this._state.engineContext = context;
-    this._state.engineRequiredConnections = context.raw?.required_connections || context.raw?.connections || null;
-    this._state.engineInstanceId = context.instanceId;
-    this._state.engineProfileId = context.profileId;
-    this._state.engineInterfacePreferences = context.raw?.interface_preferences || {};
-    applyInterfacePreferences(this, this._state.engineInterfacePreferences);
-    this._state.engineLastError = "";
-    const bootstrapPlayers = context.raw?.player_snapshot;
-    const bootstrapPlayerSource = Array.isArray(bootstrapPlayers?.music_assistant_players)
-      ? bootstrapPlayers.music_assistant_players
-      : (Array.isArray(bootstrapPlayers?.players) ? bootstrapPlayers.players : []);
-    const bootstrapPlayersAccepted = HomeiiRevisionedSnapshotsFoundation.acceptEngineSnapshot(
-      this._engineSnapshotRevisions,
-      "players",
-      bootstrapPlayers,
-      "music_assistant",
-    );
-    if (bootstrapPlayersAccepted && bootstrapPlayerSource.length && typeof this._normalizeEnginePlayerEntity === "function") {
-      this._state.enginePlayers = bootstrapPlayerSource
-        .map((player) => this._normalizeEnginePlayerEntity(player))
-        .filter(Boolean);
-      this._state.enginePlayersLastGoodAt = Date.now();
-    }
-    const musicAssistant = context.raw?.music_assistant
-      || context.raw?.required_connections?.realtime_events
-      || null;
-    if (musicAssistant) {
-      this._state.maServerVersion = String(musicAssistant.server_version || "").trim();
-      this._state.maSchemaVersion = String(musicAssistant.schema_version ?? "").trim();
-    }
-    this._subscribeHomeiiEngineMusicAssistantEvents();
-    if (
-      (!hadItemArtworkProxy && context.capabilities?.item_artwork_proxy === true)
-      || (previousEngineVersion && previousEngineVersion !== context.version)
-    ) {
-      this._clearEngineArtworkDependentCaches();
-    }
-    return context;
+      if (!isCurrent()) return null;
+      if (!result) {
+        if (sameContext && this._state.engineContext && this._state.engineVersion) {
+          this._state.engineStatus = "degraded";
+          this._state.engineAvailable = true;
+          this._state.engineConsecutiveFailures = Number(this._state.engineConsecutiveFailures || 0) + 1;
+          return this._state.engineContext;
+        }
+        this._state.engineStatus = this._homeiiEngineRequired() ? "required_missing" : "missing";
+        this._state.engineAvailable = false;
+        this._state.engineVersion = "";
+        this._state.engineCapabilities = {};
+        this._state.engineContext = null;
+        this._state.engineRequiredConnections = null;
+        this._state.engineInstanceId = "";
+        this._state.engineProfileId = "";
+        return null;
+      }
+      const hadItemArtworkProxy = this._state.engineCapabilities?.item_artwork_proxy === true;
+      const previousEngineVersion = String(this._state.engineVersion || "").trim();
+      const context = HomeiiEngineFoundation.normalizeHomeiiEngineContext(result);
+      this._state.engineStatus = "connected";
+      this._state.engineAvailable = true;
+      this._state.engineLastGoodAt = Date.now();
+      this._state.engineConsecutiveFailures = 0;
+      this._state.engineVersion = context.version;
+      this._state.engineCapabilities = context.capabilities;
+      this._state.maCapabilities = context.raw?.ma_capabilities || context.raw?.context?.ma_capabilities || null;
+      this._state.engineContext = context;
+      this._state.engineRequiredConnections = context.raw?.required_connections || context.raw?.connections || null;
+      this._state.engineInstanceId = context.instanceId;
+      this._state.engineProfileId = context.profileId;
+      this._state.engineInterfacePreferences = context.raw?.interface_preferences || {};
+      applyInterfacePreferences(this, this._state.engineInterfacePreferences);
+      this._state.engineLastError = "";
+      const bootstrapPlayers = context.raw?.player_snapshot;
+      const bootstrapPlayerSource = Array.isArray(bootstrapPlayers?.music_assistant_players)
+        ? bootstrapPlayers.music_assistant_players
+        : (Array.isArray(bootstrapPlayers?.players) ? bootstrapPlayers.players : []);
+      const bootstrapPlayersAccepted = HomeiiRevisionedSnapshotsFoundation.acceptEngineSnapshot(
+        this._engineSnapshotRevisions,
+        "players",
+        bootstrapPlayers,
+        "music_assistant",
+      );
+      if (bootstrapPlayersAccepted && bootstrapPlayerSource.length && typeof this._normalizeEnginePlayerEntity === "function") {
+        this._state.enginePlayers = bootstrapPlayerSource
+          .map((player) => this._normalizeEnginePlayerEntity(player))
+          .filter(Boolean);
+        this._state.enginePlayersLastGoodAt = Date.now();
+      }
+      const musicAssistant = context.raw?.music_assistant
+        || context.raw?.required_connections?.realtime_events
+        || null;
+      if (musicAssistant) {
+        this._state.maServerVersion = String(musicAssistant.server_version || "").trim();
+        this._state.maSchemaVersion = String(musicAssistant.schema_version ?? "").trim();
+      }
+      this._subscribeHomeiiEngineMusicAssistantEvents();
+      if (
+        (!hadItemArtworkProxy && context.capabilities?.item_artwork_proxy === true)
+        || (previousEngineVersion && previousEngineVersion !== context.version)
+      ) {
+        this._clearEngineArtworkDependentCaches();
+      }
+      return context;
+    })().catch(error => {
+      if (isCurrent()) this._state.engineLastChecked = 0;
+      throw error;
+    }).finally(() => {
+      if (this._homeiiEngineContextRequest === request) this._homeiiEngineContextRequest = null;
+    });
+    return request.promise;
   }
 
   async _ensureQueueSnapshot(force = false, options = {}) {
@@ -3495,22 +3542,36 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _subscribeHomeiiEngineMusicAssistantEvents() {
     const connection = this._hass?.connection;
     if (!connection?.subscribeMessage || !this.isConnected) return;
-    if (this._homeiiMaEventConnection === connection && this._homeiiMaEventSubscription) return;
+    const config = this._config;
+    const identityKey = () => JSON.stringify([this._config?.card_id || "", this._homeiiEngineResolvedInstanceId(), this._homeiiEngineConfiguredProfileId()]);
+    const key = identityKey();
+    if (this._homeiiMaEventConnection === connection && this._homeiiMaEventSubscription
+      && this._homeiiMaEventConfig === config && this._homeiiMaEventIdentity === key) return this._homeiiMaEventSubscription;
     this._unsubscribeHomeiiEngineMusicAssistantEvents();
     this._homeiiMaEventConnection = connection;
+    this._homeiiMaEventConfig = config;
+    this._homeiiMaEventIdentity = key;
     const generation = (this._homeiiMaEventGeneration || 0) + 1;
     this._homeiiMaEventGeneration = generation;
-    const subscription = connection.subscribeMessage(
-      (event) => this._handleHomeiiEngineMusicAssistantEvent(event?.data || event || {}),
-      {
-        type: "homeii_flow/subscribe_music_assistant_events",
-        ...(this._homeiiEngineResolvedInstanceId() ? { instance_id: this._homeiiEngineResolvedInstanceId() } : {}),
-        ...(this._state.selectedPlayer ? { selected_player: this._state.selectedPlayer } : {}),
-      },
-    );
-    this._homeiiMaEventSubscription = Promise.resolve(subscription)
+    const isCurrent = () => generation === this._homeiiMaEventGeneration && this.isConnected
+      && this._homeiiMaEventConnection === connection && this._hass?.connection === connection
+      && this._config === config && identityKey() === key;
+    let subscription;
+    try {
+      subscription = connection.subscribeMessage(
+        (event) => { if (isCurrent()) this._handleHomeiiEngineMusicAssistantEvent(event?.data || event || {}); },
+        {
+          type: "homeii_flow/subscribe_music_assistant_events",
+          ...(this._homeiiEngineResolvedInstanceId() ? { instance_id: this._homeiiEngineResolvedInstanceId() } : {}),
+          ...(this._state.selectedPlayer ? { selected_player: this._state.selectedPlayer } : {}),
+        },
+      );
+    } catch (error) {
+      subscription = Promise.reject(error);
+    }
+    const pending = Promise.resolve(subscription)
       .then((unsubscribe) => {
-        if (generation !== this._homeiiMaEventGeneration || !this.isConnected) {
+        if (!isCurrent()) {
           try { unsubscribe?.(); } catch (_) {}
           return null;
         }
@@ -3519,7 +3580,16 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       .catch((error) => {
         this._debugLog?.("debug", "HOMEii Flow Engine MA event subscription failed", error?.message || error);
         return null;
+      })
+      .then((unsubscribe) => {
+        if (!unsubscribe && this._homeiiMaEventSubscription === pending) {
+          this._homeiiMaEventSubscription = null;
+          this._homeiiMaEventConnection = null;
+        }
+        return unsubscribe;
       });
+    this._homeiiMaEventSubscription = pending;
+    return pending;
   }
 
   _unsubscribeHomeiiEngineMusicAssistantEvents() {
@@ -3534,6 +3604,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     clearTimeout(this._homeiiMaPlayerEventTimer);
     this._homeiiMaQueueEventTimer = null;
     this._homeiiMaPlayerEventTimer = null;
+    this._homeiiMaQueueRefreshPending = false;
     clearTimeout(this._homeiiMaLibraryEventTimer);
   }
 
@@ -3567,19 +3638,27 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const affectsPlayers = !eventName || /player/.test(eventName);
     const affectsLibrary = !eventName || /media|library|favorite|provider|playlist|album|artist|track|podcast|audiobook|radio|genre/.test(eventName);
     const now = Date.now();
-    if (affectsQueue && !this._homeiiMaQueueEventTimer) {
+    // Preserve local audio metadata in the background, without refreshing hidden remote UIs.
+    const needsPlaybackRead = () => this._uiWorkVisible?.() !== false || this._isLocalSendspinDesired?.() === true;
+    if ((affectsQueue || affectsPlayers) && needsPlaybackRead()) {
+      this._homeiiMaQueueRefreshPending ||= affectsQueue;
+    }
+    if ((affectsQueue || affectsPlayers) && needsPlaybackRead() && !this._homeiiMaQueueEventTimer) {
       const queueDelay = Math.max(100, 350 - (now - Number(this._homeiiMaLastQueueRefreshAt || 0)));
       this._homeiiMaQueueEventTimer = setTimeout(
         () => {
           this._homeiiMaQueueEventTimer = null;
+          const refreshQueue = this._homeiiMaQueueRefreshPending;
+          this._homeiiMaQueueRefreshPending = false;
+          if (!this.isConnected || !needsPlaybackRead()) return;
           this._homeiiMaLastQueueRefreshAt = Date.now();
-          this._ensureQueueSnapshot(true).catch(() => {});
+          const read = refreshQueue ? this._ensureQueueSnapshot(true) : this._ensureNowPlayingSnapshot();
+          read.catch(() => {});
         },
         queueDelay,
       );
     }
-    if (affectsPlayers || affectsQueue) {
-      this._ensureNowPlayingSnapshot().catch(() => {});
+    if ((affectsPlayers || affectsQueue) && needsPlaybackRead()) {
       const playerDelay = Math.max(180, 500 - (now - Number(this._homeiiMaLastPlayerRefreshAt || 0)));
       this._schedulePlayerStateRefresh(playerDelay);
     }
@@ -3599,7 +3678,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         if (cached && typeof cached === "object") cached.ts = 0;
       }
       clearTimeout(this._homeiiMaLibraryEventTimer);
+      this._homeiiMaLibraryRefreshPending = true;
+      if (this._uiWorkVisible?.() === false) return;
       this._homeiiMaLibraryEventTimer = setTimeout(() => {
+        if (!this.isConnected || this._uiWorkVisible?.() === false) return;
+        this._homeiiMaLibraryRefreshPending = false;
         if (this._state?.menuOpen && /^(library_|media_detail|discovery|quick_search)/.test(String(this._state.menuPage || ""))) {
           this._renderMobileMenu?.().catch(() => {});
         }
@@ -3654,10 +3737,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _homeiiEngineMaCommand(command = "", args = {}) {
+    if (command === "player_queues/play_media" && ((args?.radio_mode && !this._supportsMusicAssistantRadioMode()) || [args?.media].flat().some(isEndlessMix))) {
+      return Promise.reject(new Error(this._m("Endless Mix is unavailable in this release.", "מיקס מתמשך אינו זמין בגרסה הזו.")));
+    }
+    if (!maCommandAvailable(this, command, {allowUnknown:true})) return Promise.reject(new Error(this._m("Your Music Assistant account cannot perform this action.", "לחשבון Music Assistant שלך אין הרשאה לפעולה הזאת.")));
     return this._homeiiEngineCommand("ma/command", {
       command,
       args: args && typeof args === "object" && !Array.isArray(args) ? args : {},
-    }, { timeoutMs: Math.max(command === "metadata/get_track_lyrics" ? 35000 : 18000, this._homeiiEngineTimeoutMs()) });
+      // Engine uses a 30-second MA deadline; allow its response/error to arrive.
+    }, { timeoutMs: 35000 });
   }
 
   _homeiiEngineRunDiagnostics(payload = {}) {
@@ -3677,7 +3765,17 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _homeiiEnginePlayMedia(payload = {}) {
-    return this._homeiiEngineCommand("playback/play_media", payload, { timeoutMs: Math.max(20000, this._homeiiEngineTimeoutMs()) });
+    // Preserve Track Radio from the player fan. Other radio-mode entry points
+    // still use the legacy availability gate.
+    const blockedRadioMode = payload.radio_mode && payload.media_type !== "track"
+      && !this._supportsMusicAssistantRadioMode();
+    if (blockedRadioMode || isEndlessMix(payload.media_id)) {
+      return Promise.reject(new Error(this._m("Endless Mix is unavailable in this release.", "מיקס מתמשך אינו זמין בגרסה הזו.")));
+    }
+    if (!maCommandAvailable(this, "player_queues/play_media", {allowUnknown:true})) return Promise.reject(new Error(this._m("Your Music Assistant account cannot control playback.", "לחשבון Music Assistant שלך אין הרשאה לשליטה בניגון.")));
+    // Radio preparation and playback confirmation can outlast an ordinary play request.
+    const timeoutMs = Math.max(payload.radio_mode ? 45000 : 20000, this._homeiiEngineTimeoutMs());
+    return this._homeiiEngineCommand("playback/play_media", payload, { timeoutMs });
   }
 
   _homeiiEnginePlayerCommand(payload = {}) {
@@ -3737,6 +3835,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _homeiiEngineAnnounce(payload = {}) {
+    if (!maCommandAvailable(this, "players/cmd/play_announcement", {allowUnknown:true})) return Promise.reject(new Error(this._m("Your Music Assistant account cannot send announcements.", "לחשבון Music Assistant שלך אין הרשאה לכריזה.")));
     return this._homeiiEngineCommand("announce", payload);
   }
 
@@ -5635,7 +5734,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       { value: "history", icon: "history", label: this._i18n("ui.history") },
       { value: "info", icon: "info", label: this._i18n("ui.info") },
       { value: "disconnect_all", icon: "close", label: this._cleanAllLabel(), tone: "danger" },
-    ];
+    ].filter(action => action.value !== "radio" || this._supportsMusicAssistantRadioMode());
   }
 
   _mobileQuickActionButtonHtml(action = "", historyToggleButtonHtml = "") {
@@ -5672,6 +5771,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       case "queue_flow":
         return `<button class="mobile-art-fab queue-flow-fab" id="mobileQueueFlowBtn" title="${this._esc(this._queueFlowLabel())}" aria-label="${this._esc(this._queueFlowLabel())}">${this._iconSvg("queue_flow")}</button>`;
       case "radio":
+        if (!this._supportsMusicAssistantRadioMode()) return "";
         return `<button class="mobile-art-fab" id="mobileRandomBtn" title="${this._i18n("ui.quick_mix")}">${this._iconSvg("radio")}</button>`;
       case "voice":
         return `<button class="mobile-art-fab voice-assistant-fab ${this._state.voiceAssistantListening ? "listening" : ""}" id="mobileVoiceAssistantBtn" title="${this._esc(this._flowAssistantLabel())}" aria-label="${this._esc(this._flowAssistantLabel())}">${this._iconSvg("mic")}</button>`;
@@ -5702,6 +5802,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (this._isHotelMode()) return ["search"];
     const blocked = this._isLocalSendspinPlayer(player) ? new Set(["like", "radio"]) : null;
     return (Array.isArray(actions) ? actions : this._mobileQuickActions())
+      .filter((action) => action !== "radio" || this._supportsMusicAssistantRadioMode())
       .filter((action) => action !== "voice" || this._voiceAssistantEnabled())
       .filter((action) => action !== "queue_flow" || this._mobileQueueFlowEnabled())
       .filter((action) => !blocked?.has(action));
@@ -8642,7 +8743,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             return;
           }
           try {
-            const ok = await this._applySpeakerGroupFor(groupPrimaryId, members);
+            const ok = await this._applySpeakerGroupFor(groupPrimaryId, selectedIds);
             if (!ok) throw new Error(this._i18n("ui.select_at_least_two_players_to_create_a_group"));
             this._toastSuccess(this._i18n("ui.group_updated"));
           } catch (error) {
@@ -8845,6 +8946,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   async _init() {
+    captureStartupLibraryView(this);
     try {
       if (typeof this._ensureHomeiiEngineHandshake === "function") {
         const ready = await this._ensureHomeiiEngineHandshake();
@@ -9628,6 +9730,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _syncNowPlayingUI() {
+    this._syncUiWorkState?.();
+    if (this._uiWorkVisible?.() === false) {
+      this._syncLocalSendspinMediaSession?.(this._getSelectedPlayer(), this._state.maQueueState?.current_item || null);
+      return;
+    }
     this.shadowRoot?.querySelector(".volume-wheel-popover")?._refreshVolumeState?.();
     if (this.$("immersiveActionsToggle")) queueMicrotask(() => syncImmersivePlayer(this));
     this._syncSleepTimerState();
@@ -10130,6 +10237,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _openMobileMenu(page = "main", options = {}) {
+    cancelStartupLibraryView(this);
     const nextPage = this._normalizeMobileMenuPage(page);
     if (nextPage === "settings" && this._usesVisualSettings()) {
       this._toastSuccess(this._i18n("ui.card_settings_are_managed_from_the_visual_editor"));
@@ -10196,6 +10304,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _closeMobileMenu() {
+    cancelStartupLibraryView(this);
     this._screenPlayerReturn = null;
     closeVolumeWheel(this);
     this._state.menuOpen = false;
@@ -10312,6 +10421,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       "night_preferences",
       "saved_playlists",
       "listening_scenes",
+      "smart_mixes",
+      "live_sources",
+      "listening_progress",
+      "ma_assistant",
       "volume_rules",
       "settings",
       "discovery",
@@ -10616,7 +10729,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       { id: "artist", icon: "artist", label: this._i18n("ui.artist"), subtitle: this._i18n("ui.play_an_artist") },
       { id: "artist_radio", icon: "radio", label: this._i18n("ui.artist_radio"), subtitle: this._i18n("ui.songs_around_an_artist") },
       { id: "library_radio", icon: "radio", label: this._i18n("ui.library_radio"), subtitle: this._i18n("ui.a_radio_station") },
-    ];
+    ].filter(choice => choice.id !== "artist_radio" || this._supportsMusicAssistantRadioMode("artist"));
   }
 
   _simpleWizardStepIndex(step = "") {
@@ -10960,7 +11073,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       return this._shuffleDiscoveryItems(this._simpleWizardUniqueCandidates(out), Date.now() + (this._simpleWizardToken || 0)).slice(0, 8);
     }
 
-    if (type === "artist" || type === "artist_radio") {
+    if (type === "artist" || (type === "artist_radio" && this._supportsMusicAssistantRadioMode("artist"))) {
       if (query) {
         try {
           const results = await this._search(query);
@@ -11085,7 +11198,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const primaryId = targets[0];
     if (targets.length > 1) {
       try {
-        const joined = await this._applySpeakerGroupFor(primaryId, targets.slice(1));
+        const joined = await this._applySpeakerGroupFor(primaryId, targets);
         if (!joined) {
           this._toastError(this._i18n("ui.select_at_least_two_players_to_create_a_group"));
           return;
@@ -11743,6 +11856,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const seen = new Set();
     const unique = [];
     (Array.isArray(items) ? items : []).forEach((item) => {
+      if (isEndlessMix(item)) return;
       const normalized = this._normalizeMediaItem({ ...item, media_type: item?.media_type || fallbackType });
       const uri = String(normalized?.uri || "").trim();
       const name = String(normalized?.name || normalized?.title || "").trim().toLowerCase();
@@ -12045,6 +12159,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         thisDeviceActionName,
         thisDeviceTitle,
       })}
+      ${options.activeOnly ? "" : savedSpeakerGroupShortcutsHtml(this)}
       ${options.activeOnly || hotelMode ? "" : thisDeviceHtml}
       ${!players.length && !options.activeOnly ? `<div class="notice open">${this._i18n("ui.no_players_found_yet")}</div>` : ""}
       ${otherPlayersHtml ? `<div class="players-premium-grid">${otherPlayersHtml}</div>` : ""}
@@ -13718,7 +13833,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _libraryShellHtml(content, currentTab) {
     return `
       <div class="library-shell">
-        <div class="library-body">${content}</div>
+        <div class="library-body">${libraryProviderSelectorHtml(this, this._libraryTabMeta(currentTab).type)}${content}</div>
         ${this._libraryNavHtml(currentTab)}
       </div>
     `;
@@ -13924,7 +14039,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             <span class="artist-detail-title">${this._esc(title)}</span>
           </span>
           <span class="artist-detail-actions">
-            <button class="artist-hero-icon-btn" data-artist-radio="1" data-media-uri="${this._esc(detail.uri || artistInfo.uri || "")}" data-media-type="artist" data-media-name="${this._esc(title)}" title="${this._esc(artistRadioTitle)}" aria-label="${this._esc(artistRadioTitle)}">${this._iconSvg("radio")}</button>
+            ${this._supportsMusicAssistantRadioMode("artist") ? `<button class="artist-hero-icon-btn" data-artist-radio="1" data-media-uri="${this._esc(detail.uri || artistInfo.uri || "")}" data-media-type="artist" data-media-name="${this._esc(title)}" title="${this._esc(artistRadioTitle)}" aria-label="${this._esc(artistRadioTitle)}">${this._iconSvg("radio")}</button>` : ""}
             <button class="artist-hero-icon-btn" data-artist-search-toggle="1" title="${this._esc(this._i18n("ui.search"))}" aria-label="${this._esc(this._i18n("ui.search"))}" aria-expanded="${searchOpen ? "true" : "false"}">${this._iconSvg("search")}</button>
             <button class="artist-info-btn" data-artist-info-open="1" title="${this._esc(this._m("Artist info", "מידע על אמן"))}" aria-label="${this._esc(this._m("Artist info", "מידע על אמן"))}">${this._iconSvg("info")}</button>
           </span>
@@ -14618,7 +14733,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           this._toastError(message);
           return { handled: true, ok: false, message };
         }
-        const grouped = await this._applySpeakerGroupFor(primaryPlayerId, memberPlayerIds);
+        const grouped = await this._applySpeakerGroupFor(primaryPlayerId, [primaryPlayerId, ...memberPlayerIds]);
         if (!grouped) {
           const message = this._i18n("ui.select_at_least_two_players_to_create_a_group");
           this._toastError(message);
@@ -15465,6 +15580,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _dedupeLibraryItems(items = []) {
     const seen = new Set();
     return (Array.isArray(items) ? items : []).filter((item) => {
+      if (isEndlessMix(item)) return false;
       const normalized = this._normalizeMediaItem(item);
       const key = String(normalized?.uri || item?.uri || item?.media_item?.uri || "").trim()
         || `${String(normalized?.media_type || item?.media_type || item?.type || "")}:${String(normalized?.name || item?.name || item?.title || "").trim()}`;
@@ -15475,6 +15591,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   async _getLibraryTabItems(meta = {}, orderBy = "sort_name", limit = 250, query = "", favoritesOnly = false) {
+    if (selectedLibraryProvider(this)) return getProviderLibraryItems(this, meta, orderBy, limit, query, favoritesOnly);
     const mediaType = String(meta?.type || "").trim();
     if (!mediaType || mediaType === "liked" || mediaType === "search") return [];
     const search = String(query || "").trim();
@@ -15681,6 +15798,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _mediaItemsListHtml(items = [], mediaType, options = {}) {
+    items = items.filter(item => !isEndlessMix(item));
     if (!items.length) return `<div class="notice open">${this._i18n("ui.no_results_found")}</div>`;
     const layout = options.layout || this._state.mobileMediaLayout || this._defaultMobileMediaLayout();
     const iconMap = { track: "tracks", radio: "radio", album: "album", artist: "artist", podcast: "podcast", playlist: "playlist" };
@@ -15894,11 +16012,29 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       providerPromise = (async () => {
         await new Promise((resolve) => setTimeout(resolve, 650));
         if (!isCurrentSearch()) return this._emptySearchResults();
-        return this._withTimeout(
-          this._search(query, { providerOnly: true, limit: 10, strict: true }),
-          Math.max(this._musicAssistantTimeoutMs(), 18000),
-          this._timeoutMessage("Music Assistant provider search"),
-        );
+        // Spotify playlist search can use a different quota than tracks and
+        // albums. Publish each independent batch as soon as it is available.
+        const batches = [["track", "artist", "album", "radio", "podcast", "genre"], ["playlist"]];
+        await Promise.all(batches.map(async (mediaTypes) => {
+          try {
+            const result = await this._withTimeout(
+              this._search(query, { providerOnly: true, limit: 10, strict: true, mediaTypes }),
+              Math.max(this._musicAssistantTimeoutMs(), 18000),
+              this._timeoutMessage("Music Assistant provider search"),
+            );
+            if (!isCurrentSearch()) return;
+            fastResults = this._mergeSearchResults(fastResults, result);
+            if (this._hasSearchResults(fastResults)) {
+              hasInterimResults = true;
+              resultsHost.innerHTML = this._mediaSearchSectionsHtml(fastResults, searchRenderOptions);
+              this._hydrateImages(body);
+            }
+          } catch (error) {
+            providerError = error;
+            this._debugLog("warn", "[HOMEii Flow] provider search batch failed", error);
+          }
+        }));
+        return this._emptySearchResults();
       })().catch((error) => {
         providerError = error;
         this._debugLog("warn", "[HOMEii Flow] provider search failed", error);
@@ -15917,22 +16053,16 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     } else if (!hasInterimResults) {
       resultsHost.innerHTML = this._loadingStateHtml(this._i18n("ui.searching"), { notice: true });
     }
-    const applyProviderResults = (providerResults) => {
-      if (!isCurrentSearch() || !this._hasSearchResults(providerResults)) return false;
-      const mergedResults = this._mergeSearchResults(fastResults, providerResults);
-      if (!this._hasSearchResults(mergedResults)) return false;
-      resultsHost.innerHTML = this._mediaSearchSectionsHtml(mergedResults, searchRenderOptions);
-      this._hydrateImages(body);
-      return true;
-    };
     if (providerPromise) {
-      const providerResults = await providerPromise;
-      if (!isCurrentSearch()) return;
-      if (applyProviderResults(providerResults)) hasInterimResults = true;
+      await providerPromise;
     }
     if (!isCurrentSearch()) return;
     if (providerError || libraryError) {
-      const notice = `<div class="notice open" role="alert">${this._esc(this._m(hasInterimResults ? "Some search sources could not be loaded. Try again." : "Search could not be completed. Try again.", hasInterimResults ? "חלק ממקורות החיפוש לא נטענו. נסה שוב." : "לא ניתן להשלים את החיפוש. נסה שוב."))}</div><button class="chip-btn" data-menu-action="retry_library">${this._esc(this._m("Retry", "נסה שוב"))}</button>`;
+      const delayed = ["provider_search_delayed", "ma_rate_limited"].includes(providerError?.code);
+      const message = delayed
+        ? this._m("The music provider is taking longer to respond. Try again shortly for more results.", "ספק המוזיקה מתעכב בתגובה. אפשר לנסות שוב בעוד מעט לקבלת תוצאות נוספות.")
+        : this._m(hasInterimResults ? "Some search sources could not be loaded. Try again." : "Search could not be completed. Try again.", hasInterimResults ? "חלק ממקורות החיפוש לא נטענו. נסה שוב." : "לא ניתן להשלים את החיפוש. נסה שוב.");
+      const notice = `<div class="notice open" role="${delayed ? "status" : "alert"}">${this._esc(message)}</div><button class="chip-btn" data-menu-action="retry_library">${this._esc(this._m("Retry", "נסה שוב"))}</button>`;
       if (hasInterimResults) resultsHost.insertAdjacentHTML("beforeend", notice);
       else resultsHost.innerHTML = notice;
     } else if (!hasInterimResults) {
@@ -16175,9 +16305,6 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._announcementSendPending = true;
     try {
       const ttsEntity = this._announcementTtsEntity();
-      const targetEntityIds = targets
-        .map((player) => String(player?.entity_id || "").trim())
-        .filter(Boolean);
       const volumeGroups = new Map();
       for (const snapshot of this._prepareAnnouncementVolumes(targets)) {
         const group = volumeGroups.get(snapshot.targetVolumePct) || [];
@@ -16190,21 +16317,12 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             message, player: players.length === 1 ? players[0] : "", players,
             volume, language, tts_entity: ttsEntity, target: targetValue,
           });
-          return Array.isArray(result?.results) && result.results.length ? result.results
-            : players.map((player) => ({ player, ok: result?.ok === true || result?.sent === true }));
+          return normalizeAnnouncementResults(targets.filter(target => players.includes(target.entity_id)), result);
         } catch (error) {
-          return players.map((player) => ({ player, ok: false, error: error?.message }));
+          return normalizeAnnouncementResults(targets.filter(target => players.includes(target.entity_id)), null, error);
         }
       }));
-      const results = responses.flat();
-      const failures = results.filter((item) => item?.ok !== true);
-      const acknowledged = targetEntityIds.every((id) => results.some((item) => item?.player === id && item?.ok === true));
-      if (!acknowledged || failures.length) {
-        const names = targetEntityIds.filter((id) => !results.some((item) => item?.player === id && item?.ok === true))
-          .map((id) => targets.find((player) => player.entity_id === id)?.attributes?.friendly_name || id);
-        throw new Error(`${this._m("Announcement not confirmed", "הכריזה לא אושרה")}: ${names.join(", ") || playerName}`);
-      }
-      this._toastSuccess(this._i18n("ui.announcement_sent_to_player", { player: playerName }));
+      showAnnouncementFeedback(this, targets, responses.flat());
     } catch (error) {
       this._toastError(this._i18n("ui.announcement_failed_with_error", {
         error: error?.message ? `: ${error.message}` : "",
@@ -16346,6 +16464,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       : "";
     return `
       <div class="group-setup-intro"><h3>${this._esc(this._m("Listen together", "להאזין יחד"))}</h3><p>${this._esc(this._m("Select the speakers, then apply. Playback follows the group leader.", "בחר את הרמקולים ואז אשר. הניגון ימשיך לפי הנגן המוביל."))}</p></div>
+      ${savedSpeakerGroupsHtml(this, ownerId, [...currentSet])}
       ${connectedRow}
       <div class="group-change-row" data-group-change-summary ${changeSummary ? "" : "hidden"}>${this._esc(changeSummary)}</div>
       ${groupCount > 1 ? `
@@ -16470,7 +16589,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _libraryFlowPickerHtml(items = [], mediaType = "album", options = {}) {
-    const windowState = this._libraryFlowWindowItems(items);
+    const windowState = this._libraryFlowWindowItems(items.filter(item => !isEndlessMix(item)));
     const entries = windowState.items;
     if (!entries.length) return `<div class="notice open">${this._i18n("ui.no_results_found")}</div>`;
     const activeIndex = windowState.activeIndex;
@@ -16998,6 +17117,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const fallbackTitle = mediaType === "playlist" ? this._i18n("ui.playlist") : mediaType === "artist" ? this._i18n("ui.artist") : this._i18n("ui.album");
       this._setMobileMenuHeader(detail.name || fallbackTitle, iconName, "players");
       body.innerHTML = this._libraryDetailPopupShellHtml(this._libraryMediaDetailHtml(detail), mediaType === "artist" ? "artist-detail-page-shell" : "");
+      mountLibraryDetailControls(this, body, detail);
       finishMenuRender();
       return;
     }
@@ -17040,7 +17160,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const tabSearchQuery = this._libraryTabSearchQuery(page);
       const favoritesOnly = this._libraryFavoritesOnlyEnabled(page);
       const artistFilterKey = page === "library_artists" && this._state.albumArtistsOnly ? ":album-artists" : "";
-      const limitKey = `${page}:${orderBy}:${favoritesOnly}:${tabSearchQuery.toLowerCase()}${artistFilterKey}`;
+      const providerInstance = selectedLibraryProvider(this);
+      const providerFilterKey = providerInstance ? `:provider:${providerInstance}` : "";
+      const limitKey = `${page}:${orderBy}:${favoritesOnly}:${tabSearchQuery.toLowerCase()}${artistFilterKey}${providerFilterKey}`;
       const limit = this._state.engineCapabilities?.library_pagination
         ? (this._state.libraryVisibleLimits?.[limitKey] || 60)
         : (limitMap[meta.type] || 250);
@@ -17049,15 +17171,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const cacheKey = tabSearchQuery
         ? `tab-search:${meta.type}:${orderBy}:${limit}:${favoritesOnly}:${tabSearchQuery.toLowerCase()}`
         : `${meta.type}:${orderBy}:${limit}:${favoritesOnly}`;
-      const visibleCacheKey = `${cacheKey}${artistFilterKey}`;
-      const cachedLibrary = this._cache.library.get(artistFilterKey
+      const visibleCacheKey = `${cacheKey}${artistFilterKey}${providerFilterKey}`;
+      const cachedLibrary = !providerInstance && this._cache.library.get(artistFilterKey
         ? `album-artists:${orderBy}:${limit}:${favoritesOnly}:${tabSearchQuery.toLowerCase()}`
         : visibleCacheKey);
       if (!cachedLibrary && body.dataset.libraryLoadingKey !== visibleCacheKey) {
         body.innerHTML = this._libraryShellHtml(this._loadingStateHtml(this._i18n("ui.loading"), { notice: true }), page);
         body.dataset.libraryLoadingKey = visibleCacheKey;
       }
-      const radioSourceMode = page === "library_radio" ? this._mobileRadioSourceMode() : "combined";
+      const radioSourceMode = providerInstance ? "ma_only" : page === "library_radio" ? this._mobileRadioSourceMode() : "combined";
       const radioAllowsMa = favoritesOnly || radioSourceMode !== "radiobrowser_only";
       const radioAllowsBrowser = !favoritesOnly && radioSourceMode !== "ma_only";
       const radioPrefersMa = favoritesOnly || radioSourceMode === "ma_first" || radioSourceMode === "ma_only";
@@ -17094,7 +17216,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         this._applyMenuLibraryThemeFromItems(menu, sortedItems, meta.type);
         finishMenuRender();
         this._restoreLibraryTabSearchFocus();
-        if (favoritesOnly) {
+        if (favoritesOnly || providerInstance) {
           body.innerHTML = this._libraryShellHtml(searchContent([], {}), page);
           this._applyMenuLibraryThemeFromItems(menu, sortedItems, meta.type);
           finishMenuRender();
@@ -17303,6 +17425,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         }
         if (!isCurrentRender()) return;
         body.innerHTML = this._queueMenuHtml();
+        mountQueuePlaylistSave(this, body);
         finishMenuRender();
         this._bindQueueFlowPicker(body);
         return;
@@ -17334,11 +17457,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         </div>
         ${this._queueMenuHtml()}
       `;
+      mountQueuePlaylistSave(this, body);
       finishMenuRender();
       this._bindQueueFlowPicker(body);
       return;
     }
-    if (page === "players") body.innerHTML = this._playersMenuHtml();
+    if (page === "players") {
+      body.innerHTML = this._playersMenuHtml();
+      bindSavedSpeakerGroups(this, body);
+    }
     else if (page === "players_active") body.innerHTML = this._playersMenuHtml({ activeOnly: true });
     else if (page === "sleep_timer") {
       body.innerHTML = this._loadingStateHtml(this._i18n("ui.loading_schedules"), { notice: true });
@@ -17349,6 +17476,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       await this._loadScheduledStartPlaylists();
       if (!isCurrentRender()) return;
       body.innerHTML = this._sleepTimerMenuHtml();
+      await mountNativeTimer(this, body);
+    }
+    else if (advancedMaHeading(this, page)) {
+      this._setMobileMenuHeader(...advancedMaHeading(this, page));
+      await renderAdvancedMa(this, body, page);
+      if (isCurrentRender()) finishMenuRender();
+      return;
     }
     else if (page === "transfer") body.innerHTML = this._transferMenuHtml();
     else if (page === "listening_scenes") {
@@ -17376,7 +17510,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       await renderAiRadio(this, body);
       if (!isCurrentRender()) return;
     }
-    else if (page === "group") body.innerHTML = this._groupMenuHtml();
+    else if (page === "group") {
+      body.innerHTML = this._groupMenuHtml();
+      bindSavedSpeakerGroups(this, body);
+    }
     else if (page === "announcements") body.innerHTML = this._announcementsMenuHtml();
     else if (page === "ungroup_all") {
       body.innerHTML = this._loadingStateHtml(this._i18n("ui.disconnecting_player_groups"), { notice: true });
@@ -17478,6 +17615,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     }
     const artistRadioBtn = eventTarget.closest("[data-artist-radio]");
     if (artistRadioBtn) {
+      if (!this._supportsMusicAssistantRadioMode()) return;
       e.preventDefault();
       e.stopPropagation();
       const detail = this._state.mobileLibraryDetail || {};
@@ -18704,6 +18842,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   async _handleMobileMenuChange(e) {
+    if (e.target?.id === "libraryProviderSelect") {
+      this._state.libraryProviderInstance = String(e.target.value || "");
+      await this._renderMobileMenu();
+      return;
+    }
     if (e.target?.matches?.("[data-playback-speed]")) {
       if (e.type === "change") return setPlaybackSpeed(this, e.target);
       return;

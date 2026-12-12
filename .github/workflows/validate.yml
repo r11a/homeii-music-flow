@@ -24,7 +24,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test -- --maxWorkers=2
+      - run: npm run test:release
       - run: npm run build
+      - run: npm run package:local
       - name: Verify committed release artifacts
         run: |
           git diff --exit-code -- dist package.json

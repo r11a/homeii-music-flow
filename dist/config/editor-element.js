@@ -43,6 +43,7 @@ return class HomeiiBaseMusicEditor extends HTMLElement {
     this._editorLastConfigKey = "";
     this._editorLastSchemaKey = "";
     this._editorSection = "general_section";
+    this._editorAdvanced = false;
   }
 
   connectedCallback() {
@@ -783,6 +784,7 @@ return class HomeiiBaseMusicEditor extends HTMLElement {
           <div class="editor-diagnostics-list" id="editorDiagnosticsList"></div>
         </div>
         <ha-form id="editorBasics"></ha-form>
+        <div class="editor-section-nav editor-mode-nav"><label for="editorMode"></label><select id="editorMode"></select></div>
         <div class="editor-section-nav"><label for="editorSection"></label><select id="editorSection"></select></div>
         <ha-form id="editorForm"></ha-form>
       </div>
@@ -828,6 +830,11 @@ return class HomeiiBaseMusicEditor extends HTMLElement {
       });
       root.querySelector("#editorSection")?.addEventListener("change", (event) => {
         this._editorSection = event.target.value;
+        this._editorLastSchemaKey = "";
+        this._render();
+      });
+      root.querySelector("#editorMode")?.addEventListener("change", (event) => {
+        this._editorAdvanced = event.target.value === "advanced";
         this._editorLastSchemaKey = "";
         this._render();
       });
@@ -1294,7 +1301,11 @@ return class HomeiiBaseMusicEditor extends HTMLElement {
     };
     const formDef = cardCtor.getConfigForm?.() || {};
     const baseSchema = this._currentBaseEditorSchema();
-    const schema = this._withDynamicEditorSchema(baseSchema);
+    let schema = this._withDynamicEditorSchema(baseSchema);
+    if (!this._editorAdvanced) {
+      const basicSections = new Set(["general_section", "players_section", "appearance_section", "behavior_section", "library_section"]);
+      schema = schema.filter(item => item.type !== "expandable" || basicSections.has(item.name));
+    }
     const formData = this._editorFormData(config);
     const labels = formDef.labels || {};
     const helpers = formDef.helpers || {};
@@ -1321,12 +1332,18 @@ return class HomeiiBaseMusicEditor extends HTMLElement {
       const selectedSection = sections.find(item => item.name === this._editorSection) || sections[0];
       this._editorSection = selectedSection?.name || "";
       const selector = this._editorRoot.querySelector("#editorSection");
+      const mode = this._editorRoot.querySelector("#editorMode");
+      if (mode) {
+        mode.innerHTML = `<option value="basic">${this._isHebrew() ? "בסיסי" : "Basic"}</option><option value="advanced">${this._isHebrew() ? "מתקדם — כל ההגדרות" : "Advanced — all settings"}</option>`;
+        mode.value = this._editorAdvanced ? "advanced" : "basic";
+        this._editorRoot.querySelector(".editor-mode-nav label").textContent = this._isHebrew() ? "רמת הגדרות" : "Settings level";
+      }
       const basics = this._editorRoot.querySelector("#editorBasics");
       if (selector) {
         const options = sections.map(item => `<option value="${this._esc(item.name)}">${this._esc(item.title || computeEditorLabel(item))}</option>`).join("");
         if (selector.innerHTML !== options) selector.innerHTML = options;
         selector.value = this._editorSection;
-        this._editorRoot.querySelector(".editor-section-nav label").textContent = this._isHebrew() ? "מה תרצה להתאים?" : "What would you like to adjust?";
+        this._editorRoot.querySelector('label[for="editorSection"]').textContent = this._isHebrew() ? "מה תרצה להתאים?" : "What would you like to adjust?";
       }
       if (basics) {
         basics.hass = this._hass;

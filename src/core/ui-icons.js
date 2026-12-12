@@ -3,6 +3,9 @@
  * Dedicated crossfade and grouped-speaker symbols share the same 24px grid.
  */
 const paths = {
+  "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
+  "dislike": '<path d="M7 14V4H3v10h4Zm0-10h10a2 2 0 0 1 2 1.6l1 6A2 2 0 0 1 18 14h-5l1 5c.3 2-2 3-3 1l-4-6"/>',
+  "bookmark": '<path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4V4Z"/>',
   "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\" />",
   "queue_replace": "<path d=\"M16 5H3\" /><path d=\"M11 12H3\" /><path d=\"M16 19H3\" /><path d=\"m15.5 9.5 5 5\" /><path d=\"m20.5 9.5-5 5\" />",
   "queue_next_replace": "<path d=\"M21 5H3\" /><path d=\"M7 12H3\" /><path d=\"M7 19H3\" /><path d=\"M12 18a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L11 14\" /><path d=\"M11 10v4h4\" />",

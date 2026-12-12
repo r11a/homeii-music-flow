@@ -1,10 +1,13 @@
 // Queue playback controls use authoritative MA state through the existing Engine.
 import { actionIconSvg } from "./action-menu.js";
+import { maCommandAvailable } from "./ma-capabilities.js";
+
+const canControl = (card, command) => maCommandAvailable(card, command, {allowUnknown:true});
 
 export function playbackSpeedHtml(card) {
   const queue = card._state.maQueueState;
   const type = queue?.current_item?.media_item?.media_type;
-  if (!card._state.engineCapabilities?.queue_playback_speed || !queue?.queue_id || !["podcast_episode", "audiobook"].includes(type)) return "";
+  if (!card._state.engineCapabilities?.queue_playback_speed || !queue?.queue_id || !["podcast_episode", "audiobook"].includes(type) || !canControl(card,"player_queues/set_playback_speed")) return "";
   const value = Number(queue.current_item?.playback_speed ?? queue.playback_speed ?? 1);
   const speeds = [...new Set([0.5,0.75,1,1.25,1.5,1.75,2,2.5,3,...(Number.isFinite(value) && value >= 0.5 && value <= 3 ? [value] : [])])].sort((a,b) => a-b);
   return `<label class="queue-playback-speed">${card._esc(card._m("Listening speed", "מהירות האזנה"))}<select class="settings-select" data-playback-speed ${card._playbackSpeedPending ? "disabled" : ""}>${speeds.map(speed => `<option value="${speed}" ${speed === value ? "selected" : ""}>${speed}×</option>`).join("")}</select></label>`;
@@ -32,7 +35,11 @@ export async function setPlaybackSpeed(card, input) {
 }
 
 export function queuePlaybackOptionsHtml() {
-    if (!this._state.engineCapabilities?.queue_autoplay || !this._state.maQueueState?.queue_id) return playbackSpeedHtml(this);
+    if (!this._state.maQueueState?.queue_id) return playbackSpeedHtml(this);
+    if (!this._state.engineCapabilities?.queue_autoplay || !canControl(this,"player_queues/autoplay")) {
+      const crossfade = crossfadeButton.call(this);
+      return `${playbackSpeedHtml(this)}${crossfade ? `<div class="queue-playback-options">${crossfade}</div>` : ""}`;
+    }
     const enabled = this._state.maQueueState.autoplay_enabled === true;
     const pending = this._autoplayPendingPlayer === this._state.selectedPlayer;
     const label = this._m("Autoplay: continue with similar music", "ניגון אוטומטי: המשך עם מוזיקה דומה");
@@ -41,7 +48,10 @@ export function queuePlaybackOptionsHtml() {
 
 function crossfadeAvailable(card) {
   return card._state.engineCapabilities?.music_assistant_command_bridge
+    && canControl(card,"player_queues/crossfade")
     && !!card._state.maQueueState?.queue_id
+    // Older MA versions omit availability. Only that case uses the legacy flag.
+    && card._state.maQueueState.crossfade_available !== false
     && typeof card._state.maQueueState.crossfade_enabled === "boolean";
 }
 
@@ -75,7 +85,7 @@ export async function toggleQueueCrossfade() {
 
 export async function toggleQueueAutoplay() {
     const playerId = this._state.selectedPlayer;
-    if (!playerId || this._autoplayPendingPlayer || !this._state.engineCapabilities?.queue_autoplay) return;
+    if (!playerId || this._autoplayPendingPlayer || !this._state.engineCapabilities?.queue_autoplay || !canControl(this,"player_queues/autoplay")) return;
     const enabled = this._state.maQueueState?.autoplay_enabled !== true;
     this._autoplayPendingPlayer = playerId;
     try {

@@ -16,6 +16,20 @@ describe("screensaver inactivity delay", () => {
   });
 });
 describe("group disconnect failure", () => {
+  it("retains the selected follower when Studio reuses its existing group", async () => {
+    const card = new (globalThis.customElements.get("homeii-music-flow"))();
+    card._state.players = [
+      {entity_id:"leader",state:"playing",attributes:{mass_player_type:"player",group_members:["leader","child"]}},
+      {entity_id:"child",state:"playing",attributes:{mass_player_type:"player",synced_to:"leader"}},
+    ];
+    card._state.selectedPlayer = "child";
+    card._controlRoomSelectedPlayerIds = () => ["child","leader"];
+    card._homeiiEngineEnabled = () => false;
+    card._callHaMediaPlayerService = vi.fn(async () => {});
+    card._loadPlayers = vi.fn(async () => {});
+    expect(await card._prepareControlRoomPlaybackTargets()).toBe("child");
+    expect(card._callHaMediaPlayerService).not.toHaveBeenCalled();
+  });
   it("removes the child volume wheel when leaving its group screen", () => {
     const root = globalThis.document.createElement("div");
     root.innerHTML = '<section class="volume-wheel-popover"></section>';

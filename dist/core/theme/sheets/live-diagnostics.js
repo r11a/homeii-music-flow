@@ -12,4 +12,6 @@ export const liveDiagnosticsStyles = `
 .card.player-design-immersive .diagnostic-copy { min-width:0; }
 .card.player-design-immersive .diagnostic-title { font:500 15px/1.5 var(--homeii-font-family); color:var(--homeii-surface-text); }
 .card.player-design-immersive .diagnostic-detail,.card.player-design-immersive .diagnostic-value { margin-top:5px; font:400 13px/1.6 var(--homeii-font-family); color:var(--homeii-surface-muted); overflow-wrap:anywhere; }
+.card .diagnostics-links { display:flex; flex-wrap:wrap; gap:12px; margin-block:16px; }
+.card .diagnostics-links a { display:inline-flex; align-items:center; min-height:44px; color:var(--ma-accent); text-underline-offset:3px; }
 `;

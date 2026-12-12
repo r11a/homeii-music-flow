@@ -14,6 +14,37 @@ function context() {
   };
 }
 describe("queue Autoplay", () => {
+  it("does not offer or dispatch queue writes denied by MA permissions", async () => {
+    const card = context();
+    card._state.maCapabilities = {user:{role:"guest"},commands:{"player_queues/autoplay":{available:true,permitted:false},"player_queues/crossfade":{available:true,permitted:false}}};
+    card._state.engineCapabilities.music_assistant_command_bridge = true;
+    card._state.maQueueState.crossfade_enabled = false;
+    card._callEngineMaCommand=vi.fn();
+    expect(prototype._queuePlaybackOptionsHtml.call(card)).toBe("");
+    await prototype._toggleQueueAutoplay.call(card);await toggleQueueCrossfade.call(card);
+    expect(card._callHomeiiEnginePlayerCommand).not.toHaveBeenCalled();
+    expect(card._callEngineMaCommand).not.toHaveBeenCalled();
+  });
+  it("honors explicit crossfade availability while retaining older server support", async () => {
+    const card = context();
+    card._state.engineCapabilities.music_assistant_command_bridge = true;
+    Object.assign(card._state.maQueueState, { crossfade_enabled: false, crossfade_available: false });
+    card._callEngineMaCommand = vi.fn();
+    expect(prototype._queuePlaybackOptionsHtml.call(card)).not.toContain('toggle_crossfade');
+    await toggleQueueCrossfade.call(card);
+    expect(card._callEngineMaCommand).not.toHaveBeenCalled();
+    delete card._state.maQueueState.crossfade_available;
+    expect(prototype._queuePlaybackOptionsHtml.call(card)).toContain('toggle_crossfade');
+    card._state.engineCapabilities.queue_autoplay = false;
+    expect(prototype._queuePlaybackOptionsHtml.call(card)).toContain('toggle_crossfade');
+  });
+  it("preserves granted MA 2.10 guest queue controls", async () => {
+    const card=context();
+    card._state.maCapabilities={user:{role:"guest"},commands:{"player_queues/autoplay":{available:true,permitted:true}}};
+    expect(prototype._queuePlaybackOptionsHtml.call(card)).toContain("toggle_autoplay");
+    await prototype._toggleQueueAutoplay.call(card);
+    expect(card._callHomeiiEnginePlayerCommand).toHaveBeenCalledExactlyOnceWith("computer","autoplay",{autoplay_enabled:true});
+  });
   it("mounts queue actions only for the expanded row and removes them on collapse", () => {
     const body = globalThis.document.createElement("div");
     body.innerHTML = '<div class="queue-row" data-queue-item-id="a" data-queue-position="1"><button data-queue-menu="a"></button></div>';

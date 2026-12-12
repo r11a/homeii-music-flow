@@ -7,7 +7,8 @@ import { extractCardVersion } from "../src/core/version-utils.js";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(scriptDir, "..");
-const preserveMain = process.argv.includes("--preserve-main");
+// Always preserve the Vite bundle. The legacy --preserve-main flag remains
+// accepted, but omitting it must never replace the HACS entry with source imports.
 
 const srcMainPath = path.join(rootDir, "src", "homeii-music-flow.js");
 const distMainPath = path.join(rootDir, "dist", "homeii-music-flow.js");
@@ -72,7 +73,11 @@ const sourceText = await readFile(srcMainPath, "utf8");
 const version = extractCardVersion(sourceText);
 const packageMetadata = JSON.parse(await readFile(path.join(rootDir, "package.json"), "utf8"));
 if (packageMetadata.version !== version) throw new Error("Source and package versions must match before release");
-if (preserveMain && extractCardVersion(await readFile(distMainPath, "utf8")) !== version) {
+const builtText = await readFile(distMainPath, "utf8");
+if (!builtText.startsWith("/*! HOMEII_CARD_VERSION")) {
+  throw new Error("A Vite bundle is required; run npm run build before syncing release artifacts");
+}
+if (extractCardVersion(builtText) !== version) {
   throw new Error("Built bundle version must match the source before release");
 }
 const localizationFiles = (await readdir(srcLocalizationPath))
@@ -94,11 +99,6 @@ const coreFiles = await collectJavaScriptFiles(srcCorePath);
 const coreFileVersions = await buildFileVersionMap(srcCorePath, coreFiles);
 
 await mkdir(path.dirname(distMainPath), { recursive: true });
-if (preserveMain) {
-  await readFile(distMainPath, "utf8");
-} else {
-  await copyFile(srcMainPath, distMainPath);
-}
 await rm(distCorePath, { recursive: true, force: true });
 await cp(srcCorePath, distCorePath, { recursive: true });
 await rm(distConfigPath, { recursive: true, force: true });

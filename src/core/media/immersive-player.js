@@ -1,8 +1,10 @@
 import { preferredFanPages, openFanCatalogue } from "./fan-preferences.js";
-import { radioShortcutsHtml, bindRadioShortcuts } from "./radio-shortcuts.js";
+import { radioShortcutsHtml, compactRadioShortcutsHtml, bindRadioShortcuts } from "./radio-shortcuts.js";
 import { actionIconSvg, actionLabelsEnabled, actionSymbolHtml } from "./action-menu.js";
 import { syncWaveform } from "./waveform.js";
 import { isPlayerAvailable } from "../state/players.js";
+import { maCommandAvailable, mediaReference } from "./ma-capabilities.js";
+import { showToast } from "./feedback.js";
 
 export const fanStyle = (card) => card._config?.fan_style === "petal" ? "ribbon" : ["ribbon", "orbit"].includes(card._config?.fan_style) ? card._config.fan_style : "classic";
 
@@ -238,7 +240,7 @@ export function immersiveActionPages(card) {
   const primary = [
     queue && item("queue", "queue", "Queue", "תור"),
     available && type === "track" && item("lyrics", "lyrics", "Lyrics", "מילים"),
-    available && uri && type === "track" && !hotel && card._supportsMusicAssistantRadioMode?.(type) && item("track_radio", "radio", "Track radio", "רדיו לפי השיר"),
+    available && uri && type === "track" && !hotel && item("track_radio", "radio", "Track radio", "רדיו לפי השיר"),
     available && uri && !hotel && item("like", card._currentMediaFavoriteState?.() ? "heart_filled" : "heart_outline", card._currentMediaFavoriteState?.() ? "Unlike" : "Like", card._currentMediaFavoriteState?.() ? "הסר לייק" : "אהבתי"),
     item("players", "speaker_group", "Players", "נגנים"),
     available && !hotel && item("timer", "timer", "Timer", "טיימר"),
@@ -266,7 +268,11 @@ export function immersiveActionPages(card) {
     {...item("shuffle", "shuffle", shuffle ? "Shuffle on" : "Shuffle off", shuffle ? "ערבוב פעיל" : "ערבוב כבוי"), selected:shuffle},
     {...item("repeat", repeat === "one" ? "repeat_one" : "repeat", repeat === "one" ? "Repeat track" : repeat === "all" ? "Repeat queue" : "Repeat off", repeat === "one" ? "חזרה על שיר" : repeat === "all" ? "חזרה על התור" : "חזרה כבויה"), selected:repeat !== "off"},
   ] : []), ...(!hotel ? [item("settings", "settings", "Settings", "הגדרות")] : [])];
-  return [primary, secondary, playback].filter((page) => page.length);
+  // Timers, announcements and preferences also have existing Engine/HA routes.
+  const commands = {track_radio:"player_queues/play_media",like:card._currentMediaFavoriteState?.() ? "music/favorites/remove_item" : "music/favorites/add_item",group_volume:"players/cmd/volume_set",transfer:"player_queues/transfer",group:"players/cmd/group_many",shuffle:"player_queues/shuffle",repeat:"player_queues/repeat",ai_radio:"player_queues/play_media",music_flow:"player_queues/play_media",this_device:"players/cmd/play"};
+  return [primary, secondary, playback].map(page=>page.filter(action=>!commands[action.id] || (
+    maCommandAvailable(card,commands[action.id],{allowUnknown:true})
+  ))).filter((page) => page.length);
 }
 
 export function immersivePlayerDock(card, edgeHtml = "") {
@@ -287,6 +293,7 @@ export function immersivePlayerDock(card, edgeHtml = "") {
     </div>
     <div class="immersive-library-shortcuts">${homeButton}<button type="button" data-mainbar-action="library" aria-label="${label("Library", "ספרייה")}" title="${label("Library", "ספרייה")}">${actionIconSvg(card, "library")}</button><button type="button" data-immersive-search aria-label="${label("Quick search", "חיפוש מהיר")}" title="${label("Quick search", "חיפוש מהיר")}">${actionIconSvg(card, "search")}</button></div>
     <button type="button" id="immersiveActionsToggle" aria-expanded="false" aria-controls="immersiveActionFan" aria-label="${label("Actions", "פעולות")}" title="${label("Actions", "פעולות")}">${actionIconSvg(card,"fan")}</button>
+    ${compactRadioShortcutsHtml(card)}
     ${immersivePlayerChoice(card)}
     ${edgeHtml}
   </div>`;
@@ -402,12 +409,17 @@ export function bindImmersivePlayer(card, options = {}) {
     fan.dataset.fanStyle = style;
     const compact = card._isCompactTileMode?.() === true;
     const narrow = compact || width < 312;
-    const size = narrow ? 54 : Math.max(44, Math.min(60, Math.floor((width - 32) / 6.4)));
+    // Scale from the measured wheel, not the viewport: narrow cards and drawers
+    // retain their touch geometry even on a large display.
+    const scale = compact ? 1 : Math.max(1, Math.min(1.28, width / 440));
+    const size = narrow ? 54 : Math.max(44, Math.min(60 * scale, Math.floor((width - 32) / 6.4)));
     const radius = Math.max(72, (width - size - 24) / 2);
-    wheelGeometry = { radius, rise:compact ? 48 : 98, top:compact ? 12 : 22, size, angleStep:Math.PI / (narrow ? 3.5 : 6) };
+    wheelGeometry = { radius, rise:compact ? 48 : 98 * scale, top:compact ? 12 : 22 * scale, centerOffset:33 * scale, size, angleStep:Math.PI / (narrow ? 3.5 : 6) };
+    fan.style.setProperty("--fan-scale", String(scale));
+    fan.classList.toggle("fan-wide", scale > 1);
     fan.style.setProperty("--fan-item-size", `${size}px`);
     fan.style.setProperty('--fan-origin-x', `${width / 2}px`);
-    fan.style.setProperty('--fan-origin-y', `${compact ? 106 : 174}px`);
+    fan.style.setProperty('--fan-origin-y', `${compact ? 106 : 174 * scale}px`);
     fan.classList.toggle("fan-narrow", narrow);
     buttons.forEach((button, index) => {
       const distance = (((index - position + count / 2) % count + count) % count) - count / 2;
@@ -416,9 +428,9 @@ export function bindImmersivePlayer(card, options = {}) {
       const visible = Math.abs(distance) < limit;
       const x = style === "orbit" ? width / 2 + distance * (width - size - 28) / (narrow ? 3.2 : 4.8) : width / 2 + radius * Math.sin(angle);
       button.style.setProperty("--fan-x", `${x}px`);
-      const rise = style === "ribbon" ? (compact ? 14 : 28) : style === "orbit" ? (compact ? 6 : 12) : (compact ? 48 : 98);
+      const rise = style === "ribbon" ? (compact ? 14 : 28 * scale) : style === "orbit" ? (compact ? 6 : 12 * scale) : (compact ? 48 : 98 * scale);
       const y = style === "ribbon" ? rise * Math.cos(angle) : style === "classic" ? rise * (1 - Math.cos(angle)) : rise * Math.abs(distance);
-      button.style.setProperty("--fan-y", `${(compact ? 12 : style === "classic" ? 22 : 18) + y}px`);
+      button.style.setProperty("--fan-y", `${(compact ? 12 : (style === "classic" ? 22 : 18) * scale) + y}px`);
       button.style.setProperty("--fan-depth", String(1 - Math.min(Math.abs(distance), 2.5) * (style === "orbit" ? .14 : .025)));
       button.style.setProperty('--fan-angle', `${angle}rad`);
       button.style.zIndex = String(10 - Math.round(Math.abs(distance) * 2));
@@ -559,7 +571,7 @@ export function bindImmersivePlayer(card, options = {}) {
     if (fan.hidden || fan.classList.contains('fan-closing') || pointerStart || event.isPrimary === false || event.button > 0 || event.target.closest(".immersive-fan-navigation")) return;
     stopMotion(); finishOpening();
     const rect = fan.getBoundingClientRect();
-    const angleAt = rect.width && wheelGeometry ? (x,y) => Math.atan2((x - rect.left - rect.width / 2) / wheelGeometry.radius, (rect.top + wheelGeometry.top + wheelGeometry.rise + 33 - y) / wheelGeometry.rise) : null;
+    const angleAt = rect.width && wheelGeometry ? (x,y) => Math.atan2((x - rect.left - rect.width / 2) / wheelGeometry.radius, (rect.top + wheelGeometry.top + wheelGeometry.rise + wheelGeometry.centerOffset - y) / wheelGeometry.rise) : null;
     const button = event.target.closest('.immersive-fan-actions [data-immersive-action]');
     pointerStart = { x:event.clientX, y:event.clientY, lastX:event.clientX, id:event.pointerId, moved:false, time:performance.now(), velocity:0, angleAt, angle:angleAt?.(event.clientX,event.clientY), button:button?.disabled ? null : button, player:card._state.selectedPlayer, mode:null, pull:0 };
   });
@@ -665,12 +677,22 @@ export function bindImmersivePlayer(card, options = {}) {
     }
     close();
     if (action === "track_radio") {
-      const uri = card._getCurrentMediaUri?.();
-      if (!uri) return;
+      const currentTrack = card._state.maQueueState?.current_item?.media_item;
+      const uri = [currentTrack?.uri, card._getCurrentMediaUri?.()]
+        .find(candidate => mediaReference({ uri: candidate })?.media_type === "track");
+      if (!uri) {
+        card._toastError(card._m("No Music Assistant track is available for radio.", "אין שיר מזוהה ב־Music Assistant להפעלת רדיו."));
+        return;
+      }
+      const label = card._m("Track radio", "רדיו לפי השיר");
+      const clearPending = showToast.call(card, card._m("Starting track radio…", "מפעיל רדיו לפי השיר…"), "info", { duration: 195000 });
       try {
-        const ok = await card._playMedia(uri, "track", "play", {radioMode:true, silent:true});
-        if (ok) card._toastSuccess(card._i18n("ui.radio_mode_started"));
-      } catch(error) { card._toastError(card._mediaControlFailureMessage(error)); }
+        await card._playMedia(uri, "track", "play", { radioMode: true, label });
+      } catch (error) {
+        card._toastError(card._mediaControlFailureMessage(error));
+      } finally {
+        clearPending?.();
+      }
       return;
     }
     if (action === "this_device") { card._connectThisDevicePlayer(); return; }

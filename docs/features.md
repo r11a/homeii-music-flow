@@ -73,6 +73,12 @@ Library features include:
 - favorite/liked actions where supported
 - artwork-aware cards and lists
 
+The **Library source** selector filters synced playlists, artists, albums, tracks, radio and podcasts by the exact Music Assistant provider instance. **All music services** retains the merged library. Accounts of the same service remain separate choices; duplicate display names include the instance ID. The selection is local to that card and lasts until the card is recreated.
+
+Selecting a source also scopes that tab's search and favorites filter. It does not mix in catalog search or Radio Browser fallback. An empty source stays empty; unavailable sources show an error and can be changed back to All. The selector requires Music Assistant to advertise the native `provider` library filter; older/unknown capability snapshots keep the existing merged path. Global Search and Liked remain independent. Playback continues to use Music Assistant's normal library-item source resolution.
+
+Album and playlist details remember a successfully selected track order for the current card session, separately for each Engine instance, profile and collection. Favorite changes and Library refreshes preserve that choice; recreating the card resets it. Sort options appear only when Music Assistant supports the same order for collection loading and playback.
+
 ## Library Wheel
 
 Library Wheel brings the Queue Wheel browsing style into the music library.

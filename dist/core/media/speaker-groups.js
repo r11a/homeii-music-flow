@@ -2,6 +2,16 @@ import { groupFeedback } from "./feedback.js";
 // Group membership and commands. The existing card remains the state owner.
 import { isPlayerAvailable, isStaticGroupPlayer } from "../state/players.js";
 
+function explicitGroupOwner(player, players) {
+  const attrs = player?.attributes || {};
+  for (const id of [attrs.synced_to, attrs.group_leader, attrs.active_group]) {
+    if (!id || typeof id !== "string") continue;
+    const owner = players.find(candidate => candidate?.entity_id === id || candidate?.attributes?.mass_player_id === id);
+    if (owner) return owner;
+  }
+  return null;
+}
+
 export function _getAvailableGroupPlayers() {
   return (this._state.players || [])
     .filter(isPlayerAvailable)
@@ -14,6 +24,10 @@ export function _currentSpeakerGroupMemberIds(entityId = this._state.selectedPla
   if (!primaryId) return [];
   const players = Array.isArray(this._state.players) ? this._state.players : [];
   const primary = players.find((player) => player?.entity_id === primaryId) || this._playerByEntityId(primaryId);
+  const explicitOwner = explicitGroupOwner(primary, players);
+  if (explicitOwner) {
+    return [...new Set([explicitOwner.entity_id, ...this._playerGroupMemberIds(explicitOwner), ...this._playerGroupMemberIds(primary), primaryId].filter(Boolean))];
+  }
   let ids = this._playerGroupMemberIds(primary).filter(Boolean);
   if (ids.length <= 1) {
     const owner = players.find((player) => {
@@ -32,6 +46,9 @@ export function _currentSpeakerGroupOwnerId(entityId = this._state.selectedPlaye
   if (!primaryId) return "";
   const players = Array.isArray(this._state.players) ? this._state.players : [];
   const primary = players.find((player) => player?.entity_id === primaryId) || this._playerByEntityId(primaryId);
+  const explicitOwner = explicitGroupOwner(primary, players);
+  if (explicitOwner) return explicitOwner.entity_id;
+  if (players.some(player => explicitGroupOwner(player, players)?.entity_id === primaryId)) return primaryId;
   const primaryMembers = this._playerGroupMemberIds(primary);
   if (primaryMembers.length > 1) return primaryMembers[0] || primaryId;
   const owner = players.find((player) => {
@@ -251,7 +268,9 @@ async function applySpeakerGroupFor(entityId, groupMembers = []) {
     this._state.pendingGroupSelectionsDirty = false;
     return true;
   }
-  if (!added.length && !removed.length) return false;
+  // Reusing a pre-existing Sonos/MA group is a successful no-op. Callers also
+  // use this result to decide whether they may start playback on that group.
+  if (!added.length && !removed.length) return true;
   const canUseHomeiiEngineGroup = typeof this._homeiiEngineApplyGroup === "function"
     && this._homeiiEngineEnabled?.()
     && (this._state?.engineAvailable || this._homeiiEngineRequired?.());

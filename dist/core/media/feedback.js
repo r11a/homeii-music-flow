@@ -1,4 +1,32 @@
 // Shared interaction feedback; state and command ownership remain on the card.
+export function normalizeAnnouncementResults(targets, response = null, error = null) {
+  const entries = Array.isArray(response?.results) && response.results.length ? response.results : null;
+  return targets.map(target => {
+    const aliases = [target.entity_id, target.attributes?.mass_player_id, target.attributes?.player_id].filter(Boolean);
+    const entry = entries ? entries.find(item => aliases.includes(item?.player)) : response;
+    let status = "unconfirmed";
+    if (["accepted", "started", "unconfirmed", "failed"].includes(entry?.status)) status = entry.status;
+    else if (entry?.started === true) status = "started";
+    else if (entry?.ok === true || entry?.sent === true || entry?.accepted === true) status = "accepted";
+    else if (entry?.ok === false || (error && error.uncertain !== true && !/timeout|timed out|unconfirmed|connection.*lost|disconnect/i.test(`${error.name || ""} ${error.message || ""}`))) status = "failed";
+    return {player:target.entity_id,status};
+  });
+}
+
+export function showAnnouncementFeedback(card, targets, results) {
+  const rows = targets.map(target => results.find(item => item.player === target.entity_id) || {player:target.entity_id,status:"unconfirmed"});
+  const failed = rows.filter(item => item.status === "failed");
+  const uncertain = rows.filter(item => item.status === "unconfirmed");
+  const names = items => items.map(item => targets.find(target => target.entity_id === item.player)?.attributes?.friendly_name || item.player).join(", ");
+  const status = failed.length ? "failed" : uncertain.length ? "unconfirmed" : rows.length && rows.every(item => item.status === "started") ? "started" : "accepted";
+  card._state.mobileAnnouncementStatus = status;
+  if (status === "failed") card._toastError(`${card._m("Announcement failed on", "הכריזה נכשלה ב־")}: ${names(failed)}`);
+  else if (status === "unconfirmed") card._toast(`${card._m("Announcement not confirmed; check playback before retrying", "הכריזה לא אושרה; בדוק את הניגון לפני ניסיון נוסף")}: ${names(uncertain)}`);
+  else if (status === "started") card._toastSuccess(card._m("Announcement started", "הכריזה התחילה"));
+  else card._toast(card._m("Announcement accepted; audio start is not yet confirmed", "הכריזה התקבלה; תחילת השמע טרם אושרה"));
+  return status;
+}
+
 export function showToast(message, variant = "info", options = {}) {
       if (this._state?.controlRoomOpen && options?.allowStudio !== true && variant !== "error") return;
       const wrap = this.$("toastWrap");

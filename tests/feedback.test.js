@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach, expect, it, vi} from "vitest";
-import {showToast, groupFeedback} from "../src/core/media/feedback.js";
+import {showToast, groupFeedback, normalizeAnnouncementResults, showAnnouncementFeedback} from "../src/core/media/feedback.js";
 const {document} = globalThis;
 afterEach(() => { vi.useRealTimers(); document.body.replaceChildren(); });
 
@@ -10,6 +10,26 @@ function fixture() {
   return {_state: {}, shadowRoot: host, $: id => host.querySelector(`#${id}`), _m: en => en,
     _esc: text => String(text).replaceAll("<", "&lt;"), _acknowledgeCardIssue: vi.fn(), _i18n: () => "OK"};
 }
+it("distinguishes accepted, started, uncertain and rejected announcement outcomes",()=>{
+ const targets=[{entity_id:"media_player.kitchen",attributes:{mass_player_id:"ma-kitchen",friendly_name:"Kitchen"}}];
+ const card={_state:{},_m:en=>en,_toast:vi.fn(),_toastError:vi.fn(),_toastSuccess:vi.fn()};
+ let results=normalizeAnnouncementResults(targets,{results:[{player:"ma-kitchen",status:"accepted",ok:true}]});
+ expect(results).toEqual([{player:"media_player.kitchen",status:"accepted"}]);
+ expect(showAnnouncementFeedback(card,targets,results)).toBe("accepted");
+ expect(card._toastSuccess).not.toHaveBeenCalled();
+ results=normalizeAnnouncementResults(targets,{results:[{player:"ma-kitchen",status:"unconfirmed",ok:null}]});
+ expect(showAnnouncementFeedback(card,targets,results)).toBe("unconfirmed");
+ expect(card._toastError).not.toHaveBeenCalled();
+ expect(showAnnouncementFeedback(card,targets,normalizeAnnouncementResults(targets,{started:true,ok:true}))).toBe("started");
+ expect(card._toastSuccess).toHaveBeenCalledOnce();
+ expect(showAnnouncementFeedback(card,targets,normalizeAnnouncementResults(targets,{ok:false,status:"failed"}))).toBe("failed");
+ expect(card._toastError).toHaveBeenCalledOnce();
+});
+it("does not treat a timeout or missing target acknowledgment as a confirmed failure",()=>{
+ const targets=[{entity_id:"a"},{entity_id:"b"}];
+ expect(normalizeAnnouncementResults(targets,{},new Error("Request timed out")).map(item=>item.status)).toEqual(["unconfirmed","unconfirmed"]);
+ expect(normalizeAnnouncementResults(targets,{results:[{player:"a",ok:true}]})).toEqual([{player:"a",status:"accepted"},{player:"b",status:"unconfirmed"}]);
+});
 it("shows an error during Studio and suppresses repeated messages", () => {
   const card = fixture(); card._state.controlRoomOpen = true;
   showToast.call(card, "Disconnected", "error"); showToast.call(card, "Disconnected", "error");

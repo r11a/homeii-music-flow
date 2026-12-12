@@ -889,7 +889,8 @@ export default function() {
           height:100%;
           min-width:0;
           max-height:100%;
-          overflow:hidden;
+          /* Clip the floating fan without creating a focus-scroll container. */
+          overflow:clip;
           padding:18px 20px;
           border-radius:32px;
           border:1px solid rgba(255,255,255,.14);

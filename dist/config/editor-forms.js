@@ -39,6 +39,14 @@ function homeiiRadioBrowserCountrySelectorOptions(translateFn = null, language =
   return editorFormDeps.radioBrowserCountrySelectorOptions(translateFn, language);
 }
 
+function cardIdHelper() {
+  const text = homeiiEditorI18n("ui.card_id_helper", {}, "Unique slug (letters, digits, '-', '_'). Set this when running multiple HOMEii Flow dashboards in the same browser so each dashboard keeps its own player picker, theme, layout, and other in-card settings. Leave blank to share state with every other HOMEii Flow card in this browser (the original behaviour).");
+  const hint = HomeiiEditorLocale.detectEditorHebrew()
+    ? "לפתיחה חד־פעמית בספרייה כשהנגן אינו מנגן, הוסף לכתובת homeii_view_<card_id>=library לצד homeii_player_<card_id>."
+    : "For one-time Library startup when the player is not playing, add homeii_view_<card_id>=library alongside homeii_player_<card_id> in the dashboard URL.";
+  return `${text} ${hint}`;
+}
+
 export function getBaseCardConfigForm() {
   const labels = {
     card_id: homeiiEditorI18n("ui.card_id", {}, "Card ID"),
@@ -68,7 +76,7 @@ export function getBaseCardConfigForm() {
     popup_opacity: homeiiEditorI18n("ui.popup_opacity"),
   };
   const helpers = {
-    card_id: homeiiEditorI18n("ui.card_id_helper", {}, "Unique slug (letters, digits, '-', '_'). Set this when running multiple HOMEii Flow dashboards in the same browser so each dashboard keeps its own player picker, theme, layout, and other in-card settings. Leave blank to share state with every other HOMEii Flow card in this browser (the original behaviour)."),
+    card_id: cardIdHelper(),
     homeii_engine_mode: "HOMEii Flow 6 requires the HOMEii Flow Engine integration. The card will not run without a loaded Engine.",
     homeii_engine_instance_id: "Optional instance identifier for multi-engine setups. Leave blank for the default integration instance.",
     homeii_engine_profile_id: "Optional profile identifier for future per-room, per-user, or per-dashboard Engine policies.",
@@ -342,7 +350,7 @@ export function getMobileEditorTexts() {
       music_assistant_timeout_ms: "Music Assistant timeout",
     },
     helpers: {
-      card_id: homeiiEditorI18n("ui.card_id_helper", {}, "Unique slug (letters, digits, '-', '_'). Set this when running multiple HOMEii Flow dashboards in the same browser so each dashboard keeps its own player picker, theme, layout, and other in-card settings. Leave blank to share state with every other HOMEii Flow card in this browser (the original behaviour)."),
+      card_id: cardIdHelper(),
       homeii_engine_mode: "HOMEii Flow 6 requires the HOMEii Flow Engine integration. The card will not run without a loaded Engine.",
       homeii_engine_instance_id: "Optional instance identifier for multi-engine setups. Leave blank for the default integration instance.",
       homeii_engine_profile_id: "Optional profile identifier for future per-room, per-user, or per-dashboard Engine policies.",

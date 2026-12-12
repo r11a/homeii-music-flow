@@ -3,6 +3,53 @@ import {describe,it,expect,vi} from 'vitest';
 import '../src/homeii-music-flow.js';
 const p=globalThis.customElements.get('homeii-music-flow').prototype;
 describe('external dashboard playback',()=>{
+ it('preserves Engine health when a new user command supersedes an older request',async()=>{
+  const error={code:'playback_superseded',message:'Replaced'};
+  const card={_state:{engineStatus:'connected',engineAvailable:true,engineLastError:''},
+   _homeiiEngineMode:()=> 'required',_homeiiEngineTimeoutMs:()=>3500,_homeiiEngineMessage:()=>({}),
+   _callHomeAssistantWs:vi.fn().mockRejectedValue(error),_homeiiEngineHttpFallbackAllowed:()=>false};
+  await expect(p._homeiiEngineCommand.call(card,'playback/play_media')).rejects.toBe(error);
+  expect(card._state.engineStatus).toBe('connected');
+  expect(card._state.engineLastError).toBe('');
+ });
+ it('does not show a playback error when a newer transport command supersedes verification',async()=>{
+  const card={_state:{selectedPlayer:'office'},_mediaFeedbackLabel:()=> 'Track',_playerByEntityId:()=>({entity_id:'office',state:'idle'}),
+   _ensureHomeiiEngineReadyForAction:async()=>true,_homeiiEngineRequired:()=>true,
+   _homeiiEnginePlayMedia:vi.fn().mockRejectedValue({code:'playback_superseded',message:'A newer command replaced this request'}),
+   _toastError:vi.fn(),_toastMediaQueued:vi.fn(),_scheduleQueueRefreshAfterMutation:vi.fn(),
+   _isMusicAssistantAvailabilityError:()=>false,_i18n:()=> 'Could not play'};
+  expect(await p._playMediaOnPlayer.call(card,'office','library://track/1','track','play')).toBe(false);
+  expect(card._toastError).not.toHaveBeenCalled();
+  expect(card._toastMediaQueued).not.toHaveBeenCalled();
+  expect(card._scheduleQueueRefreshAfterMutation).not.toHaveBeenCalled();
+ });
+ it.each(['player change','cancellation'])('does not send obsolete playback after Engine readiness waits across %s',async(reason)=>{
+  let ready;let cancelled=false;
+  const queueRead={pending:true},candidate={uri:'library://track/current'};
+  const card={_state:{selectedPlayer:'media_player.kitchen'},_queueSnapshotToken:7,_queueReadInFlight:queueRead,_nowPlayingTransitionCandidate:candidate,
+   _mediaFeedbackLabel:()=> 'Evening',_playerByEntityId:()=>({entity_id:'media_player.kitchen',state:'idle',attributes:{friendly_name:'Kitchen'}}),
+   _ensureHomeiiEngineReadyForAction:()=>new Promise(resolve=>{ready=resolve;}),_homeiiEngineRequired:()=>true,
+   _homeiiEnginePlayMedia:vi.fn(async()=>({ok:true})),_toastMediaQueued:vi.fn(),_scheduleQueueRefreshAfterMutation:vi.fn()};
+  const result=p._playMediaOnPlayer.call(card,'media_player.kitchen','smart://playlist/evening','playlist','play',{
+   isCurrentRequest:()=>!cancelled && card._state.selectedPlayer==='media_player.kitchen',
+  });
+  if(reason==='player change')card._state.selectedPlayer='media_player.bedroom';else cancelled=true;
+  ready(true);
+  expect(await result).toBe(false);expect(card._homeiiEnginePlayMedia).not.toHaveBeenCalled();
+  expect(card._queueSnapshotToken).toBe(7);expect(card._queueReadInFlight).toBe(queueRead);expect(card._nowPlayingTransitionCandidate).toBe(candidate);
+  expect(card._toastMediaQueued).not.toHaveBeenCalled();expect(card._scheduleQueueRefreshAfterMutation).not.toHaveBeenCalled();
+ });
+ it('preserves current playback dispatch after Engine readiness resolves',async()=>{
+  let ready;
+  const card={_state:{selectedPlayer:'media_player.kitchen'},_queueSnapshotToken:7,
+   _mediaFeedbackLabel:()=> 'Evening',_playerByEntityId:()=>({entity_id:'media_player.kitchen',state:'idle',attributes:{friendly_name:'Kitchen'}}),
+   _ensureHomeiiEngineReadyForAction:()=>new Promise(resolve=>{ready=resolve;}),_homeiiEngineRequired:()=>true,
+   _homeiiEnginePlayMedia:vi.fn(async()=>({ok:true})),_toastMediaQueued:vi.fn(),_scheduleQueueRefreshAfterMutation:vi.fn()};
+  const result=p._playMediaOnPlayer.call(card,'media_player.kitchen','smart://playlist/evening','playlist','play',{isCurrentRequest:()=>true});
+  ready(true);expect(await result).toBe(true);
+  expect(card._homeiiEnginePlayMedia).toHaveBeenCalledWith(expect.objectContaining({player:'media_player.kitchen',media_id:'smart://playlist/evening',verify_playback:true}));
+  expect(card._queueSnapshotToken).toBe(8);expect(card._scheduleQueueRefreshAfterMutation).toHaveBeenCalledOnce();
+ });
  it('runs an acknowledged playback refresh before an older delayed poll',async()=>{
   vi.useFakeTimers();
   try {

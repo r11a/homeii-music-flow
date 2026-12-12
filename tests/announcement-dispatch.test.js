@@ -29,7 +29,8 @@ describe("truthful announcement dispatch", () => {
   it("lets MA restore audio without a browser volume timer", async () => {
     const card = context();
     await prototype._sendMobileAnnouncement.call(card);
-    expect(card._toastSuccess).toHaveBeenCalledOnce();
+    expect(card._toastSuccess).not.toHaveBeenCalled();
+    expect(card._toast).toHaveBeenCalledWith(expect.stringContaining("accepted"));
     expect(card._scheduleAnnouncementVolumeRestore).not.toHaveBeenCalled();
     expect(card._announcementSendPending).toBe(false);
   });
@@ -40,12 +41,21 @@ describe("truthful announcement dispatch", () => {
     expect(card._toastSuccess).not.toHaveBeenCalled();
     expect(card._toastError).toHaveBeenCalledWith(expect.stringContaining("Kitchen"));
   });
-  it("rejects an empty acknowledgement", async () => {
+  it("reports an empty acknowledgement as unconfirmed rather than rejected", async () => {
     const card = context();
     card._homeiiEngineAnnounce.mockResolvedValue({});
     await prototype._sendMobileAnnouncement.call(card);
     expect(card._toastSuccess).not.toHaveBeenCalled();
-    expect(card._toastError).toHaveBeenCalledOnce();
+    expect(card._toastError).not.toHaveBeenCalled();
+    expect(card._toast).toHaveBeenCalledWith(expect.stringContaining("not confirmed"));
+  });
+  it("does not turn an explicitly uncertain transport result into a failed announcement", async () => {
+    const card = context();
+    card._homeiiEngineAnnounce.mockRejectedValue(Object.assign(new Error("Acknowledgement unavailable"), {uncertain:true}));
+    await prototype._sendMobileAnnouncement.call(card);
+    expect(card._state.mobileAnnouncementStatus).toBe("unconfirmed");
+    expect(card._toastError).not.toHaveBeenCalled();
+    expect(card._homeiiEngineAnnounce).toHaveBeenCalledOnce();
   });
   it("suppresses duplicate dispatch while a request is pending and allows retry after failure", async () => {
     const card = context();

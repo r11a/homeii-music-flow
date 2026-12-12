@@ -8,6 +8,7 @@ $sourceFile = Join-Path $PSScriptRoot '../dist/homeii-music-flow.js'
 $sourceFile = (Resolve-Path -LiteralPath $sourceFile).Path
 $targetRoot = (Resolve-Path -LiteralPath $TargetDirectory).Path
 $targetFile = Join-Path $targetRoot 'homeii-music-flow.js'
+$targetGzip = "$targetFile.gz"
 $stagedFile = Join-Path $targetRoot ('homeii-music-flow.' + [guid]::NewGuid().ToString('N') + '.pending')
 $sourceBytes = [System.IO.File]::ReadAllBytes($sourceFile)
 $sourceText = [System.Text.Encoding]::UTF8.GetString($sourceBytes)
@@ -20,11 +21,19 @@ New-Item -ItemType Directory -Path $backupDirectory | Out-Null
 if (Test-Path -LiteralPath $targetFile) {
     Copy-Item -LiteralPath $targetFile -Destination (Join-Path $backupDirectory 'homeii-music-flow.js')
 }
+if (Test-Path -LiteralPath $targetGzip) {
+    Copy-Item -LiteralPath $targetGzip -Destination (Join-Path $backupDirectory 'homeii-music-flow.js.gz')
+}
 try {
     # Upload under a temporary name so browsers cannot read a partially copied script.
     Copy-Item -LiteralPath $sourceFile -Destination $stagedFile
     if ((Get-FileHash -LiteralPath $stagedFile -Algorithm SHA256).Hash -ne $sourceHash) {
         throw 'Upload checksum mismatch; the installed card has not been replaced.'
+    }
+    # HA may prefer a precompressed sibling. Remove the backed-up old gzip first
+    # so a successful JS replacement cannot still serve the previous runtime.
+    if (Test-Path -LiteralPath $targetGzip) {
+        Remove-Item -LiteralPath $targetGzip
     }
     Move-Item -LiteralPath $stagedFile -Destination $targetFile -Force
     if ((Get-FileHash -LiteralPath $targetFile -Algorithm SHA256).Hash -ne $sourceHash) {

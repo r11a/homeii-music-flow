@@ -56,6 +56,22 @@ describe("playlist destination",()=>{
     const loading=openPlaylistDestination(card,entry); card._state.mobileQueueActionEntry={uri:"another"}; finish([]); await loading;
     expect(sheet.querySelector("[data-playlist-save]")).toBeNull();
   });
+  it("keeps existing MA 2.10 Add working when provider discovery fails",async()=>{
+    const {sheet,card,entry}=fixture();
+    card._state.maCapabilities={discovery:{commands:true,providers:false},providers:[],commands:{"music/playlists/add_playlist_tracks":{available:true,parameters:["db_playlist_id","uris"]}}};
+    card._callEngineMaCommand.mockResolvedValue([{uri:"library://playlist/2",item_id:"2",name:"Mine",is_editable:true}]);
+    await openPlaylistDestination(card,entry);
+    expect([...sheet.querySelectorAll("option")].map(item=>item.textContent)).toEqual(["Mine"]);
+    sheet.querySelector("[data-playlist-save]").click();await Promise.resolve();
+    expect(card._callEngineMaCommand).toHaveBeenLastCalledWith("music/playlists/add_playlist_tracks",{db_playlist_id:"2",uris:[entry.uri]});
+  });
+  it.each([{available:false},{available:true,permitted:false}])("does not offer Add when discovery explicitly denies the command (%j)",async capability=>{
+    const {sheet,card,entry}=fixture();
+    card._state.maCapabilities={commands:{"music/playlists/add_playlist_tracks":capability}};
+    await openPlaylistDestination(card,entry);
+    expect(sheet.querySelectorAll("option")).toHaveLength(0);
+    expect(sheet.querySelector("[data-playlist-save]").disabled).toBe(true);
+  });
   it("does not submit an old dialog after the selection changes",async()=>{
     const {sheet,card,entry}=fixture(); await openPlaylistDestination(card,entry);
     card._state.mobileQueueActionEntry={uri:"another"}; sheet.querySelector("[data-playlist-save]").click();

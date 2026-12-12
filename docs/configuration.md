@@ -138,6 +138,24 @@ With `card_id`:
 
 The value can match a player entity id or common object-id style name, depending on the player exposed by Home Assistant.
 
+### Start In Library
+
+Add `view=library` to open Library once when the initially selected player is idle, paused or off:
+
+```text
+?player=kitchen_sonos&view=library
+```
+
+`homeii_view=library` is also supported. With multiple cards, scope both parameters to the intended `card_id`:
+
+```text
+?homeii_player_kitchen-flow=kitchen_sonos&homeii_view_kitchen-flow=library
+```
+
+The short scoped alias is `view_kitchen-flow=library`. Unscoped parameters apply to every card on the dashboard; use scoped parameters to target one card. Query parameters in a hash route are also supported.
+
+Library opens on Playlists if enabled, otherwise the first enabled Library tab. An initially playing player stays on Now Playing. The hint waits for the initial player snapshot, but is cancelled by interaction, an already open menu, dashboard navigation or disconnection. It does not reopen Library on later updates or reconnects. Only the exact value `library` is supported; this is not a general page router.
+
 ## Open A Dashboard Directly To A Player
 
 The simplest form is:

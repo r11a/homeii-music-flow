@@ -534,18 +534,6 @@ ${liveDiagnosticsStyles}
   .card .control-room-shell input[type="range"] { accent-color:rgb(var(--dynamic-accent-rgb,200 155 86)); min-height:32px; }
   @media(max-width:600px) {
     .card.player-design-immersive .history-drawer.open { inset:0!important; width:100%!important; height:100%!important; max-height:none!important; margin:0!important; transform:none!important; box-sizing:border-box; }
-    .card.player-design-immersive #mobileMenu .players-premium-grid:has(.player-choice-card) { grid-template-columns:minmax(0,1fr)!important; gap:10px!important; }
-    .card .player-choice-card { border-radius:18px; background:color-mix(in srgb,var(--homeii-surface) 75%,transparent); }
-    .card .player-choice-card.selected { border-color:color-mix(in srgb,var(--homeii-surface-text) 60%,transparent); background:color-mix(in srgb,var(--homeii-surface-text) 12%,var(--homeii-surface)); }
-    .card .player-choice-button { min-height:100px; padding:14px; gap:12px; }
-    .card .player-choice-symbol { width:62px; height:62px; border-radius:12px; }
-    .card .player-choice-name { font-size:17px; font-weight:600; line-height:1.4; }
-    .card.rtl .player-choice-name,.card.rtl .player-choice-track { text-align:right; }
-    .card .player-choice-state { flex-wrap:wrap; color:var(--homeii-surface-text); }
-    .card .player-choice-track { font-size:13px; line-height:1.5; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .card .player-choice-check { width:22px; height:22px; }
-    .card .player-choice-card .player-front-pin { width:32px!important; margin-inline-end:4px; }
-    .card .player-choice-summary { gap:8px; margin:4px auto 14px; }
   }
 
   .card > .fan-catalogue { inset:0; z-index:120; padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom)); }

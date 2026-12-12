@@ -130,6 +130,43 @@ function fixture(playerDesign = 'immersive') {
   return { card, player, root: shadowRoot, open: () => card.$("immersiveActionsToggle").click() };
 }
 
+it.each(['classic', 'ribbon', 'orbit'])('resizes the %s wheel without changing the selected action or issuing a command', style => {
+  let resized;
+  vi.stubGlobal('ResizeObserver', class { constructor(callback) { resized = callback; } observe() {} disconnect() {} });
+  vi.stubGlobal('matchMedia', () => ({matches:true}));
+  try {
+    const {card, root, open} = fixture();
+    card._config.fan_style = style;
+    const fan = card.$('immersiveActionFan');
+    let width = 440;
+    Object.defineProperty(fan, 'clientWidth', {get: () => width});
+    open();
+    const selected = fan.querySelector('.fan-center');
+    const originalSize = parseFloat(fan.style.getPropertyValue('--fan-item-size'));
+    width = 560; resized();
+    expect(fan.querySelector('.fan-center')).toBe(selected);
+    expect(parseFloat(fan.style.getPropertyValue('--fan-item-size'))).toBeGreaterThan(originalSize);
+    const size = parseFloat(fan.style.getPropertyValue('--fan-item-size'));
+    for (const button of fan.querySelectorAll('[aria-hidden="false"]')) {
+      const x = parseFloat(button.style.getPropertyValue('--fan-x'));
+      expect(x - size / 2).toBeGreaterThanOrEqual(0);
+      expect(x + size / 2).toBeLessThanOrEqual(width);
+    }
+    fan.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight',bubbles:true}));
+    expect(fan.querySelector('.fan-center')).not.toBe(selected);
+    expect(card._openMobileMenu).not.toHaveBeenCalled();
+    width = 360; resized();
+    expect(fan.classList.contains('fan-wide')).toBe(false);
+    expect(fan.style.getPropertyValue('--fan-scale')).toBe('1');
+    card._isCompactTileMode = () => true;
+    width = 560; resized();
+    expect(fan.style.getPropertyValue('--fan-scale')).toBe('1');
+    expect(fan.style.getPropertyValue('--fan-item-size')).toBe('54px');
+    expect(root.querySelectorAll('.immersive-fan-actions .fan-center')).toHaveLength(1);
+    fan._disposeFan();
+  } finally { vi.unstubAllGlobals(); }
+});
+
 describe('pull a fan action upward', () => {
   const pointer = (target, type, x, y) => target.dispatchEvent(new MouseEvent(type, {clientX:x, clientY:y, bubbles:true, cancelable:true}));
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -358,6 +395,22 @@ describe("optional immersive player", () => {
     expect(immersiveActionPages(card).flat().map((a) => a.id)).not.toContain("transfer");
     expect(immersiveActionPages(card)[0].map((a) => a.id)).toEqual(["players"]);
   });
+  it("keeps browsing actions while hiding playback writes denied to an MA guest",()=>{
+    const {card}=fixture();card._state.maCapabilities={user:{role:"guest"},commands:Object.fromEntries(["player_queues/transfer","players/cmd/group_many","players/cmd/volume_set","player_queues/shuffle","player_queues/repeat","music/favorites/add_item","player_queues/play_media"].map(command=>[command,{available:true,permitted:false}]))};
+    const actions=immersiveActionPages(card).flat().map(item=>item.id);
+    expect(actions).toContain("players");expect(actions).toContain("queue");
+    for(const action of ["transfer","group","group_volume","shuffle","repeat","like","track_radio"]) expect(actions).not.toContain(action);
+  });
+  it("retains Engine timers, TTS, and queue preferences without the corresponding native MA commands",()=>{
+    const {card}=fixture();card._state.engineCapabilities={queue_settings:true};
+    card._state.maCapabilities={discovery:{commands:true},commands:Object.fromEntries(["players/sleep_timer/set","players/cmd/play_announcement","config/player/save"].map(command=>[command,{available:false}]))};
+    const actions=immersiveActionPages(card).flat().map(item=>item.id);
+    for(const action of ["timer","announcements","preferences"])expect(actions).toContain(action);
+  });
+  it("retains explicitly permitted playback controls for MA 2.10 guests",()=>{
+    const {card}=fixture();card._state.maCapabilities={user:{role:"guest"},commands:{"player_queues/shuffle":{available:true,permitted:true}}};
+    expect(immersiveActionPages(card).flat().map(item=>item.id)).toContain("shuffle");
+  });
   it("keeps all actions reachable and supports pager buttons and Escape", () => {
     const { card, root, open } = fixture(); open();
     expect(card.$("immersiveActionsToggle").getAttribute("aria-expanded")).toBe("true");
@@ -483,6 +536,17 @@ describe("optional immersive player", () => {
     expect(fan.classList.contains("rotating")).toBe(false);
     button.click();
     expect(card._toggleLikeCurrentMedia).not.toHaveBeenCalled();
+  });
+  it("starts Track Radio using the queued MA track and keeps failure feedback enabled", () => {
+    const { card, root, open } = fixture();
+    card._getCurrentMediaUri = () => "http://speaker.local/stream";
+    card._state.maQueueState.current_item.media_item.uri = "library://track/42";
+    card._playMedia = vi.fn().mockResolvedValue(false);
+    open();
+    root.querySelector('[data-immersive-action="track_radio"]').click();
+    expect(card._playMedia).toHaveBeenCalledWith("library://track/42", "track", "play", {
+      radioMode: true, label: "Track radio",
+    });
   });
   it("opens AI radio from the fan only with Engine capability", () => {
     const { card, root, open } = fixture();

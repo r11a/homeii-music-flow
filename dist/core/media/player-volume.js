@@ -1,6 +1,6 @@
 import { playerVolumeValue, playerCanSetVolume } from "../state/players.js";
 
-export function playerVolumeControlsHtml(card, player, { inline = false } = {}) {
+export function playerVolumeControlsHtml(card, player, { inline = false, mutedReadout = false } = {}) {
   if (!playerCanSetVolume(player)) return `<div class="player-volume-unavailable" role="status">${card._esc(card._m("Independent volume control is unavailable", "שליטה עצמאית בעוצמה אינה זמינה"))}</div>`;
   const volume = Math.round(playerVolumeValue(player) * 100);
   const muted = card._isMuted(player);
@@ -9,7 +9,7 @@ export function playerVolumeControlsHtml(card, player, { inline = false } = {}) 
   return `<div class="player-volume-row ${inline ? "group-inline-volume" : ""}">
     <button class="player-mini-mute ${muted ? "active" : ""}" data-player-mute="${card._esc(player.entity_id)}" aria-pressed="${muted}" title="${card._esc(muteLabel)}" aria-label="${card._esc(muteLabel)}">${card._iconSvg(card._volumeIconName(player))}</button>
     <input class="player-mini-volume" data-player-volume="${card._esc(player.entity_id)}" aria-label="${card._esc(`${label}: ${player.attributes?.friendly_name || player.entity_id}`)}" type="range" min="0" max="100" value="${volume}" style="--vol-pct:${volume}%">
-    <button type="button" class="player-mini-value player-volume-percent" data-player-volume-wheel="${card._esc(player.entity_id)}" aria-label="${card._esc(`${label}: ${player.attributes?.friendly_name || player.entity_id}`)}">${volume}%</button>
+    <button type="button" class="player-mini-value player-volume-percent" data-player-volume-wheel="${card._esc(player.entity_id)}" ${mutedReadout ? 'data-volume-muted-readout' : ''} aria-label="${card._esc(`${label}: ${player.attributes?.friendly_name || player.entity_id}`)}">${mutedReadout && muted ? card._iconSvg("volume_mute") : `${volume}%`}</button>
   </div>`;
 }
 
@@ -133,7 +133,10 @@ export function syncPlayerVolumeControls(entityId, pct, options = {}) {
         input.style.setProperty("--vol-pct", `${value}%`);
         const row = input.closest(".player-volume-row");
         const valueEl = row?.querySelector(".player-mini-value");
-        if (valueEl) valueEl.textContent = `${value}%`;
+        if (valueEl) {
+          if (muted && valueEl.hasAttribute("data-volume-muted-readout")) this._setButtonIcon(valueEl, "volume_mute");
+          else valueEl.textContent = `${value}%`;
+        }
         const muteBtn = row?.querySelector("[data-player-mute]");
         if (muteBtn) {
           muteBtn.classList.toggle("active", muted);

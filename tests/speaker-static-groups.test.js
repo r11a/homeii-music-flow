@@ -1,6 +1,15 @@
-import {it,expect} from "vitest";
+import {it,expect,vi} from "vitest";
+import * as speakerGroups from "../src/core/media/speaker-groups.js";
 import {_currentSpeakerGroupMemberIds,_currentSpeakerGroupOwnerId} from "../src/core/media/speaker-groups.js";
 import {playerGroupMemberIds,isStaticGroupPlayer} from "../src/core/state/players.js";
+it("uses the server coordinator instead of the first member for a pre-existing Sonos group",()=>{
+ const child={entity_id:"media_player.child",attributes:{mass_player_id:"sonos-child",synced_to:"sonos-leader",group_members:["media_player.child","media_player.leader"]}};
+ const leader={entity_id:"media_player.leader",attributes:{mass_player_id:"sonos-leader",group_members:["media_player.child","media_player.leader"]}};
+ const card={_state:{players:[child,leader],selectedPlayer:child.entity_id},_playerByEntityId:id=>[child,leader].find(p=>p.entity_id===id),_playerGroupMemberIds:playerGroupMemberIds};
+ expect(_currentSpeakerGroupOwnerId.call(card)).toBe(leader.entity_id);
+ expect(_currentSpeakerGroupMemberIds.call(card)).toEqual([leader.entity_id,child.entity_id]);
+ expect(_currentSpeakerGroupOwnerId.call(card,leader.entity_id)).toBe(leader.entity_id);
+});
 it("does not mistake configured static membership for an active sync group",()=>{
  const kitchen={entity_id:"kitchen",attributes:{mass_player_type:"player"}};
  const center={entity_id:"center",attributes:{mass_player_type:"player"}};
@@ -15,4 +24,15 @@ it("does not mistake configured static membership for an active sync group",()=>
 it("recognizes a typed MA group without relying on an English room name",()=>{
  expect(isStaticGroupPlayer({entity_id:"media_player.house",attributes:{mass_player_type:"group"}})).toBe(true);
  expect(isStaticGroupPlayer({entity_id:"media_player.party",attributes:{mass_player_type:"player",group_members:["media_player.party","member"]}})).toBe(false);
+});
+
+it.each(["player", "group"])("accepts an unchanged existing %s group without issuing a mutation", async type => {
+ const leader={entity_id:"leader",attributes:{mass_player_type:type,group_members:["leader","child"]}};
+ const child={entity_id:"child",attributes:{mass_player_type:"player"}};
+ const card={...speakerGroups,_state:{players:[leader,child],selectedPlayer:"leader"},
+  _playerByEntityId:id=>[leader,child].find(player=>player.entity_id===id),
+  _playerGroupMemberIds:playerGroupMemberIds,_homeiiEngineApplyGroup:vi.fn(),_callHaMediaPlayerService:vi.fn()};
+ expect(await card._applySpeakerGroupFor("leader",["child"])).toBe(true);
+ expect(card._homeiiEngineApplyGroup).not.toHaveBeenCalled();
+ expect(card._callHaMediaPlayerService).not.toHaveBeenCalled();
 });

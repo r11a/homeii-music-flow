@@ -653,6 +653,7 @@ describe("runtime baseline", () => {
     await Promise.resolve(); await vi.runAllTimersAsync();
     const Editor = globalThis.customElements.get("homeii-music-flow-editor");
     const editor = new Editor(); editor.connectedCallback();
+    editor._editorAdvanced = true;
     editor.setConfig({type:"custom:homeii-music-flow", language:"he", fan_theme:"adaptive"});
     const full = editor._withDynamicEditorSchema(editor._currentBaseEditorSchema());
     const playersSection = full.find((item) => item.name === "players_section");
@@ -4127,6 +4128,15 @@ describe("runtime baseline", () => {
     expect(card._homeiiEngineHttpCommand).toHaveBeenCalledTimes(1);
   });
 
+  it("waits for the Engine MA deadline before timing out its transport", async () => {
+    const card = await reliabilityCard();
+    card._callHomeAssistantWs = vi.fn().mockResolvedValue({data: []});
+    await card._homeiiEngineMaCommand("music/playlists/playlist_tracks", {item_id:"7"});
+    const [message, options] = card._callHomeAssistantWs.mock.calls[0];
+    expect(options.timeoutMs).toBeGreaterThan(30000);
+    expect(message).not.toHaveProperty("timeout"); // Existing Engine websocket schema.
+  });
+
   it("sends volume immediately and serializes a drag to its latest value for the original player", async () => {
     const card = await reliabilityCard();
     card._setPlayerVolumeOptimistic = vi.fn();
@@ -4213,6 +4223,53 @@ describe("runtime baseline", () => {
     card._unsubscribeHomeiiEngineMusicAssistantEvents();
   });
 
+  it("coalesces queue event reads instead of fetching on every event", async () => {
+    const card = await reliabilityCard();
+    card.isConnected = true;
+    card._homeiiEngineRequired = () => true;
+    card._uiWorkVisible = () => true;
+    card._ensureNowPlayingSnapshot = vi.fn().mockResolvedValue(null);
+    card._ensureQueueSnapshot = vi.fn().mockResolvedValue(null);
+    card._schedulePlayerStateRefresh = vi.fn();
+    for (let index=0; index<20; index++) {
+      card._handleHomeiiEngineMusicAssistantEvent({kind:"event",event:"queue_updated"});
+      await vi.advanceTimersByTimeAsync(50);
+    }
+    expect(card._ensureNowPlayingSnapshot).not.toHaveBeenCalled();
+    expect(card._ensureQueueSnapshot.mock.calls.length).toBeGreaterThan(0);
+    expect(card._ensureQueueSnapshot.mock.calls.length).toBeLessThanOrEqual(4);
+    card._unsubscribeHomeiiEngineMusicAssistantEvents();
+  });
+
+  it("defers hidden remote UI work but preserves cache invalidation and local audio metadata", async () => {
+    const card = await reliabilityCard();
+    card.isConnected = true;
+    card._homeiiEngineRequired = () => true;
+    card._uiWorkVisible = () => false;
+    card._isLocalSendspinDesired = () => false;
+    card._ensureNowPlayingSnapshot = vi.fn().mockResolvedValue(null);
+    card._ensureQueueSnapshot = vi.fn().mockResolvedValue(null);
+    card._schedulePlayerStateRefresh = vi.fn();
+    card._renderMobileMenu = vi.fn().mockResolvedValue(null);
+    card._state.menuOpen=true;card._state.menuPage="library_playlists";
+    card._cache.library.set("playlist:sort_name:100:false",{ts:Date.now(),items:[]});
+    card._handleHomeiiEngineMusicAssistantEvent({kind:"event",event:"queue_updated"});
+    card._handleHomeiiEngineMusicAssistantEvent({kind:"event",event:"playlist_updated"});
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(card._ensureNowPlayingSnapshot).not.toHaveBeenCalled();
+    expect(card._ensureQueueSnapshot).not.toHaveBeenCalled();
+    expect(card._schedulePlayerStateRefresh).not.toHaveBeenCalled();
+    expect(card._renderMobileMenu).not.toHaveBeenCalled();
+    expect(card._cache.library.get("playlist:sort_name:100:false").ts).toBe(0);
+    expect(card._homeiiMaLibraryRefreshPending).toBe(true);
+    card._isLocalSendspinDesired=()=>true;
+    card._handleHomeiiEngineMusicAssistantEvent({kind:"event",event:"queue_updated"});
+    await vi.advanceTimersByTimeAsync(400);
+    expect(card._ensureQueueSnapshot).toHaveBeenCalledOnce();
+    expect(card._schedulePlayerStateRefresh).toHaveBeenCalledOnce();
+    card._unsubscribeHomeiiEngineMusicAssistantEvents();
+  });
+
   it("does not mistake a queue window's first track for the current track", async () => {
     const card = await reliabilityCard();
     card._normalizeQueueItem = (item) => item || null;
@@ -4282,6 +4339,48 @@ describe("runtime baseline", () => {
     expect(card._homeiiEnginePlayMedia).toHaveBeenCalledWith(expect.objectContaining({
       verify_playback: ["play", "shuffle"].includes(enqueue),
     }));
+  });
+
+  it("keeps Track Radio on its published path while blocking deferred mixes", async () => {
+    const card = await reliabilityCard();
+    card._state.maServerVersion = "2.11.0rc1";
+    card._ensureHomeiiEngineReadyForAction = vi.fn().mockResolvedValue(true);
+    card._scheduleQueueRefreshAfterMutation = vi.fn();
+    card._homeiiEngineCommand = vi.fn().mockResolvedValue({ ok: true });
+    const player = "media_player.kitchen";
+    card._state.selectedPlayer = player;
+    card._homeiiEngineGetQueue = vi.fn().mockResolvedValue({ queue_state: { queue_id: "kitchen" } });
+    expect(await card._playMediaOnPlayer(player, "library://track/1", "track", "play", {
+      radioMode: true, silent: true,
+    })).toBe(true);
+    expect(card._homeiiEngineCommand).toHaveBeenCalledWith("playback/play_media", expect.objectContaining({
+      media_id: "library://track/1", media_type: "track", radio_mode: true,
+    }), expect.any(Object));
+    await expect(card._homeiiEnginePlayMedia({ media_id: "library://artist/1", media_type: "artist", radio_mode: true })).rejects.toThrow("Endless Mix");
+    await expect(card._homeiiEnginePlayMedia({ media_id: "radio_playlist://playlist/library://track/1" })).rejects.toThrow("Endless Mix");
+    expect(card._homeiiEngineCommand).toHaveBeenCalledTimes(1);
+  });
+
+
+  it("confirms a late Track Radio start for the original seed without replaying the mutation", async () => {
+    const card = await reliabilityCard();
+    const player = "media_player.kitchen";
+    const uri = "library://track/42";
+    card._state.selectedPlayer = player;
+    card._ensureHomeiiEngineReadyForAction = vi.fn().mockResolvedValue(true);
+    card._scheduleQueueRefreshAfterMutation = vi.fn();
+    card._homeiiEngineGetQueue = vi.fn()
+      .mockResolvedValueOnce({ queue_state: { queue_id: "kitchen", current_item: { queue_item_id: "old" } } })
+      .mockResolvedValueOnce({ queue_state: {
+        queue_id: "kitchen", state: "playing", current_item: { queue_item_id: "new" },
+        sources: [{ uri: `radio_playlist://playlist/${uri}` }],
+      } });
+    card._homeiiEnginePlayMedia = vi.fn().mockRejectedValue(Object.assign(new Error("still pending"), {
+      code: "ma_playback_pending",
+    }));
+    expect(await card._playMediaOnPlayer(player, uri, "track", "play", { radioMode: true, silent: true })).toBe(true);
+    expect(card._homeiiEnginePlayMedia).toHaveBeenCalledTimes(1);
+    expect(card._homeiiEngineGetQueue).toHaveBeenCalledTimes(2);
   });
 
   it("accepts library playback without waiting for the long verification poll", async () => {

@@ -1,7 +1,24 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
-import { openVolumeWheel } from "../src/core/media/player-volume.js";
+import { openVolumeWheel, syncPlayerVolumeControls, playerVolumeControlsHtml } from "../src/core/media/player-volume.js";
 const { document } = globalThis;
+
+it("keeps each player tile's volume and mute readout in sync without changing selection", () => {
+  const root=document.createElement("div");
+  const card={shadowRoot:root,_state:{selectedPlayer:"living"},_m:v=>v,_esc:String,_isMuted:()=>false,_volumeIconName:()=>"volume_high",_iconSvg:icon=>`<svg data-icon="${icon}"></svg>`,_setButtonIcon:(button,icon)=>{button.innerHTML=`<svg data-icon="${icon}"></svg>`;}};
+  root.innerHTML=[['kitchen',.3],['living',.6]].map(([entity_id,volume_level])=>playerVolumeControlsHtml(card,{entity_id,attributes:{volume_level}},{mutedReadout:true})).join('');
+  const readout=root.querySelector('[data-player-volume-wheel="kitchen"]');
+  syncPlayerVolumeControls.call(card,"kitchen",42,{muted:false});
+  expect(readout.textContent).toBe("42%");
+  expect(root.querySelector('[data-player-volume="kitchen"]').value).toBe('42');
+  syncPlayerVolumeControls.call(card,"kitchen",42,{muted:true});
+  expect(readout.querySelector('[data-icon="volume_mute"]')).not.toBeNull();
+  syncPlayerVolumeControls.call(card,"kitchen",22,{muted:false});
+  expect(readout.textContent).toBe("22%");
+  expect(root.querySelector('[data-player-volume="kitchen"]').style.getPropertyValue('--vol-pct')).toBe('22%');
+  expect(root.querySelector('[data-player-volume-wheel="living"]').textContent).toBe("60%");
+  expect(card._state.selectedPlayer).toBe("living");
+});
 
 describe("rotary volume", () => {
   it("follows clockwise rotation, crosses the angle seam, and stops after release", () => {

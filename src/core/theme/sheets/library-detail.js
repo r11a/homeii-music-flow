@@ -1172,6 +1172,35 @@ export default function() {
   }
 }
 
+#mobileMenu :is(.library-detail-controls,.library-detail-status,.library-detail-more) { min-width:0; }
+#mobileMenu .library-detail-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; width:100%; margin-block:10px; }
+#mobileMenu .library-detail-controls :is(button,select,input) { min-height:44px; max-width:100%; min-width:0; box-sizing:border-box; padding:10px 12px; border:1px solid var(--homeii-surface-border); border-radius:12px; background:var(--flow-raised); color:var(--homeii-surface-text); font:inherit; }
+#mobileMenu .library-detail-controls label { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
+#mobileMenu .library-detail-status { color:var(--homeii-surface-muted); line-height:1.6; padding-block:8px; overflow-wrap:anywhere; }
+#mobileMenu .library-detail-status[role="alert"] { color:var(--error-color,#d94747); }
+#mobileMenu .library-detail-more { display:flex; justify-content:center; padding-block:16px; }
+#mobileMenu :is(.library-detail-more button,button.library-detail-more,.recommendation-shelf-section > header button) { min-height:44px; padding:10px 16px; border:1px solid var(--homeii-surface-border); border-radius:12px; background:var(--flow-raised); color:var(--homeii-surface-text); font:inherit; }
+#mobileMenu .media-detail-title { text-align:start; overflow-wrap:anywhere; }
+#mobileMenu :is(.media-detail-hero,.media-detail-toolbar) { min-width:0; }
+#mobileMenu .media-detail-play-btn { min-width:44px; min-height:44px; }
+#mobileMenu .playlist-editor { display:grid; gap:14px; min-width:0; color:var(--homeii-surface-text); }
+#mobileMenu .playlist-editor fieldset { display:grid; gap:10px; min-width:0; padding:14px; border:1px solid var(--homeii-surface-border); border-radius:14px; }
+#mobileMenu .playlist-editor label { display:flex; align-items:center; gap:10px; min-width:0; min-height:44px; overflow-wrap:anywhere; }
+#mobileMenu .playlist-editor :is(select,input:not([type="checkbox"]),button) { min-height:44px; max-width:100%; min-width:0; border:1px solid var(--homeii-surface-border); border-radius:12px; padding:10px 12px; color:inherit; background:var(--flow-raised); font:inherit; }
+#mobileMenu .playlist-editor input[type="checkbox"] { flex:0 0 22px; width:22px; height:22px; }
+#mobileMenu .playlist-editor textarea { width:100%; min-height:140px; box-sizing:border-box; padding:12px; border:1px solid var(--homeii-surface-border); border-radius:12px; background:var(--flow-raised); color:inherit; font:inherit; resize:vertical; }
+#mobileMenu .playlist-editor summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
+#mobileMenu .playlist-task-report pre { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--homeii-surface-muted); line-height:1.6; }
+#mobileMenu .recommendation-shelf-section { min-width:0; margin-block:20px; }
+#mobileMenu .recommendation-shelf-section > header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-block-end:12px; }
+#mobileMenu .recommendation-shelf-section > header :is(h2,h3) { margin:0; min-width:0; text-align:start; overflow-wrap:anywhere; }
+#mobileMenu .recommendation-shelf-section .recommendation-shelf { scroll-padding-inline:12px; }
+#mobileMenu :is(.library-detail-controls,.playlist-editor,.recommendation-shelf-section) button:focus-visible { outline:2px solid var(--ma-accent); outline-offset:2px; }
+@container (max-width:480px) {
+  #mobileMenu .library-detail-controls { gap:8px; }
+  #mobileMenu .library-detail-controls > label { flex:1 1 140px; }
+  #mobileMenu .library-detail-controls > label > select { flex:1; }
+}
 
 `;
 }

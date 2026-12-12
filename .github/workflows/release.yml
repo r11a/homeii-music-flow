@@ -18,6 +18,10 @@ jobs:
       - name: Checkout release tag
         uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Verify tag matches the package version
         env:
           TAG_NAME: ${{ github.ref_name }}
@@ -41,6 +45,9 @@ jobs:
             echo "Missing release notes file: $notes_file" >&2
             exit 1
           fi
+          # Validate and stage every install asset before creating/updating a release.
+          release_dir="$RUNNER_TEMP/homeii-release"
+          node scripts/package-release.mjs --output "$release_dir"
           if gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if [ "$is_prerelease" = true ]; then
               gh release edit "$TAG_NAME" \
@@ -72,19 +79,7 @@ jobs:
                 --latest
             fi
           fi
-          release_dir="$RUNNER_TEMP/homeii-release"
-          mkdir -p "$release_dir"
-          cp dist/homeii-music-flow.js dist/homeii-flow-icon.png dist/homeii-flow-logo-v2.png \
-            artifacts/HOMEii-Flow-Film-60s.mp4 src/core/Lucide-LICENSE.txt src/core/theme/Heebo-OFL.txt "$release_dir/"
-          (cd "$release_dir" && sha256sum homeii-music-flow.js homeii-flow-icon.png \
-            homeii-flow-logo-v2.png HOMEii-Flow-Film-60s.mp4 Lucide-LICENSE.txt Heebo-OFL.txt > SHA256SUMS.txt)
           gh release upload "$TAG_NAME" \
-            dist/homeii-music-flow.js \
-            dist/homeii-flow-icon.png \
-            dist/homeii-flow-logo-v2.png \
-            artifacts/HOMEii-Flow-Film-60s.mp4 \
-            src/core/Lucide-LICENSE.txt \
-            src/core/theme/Heebo-OFL.txt \
-            "$release_dir/SHA256SUMS.txt" \
+            "$release_dir"/* \
             --repo "$GITHUB_REPOSITORY" --clobber
 

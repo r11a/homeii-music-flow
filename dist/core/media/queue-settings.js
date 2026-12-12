@@ -2,7 +2,7 @@
 const groups = [
   ["Autoplay", "המשך ניגון", "radio", ["autoplay_enabled", "autoplay_mode", "autoplay_playlist"]],
   ["Smart Shuffle", "ערבוב חכם", "shuffle", ["smart_shuffle_enabled", "smart_shuffle_optimize_smart_fades"]],
-  ["Transitions", "מעברים בין שירים", "crossfade", ["crossfade_enabled", "crossfade_mode", "crossfade_duration"]],
+  ["Crossfade & Smart Fades", "מעברים בין שירים · Crossfade", "crossfade", ["crossfade_enabled", "crossfade_mode", "crossfade_duration"]],
 ];
 const labels = {
   autoplay_enabled: ["Autoplay by default", "המשך ניגון אוטומטי כברירת מחדל"],
@@ -10,7 +10,7 @@ const labels = {
   autoplay_playlist: ["Playlist", "פלייליסט"],
   smart_shuffle_enabled: ["Use listening history when shuffling", "התחשבות בהיסטוריית ההאזנה בערבוב"],
   smart_shuffle_optimize_smart_fades: ["Optimize track order for Smart Fades", "התאמת סדר השירים למעברים חכמים"],
-  crossfade_enabled: ["Crossfade by default", "מעבר חלק כברירת מחדל"],
+  crossfade_enabled: ["Crossfade by default", "Crossfade כברירת מחדל"],
   crossfade_mode: ["Transition style", "סגנון מעבר"],
   crossfade_duration: ["Standard transition duration (seconds)", "משך מעבר רגיל בשניות"],
 };

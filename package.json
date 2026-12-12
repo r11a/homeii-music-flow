@@ -1,6 +1,6 @@
 {
   "name": "homeii-music-flow",
-  "version": "6.1.2",
+  "version": "6.2.0",
   "description": "Premium Home Assistant Music Assistant dashboard card with a mobile-first visual player and built-in editor.",
   "private": true,
   "license": "MIT",
@@ -18,10 +18,12 @@
   "scripts": {
     "build": "vite build && node ./scripts/release.mjs --preserve-main",
     "release": "vite build && node ./scripts/release.mjs --preserve-main",
+    "package:local": "node ./scripts/package-release.mjs",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:release": "node --test scripts/release.test.mjs",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run test"
+    "check": "npm run lint && npm run test && npm run test:release"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
