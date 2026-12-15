@@ -8,6 +8,7 @@ import it from "./it.js";
 import lt from "./lt.js";
 import nl from "./nl.js";
 import pt from "./pt.js";
+import tr from "./tr.js";
 import zh from "./zh.js";
 
 export const DEFAULT_LANGUAGE = "en";
@@ -23,6 +24,7 @@ export const DICTIONARIES = Object.freeze({
   lt,
   nl,
   pt,
+  tr,
   zh,
 });
 
@@ -40,6 +42,7 @@ export const LANGUAGE_OPTIONS = Object.freeze([
   { value: "lt", label: "Lithuanian / Lietuvi\u0173" },
   { value: "nl", label: "Nederlands" },
   { value: "pt-BR", label: "Portugu\u00eas (Brasil)" },
+  { value: "tr", label: "T\u00fcrk\u00e7e" },
   { value: "zh-CN", label: "\u7b80\u4f53\u4e2d\u6587 / Simplified Chinese" },
 ]);
 

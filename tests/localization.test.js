@@ -20,6 +20,8 @@ describe("localization", () => {
     expect(translate("de", "ui.home")).toBe("Startseite");
     expect(translate("nl", "ui.home")).toBe("Start");
     expect(translate("nl", "ui.now_playing")).toBe("Nu aan het afspelen");
+    expect(translate("tr", "ui.home")).toBe("Ana sayfa");
+    expect(translate("tr", "ui.now_playing")).toBe("Şimdi Çalıyor");
     expect(translate("he", "missing.key", {}, "Fallback")).toBe("Fallback");
   });
 
@@ -43,6 +45,8 @@ describe("localization", () => {
     expect(detectLanguage({ configLanguage: "auto", hass: { locale: { language: "pt-BR" } } })).toBe("pt");
     expect(detectLanguage({ configLanguage: "nl" })).toBe("nl");
     expect(detectLanguage({ configLanguage: "auto", hass: { locale: { language: "nl-NL" } } })).toBe("nl");
+    expect(detectLanguage({ configLanguage: "tr" })).toBe("tr");
+    expect(detectLanguage({ configLanguage: "auto", hass: { locale: { language: "tr-TR" } } })).toBe("tr");
     expect(detectLanguage({ configLanguage: "sv" })).toBe("en");
     expect(detectLanguage({ configLanguage: "auto", hass: { locale: { language: "de-DE" } } })).toBe("de");
     expect(detectLanguage({ configLanguage: "auto", hass: { locale: { language: "he-IL" } } })).toBe("he");
@@ -77,6 +81,10 @@ describe("localization", () => {
     expect(LANGUAGE_OPTIONS).toContainEqual({
       value: "pt-BR",
       label: "Português (Brasil)",
+    });
+    expect(LANGUAGE_OPTIONS).toContainEqual({
+      value: "tr",
+      label: "Türkçe",
     });
     expect(LANGUAGE_OPTIONS).toContainEqual({
       value: "zh-CN",
