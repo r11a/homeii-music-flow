@@ -207,6 +207,7 @@ export function syncScreenDock(card, sheet, page, closeScreen) {
         } else { dock._closeScreen?.(); card._openMobileMenu(id); }
     };
   }
+  dock.querySelector(".room-actions-fan")?._closeFan?.();
   if (dock.dataset.page !== page) { closeCatalogue(); dock.querySelector(".immersive-fan").hidden = true; dock.querySelector("[data-screen-wheel]").setAttribute("aria-expanded","false"); }
   dock.dataset.page = page; dock._closeScreen = closeScreen;
   const selected = card._getSelectedPlayer?.();

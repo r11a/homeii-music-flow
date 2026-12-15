@@ -174,7 +174,12 @@ export async function _waitForSpeakerGroupConfirmation(ownerId, expectedMembers 
       matchedSince ??= Date.now();
       if (Date.now() - matchedSince >= stableMs) return { ok: true, skipped: false, members: latest };
     } else matchedSince = null;
-    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    // Once matched, let device events settle between reads. Always check
+    // again after the native poll before reporting a stable connection.
+    const remaining = stableMs - (Date.now() - matchedSince);
+    const delay = matches && !options.intervalMs ? Math.min(1100, Math.max(150,remaining)) : intervalMs;
+    if (matches && stableMs && this._groupStatusText) this._groupStatusText.textContent = this._m("Checking sync…","מוודא סנכרון…");
+    await new Promise((resolve) => setTimeout(resolve, Math.min(delay, Math.max(0,deadline-Date.now()))));
   } while (Date.now() < deadline);
   return { ok: false, skipped: false, members: latest };
 }
@@ -262,7 +267,7 @@ async function applySpeakerGroupFor(entityId, groupMembers = []) {
   const ownerRemovedFromMemberView = !!(owner && owner !== primaryId && removed.includes(owner));
   const ownerRemovalRequested = !!(owner && this._state.pendingGroupOwnerRemoval);
   if (ownerRemovedFromMemberView || ownerRemovalRequested) {
-    await this._clearSpeakerGroupFor(owner);
+    await clearSpeakerGroupFor.call(this,owner);
     this._state.pendingGroupSelections = [];
     this._state.pendingGroupOwnerRemoval = false;
     this._state.pendingGroupSelectionsDirty = false;

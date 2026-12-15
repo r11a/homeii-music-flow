@@ -29,7 +29,7 @@ export function libraryProviderSelectorHtml(card, type) {
   return `<div class="library-context-controls"><label>${t("Library source", "מקור הספרייה")} <select class="media-sort-select settings-select" id="libraryProviderSelect" aria-label="${t("Library source", "מקור הספרייה")}"><option value="" ${!selected ? "selected" : ""}>${t("All music services", "כל שירותי המוזיקה")}</option>${options.join("")}</select></label></div>`;
 }
 
-export async function getProviderLibraryItems(card, meta, orderBy = "sort_name", limit = 250, query = "", favoritesOnly = false) {
+export async function getProviderLibraryItems(card, meta, orderBy = "sort_name", limit = 250, query = "", favoritesOnly = false, start = 0) {
   const provider = selectedLibraryProvider(card), type = meta.type, command = libraryCommand(type);
   const source = musicProviders(card).find(item => item.instance_id === provider);
   if (!provider || !source || source.available === false || !maCommandSupports(card, command, "provider")) {
@@ -39,7 +39,7 @@ export async function getProviderLibraryItems(card, meta, orderBy = "sort_name",
   if (albumArtistsOnly && !maCommandSupports(card, command, "album_artists_only")) {
     throw new Error(card._m("Album artist filtering is unavailable for this source.", "סינון אמני אלבומים אינו זמין למקור זה."));
   }
-  const key = `provider-library:${JSON.stringify([card._state.engineInstanceId, card._state.engineProfileId, provider, type, orderBy, limit, query, favoritesOnly, albumArtistsOnly])}`;
+  const key = `provider-library:${JSON.stringify([card._state.engineInstanceId, card._state.engineProfileId, provider, type, orderBy, limit, query, favoritesOnly, albumArtistsOnly, start])}`;
   const cached = card._cache.library.get(key);
   if (cached && Date.now() - cached.ts < Number(card._config.cache_ttl || 300000)) return cached.items;
   const pending = card._libraryLoadPromises.get(key);
@@ -49,7 +49,7 @@ export async function getProviderLibraryItems(card, meta, orderBy = "sort_name",
     for (let offset = 0; offset < limit; offset += 500) {
       const pageLimit = Math.min(500, limit - offset);
       const raw = await card._callEngineMaCommand(command, {
-        provider, order_by: orderBy, limit: pageLimit, offset,
+        provider, order_by: orderBy, limit: pageLimit, offset: start + offset,
         ...(query ? { search: query } : {}), ...(favoritesOnly ? { favorite: true } : {}),
         ...(albumArtistsOnly ? { album_artists_only: true } : {}),
       });

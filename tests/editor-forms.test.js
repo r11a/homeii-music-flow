@@ -31,7 +31,7 @@ describe("editor forms", () => {
     configureTestEditorForms();
     const form=getMobileCardConfigForm();
     expect(form.schema[0].name).toBe("player_design");
-    expect(form.schema[0].selector.select.options.map(option=>option.value)).toEqual(["immersive","classic"]);
+    expect(form.schema[0].selector.select.options.map(option=>option.value)).toEqual(["immersive","panorama","classic"]);
     expect(JSON.stringify(form.schema).match(/"name":"player_design"/g)).toHaveLength(1);
   });
   it("builds the base card form from injected editor dependencies", () => {

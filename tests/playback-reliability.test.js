@@ -24,6 +24,8 @@ describe("playback command reliability",()=>{
     expect(proto._mediaControlFailureMessage.call(card,error)).toContain("was not sent");
     error.code="ma_playback_pending";
     expect(proto._mediaControlFailureMessage.call(card,error)).toContain("before retrying");
+    error.code="ma_playlist_delayed";
+    expect(proto._mediaControlFailureMessage.call(card,error)).toContain("queue is unchanged");
     expect(card._handleMusicAssistantIssue).not.toHaveBeenCalled();
   });
   it("rejects denied MA control before dispatch, without suggesting HA admin access",async()=>{

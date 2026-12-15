@@ -757,10 +757,6 @@ ${liveDiagnosticsStyles}
   .card .player-mini-volume { direction:ltr; }
   .card.player-design-immersive .player-volume-row { grid-template-columns:44px minmax(0,1fr) 48px; min-height:52px; gap:10px; }
   .card.player-design-immersive .player-mini-volume { min-width:0; height:44px!important; margin:0; background:transparent; touch-action:pan-y; cursor:pointer; }
-  .card.player-design-immersive .player-mini-volume::-webkit-slider-runnable-track { height:10px; border-radius:8px; background:linear-gradient(to right,var(--ma-accent) var(--vol-pct,50%),color-mix(in srgb,var(--homeii-surface-text) 20%,transparent) var(--vol-pct,50%)); }
-  .card.player-design-immersive .player-mini-volume::-webkit-slider-thumb { width:24px!important; height:24px!important; margin-top:-7px; border:2px solid var(--homeii-surface-text); box-shadow:0 2px 8px #0003; }
-  .card.player-design-immersive .player-mini-volume::-moz-range-track { height:10px; border-radius:8px; background:linear-gradient(to right,var(--ma-accent) var(--vol-pct,50%),color-mix(in srgb,var(--homeii-surface-text) 20%,transparent) var(--vol-pct,50%)); }
-  .card.player-design-immersive .player-mini-volume::-moz-range-thumb { width:22px!important; height:22px!important; border:2px solid var(--homeii-surface-text); }
   .card .player-volume-percent { min-width:44px; min-height:44px; padding:0 2px; border:0; background:transparent; color:inherit; font:500 14px var(--homeii-font-family); font-variant-numeric:tabular-nums; cursor:pointer; text-align:center; direction:ltr; }
   .card.player-design-immersive .player-mini-mute { width:44px; height:44px; background:transparent; border:0; }
   .card.player-design-immersive .player-mini-mute .ui-ic { width:24px; height:24px; }

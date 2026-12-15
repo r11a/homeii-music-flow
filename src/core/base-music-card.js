@@ -1936,7 +1936,8 @@ export function createHomeiiBaseMusicCard({
       this._localSendspinDesired = !!session.desired || this._localSendspinDesired;
       const desired = session.desired || this._isLocalSendspinDesired();
       if (desired) {
-        this._state.localSendspinStatus = session.connected ? "connected" : (session.connecting ? "connecting" : "reconnecting");
+        this._state.localSendspinStatus = session.connected ? "connected" : session.connecting ? "connecting"
+          : this._state.localSendspinStatus === "error" ? "error" : "reconnecting";
         if (session.connected) this._state.awaitingThisDevicePlayer = false;
       }
       return session;
@@ -2496,6 +2497,10 @@ export function createHomeiiBaseMusicCard({
     _stopLocalSendspinPlayer(reason = "shutdown") {
       this._cancelLocalSendspinDisconnect();
       if (reason === "user_request") {
+        this._deviceFocusGeneration = (this._deviceFocusGeneration || 0) + 1;
+        this._deviceConnectionGeneration = (this._deviceConnectionGeneration || 0) + 1;
+        this._thisDeviceFocusPromise = null;
+        this._localSendspinConnecting = false;
         this._setLocalSendspinDesired(false);
         this._clearLocalSendspinReconnectTimer();
       }
@@ -2542,6 +2547,10 @@ export function createHomeiiBaseMusicCard({
         return;
       }
       this._clearLocalSendspinReconnectTimer();
+      const generation = this._deviceConnectionGeneration = (this._deviceConnectionGeneration || 0) + 1;
+      const current = () => generation === this._deviceConnectionGeneration;
+      const focus = this._deviceFocusGeneration;
+      let connectionTimeout;
       this._localSendspinConnecting = true;
       this._state.localSendspinStatus = "connecting";
       this._syncLocalSendspinGlobalSession();
@@ -2553,6 +2562,7 @@ export function createHomeiiBaseMusicCard({
           : this._getBrowserPlayers().map((p) => p.entity_id);
         const playerId = this._getLocalSendspinPlayerId();
         const module = await this._loadLocalSendspinModule();
+        if (!current()) return;
         const SendspinPlayer = module?.SendspinPlayer;
         if (typeof SendspinPlayer !== "function") {
           throw new Error(this._localText("The local Sendspin module is missing SendspinPlayer.", "מודול Sendspin המקומי לא כולל את SendspinPlayer."));
@@ -2560,6 +2570,7 @@ export function createHomeiiBaseMusicCard({
         this._stopLocalSendspinPlayer("restart");
         this._restoreLocalSendspinInterceptor();
         const webSocket = await this._openAuthenticatedSendspinSocket(playerId);
+        if (!current()) { webSocket.close(); return; }
         this._localSendspinSocket = webSocket;
         const audioElement = this._ensureLocalSendspinAudioElement();
         let syncDelay = 0;
@@ -2581,6 +2592,7 @@ export function createHomeiiBaseMusicCard({
           syncDelay: syncDelay || undefined,
           correctionMode: "quality-local",
           onStateChange: (state) => {
+            if (!current()) return;
             this._localSendspinState = state;
             if (this._localSendspinConnected && !this._localSendspinSuppressClose
               && Number.isFinite(state?.volume) && state.volume !== savedVolume) {
@@ -2595,22 +2607,25 @@ export function createHomeiiBaseMusicCard({
         });
         await Promise.race([
           this._localSendspinPlayer.connect(),
-          new Promise((_, reject) => setTimeout(() => reject(new Error(this._localText(
+          new Promise((_, reject) => { connectionTimeout = setTimeout(() => reject(new Error(this._localText(
             "Timed out waiting for the local Sendspin player to start.",
             "ההפעלה של נגן Sendspin המקומי לקחה יותר מדי זמן."
-          ))), 15000)),
+          ))), 15000); }),
         ]);
+        if (!current()) return;
         if (savedVolume !== null) this._localSendspinPlayer.setVolume(savedVolume);
         this._localSendspinConnected = true;
         this._state.localSendspinStatus = "connected";
         this._state.localSendspinDisconnecting = false;
-        this._state.awaitingThisDevicePlayer = true;
+        this._state.awaitingThisDevicePlayer = focus === this._deviceFocusGeneration
+          && (!automatic || this._state.awaitingThisDevicePlayer || this._isLocalSendspinPlayer(this._getSelectedPlayer()));
         this._state.knownBrowserPlayerIds = knownBrowserPlayerIds;
         this._syncLocalSendspinGlobalSession();
         if (!automatic) this._toastSuccess(this._localText("Local Sendspin player connected from this card.", "נגן Sendspin המקומי חובר מתוך הכרטיס."));
-        this._scheduleThisDevicePlayerDiscovery();
+        if (!this._thisDeviceFocusPromise) this._scheduleThisDevicePlayerDiscovery();
         this._refreshDirectMaPlayers({ renderMenu: true }).catch(() => {});
       } catch (error) {
+        if (!current()) return;
         this._stopLocalSendspinPlayer("shutdown");
         this._state.localSendspinDisconnecting = false;
         this._state.awaitingThisDevicePlayer = false;
@@ -2619,9 +2634,12 @@ export function createHomeiiBaseMusicCard({
         if (automatic) this._debugLog("warn", "[Homeii Sendspin] automatic local reconnect failed", error);
         else this._toastError(error?.message || this._localText("Local Sendspin connection failed.", "חיבור Sendspin המקומי נכשל."));
       } finally {
-        this._localSendspinConnecting = false;
-        this._syncLocalSendspinGlobalSession();
-        if (this._state.menuOpen && typeof this._renderMobileMenu === "function") this._renderMobileMenu().catch(() => {});
+        clearTimeout(connectionTimeout);
+        if (current()) {
+          this._localSendspinConnecting = false;
+          this._syncLocalSendspinGlobalSession();
+          if (this._state.menuOpen && typeof this._renderMobileMenu === "function") this._renderMobileMenu().catch(() => {});
+        }
       }
     }
 
@@ -2937,24 +2955,29 @@ export function createHomeiiBaseMusicCard({
       this._state.awaitingThisDevicePlayer = true;
       this._state.controlRoomRevealThisDevicePending = true;
       this._state.knownBrowserPlayerIds = this._getBrowserPlayers().map((p) => p.entity_id);
-      this._thisDeviceFocusPromise = this._startLocalSendspinPlayer().then(async () => {
+      const focus = this._deviceFocusGeneration = (this._deviceFocusGeneration || 0) + 1;
+      const current = () => focus === this._deviceFocusGeneration;
+      const pending = this._startLocalSendspinPlayer().then(async () => {
         for (let attempt = 0; attempt < 12; attempt++) {
-          if (this._state.localSendspinStatus === "error" || this._state.localSendspinDisconnecting) return false;
+          if (!current() || this._state.localSendspinStatus === "error" || this._state.localSendspinDisconnecting) return false;
           if (this._homeiiEngineRequired?.()) await this._refreshEnginePlayers({ force: true });
           else await this._refreshDirectMaPlayers();
+          if (!current()) return false;
           this._loadPlayers();
           if (this._focusConnectedThisDevicePlayer()) return true;
-          await new Promise((resolve) => setTimeout(resolve, 750));
+          await new Promise((resolve) => setTimeout(resolve, [150,300,550][attempt] || 900));
         }
         throw new Error(this._localText("The local player is not available yet. Please try again.", "הנגן המקומי עדיין אינו זמין לבחירה. נסה שוב."));
       }).catch((error) => {
+        if (!current()) return false;
         this._state.localSendspinDisconnecting = false;
         this._state.awaitingThisDevicePlayer = false;
         this._state.controlRoomRevealThisDevicePending = false;
         this._toastError(error?.message || this._localText("Local Sendspin connection failed.", "חיבור Sendspin המקומי נכשל."));
         return false;
-      }).finally(() => { this._thisDeviceFocusPromise = null; });
-      return this._thisDeviceFocusPromise;
+      }).finally(() => { if (this._thisDeviceFocusPromise === pending) this._thisDeviceFocusPromise = null; });
+      this._thisDeviceFocusPromise = pending;
+      return pending;
     }
 
     _focusConnectedThisDevicePlayer() {
@@ -2965,8 +2988,13 @@ export function createHomeiiBaseMusicCard({
       this._selectPlayer(player.entity_id, true);
       if (this._state.selectedPlayer !== player.entity_id) return false;
       this._state.awaitingThisDevicePlayer = false;
+      this._clearLocalSendspinDiscoveryTimers?.();
       this._revealControlRoomThisDevicePlayer(player.entity_id, { sync: false });
-      this._closeMobileMenu?.();
+      if (this._screenPlayerReturn) {
+        const restore = this._screenPlayerReturn;
+        this._screenPlayerReturn = null;
+        restore();
+      } else if (!this._state.menuOpen || ["players","players_active","main"].includes(this._state.menuPage)) this._closeMobileMenu?.();
       if (this._state.controlRoomOpen) this._closeControlRoom?.({ silent: true });
       return true;
     }
@@ -2987,6 +3015,13 @@ export function createHomeiiBaseMusicCard({
       this._state.knownBrowserPlayerIds = [];
       this._directMaPlayers = [];
       this._stopLocalSendspinPlayer("user_request");
+      if (this._homeiiEngineRequired?.()) {
+        this._state.enginePlayers = (this._state.enginePlayers || []).filter(player => !this._isLocalSendspinPlayer(player));
+        this._refreshEnginePlayers({force:true,requireFresh:true}).then(()=>{
+          this._loadPlayers();
+          if (this._state.menuOpen && this._state.menuPage === "players") return this._renderMobileMenu();
+        }).catch(()=>{});
+      }
       this._state.localSendspinDisconnecting = false;
       this._state.localSendspinStatus = "disconnected";
       this._refreshDirectMaPlayers({ renderMenu: true }).catch(() => {});
@@ -3003,12 +3038,28 @@ export function createHomeiiBaseMusicCard({
       const nextEntityId = manual ? requestedEntityId : (constrainToPinned && pinnedEntities.length
         ? (pinnedEntities.includes(requestedEntityId) ? requestedEntityId : pinnedEntities[0])
         : requestedEntityId);
-      if (!nextEntityId) return;
+      if (!nextEntityId) return false;
       const selectedPlayer = this._playerByEntityId(nextEntityId);
       if (!selectedPlayer || !this._isUsableMusicAssistantTarget(selectedPlayer)) {
         this._handleMusicAssistantIssue(this._musicAssistantRequiredMessage());
         if (manual) this._toastError(this._musicAssistantRequiredTitle());
-        return;
+        return false;
+      }
+      const unchanged = this._state.selectedPlayer === nextEntityId;
+      if (manual && !this._isLocalSendspinPlayer(selectedPlayer)) {
+        this._deviceFocusGeneration = (this._deviceFocusGeneration || 0) + 1;
+        this._state.awaitingThisDevicePlayer = false;
+        this._state.controlRoomRevealThisDevicePending = false;
+      }
+      if (!unchanged) {
+        this._libraryPlaybackRequest?.clearFeedback?.();
+        this._libraryPlaybackRequest = null;
+        this._closePickFan?.();
+        this._selectedTrackIntent = null;
+        this._queueSnapshotToken = (this._queueSnapshotToken || 0)+1;
+        this._queueReadInFlight = this._nowPlayingSnapshotInFlight = null;
+        clearTimeout(this._nowPlayingTransitionTimer);
+        this._nowPlayingTransitionCandidate = null;
       }
       this._state.selectedPlayer = nextEntityId;
       if (manual) {
@@ -3023,12 +3074,14 @@ export function createHomeiiBaseMusicCard({
       if (manual) this._state.hasAutoSelectedPlayer = true;
       const sel = this.$("playerSel");
       if (sel) sel.value = nextEntityId;
+      if (unchanged && this._state.maQueueState) return true;
       this._state.maQueueState = null;
       this._state.queueItems = [];
       this._syncNowPlayingUI();
       this._renderPlayerSummary();
       this._syncBrandPlayingState();
       if (this._state.view === "now_playing") this._renderNowPlayingPage();
+      return true;
     }
 
     _renderPlayerSummary() {
@@ -10335,6 +10388,7 @@ export function createHomeiiBaseMusicCard({
         ...(options.copy ? {copy:true} : {}),
       });
       if (!result?.ok) throw new Error(result?.error || "HOMEii Flow Engine could not transfer the queue.");
+      if (result.noop) throw new Error(this._m("Both players already share this queue.", "שני הנגנים כבר משתמשים באותו תור."));
       return true;
     }
 
@@ -10759,7 +10813,7 @@ export function createHomeiiBaseMusicCard({
       const pinnedEntities = typeof this._resolvedPinnedPlayerEntities === "function" ? this._resolvedPinnedPlayerEntities(entities) : [];
       if (this._state.awaitingThisDevicePlayer) {
         const localThisDevice = this._getThisDevicePlayer(entities);
-        const newcomer = localThisDevice;
+        const newcomer = this._localSendspinConnected && this._isLocalSendspinPlayer(localThisDevice) ? localThisDevice : null;
         if (newcomer) {
           this._rememberThisDevicePlayer(newcomer.entity_id);
           this._state.awaitingThisDevicePlayer = false;
@@ -10954,6 +11008,10 @@ export function createHomeiiBaseMusicCard({
         const beforeRadio = trackRadio && isCurrent()
           ? await this._trackRadioQueueState(entityId).catch(() => null) : null;
         if (trackRadio && !isCurrent()) return false;
+        const sentAt = Date.now();
+        if (isCurrent() && ["play","shuffle","replace"].includes(enqueue)) {
+          this._selectedTrackIntent = mediaType === "track" && !trackRadio ? {player:entityId,uri,at:sentAt} : null;
+        }
         const engineResult = await this._homeiiEnginePlayMedia({
           player: entityId,
           media_id: uri,
@@ -10981,7 +11039,10 @@ export function createHomeiiBaseMusicCard({
           const targetPlayer = this._playerByEntityId(entityId);
           if (!options.requestFeedback) this._toastMediaQueued(label, targetPlayer?.attributes?.friendly_name || entityId);
         }
-        if (entityId === this._state.selectedPlayer) this._scheduleQueueRefreshAfterMutation(250);
+        if (entityId === this._state.selectedPlayer) {
+          if (this._performanceMetrics) this._performanceMetrics.playbackAckMs = Date.now()-sentAt;
+          this._scheduleQueueRefreshAfterMutation(120);
+        }
         return true;
       } catch (error) {
         if (error?.code === "playback_superseded") return false;
@@ -10990,7 +11051,7 @@ export function createHomeiiBaseMusicCard({
           if (this._isMusicAssistantAvailabilityError(error)) this._handleMusicAssistantIssue(error);
           else {
             const summary = this._i18n("ui.could_not_play_label", { label });
-            const detail = ["ma_playback_pending", "ma_playback_busy"].includes(error?.code)
+            const detail = ["ma_playlist_delayed", "ma_playback_pending", "ma_playback_busy"].includes(error?.code)
               ? this._mediaControlFailureMessage(error)
               : error?.code === "ma_rate_limited" || error?.status === 429
                 ? this._m("The music provider is limiting requests. Try again shortly.", "ספק המוזיקה מגביל בקשות. אפשר לנסות שוב בעוד רגע.")
@@ -11030,9 +11091,10 @@ export function createHomeiiBaseMusicCard({
       }
       this._state.forceRadioHero = !!options.forceRadioHero || String(mediaType || "").toLowerCase() === "radio";
       if (options.sourceEl) this._flashInteraction(options.sourceEl);
-      const librarySelection = this._state.menuOpen && /^(library_|media_detail|discovery|quick_search)/.test(String(this._state.menuPage || ""));
+      const librarySelection = options.quickPick === true || this._state.menuOpen && /^(library_|media_detail|discovery|quick_search)/.test(String(this._state.menuPage || ""));
       const key = `${this._state.selectedPlayer}|${uri}|${mediaType}|${enqueue}|${Boolean(options.radioMode)}|${JSON.stringify(options.start_item || "")}|${options.sort_field || ""}|${options.sort_direction || ""}`;
       if (this._libraryPlaybackRequest?.key === key) return this._libraryPlaybackRequest.promise;
+      const selectedPlayer = this._state.selectedPlayer;
       const request = { key, promise: null };
       const trackedSelection = ["play", "replace", "shuffle"].includes(enqueue);
       if (trackedSelection) {
@@ -11061,7 +11123,7 @@ export function createHomeiiBaseMusicCard({
         // Direct library taps should return when MA accepts the command; a slow
         // queue-state poll must not hold the selection animation or block navigation.
         verifyPlayback: options.verifyPlayback ?? !librarySelection,
-        ...(trackedSelection ? { isCurrentRequest: () => this._libraryPlaybackRequest === request } : {}),
+        ...(trackedSelection ? { isCurrentRequest: () => this._libraryPlaybackRequest === request && this._state.selectedPlayer === selectedPlayer } : {}),
       });
       request.promise = promise.finally(() => {
         request.clearFeedback();
@@ -11069,7 +11131,11 @@ export function createHomeiiBaseMusicCard({
       });
       // Playback is dispatched before navigation. Keep the player interactive
       // while MA prepares its stream; only real queue events change the track.
-      if (navigateToPlayer) this._closeMobileMenu?.();
+      if (navigateToPlayer && this._state.menuOpen) {
+        const tab = [this._state.menuPage,...(this._state.menuStack || []).slice().reverse()].find(page=>String(page).startsWith("library_"));
+        if (tab) this._lastPlaybackTab = tab;
+        this._closeMobileMenu?.();
+      }
       return request.promise;
     }
 
@@ -11399,6 +11465,9 @@ export function createHomeiiBaseMusicCard({
     }
 
     _mediaControlFailureMessage(error = null) {
+      if (error?.code === "ma_playlist_delayed") {
+        return this._m("Spotify hasn’t returned the tracks. Your queue is unchanged. You can play a track from the queue.", "השירים לא התקבלו מ־Spotify. התור נשמר ואפשר לנגן ממנו.");
+      }
       if (["ma_playback_pending", "ma_playback_busy"].includes(error?.code)) {
         return error.code === "ma_playback_pending"
           ? this._m("Music Assistant is still resolving the selection. Check the player before retrying.", "Music Assistant עדיין טוען את הבחירה. בדוק את הנגן לפני ניסיון נוסף.")
@@ -11933,7 +12002,9 @@ export function createHomeiiBaseMusicCard({
         if (!player) return;
         this._syncActivePlayerHelper(player);
         const previousQueueSignature = this._queueRenderSignature();
-        await this._ensureQueueSnapshot();
+        const recentEventRead = this._lastNowRead?.player === this._state.selectedPlayer
+          && Date.now() - this._lastNowRead.at < 1150;
+        if (!recentEventRead || this._state.queueVisible || this._state.menuPage === "queue") await this._ensureQueueSnapshot();
         const nextQueueSignature = this._queueRenderSignature();
         this._refreshGroupingState();
         this._loadPlayers();
@@ -12436,24 +12507,40 @@ export function createHomeiiBaseMusicCard({
 
     async _transferQueueBetween(sourcePlayerEntityId, targetPlayerEntityId, options = {}) {
       const sourcePlayer = this._playerByEntityId(sourcePlayerEntityId);
-      if (!sourcePlayer || !targetPlayerEntityId || sourcePlayer.entity_id === targetPlayerEntityId) return false;
+      const target = this._playerByEntityId(targetPlayerEntityId);
+      if (!sourcePlayer || !target || sourcePlayer.entity_id === targetPlayerEntityId) return false;
+      if (this._transferInProgress || this._groupFeedbackActive) {
+        if (!options.silent) this._toast(this._m("A room change is in progress","שינוי הנגנים עדיין מתבצע"));
+        return false;
+      }
+      if (!HomeiiPlayersFoundation.isPlayerAvailable(target)) {
+        if (!options.silent) this._toastError(this._m("Player unavailable","הנגן אינו זמין"));
+        return false;
+      }
+      const selected = this._state.selectedPlayer;
+      this._transferInProgress = true;
+      const label = this._playerDisplayName(target);
+      const dismiss = !options.silent && showToast.call(this,
+        (options.copy ? this._m("Copying queue","מעתיק תור") : this._m("Moving queue","מעביר תור")) + " · " + label, "info", {duration:15000});
       try {
         await this._callMusicAssistantTransferQueue(sourcePlayer.entity_id, targetPlayerEntityId, options);
-
-        if (options.selectTarget !== false) this._selectPlayer(targetPlayerEntityId, true);
-        if (!options.silent) this._toast(options.copy ? this._m("Queue copied", "התור הועתק") : this._i18n("ui.queue_transferred"));
-        this._scheduleQueueRefreshAfterMutation(700);
+        if (options.selectTarget !== false && this._state.selectedPlayer === selected) this._selectPlayer(targetPlayerEntityId, true);
+        if (!options.silent) this._toast((options.copy ? this._m("Queue copied", "התור הועתק") : this._i18n("ui.queue_transferred")) + " · " + label);
+        this._scheduleQueueRefreshAfterMutation(150);
         return true;
       } catch (e) {
-        if (!options.silent) this._toast(e?.message || this._i18n("ui.queue_action_failed"));
+        if (!options.silent) this._toastError(e?.message || this._i18n("ui.queue_action_failed"));
         return false;
+      } finally {
+        this._transferInProgress = false;
+        if (typeof dismiss === "function") dismiss();
       }
     }
 
     async _transferQueueTo(targetPlayerEntityId) {
       const sourcePlayer = this._getSelectedPlayer();
-      if (!sourcePlayer || !targetPlayerEntityId) return;
-      await this._transferQueueBetween(sourcePlayer.entity_id, targetPlayerEntityId);
+      if (!sourcePlayer || !targetPlayerEntityId) return false;
+      return this._transferQueueBetween(sourcePlayer.entity_id, targetPlayerEntityId);
     }
 
     _normalizeMediaItems(items = []) {
@@ -12646,8 +12733,16 @@ export function createHomeiiBaseMusicCard({
           this._loadImgInto(url, el, placeholder, { priority });
         };
         const pending = Array.from(root.querySelectorAll("[data-img]"));
-        this._menuImgObserver?.disconnect?.();
-        this._menuImgObserver = null;
+        // Secondary surfaces (Panorama, fans, action sheets) must not
+        // disconnect lazy loading for the open library or its virtual list.
+        const scope = root.closest?.("#mobileMenuBody") || root;
+        this._artObservers ||= new Map();
+        for (const [node,observer] of this._artObservers) {
+          if (node === scope || !node.isConnected) {
+            observer.disconnect();
+            this._artObservers.delete(node);
+          }
+        }
         const priority = [
           ...Array.from(root.querySelectorAll(".active[data-img], .active [data-img], [data-homeii-art-priority='1'][data-img]")),
           ...pending.slice(0, 8),
@@ -12655,14 +12750,15 @@ export function createHomeiiBaseMusicCard({
         priority.forEach((el) => hydrate(el, true));
         const remaining = pending.filter((el) => el?.dataset?.img);
         if (typeof IntersectionObserver !== "undefined" && remaining.length) {
-          this._menuImgObserver = new IntersectionObserver((entries) => {
+          const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
               if (!entry.isIntersecting) return;
-              this._menuImgObserver?.unobserve?.(entry.target);
+              observer.unobserve(entry.target);
               hydrate(entry.target);
             });
           }, { root, rootMargin: "280px 180px" });
-          remaining.forEach((el) => this._menuImgObserver.observe(el));
+          this._artObservers.set(scope,observer);
+          remaining.forEach((el) => observer.observe(el));
         } else {
           remaining.slice(0, 18).forEach(hydrate);
         }
@@ -12798,6 +12894,9 @@ export function createHomeiiBaseMusicCard({
     }
 
     disconnectedCallback() {
+      this._closePickFan?.();
+      this._artObservers?.forEach(observer=>observer.disconnect());
+      this._artObservers?.clear();
       cancelStartupLibraryView(this);
       this._stopUiVisibilityTracking();
       for (const dispose of this._fanDisposers?.values() || []) dispose();

@@ -5,6 +5,7 @@ import { syncWaveform } from "./waveform.js";
 import { isPlayerAvailable } from "../state/players.js";
 import { maCommandAvailable, mediaReference } from "./ma-capabilities.js";
 import { showToast } from "./feedback.js";
+import { panoramaEnabled, panoramaStage, syncPanorama } from "./panorama-player.js";
 
 export const fanStyle = (card) => card._config?.fan_style === "petal" ? "ribbon" : ["ribbon", "orbit"].includes(card._config?.fan_style) ? card._config.fan_style : "classic";
 
@@ -198,17 +199,19 @@ function immersivePlayerChoice(card) {
 }
 
 export function immersivePlayerStage(card, bottomHtml, edgeHtml = "") {
-  return `<div class="immersive-layout">
+  const panorama = panoramaEnabled(card);
+  const player = `
     <div class="immersive-art"><div class="mobile-art-shell" id="mobileArtShell"><div class="art-source-badges" data-art-source-badges hidden></div><div class="art-stack-view" id="npArt">${card._mobileArtworkStackHtml()}</div></div></div>
     <div class="immersive-metadata"><div id="npTitle" dir="auto">${card._esc(card._i18n("ui.nothing_playing"))}</div><div id="npSub" dir="auto">—</div></div>
-    <div class="immersive-controls">${bottomHtml}</div>
-    ${immersivePlayerDock(card, edgeHtml)}
-  </div>`;
+    <div class="immersive-controls">${bottomHtml}</div>`;
+  if (panorama) return panoramaStage(card, player, immersivePlayerChoice(card), edgeHtml, actionWheel(card), libraryButtons(card));
+  return `<div class="immersive-layout">${player}${immersivePlayerDock(card, edgeHtml)}</div>`;
 }
 
 export function syncImmersivePlayer(card) {
   const shell = card.shadowRoot?.querySelector(".card");
   if (shell) shell.dataset.fanTheme = ["dark", "light"].includes(card._config?.fan_theme) ? card._config.fan_theme : "adaptive";
+  if (shell?.classList?.contains("player-design-panorama")) syncPanorama(card);
   card.$("immersiveActionFan")?._refreshAvailableActions?.();
   card.shadowRoot?.querySelector(".card > .fan-catalogue")?._refreshAvailableActions?.();
   const progress = card.$("progressBar");
@@ -275,13 +278,19 @@ export function immersiveActionPages(card) {
   ))).filter((page) => page.length);
 }
 
-export function immersivePlayerDock(card, edgeHtml = "") {
+function libraryButtons(card) {
   const label = (en, he) => card._esc(card._m(en, he));
   const showHome = card._mobileMainBarItems?.().includes("home") === true;
   const homeButton = showHome
     ? `<button type="button" data-mainbar-action="home" aria-label="${label("Home", "בית")}" title="${label("Home", "בית")}">${actionIconSvg(card, "home")}</button>`
     : "";
-  return `${radioShortcutsHtml(card)}<div class="immersive-dock">
+  const search = `<button type="button" data-immersive-search aria-label="${label("Quick search", "חיפוש מהיר")}" title="${label("Quick search", "חיפוש מהיר")}">${actionIconSvg(card, "search")}</button>`;
+  return {homeButton, search};
+}
+
+function actionWheel(card) {
+  const label = (en, he) => card._esc(card._m(en, he));
+  return `
     <div class="immersive-fan" id="immersiveActionFan" role="group" aria-label="${label("Quick actions", "פעולות מהירות")}" hidden>
       <div class="immersive-fan-actions"></div>
       <div class="immersive-fan-navigation">
@@ -290,8 +299,14 @@ export function immersivePlayerDock(card, edgeHtml = "") {
         <button type="button" data-immersive-action="more">${label("All actions", "כל הפעולות")}</button>
         <button type="button" data-fan-step="1" aria-label="${label("More actions", "פעולות נוספות")}">›</button>
       </div>
-    </div>
-    <div class="immersive-library-shortcuts">${homeButton}<button type="button" data-mainbar-action="library" aria-label="${label("Library", "ספרייה")}" title="${label("Library", "ספרייה")}">${actionIconSvg(card, "library")}</button><button type="button" data-immersive-search aria-label="${label("Quick search", "חיפוש מהיר")}" title="${label("Quick search", "חיפוש מהיר")}">${actionIconSvg(card, "search")}</button></div>
+    </div>`;
+}
+
+export function immersivePlayerDock(card, edgeHtml = "") {
+  const label = (en, he) => card._esc(card._m(en, he));
+  const {homeButton, search} = libraryButtons(card);
+  return `${radioShortcutsHtml(card)}<div class="immersive-dock">${actionWheel(card)}
+    <div class="immersive-library-shortcuts">${homeButton}<button type="button" data-mainbar-action="library" aria-label="${label("Library", "ספרייה")}" title="${label("Library", "ספרייה")}">${actionIconSvg(card, "library")}</button>${search}</div>
     <button type="button" id="immersiveActionsToggle" aria-expanded="false" aria-controls="immersiveActionFan" aria-label="${label("Actions", "פעולות")}" title="${label("Actions", "פעולות")}">${actionIconSvg(card,"fan")}</button>
     ${compactRadioShortcutsHtml(card)}
     ${immersivePlayerChoice(card)}
@@ -320,7 +335,7 @@ export function bindImmersivePlayer(card, options = {}) {
   if (!options.fan) card.shadowRoot.querySelector(".card")?.classList.add("player-design-immersive");
   const allPages = () => options.pages ? options.pages() : immersiveActionPages(card);
   const context = () => options.context?.() || "main";
-  const getPages = () => preferredFanPages(card, context(), allPages());
+  const getPages = () => options.actionContext ? allPages() : preferredFanPages(card, context(), allPages());
   if (!options.fan) {
     const picker = document.createElement("div"); picker.className = "immersive-fan player-picker-fan"; picker.hidden = true;
     picker.innerHTML = `<div class="immersive-fan-actions"></div><div class="immersive-fan-navigation"><button data-fan-step="-1" aria-label="${card._esc(card._m("Previous","הקודם"))}">‹</button><span class="immersive-page-status"></span><button data-immersive-action="more">${card._esc(card._m("All players / Edit","כל הנגנים / עריכה"))}</button><button data-fan-step="1" aria-label="${card._esc(card._m("Next","הבא"))}">›</button><button data-player-screen aria-label="${card._esc(card._m("Players screen","מסך נגנים"))}">${actionIconSvg(card,"speaker_group")}</button></div>`;
@@ -397,7 +412,7 @@ export function bindImmersivePlayer(card, options = {}) {
     const category = mixed ? (items[index]?.player ? card._m("Players", "נגנים") : card._m("Actions", "פעולות")) : "";
     const status = fan.querySelector(".immersive-page-status");
     status.setAttribute("aria-live", pointerStart?.moved || wheelTarget !== null ? "off" : "polite");
-    status.textContent = `${category ? `${category} · ` : ""}${items[index]?.label || ""}`;
+    status.textContent = options.actionContext?.()?.label || `${category ? `${category} · ` : ""}${items[index]?.label || ""}`;
     status.dataset.position = `${index + 1} / ${items.length}`;
     status.setAttribute("aria-label", `${status.textContent}, ${index + 1} / ${items.length}`);
   };
@@ -407,7 +422,7 @@ export function bindImmersivePlayer(card, options = {}) {
     const width = fan.clientWidth || 360;
     const style = fanStyle(card);
     fan.dataset.fanStyle = style;
-    const compact = card._isCompactTileMode?.() === true;
+    const compact = card._isCompactTileMode?.() === true || fan.classList.contains("fan-short");
     const narrow = compact || width < 312;
     // Scale from the measured wheel, not the viewport: narrow cards and drawers
     // retain their touch geometry even on a large display.
@@ -480,8 +495,10 @@ export function bindImmersivePlayer(card, options = {}) {
     wheelFrame = requestAnimationFrame(tick);
   };
   const renderPage = (focus = false) => {
+    const sheetHeight = fan.closest(".screen-dock")?.parentElement?.clientHeight;
+    fan.classList.toggle("fan-short", !!sheetHeight && sheetHeight < 368);
     fan.style.setProperty("--fan-count", String((pages[page] || []).length));
-    fan.querySelector(".immersive-fan-actions").innerHTML = `<svg class="fan-ribbon-rail" viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M22 41 Q220 144 418 41"/></svg>` + pages.flat().map((item) => `<button type="button" data-immersive-action="${card._esc(item.id)}" ${typeof item.selected === "boolean" ? `aria-pressed="${item.selected}"` : ""} aria-label="${card._esc(item.label)}" title="${card._esc(item.label)}">${fanStyle(card) === "classic" ? actionSymbolHtml(card,item) : `<span class="fan-lens">${actionSymbolHtml(card,item)}</span>`}${!item.genre && (item.player || item.artwork || actionLabelsEnabled(card)) ? `<span>${card._esc(item.label)}</span>` : ""}</button>`).join("");
+    fan.querySelector(".immersive-fan-actions").innerHTML = `<svg class="fan-ribbon-rail" viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M22 41 Q220 144 418 41"/></svg>` + pages.flat().map((item) => `<button type="button" data-immersive-action="${card._esc(item.id)}" ${item.control?.disabled ? 'aria-disabled="true"' : ""} ${typeof item.selected === "boolean" ? `aria-pressed="${item.selected}"` : ""} aria-label="${card._esc(item.control?.getAttribute("aria-label") || item.label)}" title="${card._esc(item.control?.title || item.label)}">${fanStyle(card) === "classic" ? actionSymbolHtml(card,item) : `<span class="fan-lens">${actionSymbolHtml(card,item)}</span>`}${!item.genre && (item.player || item.artwork || actionLabelsEnabled(card)) ? `<span>${card._esc(item.label)}</span>` : ""}</button>`).join("");
     wheelButtons = [...fan.querySelectorAll(".immersive-fan-actions button")];
     wheelPosition = pages.slice(0, page).flat().length + Math.min(card._isCompactTileMode?.() ? 1 : 2, Math.floor((pages[page]?.length || 0) / 2));
     positionWheel(wheelPosition);
@@ -498,6 +515,7 @@ export function bindImmersivePlayer(card, options = {}) {
     finishOpening();
     fan.classList.remove("rotating");
     toggle.setAttribute("aria-expanded", "false");
+    options.onClose?.();
     const finish = () => { fan.hidden = true; fan.classList.remove("fan-closing"); fan.inert = false; clearPull(); afterClose?.(); };
     if (animate && !reduceMotion() && !fan.hidden) {
       fan.inert = true; fan.classList.add("fan-closing"); closeTimer = setTimeout(finish, 220);
@@ -657,7 +675,15 @@ export function bindImmersivePlayer(card, options = {}) {
     await dispatch(action, button);
   };
   const dispatch = async (action, button) => {
-    if (options.onAction) { if (!options.keepOpen?.(action)) close(); try { await options.onAction(action); } catch (error) { card._toastError(card._mediaControlFailureMessage(error)); } return; }
+    if (options.onAction) {
+      const ctx = options.actionContext?.();
+      if (!options.keepOpen?.(action)) close();
+      try {
+        if (options.actionContext) await options.onAction(action,ctx);
+        else await options.onAction(action);
+      } catch (error) { card._toastError(card._mediaControlFailureMessage(error)); }
+      return;
+    }
     if (action === "like") {
       const entry = card._currentMediaLikeMeta?.();
       if (!entry?.uri) {

@@ -1241,7 +1241,7 @@ return class HomeiiBaseMusicEditor extends HTMLElement {
   _withDynamicEditorSchema(schema = []) {
     const pinnedOptions = this._editorPinnedPlayerOptions();
     const colorLightOptions = this._editorColorLightOptions();
-    const immersive = (this._config?.player_design || "immersive") === "immersive";
+    const immersive = this._config?.player_design !== "classic";
     const classicOnly = new Set(["mobile_footer_mode", "mobile_cover_flow", "mobile_show_up_next", "mobile_volume_mode"]);
     const immersiveOnly = new Set(["volume_wheel", "fan_theme", "fan_style"]);
     const cloneItem = (item) => {

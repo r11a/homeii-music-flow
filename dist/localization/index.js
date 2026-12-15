@@ -1,14 +1,15 @@
-import en from "./en.js?v=6.2.0-bbae40f1f1";
-import da from "./da.js?v=6.2.0-0fc47a3f33";
-import de from "./de.js?v=6.2.0-0aaf5c6ca6";
-import es from "./es.js?v=6.2.0-57e2c6d6d4";
-import fr from "./fr.js?v=6.2.0-9e488ee7e3";
-import he from "./he.js?v=6.2.0-f0a5cc3f9a";
-import it from "./it.js?v=6.2.0-4c9ca67315";
-import lt from "./lt.js?v=6.2.0-f155c21923";
-import nl from "./nl.js?v=6.2.0-6ad2e210bc";
-import pt from "./pt.js?v=6.2.0-2d3b15c6ef";
-import zh from "./zh.js?v=6.2.0-3cad56e9e5";
+import en from "./en.js?v=6.3.0-bbae40f1f1";
+import da from "./da.js?v=6.3.0-0fc47a3f33";
+import de from "./de.js?v=6.3.0-0aaf5c6ca6";
+import es from "./es.js?v=6.3.0-57e2c6d6d4";
+import fr from "./fr.js?v=6.3.0-9e488ee7e3";
+import he from "./he.js?v=6.3.0-f0a5cc3f9a";
+import it from "./it.js?v=6.3.0-4c9ca67315";
+import lt from "./lt.js?v=6.3.0-f155c21923";
+import nl from "./nl.js?v=6.3.0-6ad2e210bc";
+import pt from "./pt.js?v=6.3.0-2d3b15c6ef";
+import tr from "./tr.js?v=6.3.0-abd9ca6cb5";
+import zh from "./zh.js?v=6.3.0-3cad56e9e5";
 
 export const DEFAULT_LANGUAGE = "en";
 
@@ -23,6 +24,7 @@ export const DICTIONARIES = Object.freeze({
   lt,
   nl,
   pt,
+  tr,
   zh,
 });
 
@@ -40,6 +42,7 @@ export const LANGUAGE_OPTIONS = Object.freeze([
   { value: "lt", label: "Lithuanian / Lietuvi\u0173" },
   { value: "nl", label: "Nederlands" },
   { value: "pt-BR", label: "Portugu\u00eas (Brasil)" },
+  { value: "tr", label: "T\u00fcrk\u00e7e" },
   { value: "zh-CN", label: "\u7b80\u4f53\u4e2d\u6587 / Simplified Chinese" },
 ]);
 

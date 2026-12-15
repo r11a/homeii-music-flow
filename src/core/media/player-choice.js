@@ -1,3 +1,4 @@
+import { bindImmersivePlayer } from "./immersive-player.js";
 import { actionIconSvg } from "./action-menu.js";
 import { isPlayerAvailable, isStaticGroupPlayer } from "../state/players.js";
 import { playerVolumeControlsHtml } from "./player-volume.js";
@@ -23,15 +24,21 @@ function joinRestriction(card, ownerId, target) {
 
 function playerActionsHtml(card, player, active, available) {
   const source = card._state.selectedPlayer;
-  if (active || !source || !available || card._isHotelMode?.()) return "";
+  if (!source || !available || card._isHotelMode?.()) return "";
   const owner = card._currentSpeakerGroupOwnerId?.(source) || source;
+  const members = card._currentSpeakerGroupMemberIds?.(owner) || [owner];
+  if (members.length > 1 && members.includes(player.entity_id)) {
+    if (isStaticGroupPlayer(card._playerByEntityId?.(owner)) || player.entity_id === owner) return "";
+    return `<div class="player-choice-actions"><button type="button" data-group-quick="${card._esc(player.entity_id)}">${actionIconSvg(card,"speaker_group")}${card._esc(card._m("Leave group","ניתוק מהקבוצה"))}</button></div>`;
+  }
+  if (active) return "";
   const reason = joinRestriction(card, owner, player);
-  const move = card._m("Move here", "העבר לכאן");
+  const move = card._m("Move queue here", "העבר תור לכאן");
   const join = card._m("Add to group", "הוסף לקבוצה");
   const id = card._esc(player.entity_id);
   return `<div class="player-choice-actions">
-    <button type="button" data-player-move="${id}">${card._esc(move)}</button>
-    ${isStaticGroupPlayer(player) ? "" : `<button type="button" data-player-join="${id}" ${reason ? `disabled title="${card._esc(reason)}" aria-label="${card._esc(`${join}. ${reason}`)}"` : ""}>${card._esc(join)}</button>${reason ? `<small>${card._esc(reason)}</small>` : ""}`}
+    <button type="button" data-player-move="${id}">${actionIconSvg(card,"queue_transfer")}${card._esc(move)}</button>
+    ${isStaticGroupPlayer(player) ? "" : `<button type="button" data-player-join="${id}" ${reason ? `disabled title="${card._esc(reason)}" aria-label="${card._esc(`${join}. ${reason}`)}"` : ""}>${actionIconSvg(card,"speaker_group")}${card._esc(join)}</button>${reason ? `<small>${card._esc(reason)}</small>` : ""}`}
   </div>`;
 }
 
@@ -47,6 +54,7 @@ export function playerChoiceHtml(card, player, { attrs, active, available, name,
   const groupName = owner ? card._playerDisplayName(owner) : card._m("Group", "קבוצה");
   const groupLabel = owner?.entity_id === player.entity_id ? card._m("Group leader", "מוביל קבוצה") : card._m("Connected to", "מחובר אל") + ` ${groupName}`;
   const volume = available && !hotel ? playerVolumeControlsHtml(card, player, { mutedReadout:true }) : "";
+  const showActions = available && !hotel;
   return `<div data-group-player="${card._esc(player.entity_id)}" class="player-choice-card ${active ? "selected" : ""} ${player.state === "playing" ? "is-playing" : ""} ${grouped ? "is-grouped" : ""} ${available ? "" : "unavailable"}">
     <button type="button" class="player-choice-button" ${attrs} aria-pressed="${active}" ${available ? "" : "disabled"}>
       <span class="player-choice-symbol" ${canGroup ? `data-group-drag-art draggable="true" title="${card._esc(card._m("Drag onto another player to connect", "גרור לנגן אחר לחיבור"))}"` : ''}>${art ? card._imgHtml(art, "", { fallbackIcon: "speaker" }) : actionIconSvg(card, "speaker")}</span>
@@ -56,13 +64,13 @@ export function playerChoiceHtml(card, player, { attrs, active, available, name,
         <span class="player-choice-track" dir="auto" title="${card._esc(track || '')}">${available && track ? card._esc(track) : "&nbsp;"}</span>
       </span>
     </button>
-    ${pinHtml || canGroup ? `<div class="player-choice-tools">${canGroup ? `<button type="button" class="player-group-drag" data-group-drag data-player-group-open="${card._esc(player.entity_id)}" draggable="true" title="${card._esc(card._m("Manage group · drag to connect", "ניהול קבוצה · גרירה לחיבור"))}" aria-label="${card._esc(`${card._m("Manage group", "ניהול קבוצה")}: ${name}`)}">${actionIconSvg(card,"speaker_group")}</button>` : ""}${pinHtml || ''}</div>` : ""}
+    ${showActions ? `<div class="player-choice-tools"><button class="player-group-drag" type="button" data-room-actions ${canGroup ? 'data-group-drag draggable="true"' : ''} aria-expanded="false" title="${card._esc(card._m("Player actions","פעולות נגן"))}" aria-label="${card._esc(name+" · "+card._m("Player actions","פעולות נגן"))}">${actionIconSvg(card,"fan")}</button></div>
+      <div class="room-action-controls" hidden>${canGroup ? `<button type="button" data-player-group-open="${card._esc(player.entity_id)}">${card._esc(card._m("Group","קבוצה"))}</button>` : ""}${pinHtml || ""}${playerActionsHtml(card,player,active,available)}</div>` : ""}
     ${grouped ? `<div class="player-choice-group" title="${card._esc(members.map(item => card._playerDisplayName(item)).join(' · '))}"><span class="player-choice-members" aria-hidden="true">${members.slice(0,3).map(item => {
       const image = card._playerArtworkUrl?.(item,180);
       return `<span class="player-choice-member">${image ? card._imgHtml(image,"",{fallbackIcon:"speaker"}) : actionIconSvg(card,"speaker")}</span>`;
     }).join('')}${members.length > 3 ? `<span class="player-choice-member">+${members.length - 3}</span>` : ''}</span><span>${card._esc(groupLabel)}</span></div>` : ""}
     ${volume ? `<div class="player-choice-level">${volume}</div>` : ""}
-    ${playerActionsHtml(card, player, active, available)}
   </div>`;
 }
 
@@ -101,6 +109,7 @@ export function bindPlayerGrouping(card, host) {
   };
   const apply = async () => {
     const from = source, to = target?.dataset.groupPlayer;
+    const selectedAtDrop = card._state?.selectedPlayer;
     const targetRow = target;
     clear();
     const allowed = card._getAvailableGroupPlayers().map(player => player.entity_id);
@@ -114,15 +123,22 @@ export function bindPlayerGrouping(card, host) {
     status.setAttribute("role","status"); status.textContent = card._m("Connecting players…", "מחבר נגנים…");
     targetRow?.append(status);
     try {
-      const members = [...new Set([...card._currentSpeakerGroupMemberIds(to),from])];
+      const owner = card._currentSpeakerGroupOwnerId?.(to) || to;
+      const targetPlayer = card._playerByEntityId?.(from);
+      if (targetPlayer && Array.isArray(card._playerByEntityId?.(owner)?.attributes?.can_group_with)) {
+        const reason = joinRestriction(card,owner,targetPlayer);
+        if (reason) { card._toastError(reason); return; }
+      }
+      const members = [...new Set([...card._currentSpeakerGroupMemberIds(owner),from])];
       if (card._state) card._state.pendingGroupOwnerRemoval = false;
-      const ok = await card._applySpeakerGroupFor(to, members);
+      const ok = await card._applySpeakerGroupFor(owner, members);
       if (ok) {
         targetRow?.classList.add("group-connected");
         card._toastSuccess(card._m("Players connected", "הנגנים חוברו"));
         setTimeout(() => targetRow?.classList.remove("group-connected"), 700);
         setTimeout(() => {
-          if (!["players","players_active","group"].includes(card._state?.menuPage)) return;
+          if (card._state?.selectedPlayer !== selectedAtDrop || card._state?.menuOpen === false
+              || !["players","players_active","group"].includes(card._state?.menuPage)) return;
           card._selectPlayer?.(card._currentSpeakerGroupOwnerId?.(to) || to, true);
           card._openMobileMenu?.("group");
         }, 350);
@@ -173,6 +189,15 @@ export function bindPlayerGrouping(card, host) {
   host.addEventListener("pointerleave", () => { if (!preview) clear(); });
   host.addEventListener("click", async event => {
     if(Date.now()<suppressClickUntil){event.preventDefault();event.stopPropagation();return;}
+    const trigger = event.target.closest("[data-room-actions]");
+    if (trigger) {
+      event.stopPropagation();
+      event.preventDefault();
+      if (!busy) openRoomWheel(card, host, trigger);
+      return;
+    }
+    const openFan = host.parentElement?.querySelector(".room-actions-fan:not([hidden])");
+    if (openFan) openFan._closeFan();
     const playerAction = event.target.closest("[data-player-move],[data-player-join]");
     if (playerAction) {
       event.preventDefault();
@@ -184,6 +209,7 @@ export function bindPlayerGrouping(card, host) {
       if (!source || source === targetId || !isPlayerAvailable(target)) return;
       busy = true;
       playerAction.disabled = true;
+      playerAction.setAttribute("aria-busy","true");
       try {
         if (playerAction.hasAttribute("data-player-move")) {
           await card._transferQueueBetween(source, targetId);
@@ -201,6 +227,7 @@ export function bindPlayerGrouping(card, host) {
         card._toastError(card._mediaControlFailureMessage(error));
       } finally {
         busy = false;
+        playerAction.removeAttribute("aria-busy");
         playerAction.disabled = false;
       }
       return;
@@ -231,11 +258,81 @@ export function bindPlayerGrouping(card, host) {
       try {
         card._state.pendingGroupOwnerRemoval=false;
         await card._applySpeakerGroupFor(owner, members.includes(id) ? members.filter(member=>member!==id) : [...members,id]);
-        if (["group","group_volume"].includes(card._state.menuPage)) card._renderMobileMenu();
+        if (["players","players_active","group","group_volume"].includes(card._state.menuPage)) card._renderMobileMenu();
       } catch(error) { card._toastError(card._mediaControlFailureMessage(error)); }
       finally {busy=false;quick.disabled=false;quick.removeAttribute("aria-busy");}
       return;
     }
     if (event.target.closest("[data-group-drag]")) { event.preventDefault(); event.stopPropagation(); }
   }, true);
+}
+
+// Reuse the active screen's dock, wheel geometry, touch handling and theme.
+// Each shortcut activates the existing room control after checking its identity.
+export function openRoomWheel(card, host, trigger) {
+  const dock = host.parentElement?.querySelector(":scope > .screen-dock");
+  const tile = trigger.closest("[data-group-player]");
+  if (!dock || !tile || card._isHotelMode?.()) return;
+  const source = card._state.selectedPlayer;
+  const target = tile.dataset.groupPlayer;
+  const name = tile.querySelector(".player-choice-name").textContent;
+  const room = card._selectedPlayerName();
+  const label = source === target ? name : [room,name].map(value=>"\u2068"+value+"\u2069").join(card._isHebrew() ? "  ←  " : "  →  ");
+  let fan = dock.querySelector(".room-actions-fan");
+  if (!fan) {
+    fan = globalThis.document.createElement("div");
+    fan.hidden = true;
+    fan.className = "immersive-fan room-actions-fan";
+    fan.setAttribute("role","group");
+    fan.innerHTML = `<div class="immersive-fan-actions"></div><div class="immersive-fan-navigation"><button data-fan-step="-1" aria-label="${card._esc(card._m("Previous","הקודם"))}">‹</button><span class="immersive-page-status" aria-live="polite"></span><button type="button" data-room-close>${card._esc(card._m("Close","סגירה"))}</button><button data-fan-step="1" aria-label="${card._esc(card._m("Next","הבא"))}">›</button></div>`;
+    dock.append(fan);
+    const toggle = globalThis.document.createElement("button");
+    fan._toggle = toggle;
+    fan.querySelector("[data-room-close]").onclick = () => fan._closeFan();
+    bindImmersivePlayer(card,{
+      fan,toggle,host:host.parentElement,context:()=>"room_actions",
+      pages:()=>[fan._room?.actions || []],
+      onClose:()=>{
+        const previous = fan._room;
+        if (!previous) return;
+        previous.trigger.setAttribute("aria-expanded","false");
+        previous.trigger.closest("[data-group-player]")?.classList.remove("room-focus");
+        if (fan.contains(card.shadowRoot.activeElement)) previous.trigger.focus({preventScroll:true});
+        fan._room = null;
+      },
+      onAction:(id,context)=>{
+        if (!context || sourceGone(card,context)) return;
+        const action = context.actions.find(item=>item.id===id);
+        if (!action?.control?.isConnected) return;
+        if (action.control.disabled) { card._toast(action.control.title); return; }
+        action.control.click();
+      },
+      actionContext:()=>fan._room,
+    });
+  }
+  const same = fan._room?.trigger === trigger && !fan.hidden;
+  fan._closeFan();
+  if (same) return;
+  const actions=[];
+  const add = (selector,id,icon,en,he) => {
+    const control=tile.querySelector(selector);
+    if (control) actions.push({id,icon,control,label:card._m(en,he)});
+  };
+  add("[data-menu-player]","choose","speaker",source===target?"Now playing":"Select",source===target?"לנגן":"בחירה");
+  add("[data-player-move]","move","queue_transfer","Move queue","העברת תור");
+  add("[data-player-join]","join","group_add","Join","חיבור");
+  add("[data-group-quick]","leave","group_remove","Leave","ניתוק");
+  add("[data-player-group-open]","manage","speaker_group","Group","קבוצה");
+  const pinned=tile.querySelector("[data-front-pin-player]")?.getAttribute("aria-pressed")==="true";
+  add("[data-front-pin-player]","pin","pin",pinned?"Unpin":"Pin",pinned?"ביטול נעיצה":"נעיצה");
+  fan._room = {trigger,source,actions,label};
+  fan.setAttribute("aria-label",label);
+  trigger.setAttribute("aria-expanded","true");
+  tile.classList.add("room-focus");
+  fan._toggle.click();
+}
+
+function sourceGone(card,context) {
+  return !context.trigger.isConnected || context.source!==card._state.selectedPlayer
+    || !["players","players_active"].includes(card._state.menuPage) || card._isHotelMode?.();
 }

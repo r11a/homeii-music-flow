@@ -22,8 +22,6 @@ export default function() {
 .card.layout-tablet .player-mini-mute{width:26px!important;height:26px!important;border-radius:10px!important;}
 .card.layout-tablet .player-mini-mute .ui-ic{width:13px!important;height:13px!important;}
 .card.layout-tablet .player-mini-volume{height:5px!important;}
-.card.layout-tablet .player-mini-volume::-webkit-slider-thumb{width:11px!important;height:11px!important;}
-.card.layout-tablet .player-mini-volume::-moz-range-thumb{width:11px!important;height:11px!important;}
 .card.layout-tablet .player-mini-value{min-width:34px!important;font-size:11px!important;font-weight:800!important;}
 .card.layout-tablet.rtl .player-premium-copy{direction:rtl;text-align:right;}
 .card.layout-tablet.rtl .player-volume-row{grid-template-columns:26px minmax(0,1fr) 36px!important;}

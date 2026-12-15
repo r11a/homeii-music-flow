@@ -1,3 +1,5 @@
+import { PLAYER_DESIGNS } from "../core/state/mobile-settings.js";
+
 export function assertStringIfDefined(value, key) {
   if (value == null) return;
   if (typeof value !== "string") throw new Error(`${key} must be a string`);
@@ -135,7 +137,7 @@ export function validateMobileCardEditorConfig(config) {
   assertValueInList(config.fan_style, "fan_style", ["classic", "ribbon", "petal", "orbit"]);
   assertValueInList(config.fan_theme, "fan_theme", ["adaptive", "dark", "light"]);
   assertBooleanIfDefined(config.action_menu_labels, "action_menu_labels");
-  assertValueInList(config.player_design, "player_design", ["classic", "immersive"]);
+  assertValueInList(config.player_design, "player_design", PLAYER_DESIGNS);
   assertBooleanIfDefined(config.mobile_studio_shortcut, "mobile_studio_shortcut");
   assertBooleanIfDefined(config.mobile_home_shortcut, "mobile_home_shortcut");
   assertStringIfDefined(config.mobile_home_shortcut_path, "mobile_home_shortcut_path");

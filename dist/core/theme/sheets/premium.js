@@ -191,30 +191,80 @@ export const premiumContentStyles = `
 @media (max-width:520px) { .card .live-mix-surface { padding:20px 16px; } }
 @container (max-width:520px) { .card .ma-feature-grid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:520px) { .card .ma-feature-grid { grid-template-columns:minmax(0,1fr); } }
-.card .scene-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; }
-.card .scene-tile { display:flex; flex-direction:column; gap:16px; padding:20px; border:1px solid var(--flow-premium-edge,#ffffff30); border-radius:20px; background:var(--flow-raised,#ffffff0c); }
-.card .scene-tile strong { font-size:18px; font-weight:600; }
-.card .scene-tile p { font-size:13px; opacity:.8; }
-.card .scene-tile small { overflow-wrap:anywhere; opacity:.7; }
-.card .scene-actions { display:flex; flex-wrap:wrap; gap:8px; margin-block-start:auto; }
-.card .scene-actions button { display:flex; align-items:center; gap:6px; min-height:44px; border-radius:14px; }
-.card .scene-actions .ui-ic { width:20px; height:20px; }
-.card .scene-editor { margin-block:20px; }
-.card .scene-editor summary { padding:16px; cursor:pointer; }
-.card .scene-editor fieldset { border:1px solid var(--flow-premium-edge,#ffffff30); border-radius:14px; }
-.card .scene-editor .smart-settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:720px; margin-inline:auto; padding:0; gap:18px; align-items:start; }
-.card .scene-editor .smart-settings > * { grid-column:1 / -1; }
-.card .scene-editor .smart-settings > label:first-of-type,
-.card .scene-editor .smart-settings > label:nth-of-type(2) { grid-column:auto; }
-.card .scene-editor button { min-height:44px; padding:10px 18px; border-radius:14px; border:1px solid var(--flow-premium-edge,#ffffff30); color:inherit; background:rgba(255,255,255,.09); font:inherit; }
-.card .scene-editor fieldset { display:flex; flex-wrap:wrap; gap:12px 20px; padding:16px; min-width:0; }
-.card .scene-editor fieldset label { display:flex; flex-direction:row; align-items:center; gap:8px; }
-.card .scene-editor input[type="checkbox"] { width:20px; height:20px; flex:0 0 auto; }
-.card .scene-editor .smart-settings > label { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
-.card .scene-editor .smart-settings > button { background:color-mix(in srgb,var(--ma-accent) 10%,#ffffff12); }
-.card .scene-editor .smart-settings > button[type="submit"] { background:color-mix(in srgb,var(--ma-accent) 23%,#ffffff18); }
-.card .scene-editor input[name="media"] { direction:ltr; text-align:start; }
-.card .scene-light-options { border-block-start:1px solid var(--flow-premium-edge,#ffffff30); }
+.card #mobileMenu .has-screen-dock[data-dock-page="listening_scenes"] #mobileMenuCloseBtn {
+  display:grid!important;position:static;justify-self:end;align-self:center;transform:none;z-index:2;
+  width:44px;height:44px;padding:0;place-items:center;border-radius:50%;border:1px solid var(--flow-premium-edge);background:var(--flow-raised);color:var(--homeii-surface-text);
+}
+.card #mobileMenu .has-screen-dock[data-dock-page="listening_scenes"] .menu-head {grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;padding-inline:12px}
+.card #mobileMenu .has-screen-dock[data-dock-page="listening_scenes"] .menu-title-text {overflow-wrap:normal;word-break:normal}
+.card .listening-scenes input::placeholder {color:var(--homeii-surface-muted);opacity:1}
+.card .listening-scenes [data-value] {justify-self:end;max-width:100%}
+.card.rtl .listening-scenes [data-row]:not([open])>summary svg.ui-ic:last-child {transform:rotate(180deg)}
+.card .listening-scenes {margin:0 auto;width:100%;max-width:720px;color:var(--homeii-surface-text);font:400 15px/1.45 var(--homeii-font-family);text-align:start;box-sizing:border-box;padding:6px 0 14px}
+.card.rtl .listening-scenes {direction:rtl}
+.card .listening-scenes * {box-sizing:border-box;min-width:0}
+.card .listening-scenes [hidden],.card .listening-scenes :is(p,small,.scene-toolbar):empty {display:none!important}
+.card .listening-scenes :is(button,summary) {display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;color:inherit;cursor:pointer;padding:7px 14px;background:none;border:0;box-shadow:none;border-radius:16px;font:inherit;font-weight:500;line-height:1.35;text-align:start;list-style:none}
+.card .listening-scenes summary::-webkit-details-marker {display:none}
+.card .listening-scenes svg.ui-ic {width:21px;height:21px;flex:none}
+.card .listening-scenes :is(button,summary):active {background:color-mix(in srgb,var(--ma-accent) 16%,transparent)}
+.card .listening-scenes button:disabled {opacity:.58;cursor:wait}
+.card .listening-scenes button:is(.scene-primary,[aria-pressed=true]),.card .listening-scenes .scene-play {
+  background:color-mix(in srgb,var(--ma-accent) 22%,var(--flow-raised));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ma-accent) 50%,var(--flow-premium-edge));
+}
+.card .listening-scenes .scene-empty {display:flex;flex-direction:column;align-items:center;gap:13px;padding:clamp(14px,10cqh,120px) 0 16px;text-align:center}
+.card .listening-scenes .scene-emblem {display:flex;align-items:center;margin-bottom:8px;direction:ltr}
+.card .listening-scenes .scene-emblem svg.ui-ic {width:52px;height:52px;padding:14px;border-radius:50%;border:1px solid var(--flow-premium-edge);background:var(--flow-raised);transform:translateY(8px)}
+.card .listening-scenes .scene-emblem svg.ui-ic:nth-child(2) {z-index:1;transform:none;width:68px;height:68px;padding:17px;margin-inline:-4px;background:color-mix(in srgb,var(--ma-accent) 24%,var(--flow-raised))}
+.card .listening-scenes .scene-empty h2 {margin:0;font:500 clamp(20px,3cqi,26px)/1.3 var(--homeii-font-family)}
+.card .listening-scenes .scene-empty p {margin:0 0 9px;color:var(--homeii-surface-muted);max-width:34ch;text-wrap:balance}
+.card .listening-scenes .scene-toolbar {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:14px}
+.card .listening-scenes .scene-toolbar strong {font-size:16px;font-weight:550}
+.card .listening-scenes .scene-toolbar > button {font-size:14px}
+.card .listening-scenes .scene-list {display:grid;gap:12px}
+.card .listening-scenes :is(.scene-tile,.scene-settings) {border:1px solid var(--flow-premium-edge);border-radius:22px;overflow:hidden;background:var(--flow-raised)}
+.card .listening-scenes .scene-tile {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:6px}
+.card .listening-scenes [data-run-scene] {justify-content:flex-start;gap:14px;padding:10px}
+.card .listening-scenes .scene-play {display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%}
+.card .listening-scenes .scene-copy {display:grid;gap:5px}
+.card .listening-scenes .scene-copy strong {justify-self:start;max-width:100%;font-weight:550;font-size:17px;overflow-wrap:anywhere}
+.card .listening-scenes .scene-copy span {font-weight:400;font-size:13px;color:var(--homeii-surface-muted);overflow-wrap:anywhere}
+.card .listening-scenes .scene-copy svg.ui-ic {width:16px;height:16px;vertical-align:middle;margin-inline-start:6px}
+.card .listening-scenes :is([data-edit-scene],.scene-extra,.scene-uri,small) {font-size:14px;color:var(--homeii-surface-muted)}
+.card .listening-scenes [role=status] {grid-column:1/-1;margin:0 10px 10px;overflow-wrap:anywhere}
+.card .listening-scenes .scene-editor {display:grid;gap:14px}
+.card .listening-scenes .scene-editor .scene-toolbar {margin:0}
+.card .listening-scenes input:not([type=range],[type=checkbox],[type=radio]) {width:100%;padding:12px 14px;border-radius:15px;background:var(--flow-raised);color:inherit;border:1px solid var(--flow-premium-edge);font:inherit;font-size:16px}
+.card .listening-scenes .scene-members>summary {justify-content:start;padding-inline:0;font-size:14px}
+.card .listening-scenes .scene-members>summary svg.ui-ic {width:14px}
+.card.rtl .listening-scenes .scene-members:not([open])>summary svg.ui-ic {transform:rotate(180deg)}
+.card .listening-scenes .scene-members[open]>summary svg.ui-ic {transform:rotate(90deg)}
+.card .listening-scenes [data-row]+[data-row] {border-block-start:1px solid var(--flow-premium-edge)}
+.card .listening-scenes [data-row]>summary {display:grid;grid-template-columns:22px auto minmax(0,1fr) 16px;gap:12px;min-height:64px;border-radius:0;padding-inline:16px}
+.card .listening-scenes [data-row]>summary svg.ui-ic:last-child {width:16px;opacity:.7}
+.card .listening-scenes [data-row][open]>summary svg.ui-ic:last-child {transform:rotate(90deg)}
+.card .listening-scenes [data-value] {font-size:14px;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--homeii-surface-muted);font-weight:400}
+.card .listening-scenes .scene-options {display:grid;gap:10px;padding:0 14px 14px}
+.card .listening-scenes .scene-options label {display:grid;gap:6px;font-size:14px}
+.card .listening-scenes .scene-checks {display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto}
+.card .listening-scenes .scene-checks label {display:flex;align-items:center;gap:10px;min-height:44px;border-radius:14px;border:1px solid var(--flow-premium-edge);padding:7px 12px;overflow-wrap:anywhere;cursor:pointer;max-width:100%;box-sizing:border-box;color:var(--homeii-surface-text);background:var(--flow-raised)}
+.card .listening-scenes .scene-checks label:has(:checked) {border-color:currentColor;background:color-mix(in srgb,var(--ma-accent) 19%,var(--flow-raised))}
+.card .listening-scenes .scene-checks label:has(:disabled) {opacity:.65;cursor:default}
+.card .listening-scenes .scene-checks label:has(:focus-visible) {outline:2px solid currentColor;outline-offset:-4px}
+.card .listening-scenes .scene-checks input[type=radio] {appearance:none;padding:0;border:1.5px solid currentColor;border-radius:50%;background:none;color:inherit;opacity:.6;cursor:inherit}
+.card .listening-scenes .scene-checks input[type=radio]:checked {opacity:1;background:radial-gradient(circle,currentColor 42%,transparent 46%)}
+@media (forced-colors:active) {.card .listening-scenes .scene-checks input[type=radio] {appearance:auto}}
+.card .listening-scenes input:is([type=checkbox],[type=radio]) {width:18px;height:18px;flex:none;accent-color:var(--ma-accent);margin:0}
+.card .listening-scenes input[type=range] {width:100%;height:44px;direction:ltr!important;padding:0;border:none;margin:0;cursor:pointer}
+.card .listening-scenes .scene-sources {display:flex;gap:3px}
+.card .listening-scenes .scene-sources button {flex:1;padding-inline:3px;font-size:14px}
+.card .listening-scenes .scene-tracks {overflow:auto;max-height:clamp(132px,28cqh,290px);display:grid;gap:4px;overscroll-behavior:contain}
+.card .listening-scenes .scene-tracks button {justify-content:start;width:100%;font-size:14px;overflow-wrap:anywhere}
+.card .listening-scenes .scene-tracks small {text-align:center}
+.card .listening-scenes .scene-tracks button {content-visibility:auto;contain-intrinsic-block-size:auto 44px}
+.card .listening-scenes .scene-extra {text-align:center}
+.card .listening-scenes .scene-extra small {display:block;overflow-wrap:anywhere;user-select:text}
+.card .listening-scenes [data-delete-scene] {margin:14px auto;background:color-mix(in srgb,#e15050 18%,transparent)}
 .card .radio-shortcuts { display:flex; gap:8px; width:100%; min-width:0; overflow-x:auto; scrollbar-width:none; padding:8px 0; flex:0 0 auto; }
 .card .radio-shortcuts::-webkit-scrollbar { display:none; }
 .card .radio-shortcuts button { flex:1 0 92px; min-width:0; max-width:180px; min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; padding:8px 10px; border-radius:15px; border:1px solid var(--flow-premium-edge,#ffffff30); background:rgba(255,255,255,.08); color:inherit; font:inherit; font-size:12px; }

@@ -85,7 +85,8 @@ export function showToast(message, variant = "info", options = {}) {
 
 export async function groupFeedback(card, action, perform, playerIds = []) {
   const host = card.shadowRoot?.querySelector?.(".card");
-  if (!host || card._groupFeedbackActive) return perform();
+  if (card._groupFeedbackActive || card._transferInProgress) throw new Error(card._m("A room change is in progress","שינוי הנגנים עדיין מתבצע"));
+  if (!host) return perform();
   card._groupFeedbackActive = true;
   const panel = document.createElement("div");
   panel.className = `group-operation-feedback is-${action}`;
@@ -107,6 +108,7 @@ export async function groupFeedback(card, action, perform, playerIds = []) {
   }
   const text = document.createElement("span");
   text.textContent = action === "disconnect" ? card._m("Disconnecting…","מנתק…") : card._m("Updating group…","מעדכן קבוצה…");
+  card._groupStatusText = text;
   panel.append(symbols,text); host.append(panel);
   if(players.length===2) {
     const caption=document.createElement("small");caption.className="group-pair-names";
@@ -122,6 +124,6 @@ export async function groupFeedback(card, action, perform, playerIds = []) {
     } else panel.remove();
     return result;
   } catch(error) { panel.remove(); throw error; }
-  finally { card._groupFeedbackActive = false; }
+  finally { card._groupStatusText = null; card._groupFeedbackActive = false; }
 }
 

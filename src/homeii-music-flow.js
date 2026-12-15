@@ -1,4 +1,7 @@
 import { renderListeningScenes } from "./core/media/listening-scenes.js";
+import { libraryWindow, mountLibraryWindow, appendSearchResults } from "./core/media/library-window.js";
+import { bindQuickPicks } from "./core/media/quick-picks.js";
+import { panoramaEnabled, bindPanorama, syncPanoramaPage } from "./core/media/panorama-player.js";
 import { bindSavedSpeakerGroups, savedSpeakerGroupsHtml, savedSpeakerGroupShortcutsHtml } from "./core/media/saved-speaker-groups.js";
 import { dictateWithAssist } from "./core/media/assist-dictation.js";
 import { syncScreenDock } from "./core/media/screen-dock.js";
@@ -122,9 +125,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.2.0";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v620";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v620";
+const HOMEII_CARD_VERSION = "6.3.0";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v630";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v630";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -641,7 +644,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     try { this._state.mobileStudioShortcutEnabled = JSON.parse(localStorage.getItem(this._lsKey("homeii_music_flow_mobile_studio_shortcut")) ?? "true"); } catch (_) {}
     try { this._state.mobileFooterMode = localStorage.getItem(this._lsKey("homeii_music_flow_mobile_footer_mode")) || "icon"; } catch (_) {}
     try { this._state.mobilePlayerDesign = localStorage.getItem(this._lsKey("homeii_music_flow_player_design")) || this._config?.player_design || "immersive"; } catch (_) { this._state.mobilePlayerDesign = this._config?.player_design || "immersive"; }
-    if (this._state.mobilePlayerDesign === "flow_3rd_generation") this._state.mobilePlayerDesign = "immersive";
+    this._state.mobilePlayerDesign = HomeiiMobileSettingsFoundation.normalizePlayerDesign(this._state.mobilePlayerDesign);
     try { this._state.mobileHomeShortcutEnabled = JSON.parse(localStorage.getItem(this._lsKey("homeii_music_flow_mobile_home_shortcut")) ?? "false"); } catch (_) {}
     try { this._state.mobileHomeShortcutPath = localStorage.getItem(this._lsKey("homeii_music_flow_mobile_home_shortcut_path")) || "/"; } catch (_) {}
     try { this._state.mobileVolumeMode = localStorage.getItem(this._lsKey("homeii_music_flow_mobile_volume_mode")) || "button"; } catch (_) {}
@@ -3279,8 +3282,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       return result;
     } catch (error) {
       if (options.isCurrent?.() === false) return null;
-      // Replacing a playback request is normal user intent, not a lost Engine.
-      if (error?.code === "playback_superseded") {
+      // Provider delays and superseded selections do not indicate a lost Engine.
+      if (["playback_superseded", "ma_playlist_delayed", "ma_rate_limited", "ma_playback_busy", "ma_playback_pending"].includes(error?.code)) {
         if (required) throw error;
         return null;
       }
@@ -3418,7 +3421,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         this._state.enginePlayers = bootstrapPlayerSource
           .map((player) => this._normalizeEnginePlayerEntity(player))
           .filter(Boolean);
-        this._state.enginePlayersLastGoodAt = Date.now();
+        if (this._state.enginePlayers.length) {
+          this._state.enginePlayersLastGoodAt = Date.now();
+          this._state.enginePlayersLastAttemptAt = this._state.enginePlayersLastGoodAt;
+        }
       }
       const musicAssistant = context.raw?.music_assistant
         || context.raw?.required_connections?.realtime_events
@@ -3510,9 +3516,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           const currentId = this._getQueueItemStableId(this._state.maQueueState?.current_item);
           const nextId = this._getQueueItemStableId(queueState.current_item);
           const candidate = this._nowPlayingTransitionCandidate;
+          this._lastNowRead = {player, at:Date.now()};
+          const intent = this._selectedTrackIntent;
+          const matchesIntent = intent?.player === player && Date.now()-intent.at < 12000
+            && (queueState.current_item?.media_item?.uri || queueState.current_item?.uri) === intent.uri;
+          if (matchesIntent) this._selectedTrackIntent = null;
           if (currentId && !nextId && Number(queueState.items ?? queueState.items_count) > 0) return;
           if (candidate?.player === player && (candidate.id === nextId || currentId === nextId)) return;
-          if (currentId && nextId && currentId !== nextId && !this._immersiveSwipeApplying && !this._hasPendingMobileQueuePlay()) {
+          if (currentId && nextId && currentId !== nextId && !matchesIntent && !this._immersiveSwipeApplying && !this._hasPendingMobileQueuePlay()) {
             const previous = this._lastNowPlayingPrevious;
             if (previous?.player === player && previous.id === nextId && Date.now() - previous.at < 1500) return;
             clearTimeout(this._nowPlayingTransitionTimer);
@@ -6554,6 +6565,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const body = e?.currentTarget || this.$("mobileMenuBody");
     if (!body) return;
     const scroller = e?.target?.matches?.(".media-items-list,.queue-list,.library-body,#mobileMediaSearchResults") ? e.target : body;
+    const more = body.querySelector("[data-library-load-more]");
+    if (more?._loadPage && !more.dataset.manualRetry && scroller.scrollTop > 0
+        && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < Math.max(360,scroller.clientHeight * .7)) {
+      void more._loadPage();
+    }
     const virtualList = scroller.matches?.("[data-homeii-virtual-total]") ? scroller : scroller.querySelector?.("[data-homeii-virtual-total]");
     if (virtualList && !this._virtualExpandPending) {
       const total = Math.max(0, Number(virtualList.dataset.homeiiVirtualTotal || 0));
@@ -6571,6 +6587,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         else this._mediaVirtualStarts.set(this._mediaVirtualPageKey(), nextStart);
         this._virtualExpandPending = true;
         requestAnimationFrame(() => {
+          if (virtualList._refreshWindow) {
+            this._virtualExpandPending = false;
+            virtualList._refreshWindow();
+            return;
+          }
           this._renderMobileMenu()
             .catch(() => {})
             .finally(() => { this._virtualExpandPending = false; });
@@ -7560,9 +7581,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const compactMode = this._mobileCompactModeEnabled();
     const compactTileMode = this._isCompactTileMode();
     const immersiveDesign = immersivePlayerEnabled(this) && !compactTileMode;
+    if (!immersiveDesign || !panoramaEnabled(this) || this._isVisualEditorContext()) this._panoramaFocus = false;
     const coverFlowMode = this._mobileCoverFlowEnabled();
     const compactPopupMode = compactMode && !compactTileMode;
-    const compactEdgeToEdgePopupMode = compactPopupMode && this._compactEdgeToEdgeAllowed();
+    const compactEdgeToEdgePopupMode = compactPopupMode && (this._panoramaFocus || this._compactEdgeToEdgeAllowed());
     const compactWindowPopupMode = compactPopupMode && !compactEdgeToEdgePopupMode;
     const compactPopupLayoutMode = compactEdgeToEdgePopupMode || compactWindowPopupMode;
     const compactLayoutWidth = this._getCardWidth(this._lastCardWidth || (typeof window !== "undefined" ? Number(window.innerWidth || 0) : 0) || 390);
@@ -7588,7 +7610,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     }
     const layoutMode = this._layoutModeConfig({ compactPopup: compactPopupLayoutMode, width: compactWindowPopupMode ? compactWindowWidth : 0 });
     const visualEditorContext = this._isVisualEditorContext();
-    const mobileEdgeToEdgeMode = !visualEditorContext && !compactPopupLayoutMode && !compactTileMode && this._mobileEdgeToEdgeEnabled();
+    const mobileEdgeToEdgeMode = !visualEditorContext && !compactPopupLayoutMode && !compactTileMode && (this._panoramaFocus || this._mobileEdgeToEdgeEnabled());
     const mobileIconScale = this._mobileIconScale();
     const allocatedHeight = compactEdgeToEdgePopupMode
       ? viewportHeight
@@ -8824,10 +8846,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (chip || menu) return;
       if (this._state.mobileSleepTimerMenuOpen) this._toggleSleepTimerMenu(false);
     });
+    bindQuickPicks(this);
     this.shadowRoot.querySelectorAll("[data-mainbar-action]").forEach((btn) => btn.addEventListener("click", () => {
       const action = btn.dataset.mainbarAction;
       this._pressUiButton(btn);
-      if (action === "library") this._openMobileMenu("library_playlists");
+      if (action === "library") this._openMobileMenu(this._lastPlaybackTab && this._mobileLibraryTabs().includes(this._lastPlaybackTab) ? this._lastPlaybackTab : "library_playlists");
       else if (action === "search") this._openMobileMenu("library_search");
       else if (action === "settings") this._openMobileMenu("settings");
       else if (action === "actions") this._openMobileMenu("main");
@@ -8883,6 +8906,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (this._state.menuPage?.startsWith("library_")) this._pushMobileMenu("library_liked");
     });
     this.$("mobileMenuCloseBtn")?.addEventListener("click", () => this._closeMobileMenu());
+    this.$("mobileMenu")?.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || this._state.menuPage !== "listening_scenes" || event.defaultPrevented) return;
+      event.stopPropagation();
+      this._backMobileMenu();
+    });
     this.$("mobileMenuBackBtn")?.addEventListener("click", () => this._backMobileMenu());
     this.$("mobileMenu")?.addEventListener("click", (e) => { if (e.target === this.$("mobileMenu")) this._closeMobileMenu(); });
     this.$("mobileMenu")?.addEventListener("input", this._boundMobileMenuChange);
@@ -8931,6 +8959,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     // Sheets retain the selected design even when the player collapses to a compact tile.
     this.shadowRoot.querySelector(".card")?.classList.toggle("player-design-immersive", immersivePlayerEnabled(this));
     bindImmersivePlayer(this);
+    if (immersiveDesign && panoramaEnabled(this)) bindPanorama(this);
     this.$("mobileVolPctLabel")?.addEventListener("click", () => this._config.volume_wheel !== false ? openVolumeWheel(this) : this._openMobileVolumePresets());
     this.$("volSlider")?.addEventListener("input", (e) => {
       const pct = Number(e.target.value || 0);
@@ -8952,13 +8981,16 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         const ready = await this._ensureHomeiiEngineHandshake();
         if (!ready) return;
       }
-      if (typeof this._refreshEnginePlayers === "function") {
+      if (typeof this._refreshEnginePlayers === "function" && (!this._state.enginePlayers?.length
+        || Date.now() - Number(this._state.enginePlayersLastGoodAt || 0) > 1500)) {
         await this._refreshEnginePlayers({ force: true });
       }
       this._state.view = "now_playing";
       this._loadPlayers();
       this._connectMA();
       this._refreshGroupingState();
+      // The Engine bootstrap already includes playable rooms and their metadata.
+      if (this._getSelectedPlayer()) this._renderCurrentView();
       await this._ensureQueueSnapshot();
       this._renderCurrentView();
       this._startLoops();
@@ -10262,6 +10294,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._state.menuOpen = true;
     this._state.menuPage = nextPage;
     let initialQueueScrollTop = null;
+    const resumeLibrary = !wasOpen && nextPage.startsWith("library_") && !!this._state.mobileMenuScrollPositions?.[nextPage];
     if (!wasOpen || previousPage !== nextPage) {
       if (nextPage === "queue") {
         const queueItems = this._getNowPlayingQueueItems();
@@ -10273,7 +10306,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           initialQueueScrollTop = this._queueVirtualStart * 104;
         }
       }
-      this._mediaVirtualStarts.set(this._mediaVirtualPageKey(nextPage), 0);
+      if (!resumeLibrary) this._mediaVirtualStarts.set(this._mediaVirtualPageKey(nextPage), 0);
     }
     this._state.mobileQueueFlowQuickOpen = nextPage === "queue" && options?.queueFlow === true;
     if (!String(nextPage || "").startsWith("library_") && nextPage !== "media_detail") {
@@ -10295,6 +10328,12 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       this._syncCompactMenuOverlayState();
       this._toastError(error?.message || this._i18n("ui.try_again"));
     });
+    if (resumeLibrary && !hasExplicitScrollTop) {
+      renderTask.finally(() => {
+        if (this._state.menuOpen && this._state.menuPage === nextPage) this._restoreMobileMenuScrollSnapshot(null,nextPage);
+      });
+      return;
+    }
     const requestedScrollTop = restoreScrollTop !== null ? restoreScrollTop : initialQueueScrollTop;
     if (requestedScrollTop !== null) {
       renderTask.finally(() => {
@@ -10307,6 +10346,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     cancelStartupLibraryView(this);
     this._screenPlayerReturn = null;
     closeVolumeWheel(this);
+    this.shadowRoot?.querySelector?.(".room-actions-fan")?._closeFan?.();
     this._state.menuOpen = false;
     this._state.menuPage = "main";
     this._state.menuStack = [];
@@ -10331,6 +10371,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _backMobileMenu() {
+    if (this._state.menuPage === "listening_scenes") {
+      const cancel = this.$("mobileMenuBody")?.querySelector("[data-scene-cancel]");
+      if (cancel) return cancel.click();
+    }
     if (this._screenPlayerReturn && ["players", "players_active"].includes(this._state.menuPage)) {
       const restore = this._screenPlayerReturn;
       this._screenPlayerReturn = null;
@@ -10442,6 +10486,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const open = this._compactMenuOverlayOpen();
     this.classList.toggle("compact-menu-open", open);
     this.shadowRoot?.querySelector(".card")?.classList.toggle("compact-menu-open", open);
+    if (panoramaEnabled(this)) syncPanoramaPage(this);
   }
 
   _isMobileSearchPage(page = this._state.menuPage) {
@@ -11535,11 +11580,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
 
   _playersActionHubHtml(options = {}) {
     if (immersivePlayerEnabled(this)) {
-      const players = (this._state.players || []).filter(HomeiiPlayersFoundation.isPlayerAvailable);
-      const playing = players.filter((p) => p.state === "playing").length;
-      const available = players.length;
-      const thisDeviceTitle = options.thisDeviceTitle || this._i18n("ui.player_on_this_device");
-      return `<div class="player-choice-summary"><div class="player-choice-counts" dir="${this._isHebrew() ? "rtl" : "ltr"}"><span>${this._m("Available", "זמינים")}: <bdi>${available}</bdi></span><span>${this._m("Playing now", "מנגנים כעת")}: <bdi>${playing}</bdi></span></div><button class="player-this-device-cta" data-menu-action="${this._esc(options.thisDeviceActionName || "connect_this_device")}" title="${this._esc(thisDeviceTitle)}" aria-label="${this._esc(thisDeviceTitle)}"><span class="player-this-device-icon">${this._iconSvg("this_device")}</span><span class="player-this-device-copy"><strong>${this._esc(thisDeviceTitle)}</strong><small>${this._esc(this._m("Listen through this phone, tablet or browser", "האזנה דרך הטלפון, הטאבלט או הדפדפן הזה"))}</small></span><span class="player-this-device-arrow" aria-hidden="true">${this._isHebrew() ? "‹" : "›"}</span></button></div>`;
+      const title = this._esc(options.thisDeviceTitle || this._i18n("ui.player_on_this_device"));
+      const available = options.availablePlayers || (this._state.players || []).filter(HomeiiPlayersFoundation.isPlayerAvailable);
+      const playing = available.filter(player => player.state === "playing").length;
+      return `<div class="player-choice-summary"><div class="player-choice-counts" dir="${this._isHebrew() ? "rtl" : "ltr"}">
+        <span>${this._m("Playing now","מנגנים כעת")}</span>
+        <span dir="ltr" title="${this._esc(this._m("Playing / Available","מנגנים / זמינים"))}"><bdi>${playing}</bdi> / <bdi>${available.length}</bdi></span>
+      </div><button type="button" class="player-this-device-cta" data-local-state="${this._esc(options.localStatus || "")}" data-menu-action="${this._esc(options.thisDeviceActionName || "connect_this_device")}" aria-label="${title}">${actionIconSvg(this,"this_device")}<span>${title}</span></button></div>`;
     }
     const queueCount = this._getNowPlayingQueueItems().length || Number(this._state.maQueueState?.items || 0) || 0;
     return `
@@ -12098,27 +12145,17 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const rememberedThisDevice = this._getThisDevicePlayer(players);
     const connectingThisDevice = !!this._localSendspinConnecting;
     const waitingThisDevice = !!this._state.awaitingThisDevicePlayer;
-    const desiredThisDevice = this._isLocalSendspinDesired();
     const localStatus = String(this._state.localSendspinStatus || "").toLowerCase();
     const disconnectingThisDevice = !!this._state.localSendspinDisconnecting || localStatus === "disconnecting";
-    const connectedThisDevice = !!rememberedThisDevice || this._localSendspinConnected || localStatus === "connected";
-    const startingThisDevice = !connectedThisDevice && !disconnectingThisDevice && (connectingThisDevice || waitingThisDevice || desiredThisDevice || ["connecting", "reconnecting", "suspended"].includes(localStatus));
-    const disconnectedThisDevice = !connectedThisDevice && !startingThisDevice && localStatus === "disconnected";
-    const thisDeviceAction = disconnectingThisDevice
-      ? this._i18n("ui.disconnecting")
-      : connectedThisDevice
-        ? this._i18n("ui.connected")
-        : startingThisDevice
-          ? this._i18n("ui.connecting")
-          : disconnectedThisDevice
-            ? this._i18n("ui.disconnected")
-            : this._i18n("ui.enable");
-    const thisDeviceActionName = (connectedThisDevice || startingThisDevice || desiredThisDevice || connectingThisDevice || waitingThisDevice)
-      ? "disconnect_this_device"
-      : "connect_this_device";
-    const thisDeviceLabel = this._i18n("ui.player_on_this_device");
-    const thisDeviceTitle = `${thisDeviceLabel} · ${thisDeviceAction}`;
-    const thisDeviceHtml = rememberedThisDevice
+    const connectedThisDevice = !!this._localSendspinConnected || (localStatus === "connected" && !!rememberedThisDevice);
+    const startingThisDevice = localStatus !== "error" && !connectedThisDevice && !disconnectingThisDevice && (connectingThisDevice || waitingThisDevice || ["connecting", "reconnecting", "suspended"].includes(localStatus));
+    const thisDeviceActionName = (connectedThisDevice || startingThisDevice) ? "disconnect_this_device" : "connect_this_device";
+    const thisDeviceTitle = disconnectingThisDevice ? this._i18n("ui.disconnecting")
+      : startingThisDevice ? this._m("Connecting · Cancel", "מתחבר · ביטול")
+      : connectedThisDevice ? this._m("Disconnect this device", "ניתוק המכשיר הזה")
+      : localStatus === "error" ? this._m("Retry this device", "חיבור מחדש במכשיר הזה")
+      : this._m("Play on this device", "ניגון במכשיר הזה");
+    const thisDeviceHtml = rememberedThisDevice && connectedThisDevice
       ? `
         <div class="players-premium-grid">
           ${this._playerRowHtml(rememberedThisDevice, `data-menu-player="${this._esc(rememberedThisDevice.entity_id)}"`, rememberedThisDevice.entity_id === selected, { controls: !hotelMode, pin: true })}
@@ -12158,6 +12195,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       ${options.activeOnly || hotelMode ? "" : this._playersActionHubHtml({
         thisDeviceActionName,
         thisDeviceTitle,
+        availablePlayers: players,
+        localStatus,
       })}
       ${options.activeOnly ? "" : savedSpeakerGroupShortcutsHtml(this)}
       ${options.activeOnly || hotelMode ? "" : thisDeviceHtml}
@@ -12169,9 +12208,12 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
 
   _transferMenuHtml() {
     const current = this._getSelectedPlayer();
-    const others = (this._state.players || []).filter((p) => HomeiiPlayersFoundation.isPlayerAvailable(p) && p.entity_id !== current?.entity_id);
+    if (!current) return `<div class="notice open">${this._i18n("ui.select_a_player_first")}</div>`;
+    const members = new Set(this._currentSpeakerGroupMemberIds(current.entity_id));
+    const others = (this._state.players || []).filter((p) => HomeiiPlayersFoundation.isPlayerAvailable(p)
+      && p.entity_id !== current.entity_id && !members.has(p.entity_id));
     if (!others.length) return `<div class="notice open">${this._i18n("ui.no_target_players_available_2")}</div>`;
-    return `<div class="players-premium-grid">${others.map((p) => this._playerRowHtml(p, `data-menu-transfer="${this._esc(p.entity_id)}"`, false, { pin: false })).join("")}</div>`;
+    return `<div class="transfer-source">${this._m("Move queue from","העברת התור מ־")} <bdi>${this._esc(this._playerDisplayName(current))}</bdi></div><div class="players-premium-grid">${others.map((p) => this._playerRowHtml(p, `data-menu-transfer="${this._esc(p.entity_id)}"`, false, { pin: false })).join("")}</div>`;
   }
 
   _settingsPill(label, value, current, attr = "data-setting-value") {
@@ -12348,6 +12390,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           <div class="settings-pills">
             ${this._settingsPill(this._m("Classic", "קלאסי"), "classic", this._state.mobilePlayerDesign || "immersive", "data-setting-player-design")}
             ${this._settingsPill("Immersive", "immersive", this._state.mobilePlayerDesign || "immersive", "data-setting-player-design")}
+            ${this._settingsPill("Panorama", "panorama", this._state.mobilePlayerDesign || "immersive", "data-setting-player-design")}
           </div>
           <div class="settings-label">${this._i18n("ui.footer_style")}</div>
           <div class="settings-pills">
@@ -15806,7 +15849,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const virtualKey = this._mediaVirtualPageKey();
     const metrics = this._mediaVirtualMetrics(layout);
     const requestedStart = virtualEnabled ? Math.max(0, Number(this._mediaVirtualStarts.get(virtualKey) || 0)) : 0;
-    const virtualStart = Math.floor(requestedStart / metrics.columns) * metrics.columns;
+    const virtualStart = Math.floor(Math.min(requestedStart,Math.max(0,items.length-1)) / metrics.columns) * metrics.columns;
     const virtualEnd = virtualEnabled ? Math.min(items.length, virtualStart + metrics.windowSize) : items.length;
     const visibleItems = items.slice(virtualStart, virtualEnd);
     const topRows = Math.floor(virtualStart / metrics.columns);
@@ -15815,7 +15858,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     return `<div class="media-items-list layout-${this._esc(layout)}" data-homeii-virtual-total="${virtualEnabled ? this._esc(String(items.length)) : "0"}" data-virtual-columns="${this._esc(String(metrics.columns))}" data-virtual-row-height="${this._esc(String(metrics.rowHeight))}">${topRows ? `<div class="virtual-list-spacer top" style="${spacerStyle}height:${this._esc(String(topRows * metrics.rowHeight))}px" aria-hidden="true"></div>` : ""}${visibleItems.map((item) => {
       const entryMediaType = String(item?.media_type || item?.type || mediaType || "album").toLowerCase();
       const canOpenDetails = options.openDetails !== false && this._mediaTypeCanOpenDetails(entryMediaType);
-      const art = this._artUrl(item);
+      const art = this._artUrl(item,{size:layout === "grid" ? 300 : 128});
       const fallbackIcon = iconMap[entryMediaType] || iconMap[mediaType] || "repeat";
       const thumbHtml = art
         ? `<span class="menu-thumb" data-img="${this._esc(art)}" data-placeholder="${this._esc(fallbackIcon)}">${this._iconSvg(fallbackIcon)}</span>`
@@ -15936,7 +15979,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       .sort(([left], [right]) => order.indexOf(left) - order.indexOf(right));
     if (!used.length) return `<div class="notice open">${this._i18n("ui.no_results_found")}</div>`;
     return `<div class="media-results">${used.map(([type, title, items]) => `
-      <div>
+      <div data-result-group="${type}">
         <div class="media-section-title">${this._esc(title)}</div>
         ${this._mediaItemsListHtml(items.slice(0, 8), type === "tracks" ? "track" : type === "playlists" ? "playlist" : type === "albums" ? "album" : type === "artists" ? "artist" : type === "podcasts" ? "podcast" : "radio", { layout, openDetails: options.openDetails !== false })}
       </div>
@@ -16010,7 +16053,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     let libraryError = null;
     try {
       providerPromise = (async () => {
-        await new Promise((resolve) => setTimeout(resolve, 650));
+        await new Promise((resolve) => setTimeout(resolve, hasInterimResults ? 500 : 280));
         if (!isCurrentSearch()) return this._emptySearchResults();
         // Spotify playlist search can use a different quota than tracks and
         // albums. Publish each independent batch as soon as it is available.
@@ -16026,8 +16069,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             fastResults = this._mergeSearchResults(fastResults, result);
             if (this._hasSearchResults(fastResults)) {
               hasInterimResults = true;
-              resultsHost.innerHTML = this._mediaSearchSectionsHtml(fastResults, searchRenderOptions);
-              this._hydrateImages(body);
+              appendSearchResults(this, resultsHost, fastResults, searchRenderOptions);
             }
           } catch (error) {
             providerError = error;
@@ -16048,8 +16090,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (!isCurrentSearch()) return;
     if (this._hasSearchResults(fastResults)) {
       hasInterimResults = true;
-      resultsHost.innerHTML = this._mediaSearchSectionsHtml(fastResults, searchRenderOptions);
-      this._hydrateImages(body);
+      appendSearchResults(this, resultsHost, fastResults, searchRenderOptions);
     } else if (!hasInterimResults) {
       resultsHost.innerHTML = this._loadingStateHtml(this._i18n("ui.searching"), { notice: true });
     }
@@ -17166,7 +17207,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const limit = this._state.engineCapabilities?.library_pagination
         ? (this._state.libraryVisibleLimits?.[limitKey] || 60)
         : (limitMap[meta.type] || 250);
-      const loadMoreHtml = count => this._state.engineCapabilities?.library_pagination && count >= limit
+      const loadMoreHtml = count => this._state.engineCapabilities?.library_pagination && count >= limit && !paging?.state.done
         ? `<button type="button" class="chip-btn" data-library-load-more="${this._esc(limitKey)}" data-library-current-limit="${limit}">${this._esc(this._m("Load more from Music Assistant", "טען עוד מ־Music Assistant"))}</button>` : "";
       const cacheKey = tabSearchQuery
         ? `tab-search:${meta.type}:${orderBy}:${limit}:${favoritesOnly}:${tabSearchQuery.toLowerCase()}`
@@ -17201,6 +17242,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       }
       if (body.dataset.libraryLoadingKey === visibleCacheKey) delete body.dataset.libraryLoadingKey;
       if (!isCurrentRender()) return;
+      const paging = this._state.engineCapabilities?.library_pagination && !this._libraryFlowPageActive(page)
+        && page !== "library_radio" && (!tabSearchQuery || providerInstance || favoritesOnly)
+        ? libraryWindow(this,items,limitKey,meta,orderBy,tabSearchQuery,favoritesOnly,providerInstance,limit) : null;
+      if (paging) items = paging.state.items;
       const sortedItems = this._sortLibraryItemsLocally(items);
       let libraryThemeItems = sortedItems;
       if (tabSearchQuery && page !== "library_radio") {
@@ -17218,6 +17263,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         this._restoreLibraryTabSearchFocus();
         if (favoritesOnly || providerInstance) {
           body.innerHTML = this._libraryShellHtml(searchContent([], {}), page);
+          mountLibraryWindow(this,body,paging,meta,isCurrentRender);
           this._applyMenuLibraryThemeFromItems(menu, sortedItems, meta.type);
           finishMenuRender();
           this._restoreLibraryTabSearchFocus();
@@ -17390,6 +17436,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (!isCurrentRender()) return;
       content += loadMoreHtml(items.length);
       body.innerHTML = this._libraryShellHtml(content, page);
+      mountLibraryWindow(this,body,paging,meta,isCurrentRender);
       this._applyMenuLibraryThemeFromItems(menu, libraryThemeItems, meta.type);
       finishMenuRender();
       this._restoreLibraryTabSearchFocus();
@@ -17574,6 +17621,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (loadMore) {
       e.preventDefault();
       if (loadMore.disabled || !this._state.engineCapabilities?.library_pagination) return;
+      if (loadMore._loadPage) return loadMore._loadPage();
       loadMore.disabled = true;
       const key = loadMore.dataset.libraryLoadMore;
       this._state.libraryVisibleLimits ||= {};
@@ -18412,7 +18460,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const footerModeBtn = eventTarget.closest("[data-setting-footer-mode]");
     const playerDesignBtn = eventTarget.closest("[data-setting-player-design]");
     if (playerDesignBtn) {
-      this._state.mobilePlayerDesign = playerDesignBtn.dataset.settingPlayerDesign === "classic" ? "classic" : "immersive";
+      this._state.mobilePlayerDesign = HomeiiMobileSettingsFoundation.normalizePlayerDesign(playerDesignBtn.dataset.settingPlayerDesign);
       this._persistMobileAppearance();
       this._reopenSettingsMenuPreservingScroll({ rebuild: true, init: true });
       return;
@@ -18714,12 +18762,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const feedbackEl = this._showLibraryInteractionFeedback(sourceEl, { loading: true, hold: true });
       const label = mediaPlayBtn.dataset.mediaName || sourceEl.querySelector?.(".menu-item-title, .media-detail-title")?.textContent?.trim() || "";
       try {
+        const origin = this._mobileMenuRenderToken;
         const played = await this._playMedia(mediaPlayBtn.dataset.mediaPlay, mediaPlayBtn.dataset.mediaType || "album", "play", {
           label,
           sourceEl,
           forceRadioHero: this._state.menuPage === "library_radio",
         });
-        if (!played && this._state.menuOpen) await this._renderMobileMenu();
+        if (!played && this._state.menuOpen && origin === this._mobileMenuRenderToken && !this._libraryPlaybackRequest) await this._renderMobileMenu();
       } finally {
         this._clearLibraryInteractionFeedback(feedbackEl);
       }
@@ -18751,12 +18800,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const feedbackEl = this._showLibraryInteractionFeedback(sourceEl, { loading: true, hold: true });
       const label = mediaBtn.dataset.mediaName || mediaBtn.querySelector(".menu-item-title, .discovery-orb-title")?.textContent?.trim() || "";
       try {
+        const origin = this._mobileMenuRenderToken;
         const played = await this._playMedia(mediaBtn.dataset.mediaUri, mediaBtn.dataset.mediaType || "album", "play", {
           label,
           sourceEl,
           forceRadioHero: this._state.menuPage === "library_radio",
         });
-        if (!played && this._state.menuOpen) await this._renderMobileMenu();
+        if (!played && this._state.menuOpen && origin === this._mobileMenuRenderToken && !this._libraryPlaybackRequest) await this._renderMobileMenu();
       } finally {
         this._clearLibraryInteractionFeedback(feedbackEl);
       }
@@ -18764,8 +18814,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     }
     const playerBtn = eventTarget.closest("[data-menu-player]");
     if (playerBtn) {
-      this._selectPlayer(playerBtn.dataset.menuPlayer, true);
-      this._toast(this._i18n("ui.player_selected"), "info", { position: "top" });
+      if (this._selectPlayer(playerBtn.dataset.menuPlayer, true) === false) return;
+      const room = this._selectedPlayerName?.();
+      this._toast(this._i18n("ui.player_selected") + (room ? " · " + room : ""), "info", { position: "top" });
       if (this._screenPlayerReturn) {
         const restore = this._screenPlayerReturn;
         this._screenPlayerReturn = null;
@@ -18813,8 +18864,18 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     }
     const transferBtn = eventTarget.closest("[data-menu-transfer]");
     if (transferBtn) {
-      await this._transferQueueTo(transferBtn.dataset.menuTransfer);
-      return this._closeMobileMenu();
+      if (transferBtn.disabled || this._transferInProgress) return;
+      const page = this._state.menuPage;
+      transferBtn.disabled = true;
+      transferBtn.setAttribute("aria-busy","true");
+      try {
+        const ok = await this._transferQueueTo(transferBtn.dataset.menuTransfer);
+        if (ok && this._state.menuOpen && this._state.menuPage === page && this._state.selectedPlayer === transferBtn.dataset.menuTransfer) this._closeMobileMenu();
+      } finally {
+        transferBtn.disabled = false;
+        transferBtn.removeAttribute("aria-busy");
+      }
+      return;
     }
     const queueRow = eventTarget.closest(".queue-row");
     if (queueRow?.dataset.queueItemId || queueRow?.dataset.uri) {

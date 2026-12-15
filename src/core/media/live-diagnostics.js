@@ -17,6 +17,9 @@ export function liveDiagnosticRows(card, context = null, refreshed = false) {
       : card._m("Try the same operation in native Music Assistant. If it works there, copy this report with the selected player and card/Engine versions.","נסה את אותה פעולה בממשק Music Assistant. אם שם היא עובדת, העתק את הדוח עם הנגן הנבחר וגרסאות הכרטיס והמנוע.");
     add(checkStatus,en,he,[card._redactDiagnosticText?.(value?.message || "") || "",nextStep].filter(Boolean).join(" · "));
   }
+  const performance = card._performanceMetrics;
+  if (Number.isFinite(performance?.playbackAckMs)) add("info","Last playback command","פקודת ניגון אחרונה",
+    card._m("Time to acknowledgement","זמן עד אישור הפקודה") + " · " + performance.playbackAckMs + " ms");
   const player = card._getSelectedPlayer?.();
   const capabilities = context?.raw?.ma_capabilities || card._state.maCapabilities || {};
   const discovery = capabilities.discovery || {};

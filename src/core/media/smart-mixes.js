@@ -1,3 +1,4 @@
+import { readPins, togglePick } from "./quick-picks.js";
 import {maCommandAvailable, maCommandSupports, mediaReference} from "./ma-capabilities.js";
 import {interfaceIconSvg as icon} from "../ui-icons.js";
 
@@ -63,14 +64,32 @@ export async function renderSmartMixes(card,body,view) {
     const start=page.querySelector("[data-mix-start]");if(start)start.disabled=busy || !provider || !playerAvailable() || !previewReady;
     form?.querySelectorAll("input,select").forEach(input=>{input.disabled=busy;});
   };
+  const mixUri=mix=>mix.uri || (provider?.instance_id && mix.playlist_id ? `${provider.instance_id}://playlist/${mix.playlist_id}` : "");
   const renderSaved=()=>{
     saved.innerHTML=lists.length?lists.map((mix,i)=>`<button type="button" class="ma-feature-row live-mix-saved-item" data-mix-play="${i}" aria-label="${card._esc(card._m(`Play ${mix.name} on ${targetName}`,`נגן ${mix.name} ב־${targetName}`))}"><span class="live-mix-saved-symbol" aria-hidden="true">${icon("shuffle")}</span><strong dir="auto">${card._esc(mix.name)}</strong><span class="live-mix-saved-play" aria-hidden="true">${icon("play")}</span></button>`).join(""):`<p class="ma-feature-note">${t("Your saved mixes will appear here.","המיקסים ששמרת יופיעו כאן.")}</p>`;
     updateButtons();
+    const pins=readPins(card);
+    saved.querySelectorAll("[data-mix-play]").forEach((row,i)=>{
+      const mix=lists[i], uri=mixUri(mix);
+      if(!uri || card._isHotelMode?.())return;
+      const pair=globalThis.document.createElement("div");
+      pair.className="pick-mix-row";
+      row.replaceWith(pair);
+      pair.append(row);
+      const pin=globalThis.document.createElement("button");
+      pin.type="button";
+      pin.setAttribute("aria-pressed",String(pins.some(p=>p.uri===uri)));
+      pin.title=card._m("Pin to Quick play","נעץ לניגון מהיר");
+      pin.setAttribute("aria-label",pin.title+" · "+mix.name);
+      pin.innerHTML=icon("pin");
+      pin.onclick=()=>{if(!busy && togglePick(card,{...mix,uri,media_type:"playlist"}))renderSaved();};
+      pair.append(pin);
+    });
   };
   renderSaved();
   const play=async mix=>{
     if(!current() || !playerAvailable())return;
-    const uri=mix.uri || (provider?.instance_id && mix.playlist_id ? `${provider.instance_id}://playlist/${mix.playlist_id}` : "");
+    const uri=mixUri(mix);
     if(!uri)throw new Error(card._m("MA did not return a playable mix.","MA לא החזיר מיקס שניתן לנגן."));
     status.textContent=card._m(`Starting on ${targetName}… Waiting for the player.`,`מתחיל לנגן ב־${targetName}… ממתין לאישור מהנגן.`);
     const result=await card._playMediaOnPlayer(player,uri,"playlist","play",{sourceLabel:mix.name,label:mix.name,verifyPlayback:true,isCurrentRequest:current});

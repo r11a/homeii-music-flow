@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.3.0](RELEASE_NOTES_6.3.0.md) — 2026-12-16
+
+- Panorama, Quick play, updated volume controls, player actions, faster library browsing and listening scenes.
+- Pair with Engine 1.3.0 for playback recovery and shared artwork lighting.
+- Turkish translation by Hüseyin Karacabey (@neynefes), PR #112.
+
 ## 6.0.2 — 2026-09-27
 
 - Rotating action fans with momentum, unfold/dissolve animations and upward pull-to-select.

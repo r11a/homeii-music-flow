@@ -649,6 +649,7 @@ export function getMobileCardConfigForm() {
     schema: [
       { name: "player_design", selector: { select: { mode: "dropdown", options: [
         { value: "immersive", label: HomeiiEditorLocale.detectEditorHebrew() ? "Immersive — עטיפה גדולה ומניפת פעולות" : "Immersive — artwork and action fan" },
+        { value: "panorama", label: HomeiiEditorLocale.detectEditorHebrew() ? "Panorama — נגן, לשוניות ומסך מפוצל בטאבלט" : "Panorama — tabbed player and split tablet view" },
         { value: "classic", label: HomeiiEditorLocale.detectEditorHebrew() ? "קלאסי — העיצוב הקיים" : "Classic — current design" },
       ] } } },
       { name: "performance_profile", selector: { select: { mode: "dropdown", options: t.options.performance_profile } } },

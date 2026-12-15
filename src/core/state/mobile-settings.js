@@ -7,6 +7,12 @@ export function migrateRetiredPlayerDesign(config = {}) {
   return migrated;
 }
 
+export const PLAYER_DESIGNS = ["classic", "immersive", "panorama"];
+
+export function normalizePlayerDesign(value) {
+  return PLAYER_DESIGNS.includes(value) ? value : "immersive";
+}
+
 const MOBILE_DYNAMIC_THEME_MODES = ["off", "auto", "strong"];
 const MOBILE_BACKGROUND_MOTION_MODES = ["off", "subtle", "strong", "extreme"];
 const PERFORMANCE_PROFILE_MODES = ["full", "high", "low", "ultra_lite"];
@@ -362,7 +368,7 @@ export function normalizeVisualMobileState(config = {}, {
     mobileFooterSearchEnabled: !!config.mobile_footer_search_enabled,
     mobileStudioShortcutEnabled: config.mobile_studio_shortcut !== false,
     mobileFooterMode: normalizeMobileFooterMode(config.mobile_footer_mode),
-    mobilePlayerDesign: config.player_design === "classic" ? "classic" : "immersive",
+    mobilePlayerDesign: normalizePlayerDesign(config.player_design),
     mobileHomeShortcutEnabled: !!config.mobile_home_shortcut,
     mobileHomeShortcutPath: normalizeHomeShortcutPath(config.mobile_home_shortcut_path),
     mobileVolumeMode: normalizeMobileVolumeMode(config.mobile_volume_mode),

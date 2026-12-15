@@ -109,10 +109,6 @@ export const immersivePlayerStyles = `
 .card.player-design-immersive .player-choice-level :is(.player-mini-mute,.player-mini-value):hover { background:color-mix(in srgb,var(--homeii-surface-text) 7%,transparent); }
 .card.player-design-immersive .player-choice-level :is(.player-mini-mute,.player-mini-value) svg.ui-ic { width:20px!important; height:20px!important; }
 .card.player-design-immersive .player-choice-level input.player-mini-volume { grid-column:2; grid-row:1; direction:ltr!important; appearance:none; width:100%; min-width:0; height:44px!important; margin:0; padding:0; background:transparent; touch-action:pan-y; }
-.card.player-design-immersive .player-choice-level input.player-mini-volume::-webkit-slider-runnable-track { height:8px; border-radius:8px; }
-.card.player-design-immersive .player-choice-level input.player-mini-volume::-webkit-slider-thumb { width:18px!important; height:18px!important; margin-top:-5px; border:2px solid var(--homeii-surface-text); border-radius:50%; background:var(--ma-accent); box-shadow:0 2px 6px #0003; }
-.card.player-design-immersive .player-choice-level input.player-mini-volume::-moz-range-track { height:8px; border-radius:8px; }
-.card.player-design-immersive .player-choice-level input.player-mini-volume::-moz-range-thumb { width:14px!important; height:14px!important; border:2px solid var(--homeii-surface-text); border-radius:50%; background:var(--ma-accent); }
 .player-choice-level .player-volume-unavailable { display:flex; align-items:center; min-height:44px; font-size:11px; color:var(--homeii-surface-muted); }
 .player-choice-card.unavailable { opacity:.5; }
 .player-choice-actions { grid-column:1/-1; display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block-start:8px; }
@@ -182,10 +178,6 @@ export const immersivePlayerStyles = `
 .card.player-design-immersive .mobile-volume-inline { display:flex!important; align-items:center; gap:10px!important; width:100%!important; box-sizing:border-box; min-height:60px!important; padding:6px 10px!important; border:1px solid var(--homeii-surface-border); border-radius:24px; background:color-mix(in srgb,var(--homeii-surface-text) 4%,transparent); }
 .card.player-design-immersive .tablet-volume-track { flex:1; min-width:40px!important; width:auto!important; }
 .card.player-design-immersive #volSlider { width:100%!important; min-width:0!important; height:44px!important; margin:0!important; cursor:pointer; touch-action:pan-y; }
-.card.player-design-immersive #volSlider::-webkit-slider-runnable-track { height:10px!important; border-radius:8px; }
-.card.player-design-immersive #volSlider::-webkit-slider-thumb { width:24px!important; height:24px!important; margin-top:-7px!important; border:2px solid var(--homeii-surface-text)!important; border-radius:50%; box-shadow:0 2px 8px #0003!important; }
-.card.player-design-immersive #volSlider::-moz-range-track { height:10px!important; border-radius:8px; }
-.card.player-design-immersive #volSlider::-moz-range-thumb { width:22px!important; height:22px!important; border:2px solid var(--homeii-surface-text)!important; border-radius:50%; }
 .card.player-design-immersive :is(#btnMute,#mobileVolPctLabel,.volume-step-btn) { flex:none; min-width:44px!important; min-height:44px!important; width:auto!important; height:44px!important; padding:0 4px!important; border:0!important; background:transparent!important; box-shadow:none!important; }
 .card.player-design-immersive #mobileVolPctLabel { font-size:15px!important; font-weight:500; font-variant-numeric:tabular-nums; }
 .card.player-design-immersive #btnMute svg { width:25px!important; height:25px!important; }
@@ -354,4 +346,35 @@ export const immersivePlayerStyles = `
 .card.compact-mode.compact-mode .compact-content { width:100%!important; max-width:none!important; }
 .card.compact-mode.compact-mode #compactExpandBtn svg,
 .card.compact-expanded.compact-expanded #compactCollapseBtn svg { width:18px!important; height:18px!important; }
+
+/* Room actions use the existing immersive wheel and player palette. */
+.card .room-action-controls[hidden] {display:none!important}
+.card .player-choice-summary {justify-content:space-between;gap:8px;margin:0 auto 12px}
+.card .player-choice-summary .player-choice-counts {display:flex;gap:7px;align-items:center;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+.card .player-choice-summary .player-choice-counts bdi {color:var(--homeii-surface-text)}
+.card .player-choice-summary .player-choice-counts span {display:inline}
+.card .player-choice-summary .player-this-device-cta {display:inline-flex;align-items:center;justify-content:center;min-height:42px;gap:9px;padding:8px 19px;width:auto;border-radius:999px;font-size:14px}
+.card .player-this-device-cta svg {width:21px;height:21px}
+.card .player-choice-summary .player-this-device-cta:is([data-local-state="connecting"],[data-local-state="connected"]) {border-color:var(--ma-accent)}
+.card.player-design-immersive .player-choice-card.room-focus {border-color:var(--ma-accent)}
+.card .player-choice-tools [data-room-actions] {width:42px;height:42px;border-radius:50%;color:var(--homeii-surface-text)}
+.card .player-choice-tools [data-room-actions][aria-expanded=true] {background:color-mix(in srgb,var(--ma-accent) 25%,transparent)}
+.card #mobileMenu .has-screen-dock > .screen-dock:has(.immersive-fan.fan-short:not([hidden])) {z-index:68!important}
+.card .screen-dock .immersive-fan.fan-short {height:166px!important;width:min(400px,calc(100% - 16px));bottom:100%;border-radius:50% 50% 20px 20px / 65% 65% 20px 20px}
+.card .screen-dock .immersive-fan.fan-short .immersive-fan-actions button {min-height:54px;gap:4px;padding-block:3px;font-size:11px}
+.card .screen-dock .immersive-fan.fan-short .fan-lens {width:42px!important;height:42px}
+.card .room-actions-fan [aria-disabled=true] > * {opacity:.45}
+.card .room-actions-fan .immersive-page-status {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .transfer-source {display:flex;gap:6px;align-items:center;justify-content:center;margin:4px auto 20px;font-size:15px;color:var(--homeii-surface-muted)}
+.card .transfer-source bdi {font-weight:600;color:var(--homeii-surface-text)}
+.card [data-menu-transfer][aria-busy=true], .card .player-choice-actions [aria-busy=true], .card [data-panorama-track][aria-busy=true] {border-color:var(--ma-accent);opacity:.76;cursor:progress}
+.card .group-operation-feedback.has-player-art {top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 12px;max-width:94%;width:max-content;padding:10px 18px;border-radius:23px}
+.card .group-operation-feedback.has-player-art .group-operation-symbols {zoom:.68}
+.card .group-operation-feedback.has-player-art .group-pair-names {max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .player-choice-card.selected .player-choice-selected {background:color-mix(in srgb,var(--ma-accent) 55%,var(--flow-premium-glass));box-shadow:0 0 0 2px var(--flow-premium-edge)}
+.card .player-choice-card:has([aria-busy=true]) {border-color:var(--ma-accent)}
+@media(prefers-reduced-motion:no-preference) {
+ .card:not(.performance-lite) [data-room-actions] {transition:background-color .14s ease,transform .14s ease}
+ .card:not(.performance-lite) [data-room-actions]:not(:disabled):active {transform:scale(.965)}
+}
 `;

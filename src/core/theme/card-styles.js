@@ -1,3 +1,4 @@
+import { quickPickStyles } from "./sheets/quick-picks.js";
 import { premiumStyles, premiumContentStyles, fanVariantStyles } from "./sheets/premium.js";
 import sheet0 from "./sheets/foundation.js";
 import sheet1 from "./sheets/compact.js";
@@ -16,6 +17,8 @@ import sheet13 from "./sheets/screensaver.js";
 import sheet14 from "./sheets/library-detail.js";
 import { interfaceStyles } from "./interface.js";
 import { immersivePlayerStyles } from "./sheets/immersive-player.js";
+import { volumeSliderStyles } from "./sheets/volume-slider.js";
+import { panoramaStyles } from "./sheets/panorama.js";
 
 // Keep the original cascade order; each sheet owns a bounded presentation area.
 export function buildCardStyles(options) {
@@ -40,6 +43,9 @@ export function buildCardStyles(options) {
     premiumStyles,
     premiumContentStyles,
     fanVariantStyles,
+    panoramaStyles,
+    volumeSliderStyles,
+    quickPickStyles,
   ].join("");
 }
 
