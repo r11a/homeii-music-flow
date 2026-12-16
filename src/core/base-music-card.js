@@ -12875,6 +12875,7 @@ export function createHomeiiBaseMusicCard({
     }
 
     connectedCallback() {
+      this._watchShortcuts?.();
       this._startUiVisibilityTracking();
       if (this._built) this._startLoops();
       this._startResizeTracking();
@@ -12894,6 +12895,7 @@ export function createHomeiiBaseMusicCard({
     }
 
     disconnectedCallback() {
+      clearInterval(this._shortcutTimer);
       this._closePickFan?.();
       this._artObservers?.forEach(observer=>observer.disconnect());
       this._artObservers?.clear();

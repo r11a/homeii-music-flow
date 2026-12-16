@@ -59,7 +59,7 @@ export async function handleMediaActionClick(card, event) {
   const context = card._state.mobileActionContext;
   if (!entry || card._mobileQueueActionPending) return;
   if (action === "pin_pick") {
-    if (togglePick(card,entry)) card._closeMobileQueueActionMenu();
+    if (await togglePick(card,entry) && card._state.mobileQueueActionEntry===entry) card._closeMobileQueueActionMenu();
     return;
   }
   if (action === "playlist_add") {

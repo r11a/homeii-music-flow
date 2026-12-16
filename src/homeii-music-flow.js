@@ -1,5 +1,7 @@
 import { renderListeningScenes } from "./core/media/listening-scenes.js";
 import { libraryWindow, mountLibraryWindow, appendSearchResults } from "./core/media/library-window.js";
+import { refreshShortcuts, watchShortcuts } from "./core/media/shortcut-sync.js";
+import { refreshShortcutDock } from "./core/media/radio-shortcuts.js";
 import { bindQuickPicks } from "./core/media/quick-picks.js";
 import { panoramaEnabled, bindPanorama, syncPanoramaPage } from "./core/media/panorama-player.js";
 import { bindSavedSpeakerGroups, savedSpeakerGroupsHtml, savedSpeakerGroupShortcutsHtml } from "./core/media/saved-speaker-groups.js";
@@ -125,9 +127,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.3.0";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v630";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v630";
+const HOMEII_CARD_VERSION = "6.3.1";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v631";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v631";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -832,6 +834,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       announcement_dictation_mode: "browser",
       announcement_assist_pipeline: "",
       radio_shortcuts_enabled: true,
+      shortcut_scope: "device",
       announcement_tts_language: "auto",
       ambient_light_enabled: false,
       ambient_light_entities: [],
@@ -3106,7 +3109,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         }
       </style>
       <ha-card>
-        <div class="engine-gate">
+        <div class="engine-gate" lang="en">
           <div class="engine-gate-panel">
             <div class="engine-gate-icon">${this._iconSvg("settings")}</div>
             <h2>HOMEii Flow 6 requires HOMEii Flow Engine</h2>
@@ -3404,6 +3407,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       this._state.engineRequiredConnections = context.raw?.required_connections || context.raw?.connections || null;
       this._state.engineInstanceId = context.instanceId;
       this._state.engineProfileId = context.profileId;
+      void refreshShortcuts(this);
       this._state.engineInterfacePreferences = context.raw?.interface_preferences || {};
       applyInterfacePreferences(this, this._state.engineInterfacePreferences);
       this._state.engineLastError = "";
@@ -4561,7 +4565,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const action = HomeiiMobileSettingsFoundation.normalizePowerButtonAction(button.action);
     const entityId = String(button.entity || "").trim();
     try {
-      if (action === "stop_player" || !entityId) {
+      if (action !== "stop_player" && !entityId) { this._toastError(this._i18n("ui.power_action_failed")); return; }
+      if (action === "stop_player") {
         const target = entityId && entityId.startsWith("media_player.") ? entityId : this._state.selectedPlayer;
         await this._stopPlayer(target);
         this._toastSuccess(this._i18n("ui.power_action_sent"));
@@ -7915,7 +7920,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
 
     this.shadowRoot.innerHTML = `
       <style>${buildCardStyles({ hostMinWidth, height, minCardHeight, fontScale: this._state.mobileFontScale || 1, iconScale: mobileIconScale.toFixed(2), customRgb: this._customRgb(), customText: this._customTextColor(), customColor: this._state.mobileCustomColor || "#e0a11b", fullInlineTargetHeight })}</style>
-      <div class="card ${rtl ? "rtl" : ""} theme-${visualTheme} layout-${layoutMode}${layoutProfileClass ? ` ${layoutProfileClass}` : ""} mobile-layout-${mobileLayoutMode}${mobileLayoutMode === "full" ? " mobile-layout-forced-full" : ""}${mobileLayoutMode === "compact" ? " mobile-layout-forced-compact" : ""}${mobileEdgeToEdgeMode ? " mobile-edge-to-edge" : ""} performance-profile-${performanceProfile}${performanceMode ? " performance-lite" : ""}${performanceUltraLite ? " performance-ultra-lite" : ""}${hotelMode ? " hotel-mode" : ""}${compactTileMode ? " compact-mode compact-collapsed" : compactMode ? " compact-expanded" : ""}${compactMiniWidget ? " compact-mini-widget" : ""}${this._compactMenuOverlayOpen() ? " compact-menu-open" : ""}${compactTransitionClass}${nightActive ? " night-mode" : ""}${showNightRow ? " night-mode-enabled" : ""}${tabletAutoFit ? " tablet-auto-fit" : ""}${tabletDenseUi ? " tablet-fit-dense" : ""}${showNightRow ? " tablet-fit-night" : ""}${showUpNextInline ? " tablet-fit-up-next" : ""}${mobileDenseContent ? " mobile-content-dense" : ""}${this._tabletStabilityModeEnabled() ? " tablet-stable" : ""}${!hotelMode && this._state.controlRoomOpen ? " control-room-open" : ""}${this._state.screensaverOpen ? " screensaver-active" : ""}" style="${layoutProfileStyle}--screensaver-clock-scale:${this._esc(screensaverClockSize.toFixed(2))};--screensaver-clock-x:${this._esc(screensaverClockX.toFixed(1))}%;--screensaver-clock-y:${this._esc(screensaverClockY.toFixed(1))}%;">
+      <div lang="${this._esc(this._language() || "en")}" class="card ${rtl ? "rtl" : ""} theme-${visualTheme} layout-${layoutMode}${layoutProfileClass ? ` ${layoutProfileClass}` : ""} mobile-layout-${mobileLayoutMode}${mobileLayoutMode === "full" ? " mobile-layout-forced-full" : ""}${mobileLayoutMode === "compact" ? " mobile-layout-forced-compact" : ""}${mobileEdgeToEdgeMode ? " mobile-edge-to-edge" : ""} performance-profile-${performanceProfile}${performanceMode ? " performance-lite" : ""}${performanceUltraLite ? " performance-ultra-lite" : ""}${hotelMode ? " hotel-mode" : ""}${compactTileMode ? " compact-mode compact-collapsed" : compactMode ? " compact-expanded" : ""}${compactMiniWidget ? " compact-mini-widget" : ""}${this._compactMenuOverlayOpen() ? " compact-menu-open" : ""}${compactTransitionClass}${nightActive ? " night-mode" : ""}${showNightRow ? " night-mode-enabled" : ""}${tabletAutoFit ? " tablet-auto-fit" : ""}${tabletDenseUi ? " tablet-fit-dense" : ""}${showNightRow ? " tablet-fit-night" : ""}${showUpNextInline ? " tablet-fit-up-next" : ""}${mobileDenseContent ? " mobile-content-dense" : ""}${this._tabletStabilityModeEnabled() ? " tablet-stable" : ""}${!hotelMode && this._state.controlRoomOpen ? " control-room-open" : ""}${this._state.screensaverOpen ? " screensaver-active" : ""}" style="${layoutProfileStyle}--screensaver-clock-scale:${this._esc(screensaverClockSize.toFixed(2))};--screensaver-clock-x:${this._esc(screensaverClockX.toFixed(1))}%;--screensaver-clock-y:${this._esc(screensaverClockY.toFixed(1))}%;">
         <div class="bg" id="mobileBg"></div><div class="shade"></div><div class="glow"></div>
         ${compactCollapseFabHtml}
         ${homeShortcutFabHtml}
@@ -8847,6 +8852,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (this._state.mobileSleepTimerMenuOpen) this._toggleSleepTimerMenu(false);
     });
     bindQuickPicks(this);
+    this._watchShortcuts=()=>watchShortcuts(this,refreshShortcutDock);
+    this._watchShortcuts();
     this.shadowRoot.querySelectorAll("[data-mainbar-action]").forEach((btn) => btn.addEventListener("click", () => {
       const action = btn.dataset.mainbarAction;
       this._pressUiButton(btn);

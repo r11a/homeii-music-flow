@@ -201,3 +201,61 @@ it("updates room actions when changing target and rejects an obsolete source",as
   root.querySelector('.room-actions-fan [data-immersive-action="join"]').click();
   expect(card._applySpeakerGroupFor).toHaveBeenCalledWith("b",["b","c"]);
 });
+
+import { refreshShortcuts } from "../src/core/media/shortcut-sync.js";
+import { pinnedRadios } from "../src/core/media/radio-shortcuts.js";
+
+it.each(["immersive","panorama"])("routes configured relay actions from %s and hides them in hotel mode",async design=>{
+  const card=setup(design);
+  card._state.powerButtonEnabled=true;
+  card._state.powerButtonAction="toggle";
+  card._state.powerButtonEntity="switch.amplifier";
+  card._state.powerButtonName="DAC";
+  card._hass={callService:vi.fn()};
+  card._toastSuccess=vi.fn();
+  card.$("immersiveActionsToggle").click();
+  const relay=card.shadowRoot.querySelector('[data-immersive-action="auxiliary:0"]');
+  expect(relay?.title).toBe("DAC");
+  relay.click();
+  await vi.advanceTimersByTimeAsync(350);
+  expect(card._hass.callService).toHaveBeenCalledWith("switch","toggle",{entity_id:"switch.amplifier"});
+  card._isHotelMode=()=>true;
+  card.$("immersiveActionsToggle").click();
+  expect(card.shadowRoot.querySelector('[data-immersive-action="auxiliary:0"]')).toBeNull();
+});
+
+it("uses English casing for the Engine gate inside Turkish HA",()=>{
+  const card=setup();
+  card._state.lang="tr";
+  card._build();
+  expect(card.shadowRoot.querySelector(".card").lang).toBe("tr");
+  card._renderHomeiiEngineRequiredScreen({requiredConnections:{ok:false}});
+  expect(card.shadowRoot.querySelector(".engine-gate-list strong").closest("[lang]").lang).toBe("en");
+});
+
+it("syncs pins across devices, isolates scope changes and preserves device pins",async()=>{
+  const a=setup(),b=setup();
+  let data={radio:[{uri:"library://radio/9",name:"Test"}],picks:[],revision:0};
+  for(const c of [a,b]){
+    c._hass={user:{id:"me"}};
+    c._toastSuccess=vi.fn();c._toastError=vi.fn();
+    c._state.engineCapabilities={media_shortcuts:true};
+    c._homeiiEngineCommand=vi.fn(async(cmd,p)=>{
+      if(cmd==="shortcuts/set")data={...data,[p.kind]:p.items,revision:data.revision+1};
+      return data;
+    });
+  }
+  expect(togglePick(a,song(3))).toBe(true);
+  a._config.shortcut_scope=b._config.shortcut_scope="user";
+  await refreshShortcuts(a);
+  expect(readPins(a)).toEqual([]);
+  expect(await togglePick(a,song(5))).toBe(true);
+  await refreshShortcuts(b);
+  expect(readPins(b)[0].uri).toBe(song(5).uri);
+  expect(pinnedRadios(b)).toEqual(data.radio);
+  b._config.shortcut_scope="global";
+  expect(readPins(b)).toEqual([]);
+  expect(await togglePick(b,song(6))).toBe(false);
+  a._config.shortcut_scope="device";
+  expect(readPins(a)[0].uri).toBe(song(3).uri);
+});

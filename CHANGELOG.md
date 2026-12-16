@@ -1,5 +1,11 @@
 # Changelog
 
+## [6.3.1](RELEASE_NOTES_6.3.1.md) — 2026-12-16
+
+- Optional user and household sync for Radio and Quick Play via Engine 1.3.1 (#115).
+- Configured Smart Home controls in Immersive and Panorama actions, including safe handling of missing targets (#113).
+- English connection labels use the correct casing in Turkish environments (#114).
+
 ## [6.3.0](RELEASE_NOTES_6.3.0.md) — 2026-12-16
 
 - Panorama, Quick play, updated volume controls, player actions, faster library browsing and listening scenes.

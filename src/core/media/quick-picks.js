@@ -1,5 +1,6 @@
 // A short tap continues to use the normal library handler. The fan only
 // consumes the click following a hold, never the next independent gesture.
+import { saveShortcuts, syncedItems, shortcutScope } from "./shortcut-sync.js";
 import { pinnedRadios } from "./radio-shortcuts.js";
 
 const supported = new Set(["playlist", "album", "artist", "radio", "track"]);
@@ -13,6 +14,8 @@ export function canPin(card, entry) {
   return !!entry?.uri && supported.has(entry.media_type) && !card._isHotelMode?.();
 }
 export function readPins(card) {
+  const shared = syncedItems(card,"picks");
+  if (shared) return shared.filter(item=>canPin(card,item));
   try {
     return JSON.parse(globalThis.localStorage.getItem(key(card)) || "[]")
       .filter(item => canPin(card, item) && typeof item.uri === "string" && typeof item.name === "string").slice(0, capacity);
@@ -31,10 +34,14 @@ export function togglePick(card, entry) {
     const { uri, media_type, name, image } = entry;
     next.unshift({ uri, media_type, name: name || uri, image: typeof image === "string" && !/[?&](?:authSig|token|access_token)=/i.test(image) ? image : "" });
   }
+  const saved = () => {
+    card._toastSuccess(card._m(adding ? "Pinned · hold Library to play" : "Unpinned", adding ? "ננעץ · לחיצה ארוכה על הספרייה לניגון" : "הנעיצה הוסרה"));
+    return true;
+  };
+  if (shortcutScope(card)!=="device") return saveShortcuts(card,"picks",next).then(ok=>ok && saved());
   try { globalThis.localStorage.setItem(key(card), JSON.stringify(next)); }
   catch { card._toastError(card._m("Unable to save on this device", "השמירה במכשיר הזה נכשלה")); return false; }
-  card._toastSuccess(card._m(adding ? "Pinned · hold Library to play" : "Unpinned", adding ? "ננעץ · לחיצה ארוכה על הספרייה לניגון" : "הנעיצה הוסרה"));
-  return true;
+  return saved();
 }
 
 export function quickPicks(card) {
@@ -72,7 +79,7 @@ function showFan(card, trigger, keyboard) {
   root.style.setProperty("--pick-bottom", Math.max(5, Math.min(bounds.height - (constrained ? 162 : 226), bounds.bottom - anchor.top + 6))+"px");
   root.innerHTML = `<section role="dialog" aria-label="${label}" class="pick-fan" dir="${card._isHebrew()?"rtl":"ltr"}">
     <header><strong>${label}</strong><bdi>${card._esc(card._selectedPlayerName())}</bdi>
-    ${items.some(i=>i.pinned) ? `<button type="button" data-edit aria-pressed="false">${t("Edit","עריכה")}</button>` : ""}
+    ${items.some(i=>i.pinned) && (shortcutScope(card)!=="global" || card._hass?.user?.is_admin) ? `<button type="button" data-edit aria-pressed="false">${t("Edit","עריכה")}</button>` : ""}
     <button type="button" data-close aria-label="${t("Close","סגירה")}">${card._iconSvg("close")}</button></header>
     ${items.length ? `<div class="pick-arc">${items.map((item,i)=>{
       const art = card._imageUrl(item.image || "",180) || card._artUrl(item,{size:180});
@@ -101,11 +108,11 @@ function showFan(card, trigger, keyboard) {
   globalThis.document.addEventListener("keydown",escape,true);
   globalThis.addEventListener?.("blur",close);
   card._closePickFan = close;
-  function choose(index) {
+  async function choose(index) {
     const item = items[index];
     if (!item || !root.isConnected || room !== card._state.selectedPlayer) { close(); return; }
     if (editing) {
-      if (item.pinned && togglePick(card,item)) showFan(card,trigger,true);
+      if (item.pinned && await togglePick(card,item) && root.isConnected) showFan(card,trigger,true);
       return;
     }
     close();

@@ -82,7 +82,7 @@ export async function renderSmartMixes(card,body,view) {
       pin.title=card._m("Pin to Quick play","נעץ לניגון מהיר");
       pin.setAttribute("aria-label",pin.title+" · "+mix.name);
       pin.innerHTML=icon("pin");
-      pin.onclick=()=>{if(!busy && togglePick(card,{...mix,uri,media_type:"playlist"}))renderSaved();};
+      pin.onclick=async()=>{if(!busy && await togglePick(card,{...mix,uri,media_type:"playlist"}))renderSaved();};
       pair.append(pin);
     });
   };

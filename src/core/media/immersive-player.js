@@ -249,6 +249,10 @@ export function immersiveActionPages(card) {
     available && !hotel && item("timer", "timer", "Timer", "טיימר"),
   ].filter(Boolean);
   const secondary = [
+    ...(hotel ? [] : (card._enabledAuxiliaryButtons?.() || []).map(button=>({
+      id:"auxiliary:"+button.index, icon:button.icon || "power",
+      label:button.name || card._i18n("ui.auxiliary_button")
+    }))),
     !hotel && item("recommendations", "compass", "Recommendations", "המלצות"),
     !hotel && card._state.engineAvailable && item("smart", "studio", "Smart", "חכם"),
     !hotel && card._state.engineAvailable && item("playback_stats", "stats", "Listening statistics", "סטטיסטיקות האזנה"),
@@ -682,6 +686,11 @@ export function bindImmersivePlayer(card, options = {}) {
         if (options.actionContext) await options.onAction(action,ctx);
         else await options.onAction(action);
       } catch (error) { card._toastError(card._mediaControlFailureMessage(error)); }
+      return;
+    }
+    if (/^auxiliary:[0-3]$/.test(action)) {
+      close();
+      if (!card._isHotelMode?.()) await card._runAuxiliaryButtonAction(Number(action.slice(-1)));
       return;
     }
     if (action === "like") {

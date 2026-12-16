@@ -47,6 +47,7 @@ const defaultOrder = ["play","pause","queue","lyrics","like","shuffle","repeat",
 const mainDefaultOrder = ["shuffle", "repeat", "like", "discovery", "recommendations"];
 export function defaultFanRank(action, context) {
   if (context === "main") {
+    if (action.id.startsWith("auxiliary:")) return -0.5;
     const mainIndex = mainDefaultOrder.indexOf(action.id);
     if (mainIndex >= 0) return mainIndex - mainDefaultOrder.length;
   }

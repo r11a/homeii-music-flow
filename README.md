@@ -2,7 +2,7 @@
 <p align="center"><a href="https://r11a.github.io/homeii-music-flow/"><img src="https://img.shields.io/badge/%E2%96%B6_WATCH_THE_FILM-60_SECONDS-c89b56?style=for-the-badge&amp;labelColor=151619" alt="Watch the HOMEii Flow film — 60 seconds"></a><br><sub>Watch in your browser · Edited interface demonstration</sub></p>
 <h1 align="center">HOMEii Music Flow</h1>
 <p align="center"><strong>Make your Home Assistant dashboard feel like a place for music.</strong><br>Artwork-driven atmosphere, contextual controls and your Music Assistant library — across the screens in your home.</p>
-<p align="center"><img alt="Published card release" src="https://img.shields.io/badge/Card-6.3.0-c89b56"><img alt="Published Engine" src="https://img.shields.io/badge/Engine-1.3.0-41BDF5"><img alt="Published release status" src="https://img.shields.io/badge/Status-STABLE-2e7d32"></p>
+<p align="center"><img alt="Published card release" src="https://img.shields.io/badge/Card-6.3.1-c89b56"><img alt="Published Engine" src="https://img.shields.io/badge/Engine-1.3.1-41BDF5"><img alt="Published release status" src="https://img.shields.io/badge/Status-STABLE-2e7d32"></p>
 
 > [!IMPORTANT]
 <p align="center"><a href="docs/INSTALL_STEP_BY_STEP.md">Install & upgrade</a> · <a href="docs/BETA_UPGRADE_HE.md">שדרוג בעברית</a> · <a href="https://github.com/r11a/homeii-flow-engine">Required Engine</a> · <a href="docs/features.md">Features</a> · <a href="https://github.com/r11a/homeii-music-flow/issues">Support</a></p>
@@ -12,9 +12,13 @@
 > Music Flow 6 requires HOMEii Flow Engine. Updating only the JavaScript card can leave your dashboard without working music controls. Back up HA, your dashboard and current card resource. Configure and verify the Engine before replacing the card. Read the [complete upgrade and rollback guide](docs/BETA_GUIDE.md#safe-upgrade-from-593).
 
 > [!IMPORTANT]
+[What’s new in 6.3.1](RELEASE_NOTES_6.3.1.md) · Shared Radio and Quick Play shortcuts, Smart Home fan controls and a Turkish casing fix.
+
+In **Appearance → Radio & Quick Play storage**, choose `user` to sync your pins across devices or `global` for administrator-managed household shortcuts. The default is `device`. For YAML use `shortcut_scope: user`. Match the Engine instance, profile and card ID on each device, then pin items in the chosen scope.
+
 [What’s new in 6.3.0](RELEASE_NOTES_6.3.0.md) · Panorama, Quick play, room controls, listening scenes and Turkish by [@neynefes](https://github.com/neynefes).
 
-> **Published pair: card `6.3.0` + Engine `1.3.0`.** Install and configure the Engine first, restart Home Assistant, verify its connection to Music Assistant, and only then update the card.
+> **Published pair: card `6.3.1` + Engine `1.3.1`.** Install and configure the Engine first, restart Home Assistant, verify its connection to Music Assistant, and only then update the card.
 
 ## New in 6.1.0
 
@@ -73,13 +77,13 @@ Features depend on MA, the provider, player and browser. Group persistence, some
 
 
 1. Read the [breaking-change checklist](docs/BETA_GUIDE.md#safe-upgrade-from-593), especially if using 5.9.3.
-2. Install/configure [Engine `1.3.0`](https://github.com/r11a/homeii-flow-engine), then restart and verify HA.
-3. Install published card `6.3.0`; do not load old and new card modules together.
+2. Install/configure [Engine `1.3.1`](https://github.com/r11a/homeii-flow-engine), then restart and verify HA.
+3. Install published card `6.3.1`; do not load old and new card modules together.
 4. Check both displayed versions and test one MA speaker before enabling automation or groups.
 
 **Requirements:** official MA integration in HA, MA API schema **63+**, a valid MA API token configured in the Engine, a reachable MA server and a working MA player. MA version labels alone do not guarantee optional API availability. See [full requirements](docs/BETA_GUIDE.md#requirements-and-compatibility).
 
-The published 6.3.0 release is marked **Latest**. Existing 5.9.3 installations must follow the Engine-first migration; automatic updates should be disabled until the Engine is installed and verified.
+The published 6.3.1 release is marked **Latest**. Existing 5.9.3 installations must follow the Engine-first migration; automatic updates should be disabled until the Engine is installed and verified.
 
 ## Documentation and community
 
@@ -99,7 +103,7 @@ The sections below retain the broader feature/configuration reference and stable
 
 HOMEii Flow 6.0.0 is a breaking-change generation.
 
-The published `6.3.0` card is paired with **HOMEii Flow Engine `1.3.0`**. The card is the visual interface; the Engine is the required backend for players, playback, revisioned queue/library/favorites state, search, artwork, grouping, schedules, timers, statistics, announcements, diagnostics, and the authenticated Music Assistant API/event bridge.
+The published `6.3.1` card is paired with **HOMEii Flow Engine `1.3.1`**. The card is the visual interface; the Engine is the required backend for players, playback, revisioned queue/library/favorites state, search, artwork, grouping, schedules, timers, statistics, announcements, diagnostics, and the authenticated Music Assistant API/event bridge.
 
 For 6.0.0 the Engine is also the only authenticated Music Assistant transport. Library shelves and media details use persistent stale-while-revalidate caches, artwork uses stable same-origin proxy URLs, and long queue/library pages are rendered incrementally. This keeps credentials out of the browser and avoids duplicate WebSocket handshakes.
 
@@ -831,7 +835,7 @@ src/config/                           config validators
 tests/                                regression coverage
 scripts/release.mjs                   release sync tooling
 scripts/package-release.mjs           local artifact staging and SHA-256 checksums; never publishes
-RELEASE_NOTES_6.3.0.md                release notes and upgrade instructions
+RELEASE_NOTES_6.3.1.md                release notes and upgrade instructions
 docs/README.md                        complete user documentation hub
 docs/brand/                           logo and brand assets
 docs/media/                           GitHub/HACS README screenshots and GIF
@@ -849,7 +853,7 @@ npm run lint
 npm test
 ```
 
-Current release: `6.3.0`. After building, `npm run package:local` stages the install assets and checksums under `.release/` without creating a tag or publishing. HACS generates its own gzip sibling; a manual update must replace or remove an older `.js.gz` together with the JavaScript. `scripts/deploy-local.ps1` backs up both and removes the stale gzip before replacement.
+Current release: `6.3.1`. After building, `npm run package:local` stages the install assets and checksums under `.release/` without creating a tag or publishing. HACS generates its own gzip sibling; a manual update must replace or remove an older `.js.gz` together with the JavaScript. `scripts/deploy-local.ps1` backs up both and removes the stale gzip before replacement.
 
 ## Release Readiness
 
