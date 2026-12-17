@@ -3,6 +3,7 @@
  * Dedicated crossfade and grouped-speaker symbols share the same 24px grid.
  */
 const paths = {
+  "phone": '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18.5h4M9 5h6"/>',
   "share": '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
   "dislike": '<path d="M7 14V4H3v10h4Zm0-10h10a2 2 0 0 1 2 1.6l1 6A2 2 0 0 1 18 14h-5l1 5c.3 2-2 3-3 1l-4-6"/>',
   "bookmark": '<path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4V4Z"/>',

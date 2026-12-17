@@ -25,6 +25,7 @@ export async function renderListeningStatistics(card,body) {
     const area=body.querySelector('[data-ma-stats]');area.innerHTML=`<p role="status">${t("Loading account history…","טוען היסטוריית חשבון…")}</p>`;
     const base={period:body.querySelector('select').value,limit:8,timezone:card._hass?.config?.time_zone || "UTC"};
     const sections=[
+      ...(maCommandAvailable(card,"statistics/listening_activity")?[["activity","statistics/listening_activity",{period:base.period,timezone:base.timezone},"Plays by time of day","השמעות לפי שעות היום","heatmap"]]:[]),
       ["artists","statistics/top_items",{...base,media_type:"artist"},"Top artists","אמנים מובילים","play_count"],
       ["tracks","statistics/top_items",{...base,media_type:"track"},"Top tracks","שירים מובילים","play_count"],
       ...(maCommandAvailable(card,"statistics/listening_time")?[["time","statistics/listening_time",{...base,group_by:"artist"},"Listening time","זמן האזנה","minutes"]]:[]),
@@ -37,6 +38,7 @@ export async function renderListeningStatistics(card,body) {
         const response=await card._callEngineMaCommand(command,args);
         if(!current()||token!==generation)return;
         const rows=Array.isArray(response)?response:[];target.removeAttribute("role");
+        if(metric==="heatmap"){target.innerHTML=listeningHeatmap(card,rows) || `<p>${t("No history in this period.","אין היסטוריה בתקופה הזאת.")}</p>`;return;}
         target.innerHTML=rows.map(row=>`<div class="listening-stats-row"><span dir="auto">${card._esc(row.item?.name||row.name||"")}</span><strong>${number(row[metric])} ${metric==="minutes"?t("min","דק׳"):metric==="play_count"?t("plays","השמעות"):""}</strong></div>`).join("")||`<p>${t("No history in this period.","אין היסטוריה בתקופה הזאת.")}</p>`;
       }catch(error){if(current()&&token===generation){target.setAttribute("role","alert");target.textContent=card._mediaControlFailureMessage(error);}}
     }));
@@ -44,4 +46,27 @@ export async function renderListeningStatistics(card,body) {
   };
   body.querySelector('[data-stats-period]')?.addEventListener("change",()=>void loadNative());
   await Promise.allSettled([engine(),loadNative()]);
+}
+
+// MA indexes weekdays from Monday. Display six four-hour blocks per day so
+// the chart remains usable on a phone, with the user's HA time zone.
+export function listeningHeatmap(card, rows) {
+  const buckets = Array(42).fill(0);
+  for (const {weekday, hour, value} of rows) {
+    if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6 ||
+        !Number.isInteger(hour) || hour < 0 || hour > 23 ||
+        !Number.isFinite(value) || value <= 0) continue;
+    buckets[weekday * 6 + Math.floor(hour / 4)] += value;
+  }
+  const max = Math.max(...buckets);
+  if (!max) return "";
+  const fmt = new Intl.DateTimeFormat(card._isHebrew?.() ? "he" : card._hass?.language || "en",{weekday:"short",timeZone:"UTC"});
+  const hours = ["00","04","08","12","16","20"];
+  const days = Array.from({length:7},(_,i) => card._esc(fmt.format(Date.UTC(2026,0,5+i))));
+  return `<div class="activity-map" dir="ltr"><span></span>${hours.map(h=>`<span>${h}</span>`).join("")}${days.map((day,di) =>
+    `<span dir="auto">${day}</span>`+hours.map((h,hi)=>{
+      const count = buckets[di*6+hi];
+      const interval = h+":00–"+(hours[hi+1] || "24")+":00";
+      return `<span class="activity-cell" style="--activity:${Math.round(5+Math.sqrt(count/max)*65)}%" aria-label="${day} ${interval} · ${count}" title="${day} ${interval} · ${count}">${count || ""}</span>`;
+    }).join("")).join("")}</div>`;
 }

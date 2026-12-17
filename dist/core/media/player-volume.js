@@ -36,6 +36,8 @@ export function openVolumeWheel(card, {entityId = null, group = false} = {}) {
   if (!playerCanSetVolume(player)) return;
   const playerId = player.entity_id;
   if (group && card._groupAverageVolume(player) === null) return;
+  const signature = group && card._currentSpeakerGroupMemberIds ? volumeGroupKey(card, player) : "";
+  const valid = () => currentPlayer()?.entity_id === playerId && (!signature || volumeGroupKey(card,currentPlayer()) === signature);
   const currentVolume = player => group ? card._groupAverageVolume(player) : Math.round(playerVolumeValue(player) * 100);
   let value = currentVolume(player), start = null;
   const angle = event => { const rect = dial.getBoundingClientRect(); return Math.atan2(event.clientY - rect.top - rect.height / 2, event.clientX - rect.left - rect.width / 2); };
@@ -47,7 +49,7 @@ export function openVolumeWheel(card, {entityId = null, group = false} = {}) {
   const refreshMute = () => {
     const current = currentPlayer();
     if (current?.entity_id !== playerId) { panel.remove(); return; }
-    if(group && card._playerGroupMemberIds(current).length < 2){panel.remove();return;}
+    if(group && (card._currentSpeakerGroupMemberIds?.(playerId) || card._playerGroupMemberIds(current)).length < 2){panel.remove();return;}
     const muted = group ? card._isGroupMuted(current) : card._isMuted(current);
     muteButton.innerHTML = card._iconSvg(muted ? "volume_mute" : card._volumeIconName(current));
     muteButton.setAttribute("aria-pressed", String(muted));
@@ -67,7 +69,7 @@ export function openVolumeWheel(card, {entityId = null, group = false} = {}) {
     const output=dial.querySelector("output");output.style.width=output.style.height=`${size-20}px`;
   };
   const set = delta => {
-    if (currentPlayer()?.entity_id !== playerId) {panel.remove(); return;}
+    if (!valid()) {panel.remove(); return;}
     value = Math.max(0,Math.min(100,value + delta)); draw();
     if(group) card._setGroupVolumeFor(playerId,value / 100);
     else if(entityId) card._setPlayerVolumeFor(playerId,value / 100);
@@ -75,7 +77,7 @@ export function openVolumeWheel(card, {entityId = null, group = false} = {}) {
   };
   panel.querySelector("[data-volume-close]").onclick = () => panel.remove();
   muteButton.onclick = async () => {
-    if (currentPlayer()?.entity_id !== playerId) { panel.remove(); return; }
+    if (!valid()) { panel.remove(); return; }
     muteButton.setAttribute("aria-busy", "true");
     try { if(group) await card._toggleGroupMuteFor(playerId); else await card._toggleMuteFor(playerId); }
     finally { muteButton.removeAttribute("aria-busy"); refreshMute(); }
@@ -154,3 +156,32 @@ export function syncPlayerVolumeControls(entityId, pct, options = {}) {
       });
       syncGroupVolumeReadouts(this);
     }
+
+// Group scope is deliberately temporary. Never carry it to a new room or changed group.
+export function volumeGroupKey(card, player) {
+  if (!player?.entity_id || card._isHotelMode?.()) return "";
+  const ids = card._currentSpeakerGroupMemberIds?.(player.entity_id) || [];
+  if (ids.length < 2 || !ids.every(id => playerCanSetVolume(card._playerByEntityId(id)))) return "";
+  return JSON.stringify([player.entity_id,card._currentSpeakerGroupOwnerId?.(player.entity_id),[...ids].sort()]);
+}
+
+export function mainGroupVolume(card, player) {
+  if (!card._mainVolumeGroup) return false;
+  if (card._mainVolumeGroup === volumeGroupKey(card, player) && card._groupAverageVolume(player) !== null) return true;
+  card._mainVolumeGroup = "";
+  return false;
+}
+
+export function mainVolumePercent(card, player) {
+  return mainGroupVolume(card,player) ? card._groupAverageVolume(player)
+    : Math.max(0,Math.min(100,Math.round(card._effectivePlayerVolumeLevel(player)*100)));
+}
+
+export function mainMuted(card, player) {
+  return mainGroupVolume(card,player) ? card._isGroupMuted(player) : card._isMuted(player);
+}
+
+export function mainVolumeIcon(card, player) {
+  if (!mainGroupVolume(card,player)) return card._volumeIconName(player);
+  return card._isGroupMuted(player) ? "volume_mute" : card._groupAverageVolume(player) < 40 ? "volume_low" : "volume_high";
+}

@@ -78,8 +78,8 @@ export function getBaseCardConfigForm() {
   const helpers = {
     card_id: cardIdHelper(),
     homeii_engine_mode: "HOMEii Flow 6 requires the HOMEii Flow Engine integration. The card will not run without a loaded Engine.",
-    homeii_engine_instance_id: "Optional instance identifier for multi-engine setups. Leave blank for the default integration instance.",
-    homeii_engine_profile_id: "Optional profile identifier for future per-room, per-user, or per-dashboard Engine policies.",
+    homeii_engine_instance_id: "Leave blank to use the signed-in user’s family assignment or the default Engine. Configure assignments in Home Assistant under HOMEii Flow Engine.",
+    homeii_engine_profile_id: "Leave blank for the assigned profile. A HOMEii profile controls preferences and schedules. The Engine connection selects the Music Assistant account.",
     homeii_engine_timeout_ms: "Maximum milliseconds to wait for HOMEii Flow Engine responses during explicit Engine checks.",
     config_entry_id: homeiiEditorI18n("ui.music_assistant_config_entry_id_if_you_want_direct_integration_lookup_th"),
     active_player_helper_entity: homeiiEditorI18n("ui.optional_input_text_helper_updated_with_the_active_player_entity_id_for"),
@@ -353,8 +353,8 @@ export function getMobileEditorTexts() {
     helpers: {
       card_id: cardIdHelper(),
       homeii_engine_mode: "HOMEii Flow 6 requires the HOMEii Flow Engine integration. The card will not run without a loaded Engine.",
-      homeii_engine_instance_id: "Optional instance identifier for multi-engine setups. Leave blank for the default integration instance.",
-      homeii_engine_profile_id: "Optional profile identifier for future per-room, per-user, or per-dashboard Engine policies.",
+      homeii_engine_instance_id: "Leave blank to use the signed-in user’s family assignment or the default Engine. Configure assignments in Home Assistant under HOMEii Flow Engine.",
+      homeii_engine_profile_id: "Leave blank for the assigned profile. A HOMEii profile controls preferences and schedules. The Engine connection selects the Music Assistant account.",
       homeii_engine_timeout_ms: "Maximum milliseconds to wait for HOMEii Flow Engine responses during explicit Engine checks.",
       settings_source: homeiiEditorI18n("ui.choose_whether_settings_are_controlled_from_the_in_card_ui_or_from_the_c"),
       layout_mode: homeiiEditorI18n("ui.auto_chooses_mobile_or_tablet_based_on_actual_width"),

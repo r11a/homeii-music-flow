@@ -1393,12 +1393,16 @@ export default function() {
           padding:0;
           cursor:pointer;
         }
+        .artist-info-close .ui-ic { width:20px; height:20px; }
         .artist-info-body {
           overflow:auto;
-          padding:16px;
-          color:rgba(255,255,255,.74);
-          font-size:14px;
-          line-height:1.48;
+          padding:16px 20px;
+          text-align:start;
+          overflow-wrap:anywhere;
+          background:rgba(9,12,18,.56);
+          color:#f7f8fa;
+          font-size:15px;
+          line-height:1.6;
           white-space:pre-wrap;
         }
         .theme-light .artist-info-btn {
@@ -1423,7 +1427,8 @@ export default function() {
           border-color:rgba(147,161,183,.22);
         }
         .theme-light .artist-info-body {
-          color:#536176;
+          background:rgba(255,255,255,.76);
+          color:#293447;
         }
         .artist-detail-search,
         .artist-detail-section,

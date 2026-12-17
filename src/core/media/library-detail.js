@@ -3,7 +3,7 @@ import { maCommandAvailable, maCommandSupports } from "./ma-capabilities.js";
 export const DETAIL_PAGE_SIZE = 100;
 
 function detailScopeKey(card) {
-  return JSON.stringify([card._state?.engineInstanceId || "", card._state?.engineProfileId || ""]);
+  return JSON.stringify([card._state?.engineFamilyScope || "", card._state?.engineInstanceId || "", card._state?.engineProfileId || ""]);
 }
 
 function pageKey(card, detail, offset) {

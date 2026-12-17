@@ -23,6 +23,37 @@ function card() {
   return c;
 }
 
+it("keeps the source and artist filter together after search", async () => {
+  const c = card();
+  c._state.menuPage = "library_artists";
+  c._state.maCapabilities.commands["music/artists/library_items"] = { available:true, parameters:["provider"] };
+  await c._renderMobileMenu();
+  const body = c.$("mobileMenuBody");
+  const filters = body.querySelector(".library-toolbar-minimal + .library-refine");
+  expect(filters?.querySelector("[data-album-artists-only]")).toBeTruthy();
+  expect(filters.querySelector("select").value).toBe("spotify--two");
+  expect(body.querySelectorAll("#libraryProviderSelect")).toHaveLength(1);
+});
+
+it("does not raise a missing Engine alert while its first player snapshot is pending", async () => {
+  const c = card();
+  c._homeiiEngineRequired = () => true;
+  c._state.engineAvailable = true;
+  let finish;
+  c._homeiiEngineGetPlayers = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+  c._notifyCardIssue = vi.fn();
+  c._syncActivePlayerHelper = vi.fn();
+  const pending = c._refreshEnginePlayers();
+  c._loadPlayers();
+  c._loadPlayers();
+  expect(c._homeiiEngineGetPlayers).toHaveBeenCalledOnce();
+  expect(c._notifyCardIssue).not.toHaveBeenCalled();
+  finish({ music_assistant_players: [] });
+  await pending;
+  c._loadPlayers();
+  expect(c._notifyCardIssue).toHaveBeenCalledWith("music-assistant-not-ready", expect.any(String), "error", expect.any(Number));
+});
+
 it("renders the selected library, then restores merged results through the source control", async () => {
   const c = card(); await c._renderMobileMenu();
   expect(c.$("mobileMenuBody").textContent).toContain("Chosen library item");

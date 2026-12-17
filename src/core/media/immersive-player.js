@@ -1,3 +1,4 @@
+import {phoneAllowed} from "./phone-handoff.js";
 import { preferredFanPages, openFanCatalogue } from "./fan-preferences.js";
 import { radioShortcutsHtml, compactRadioShortcutsHtml, bindRadioShortcuts } from "./radio-shortcuts.js";
 import { actionIconSvg, actionLabelsEnabled, actionSymbolHtml } from "./action-menu.js";
@@ -200,9 +201,11 @@ function immersivePlayerChoice(card) {
 
 export function immersivePlayerStage(card, bottomHtml, edgeHtml = "") {
   const panorama = panoramaEnabled(card);
+  const title = `<div id="npTitle" dir="auto">${card._esc(card._i18n("ui.nothing_playing"))}</div>`;
+  const like = panorama && !card._isHotelMode() ? `<button type="button" id="mobileLikeBtn" aria-label="${card._esc(card._i18n("ui.like"))}">${actionIconSvg(card, "heart_outline")}</button>` : "";
   const player = `
     <div class="immersive-art"><div class="mobile-art-shell" id="mobileArtShell"><div class="art-source-badges" data-art-source-badges hidden></div><div class="art-stack-view" id="npArt">${card._mobileArtworkStackHtml()}</div></div></div>
-    <div class="immersive-metadata"><div id="npTitle" dir="auto">${card._esc(card._i18n("ui.nothing_playing"))}</div><div id="npSub" dir="auto">—</div></div>
+    <div class="immersive-metadata">${like ? `<div class="panorama-track-name">${title}${like}</div>` : title}<div id="npSub" dir="auto">—</div></div>
     <div class="immersive-controls">${bottomHtml}</div>`;
   if (panorama) return panoramaStage(card, player, immersivePlayerChoice(card), edgeHtml, actionWheel(card), libraryButtons(card));
   return `<div class="immersive-layout">${player}${immersivePlayerDock(card, edgeHtml)}</div>`;
@@ -245,7 +248,7 @@ export function immersiveActionPages(card) {
     available && type === "track" && item("lyrics", "lyrics", "Lyrics", "מילים"),
     available && uri && type === "track" && !hotel && item("track_radio", "radio", "Track radio", "רדיו לפי השיר"),
     available && uri && !hotel && item("like", card._currentMediaFavoriteState?.() ? "heart_filled" : "heart_outline", card._currentMediaFavoriteState?.() ? "Unlike" : "Like", card._currentMediaFavoriteState?.() ? "הסר לייק" : "אהבתי"),
-    item("players", "speaker_group", "Players", "נגנים"),
+    item("players", panoramaEnabled(card) ? "speaker" : "speaker_group", "Players", "נגנים"),
     available && !hotel && item("timer", "timer", "Timer", "טיימר"),
   ].filter(Boolean);
   const secondary = [
@@ -253,7 +256,9 @@ export function immersiveActionPages(card) {
       id:"auxiliary:"+button.index, icon:button.icon || "power",
       label:button.name || card._i18n("ui.auxiliary_button")
     }))),
-    !hotel && item("recommendations", "compass", "Recommendations", "המלצות"),
+    !hotel && item("recommendations", panoramaEnabled(card) ? "bookmark" : "compass", "Recommendations", "המלצות"),
+    panoramaEnabled(card) && !hotel && card._state.engineCapabilities?.listening_scenes && item("listening_scenes", "music_note", "Listening scenes", "סצנות האזנה"),
+    panoramaEnabled(card) && phoneAllowed(card) && item("phone_handoff", "phone", "Phone & CarPlay","טלפון ו־CarPlay"),
     !hotel && card._state.engineAvailable && item("smart", "studio", "Smart", "חכם"),
     !hotel && card._state.engineAvailable && item("playback_stats", "stats", "Listening statistics", "סטטיסטיקות האזנה"),
     !hotel && card._ambientLightEntitiesForPlayer?.().length && item("lighting", "lightbulb", "Lighting", "תאורה"),
@@ -337,7 +342,7 @@ export function bindImmersivePlayer(card, options = {}) {
   });
   if (!options.fan) card.shadowRoot.querySelector("[data-immersive-search]")?.addEventListener("click", () => card._openMobileMenu("quick_search"));
   if (!options.fan) card.shadowRoot.querySelector(".card")?.classList.add("player-design-immersive");
-  const allPages = () => options.pages ? options.pages() : immersiveActionPages(card);
+  const allPages = filter => options.pages ? options.pages(filter) : immersiveActionPages(card);
   const context = () => options.context?.() || "main";
   const getPages = () => options.actionContext ? allPages() : preferredFanPages(card, context(), allPages());
   if (!options.fan) {
@@ -345,7 +350,9 @@ export function bindImmersivePlayer(card, options = {}) {
     picker.innerHTML = `<div class="immersive-fan-actions"></div><div class="immersive-fan-navigation"><button data-fan-step="-1" aria-label="${card._esc(card._m("Previous","הקודם"))}">‹</button><span class="immersive-page-status"></span><button data-immersive-action="more">${card._esc(card._m("All players / Edit","כל הנגנים / עריכה"))}</button><button data-fan-step="1" aria-label="${card._esc(card._m("Next","הבא"))}">›</button><button data-player-screen aria-label="${card._esc(card._m("Players screen","מסך נגנים"))}">${actionIconSvg(card,"speaker_group")}</button></div>`;
     fan.parentElement.append(picker);
     const pickerToggle = document.createElement("button");
-    bindImmersivePlayer(card,{fan:picker,toggle:pickerToggle,context:()=>"player_picker",pages:()=>[ [...playerWheelActions(card), {id:"group",icon:"speaker_group",label:card._m("Group","קבוצה")}] ],onAction:id=>id === "group" ? card._openMobileMenu("group") : card._selectPlayer(id.slice("control:players:".length),true)});
+    bindImmersivePlayer(card,{fan:picker,toggle:pickerToggle,context:()=>"player_picker",pages:()=>[ [...playerWheelActions(card), {id:"group",icon:"speaker_group",label:card._m("Group","קבוצה")},
+      ...(phoneAllowed(card) ? [{id:"phone_handoff",icon:"this_device",label:card._m("Phone & CarPlay","טלפון ו־CarPlay")}] : [])] ],
+      onAction:id=>id === "phone_handoff" ? card._openMobileMenu(id) : id === "group" ? card._openMobileMenu("group") : card._selectPlayer(id.slice("control:players:".length),true)});
     card._openPlayerFan = () => { fan._closeFan?.(); pickerToggle.click(); };
     picker.querySelector("[data-player-screen]").onclick = event => { event.stopPropagation(); picker._closeFan?.(); card._openMobileMenu("players"); };
   }
@@ -545,7 +552,26 @@ export function bindImmersivePlayer(card, options = {}) {
       (target || toggle).focus({preventScroll:true});
     }
   };
+  const openCatalogue = launcher => {
+    close();
+    const host = options.host || card.shadowRoot.querySelector(".card");
+    openFanCatalogue(card, host, context(), filter => allPages(filter).flat(), dispatch,
+      () => fan._refreshAvailableActions?.(), launcher);
+  };
+  if (!options.fan) {
+    const tools = card.shadowRoot.querySelector("[data-panorama-tools]");
+    tools?.addEventListener("click", event => {
+      event.stopPropagation();
+      openCatalogue({ button:tools, wheel:toggle, edge:card.shadowRoot.querySelector("[data-panorama-edge] button") });
+    });
+  }
   toggle.addEventListener("click", (event) => {
+    if (toggle.matches("[data-screen-wheel]") && toggle.closest(".player-design-panorama")) {
+      event.stopPropagation();
+      const current = options.host?.querySelector(":scope > .panorama-actions");
+      if (current) return current._closeCatalogue();
+      return openCatalogue({ button:toggle });
+    }
     if (!fan.hidden && !fan.classList.contains("fan-closing")) { close(false, true); return; }
     clearTimeout(closeTimer); fan.classList.remove("fan-closing"); fan.inert = false;
     clearPull(); finishOpening();
@@ -672,8 +698,7 @@ export function bindImmersivePlayer(card, options = {}) {
       return;
     }
     if (action === "more") {
-      close();
-      openFanCatalogue(card, options.host || card.shadowRoot.querySelector(".card"), context(), () => allPages().flat(), dispatch, () => fan._refreshAvailableActions?.());
+      openCatalogue();
       return;
     }
     await dispatch(action, button);
@@ -706,9 +731,7 @@ export function bindImmersivePlayer(card, options = {}) {
     if (action === "shuffle" || action === "repeat") {
       // Dispatch directly: a synthetic click on the legacy control bubbles to
       // the outside-click listener and closes this wheel before feedback arrives.
-      if (action === "shuffle") card._toggleShuffle();
-      else card._toggleRepeat();
-      return;
+      return action === "shuffle" ? card._toggleShuffle() : card._toggleRepeat();
     }
     close();
     if (action === "track_radio") {
@@ -731,7 +754,7 @@ export function bindImmersivePlayer(card, options = {}) {
       return;
     }
     if (action === "this_device") { card._connectThisDevicePlayer(); return; }
-    if (["playback_stats", "lighting", "group_volume", "recommendations", "smart"].includes(action)) { card._openMobileMenu(action); return; }
+    if (["playback_stats", "lighting", "group_volume", "recommendations", "smart", "phone_handoff", "listening_scenes"].includes(action)) { card._openMobileMenu(action); return; }
     if (action === "music_flow") { card._openMobileMenu("simple_wizard"); return; }
     if (action === "quick_search") { card._openMobileMenu("quick_search"); return; }
     if (action === "history") { card._toggleHistoryDrawer(); return; }

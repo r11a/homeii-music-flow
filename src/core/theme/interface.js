@@ -634,7 +634,7 @@ ${liveDiagnosticsStyles}
   .card .lyrics-timeline.karaoke-active .lyrics-line { opacity:.42; transition:opacity .2s ease,color .2s ease; }
   .card .lyrics-timeline.karaoke-active .lyrics-line.active { opacity:1; color:var(--ma-accent,var(--homeii-surface-text)); }
   .card .menu-sheet[data-dock-page="group_volume"] { bottom:max(12px,env(safe-area-inset-bottom))!important; width:min(560px,calc(100% - 24px))!important; border-radius:28px!important; }
-  .card [data-dock-page="group_volume"] .group-volume-card summary { display:none; }
+  .card [data-dock-page="group_volume"] [data-group-volume-panel] summary { display:none; }
   .card [data-dock-page="group_volume"] .group-player-card { border:1px solid var(--homeii-surface-border); border-radius:18px; background:transparent; padding:12px; }
   .card [data-dock-page="group_volume"] .player-mini-volume { min-height:44px; }
   .card [data-dock-page="group_volume"] .group-player-check { position:static; opacity:1; width:22px; height:22px; accent-color:var(--ma-accent); }

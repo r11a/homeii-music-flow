@@ -13,16 +13,15 @@ function focusButton(card) {
 export function panoramaStage(card, player, choice, edge, wheel, { homeButton, search }) {
   const icon = name => actionIconSvg(card, name);
   const tab = (id, symbol, title) => `<button type="button" data-panorama-page="${id}">${icon(symbol)}<span>${card._esc(title)}</span></button>`;
-  const like = card._isHotelMode() ? "" : `<button type="button" id="mobileLikeBtn" aria-label="${card._esc(card._i18n("ui.like"))}">${icon("heart_outline")}</button>`;
-  const actions = card._esc(card._m("Action fan", "מניפה"));
+  const actions = card._esc(card._m("Actions", "פעולות"));
   const close = card._esc(card._m("Close", "סגירה"));
   return `<div class="immersive-layout" id="panoramaLayout">
     <header class="panorama-head">
       ${choice}${homeButton}${search}
-      ${!card._panoramaFocus && (card._mobileEdgeToEdgeEnabled() || card._state.mobileEdgeReturnAvailable) ? edge : ""}
       ${focusButton(card)}
     </header>
-    ${player}${like}
+    ${player}
+    ${!card._panoramaFocus && edge ? `<div hidden data-panorama-edge>${edge}</div>` : ""}
     ${radioShortcutsHtml(card)}
     <aside id="panoramaPreview">
       <button type="button" data-panorama-page="queue">${card._esc(card._i18n("ui.up_next_2"))}${icon("queue")}</button>
@@ -33,8 +32,9 @@ export function panoramaStage(card, player, choice, edge, wheel, { homeButton, s
       ${wheel}
       ${tab("player", "music_note", card._m("Player", "נגן"))}
       ${tab("library", "library", card._i18n("ui.library"))}
+      <button type="button" data-panorama-tools aria-haspopup="dialog" aria-expanded="false">${icon("grid")}<span>${actions}</span></button>
       <button type="button" id="immersiveActionsToggle" aria-expanded="false" aria-controls="immersiveActionFan">
-        ${icon("fan")}<span>${actions}</span>${icon("close")}<span>${close}</span>
+        ${icon("fan")}<span>${card._esc(card._m("Action fan", "מניפה"))}</span>${icon("close")}<span>${close}</span>
       </button>
       ${tab("queue", "queue", card._m("Queue", "תור"))}
       ${tab("players", "speaker", card._i18n("ui.players"))}
@@ -57,15 +57,59 @@ function toggleFocus(card) {
   card.shadowRoot.querySelector(".panorama-head [data-panorama-full]")?.focus({ preventScroll: true });
 }
 
+function libraryIdentity(card) {
+  const s = card._state;
+  return JSON.stringify([card._hass?.user?.id,s.engineInstanceId,s.engineProfileId,s.engineFamilyScope,s.selectedPlayer,s.libraryProviderInstance,s.mobileLibrarySort,card._isHotelMode()]);
+}
+
+// Only the Library shortcut resumes a visit. Explicit tab links still go to that tab.
+export function rememberPanoramaLibrary(card) {
+  const s = card._state;
+  if (!panoramaEnabled(card) || !s.menuOpen) return;
+  const page = s.menuPage;
+  const detail = page === "media_detail" ? s.mobileLibraryDetail : null;
+  const tab = detail ? [...(s.menuStack || [])].reverse().find(item => item.startsWith("library_")) : page;
+  if (!tab?.startsWith("library_")) return;
+  card._rememberMobileMenuScroll(page);
+  const resumeDetail = detail && !detail.error;
+  card._panoramaVisit = {
+    identity:libraryIdentity(card), tab, query:card._libraryTabSearchQuery(tab),
+    detail:resumeDetail ? detail : null, parent:s.mobileLibraryDetailParentPage,
+    stack:resumeDetail ? [...(s.mobileLibraryDetailStack || [])] : [],
+    layout:s.mobileMediaLayout, manual:s.mobileMediaLayoutManual, flow:s.mobileLibraryFlowPage,
+    scroll:s.mobileMenuScrollPositions?.[resumeDetail ? page : tab],
+  };
+}
+
+export function openPanoramaLibrary(card) {
+  const tabs = card._mobileLibraryTabs();
+  const visit = card._panoramaVisit;
+  const s = card._state;
+  if (s.menuOpen && s.menuPage?.startsWith("library_")) return;
+  if (s.menuOpen && s.menuPage === "media_detail") return card._backMobileMenu();
+  if (visit && tabs.includes(visit.tab) && visit.identity === libraryIdentity(card) && visit.query === card._libraryTabSearchQuery(visit.tab)) {
+    s.mobileMediaLayout = visit.layout;
+    s.mobileMediaLayoutManual = visit.manual;
+    s.mobileLibraryFlowPage = visit.flow;
+    if (visit.detail && !visit.detail.error) {
+      s.mobileLibraryDetail = visit.detail;
+      s.mobileLibraryDetailParentPage = visit.parent;
+      s.mobileLibraryDetailStack = [...visit.stack];
+      s.menuStack = [visit.tab];
+      return card._openMobileMenu("media_detail",{panoramaVisit:visit});
+    }
+    return card._openMobileMenu(visit.tab,{panoramaVisit:visit.detail ? null : visit});
+  }
+  card._panoramaVisit = null;
+  card._openMobileMenu(tabs.includes(card._lastPlaybackTab) ? card._lastPlaybackTab : tabs.includes("library_albums") ? "library_albums" : tabs[0] || "library_playlists");
+}
+
 function openPage(card, page) {
   if (page === "player") return card._closeMobileMenu();
   if (page === "players" && !card._isHotelMode() && card._pinnedPlayersExclusive() && card._hasPinnedPlayer() && card._pinnedPlayerCount() <= 1) {
     return card._toast(card._i18n("ui.player_is_pinned_from_settings"));
   }
-  if (page === "library") {
-    const tabs = card._mobileLibraryTabs();
-    page = tabs.includes(card._lastPlaybackTab) ? card._lastPlaybackTab : tabs.includes("library_albums") ? "library_albums" : tabs[0] || "library_playlists";
-  }
+  if (page === "library") return openPanoramaLibrary(card);
   if (page === "players" && card._state.menuOpen && !card._state.menuPage.startsWith("players")) {
     const picker = card.$("mobileMenu").querySelector("[data-screen-player]");
     if (picker) return picker.click();
@@ -122,9 +166,15 @@ export function syncPanoramaPage(card) {
   const layout = card.$("panoramaLayout");
   if (!layout) return;
   const page = card._state.menuOpen ? card._state.menuPage || "" : "";
-  const current = page.startsWith("library_") || page === "quick_search" ? "library" : page === "players_active" ? "players" : page;
-  const panel = !card._panoramaFocus && ["library", "queue", "players"].includes(current);
+  const current = page.startsWith("library_") || ["quick_search","media_detail","artist_album_flow","favorite_radios","discovery","recommendations","saved_playlists","listening_progress","live_sources"].includes(page) ? "library"
+    : ["players_active","group","group_volume","transfer","phone_handoff"].includes(page) ? "players"
+    : page === "queue_settings" ? "queue" : page;
+  // Utility pages share the same space as browsing. Keep the stage for full-screen artwork.
+  const panel = !card._panoramaFocus && !!page && !["media_detail","artist_album_flow"].includes(page);
   card.$("mobileMenu").classList.toggle("panorama-panel", panel);
+  const tools = layout.querySelector("[data-panorama-tools]");
+  if (page && !["library","queue","players"].includes(current)) tools.setAttribute("aria-current","page");
+  else tools.removeAttribute("aria-current");
   layout.querySelectorAll(".panorama-dock > [data-panorama-page]").forEach(tab => {
     if (tab.dataset.panoramaPage === (current || "player")) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
@@ -159,17 +209,21 @@ export function syncPanorama(card) {
   const current = card._state.maQueueState?.current_index ?? -1;
   const upcoming = card._getNowPlayingQueueItems().slice(0, 6).filter(item => item.sort_index !== current).slice(0, 5);
   const list = preview.querySelector(".panorama-next");
-  const html = upcoming.map(item => {
-    const art = card._queueItemImageUrl(item, 112);
-    const action = item.queue_item_id ? `data-panorama-track="${card._esc(item.queue_item_id)}" data-room="${card._esc(card._state.selectedPlayer || "")}" title="${card._esc(card._i18n("ui.play"))}"` : 'data-panorama-page="queue"';
+  const entries = upcoming.map(item => ({
+    id:item.queue_item_id, art:card._queueItemImageUrl(item,160),
+    title:card._queueItemPrimaryTitle(item), artist:card._queueItemPrimaryArtist(item),
+  }));
+  const signature = JSON.stringify([entries,card._state.selectedPlayer,card._i18n("ui.play"),card._m("No upcoming tracks", "אין שירים נוספים בתור")]);
+  if (signature === list._signature) return;
+  const html = entries.map(({id,art,title,artist}) => {
+    const action = id ? `data-panorama-track="${card._esc(id)}" data-room="${card._esc(card._state.selectedPlayer || "")}" title="${card._esc(card._i18n("ui.play"))}"` : 'data-panorama-page="queue"';
     return `<button type="button" ${action}>
       <span class="panorama-thumb">${art ? card._imgHtml(art, "", { loading:"lazy" }) : actionIconSvg(card, "music_note")}</span>
-      <span class="panorama-copy"><strong dir="auto">${card._esc(card._queueItemPrimaryTitle(item))}</strong>
-      <small dir="auto">${card._esc(card._queueItemPrimaryArtist(item))}</small></span>
+      <span class="panorama-copy"><strong dir="auto">${card._esc(title)}</strong>
+      <small dir="auto">${card._esc(artist)}</small></span>
     </button>`;
   }).join("") || `<span>${card._esc(card._m("No upcoming tracks", "אין שירים נוספים בתור"))}</span>`;
-  if (html === list._signature) return;
-  list._signature = html;
+  list._signature = signature;
   list.innerHTML = html;
   card._hydrateImages(list);
 }

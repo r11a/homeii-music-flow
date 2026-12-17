@@ -1,3 +1,4 @@
+import { mainGroupVolume } from "./player-volume.js";
 import { groupFeedback } from "./feedback.js";
 // Group membership and commands. The existing card remains the state owner.
 import { isPlayerAvailable, isStaticGroupPlayer } from "../state/players.js";
@@ -68,13 +69,19 @@ export function _selectedSpeakerGroupCount(player = this._getSelectedPlayer()) {
 
 export function _syncGroupVolumeShortcut(player = this._getSelectedPlayer()) {
   const count = this._selectedSpeakerGroupCount(player);
-  const show = count > 1;
+  const show = !!player && count > 1;
+  const grouped = mainGroupVolume(this,player);
+  const slider = this.shadowRoot?.getElementById?.("volSlider");
+  const scope = grouped ? this._i18n("ui.group_volume") : this._m?.("Volume","עוצמה");
+  slider?.setAttribute?.("aria-label", scope || "");
+  slider?.closest?.(".mobile-volume-inline")?.classList.toggle("group-linked",grouped);
   const label = this._i18n("ui.group_volume", {}, "Group volume");
   this.shadowRoot?.querySelectorAll?.(".group-volume-btn").forEach((btn) => {
     btn.hidden = !show;
     btn.classList.toggle("active", show);
+    btn.classList.toggle("group-linked",grouped);
     btn.dataset.groupCount = show ? String(count) : "";
-    const title = show ? `${label} · ${count}` : label;
+    const title = show ? `${label} · ${count}${grouped ? " ✓" : ""}` : label;
     btn.title = title;
     btn.setAttribute("aria-label", title);
   });

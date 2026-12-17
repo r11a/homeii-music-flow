@@ -64,7 +64,7 @@ export function playerChoiceHtml(card, player, { attrs, active, available, name,
         <span class="player-choice-track" dir="auto" title="${card._esc(track || '')}">${available && track ? card._esc(track) : "&nbsp;"}</span>
       </span>
     </button>
-    ${showActions ? `<div class="player-choice-tools"><button class="player-group-drag" type="button" data-room-actions ${canGroup ? 'data-group-drag draggable="true"' : ''} aria-expanded="false" title="${card._esc(card._m("Player actions","פעולות נגן"))}" aria-label="${card._esc(name+" · "+card._m("Player actions","פעולות נגן"))}">${actionIconSvg(card,"fan")}</button></div>
+    ${showActions ? `<div class="player-choice-tools"><button class="player-group-drag" type="button" data-room-actions ${canGroup ? 'data-group-drag draggable="true"' : ''} aria-expanded="false" title="${card._esc(card._m("Player actions","פעולות נגן"))}" aria-label="${card._esc(name+" · "+card._m("Player actions","פעולות נגן"))}">${actionIconSvg(card,card.$?.("panoramaLayout") ? "more" : "fan")}</button></div>
       <div class="room-action-controls" hidden>${canGroup ? `<button type="button" data-player-group-open="${card._esc(player.entity_id)}">${card._esc(card._m("Group","קבוצה"))}</button>` : ""}${pinHtml || ""}${playerActionsHtml(card,player,active,available)}</div>` : ""}
     ${grouped ? `<div class="player-choice-group" title="${card._esc(members.map(item => card._playerDisplayName(item)).join(' · '))}"><span class="player-choice-members" aria-hidden="true">${members.slice(0,3).map(item => {
       const image = card._playerArtworkUrl?.(item,180);
@@ -193,7 +193,10 @@ export function bindPlayerGrouping(card, host) {
     if (trigger) {
       event.stopPropagation();
       event.preventDefault();
-      if (!busy) openRoomWheel(card, host, trigger);
+      if (!busy) {
+        if (host.closest(".panorama-panel")) toggleRoomActions(host, trigger);
+        else openRoomWheel(card, host, trigger);
+      }
       return;
     }
     const openFan = host.parentElement?.querySelector(".room-actions-fan:not([hidden])");
@@ -265,6 +268,31 @@ export function bindPlayerGrouping(card, host) {
     }
     if (event.target.closest("[data-group-drag]")) { event.preventDefault(); event.stopPropagation(); }
   }, true);
+}
+
+// In split view keep the transport and the controls for a room together.
+// Reuse the actual controls so capability checks and click handlers stay shared.
+function toggleRoomActions(host, trigger) {
+  const tile = trigger.closest("[data-group-player]");
+  const actions = tile?.querySelector(".room-action-controls");
+  if (!actions) return;
+  const expanding = actions.hidden;
+  host.querySelectorAll(".room-action-controls:not([hidden])").forEach(other => {
+    other.hidden = true;
+    other.closest("[data-group-player]").querySelector("[data-room-actions]").setAttribute("aria-expanded","false");
+  });
+  if (!expanding) return;
+  actions.hidden = false;
+  trigger.setAttribute("aria-expanded","true");
+  tile.onkeydown = event => {
+    if (event.key !== "Escape" || actions.hidden) return;
+    event.stopPropagation();
+    event.preventDefault();
+    actions.hidden = true;
+    trigger.setAttribute("aria-expanded","false");
+    trigger.focus({preventScroll:true});
+  };
+  actions.scrollIntoView?.({block:"nearest",inline:"nearest"});
 }
 
 // Reuse the active screen's dock, wheel geometry, touch handling and theme.

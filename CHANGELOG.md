@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.4.0](RELEASE_NOTES_6.4.0.md) — 2026-12-18
+
+- Update to [Engine 1.4.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.4.0) first for the artwork security update and companion features.
+- Refined Panorama navigation, searchable actions, four local pins, Beyond integration, touch and RTL layouts.
+- Improved library browsing, provider filters, discovery, queue editing, ordered playback and paused transfers.
+- Added family assignments (#101), group and individual volume handling, and phone handoff guidance.
+- Reduced repeated playback UI work and improved English, Turkish and Hebrew coverage with automated dictionary checks (#116).
+
 ## [6.3.1](RELEASE_NOTES_6.3.1.md) — 2026-12-16
 
 - Optional user and household sync for Radio and Quick Play via Engine 1.3.1 (#115).

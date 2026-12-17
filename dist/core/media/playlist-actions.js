@@ -58,11 +58,63 @@ async function editableProviderPlaylists(card) {
 }
 
 export function mountQueuePlaylistSave(card,body) {
-  if (!maCommandAvailable(card,"player_queues/add_to_playlist")) return;
+  const create = maCommandAvailable(card,"player_queues/save_as_playlist");
+  const append = maCommandAvailable(card,"player_queues/add_to_playlist");
+  if (!create && !append) return;
   const panel=document.createElement("details");panel.className="playlist-editor";
   const summary=document.createElement("summary");summary.textContent=card._m("Save queue to a playlist","שמירת התור לפלייליסט");panel.append(summary);
-  const content=document.createElement("div");panel.append(content);body.prepend(panel);
+  const content=document.createElement("div");panel.append(content);
+  const header=body.querySelector(".queue-page-head");
+  if (header) {
+    // Keep the save action in the toolbar. The form expands below the whole row.
+    const trigger=document.createElement("button");
+    trigger.type="button";
+    trigger.className="queue-head-transfer-btn queue-save-toggle";
+    trigger.setAttribute("aria-label", summary.textContent);
+    trigger.title=summary.textContent;
+    trigger.innerHTML=card._iconSvg("playlist_add");
+    const sync=()=>{
+      trigger.setAttribute("aria-expanded", String(panel.open));
+      panel.hidden=!panel.open;
+    };
+    trigger.onclick=()=>{panel.open=!panel.open;sync();};
+    panel.addEventListener("toggle",sync);
+    summary.hidden=true;
+    header.querySelector(".queue-page-head-actions").prepend(trigger);
+    header.after(panel);
+    sync();
+  } else body.prepend(panel);
   let loaded=false;
+  if (create) {
+    const form=document.createElement("form");
+    const name=document.createElement("input");
+    name.type="text"; name.required=true; name.maxLength=120;
+    name.placeholder=card._m("New MA playlist","פלייליסט חדש ב־MA");
+    name.setAttribute("aria-label",name.placeholder);
+    const button=document.createElement("button");
+    button.type="submit"; button.className="chip-btn";
+    button.textContent=card._m("Save entire queue","שמירת כל התור");
+    const state=document.createElement("p"); state.setAttribute("role","status");
+    form.append(name,button,state);panel.insertBefore(form,content);
+    const player=card._state.selectedPlayer;
+    const queueId=card._state.maQueueState?.queue_id || maTargetId(card);
+    button.disabled=!queueId;
+    form.onsubmit=async event=>{
+      event.preventDefault(); event.stopPropagation();
+      if(button.disabled || !name.value.trim()) return;
+      if(player!==card._state.selectedPlayer || queueId!==(card._state.maQueueState?.queue_id || maTargetId(card))) {
+        state.textContent=card._m("Player changed. Reopen the queue.","הנגן התחלף. פתחו את התור מחדש."); return;
+      }
+      button.disabled=name.disabled=true;
+      state.textContent=card._m("Saving…","שומר…");
+      try {
+        const result=await card._callEngineMaCommand("player_queues/save_as_playlist",{queue_id:queueId,name:name.value.trim()});
+        state.textContent=card._m("Music Assistant accepted the playlist update.","Music Assistant קיבל את עדכון הפלייליסט.");
+        if(form.isConnected) mountPlaylistTaskReport(card,form,result);
+      } catch(error) { state.textContent=card._mediaControlFailureMessage(error);button.disabled=name.disabled=false; }
+    };
+  }
+  if (!append) return;
   panel.ontoggle=async()=>{
     if (!panel.open || loaded) return;loaded=true;content.textContent=card._m("Loading editable playlists…","טוען פלייליסטים שניתן לערוך…");
     try {
@@ -122,8 +174,10 @@ export async function renderSavedPlaylists(card, body, entry = null) {
   if (!current()) return;
   if (!entry) await card._ensureQueueSnapshot(true, {full:true});
   if (!current()) return;
-  const uris = entry ? [entry.uri] : card._getNowPlayingQueueItems().map(item => card._getQueueItemUri(item)).filter(Boolean);
-  body.innerHTML = `<section class="smart-settings"><h2>${t("Engine playlists","רשימות במנוע")}</h2><p>${t("Saved in Home Assistant and available across your devices.","נשמרות ב־Home Assistant וזמינות בכל המכשירים שלך.")}</p><form data-saved-playlist-form><label>${t("Playlist name","שם הרשימה")}<input name="name" maxlength="120" required></label><button type="submit" ${uris.length ? "" : "disabled"}>${t(entry ? "Save this item as a playlist" : "Save current queue",entry ? "שמירת הפריט כרשימה" : "שמירת התור הנוכחי")}</button></form><p role="status"></p><div class="smart-hub-grid">${lists.map((list,index)=>`<button data-saved-playlist="${index}"><span>${card._esc(list.name)}</span><small>${list.uris.length} ${t("items","פריטים")}</small></button>`).join("")}</div></section>`;
+  const items = entry ? [] : card._getNowPlayingQueueItems();
+  const uris = entry ? [entry.uri] : items.map(item => card._getQueueItemUri(item)).filter(Boolean);
+  const curated = items.filter(item => item.added_by_autoplay !== true).map(item => card._getQueueItemUri(item)).filter(Boolean);
+  body.innerHTML = `<section class="smart-settings"><h2>${t("Engine playlists","רשימות במנוע")}</h2><p>${t("Saved in Home Assistant and available across your devices.","נשמרות ב־Home Assistant וזמינות בכל המכשירים שלך.")}</p><form data-saved-playlist-form>${!entry && curated.length < uris.length && curated.length ? `<label><input type="checkbox" name="curated"> ${t("Exclude autoplay picks","ללא שירים שנוספו אוטומטית")}</label>` : ""}<label>${t("Playlist name","שם הרשימה")}<input name="name" maxlength="120" required></label><button type="submit" ${uris.length ? "" : "disabled"}>${t(entry ? "Save this item as a playlist" : "Save current queue",entry ? "שמירת הפריט כרשימה" : "שמירת התור הנוכחי")}</button></form><p role="status"></p><div class="smart-hub-grid">${lists.map((list,index)=>`<button data-saved-playlist="${index}"><span>${card._esc(list.name)}</span><small>${list.uris.length} ${t("items","פריטים")}</small></button>`).join("")}</div></section>`;
   const status = body.querySelector('[role="status"]');
   let pending = false;
   const run = async action => {
@@ -138,7 +192,8 @@ export async function renderSavedPlaylists(card, body, entry = null) {
   body.querySelector("form").onsubmit = event => {
     event.preventDefault(); event.stopPropagation();
     const name = event.target.elements.name.value.trim(); if (!name || !uris.length) return;
-    void run(async()=>{await card._homeiiEngineCommand("playlists",{action:"save",name,uris});if (current()) await renderSavedPlaylists(card,body,entry);});
+    const selected = event.target.elements.curated?.checked ? curated : uris;
+    void run(async()=>{await card._homeiiEngineCommand("playlists",{action:"save",name,uris:selected});if (current()) await renderSavedPlaylists(card,body,entry);});
   };
   body.querySelectorAll("[data-saved-playlist]").forEach(button=>button.onclick=()=>run(async()=>{
     const list=lists[Number(button.dataset.savedPlaylist)];

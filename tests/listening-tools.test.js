@@ -3,6 +3,8 @@
 import {describe, it, expect, vi} from "vitest";
 import {renderListeningTools, setArtworkLighting} from "../src/core/media/listening-tools.js";
 
+import {savedSpeakerGroupsHtml} from "../src/core/media/saved-speaker-groups.js";
+
 function setup(page) {
   const body = document.createElement("div"); document.body.replaceChildren(body);
   const card = {_state:{menuPage:page}, _m:en=>en, _esc:value=>String(value).replaceAll("<","&lt;"), _mediaControlFailureMessage:error=>error.message};
@@ -77,10 +79,48 @@ describe("listening tools", () => {
     expect(body.querySelector('[data-radio-pin]')).not.toBeNull();
     expect(body.querySelector('details').open).toBe(true);
   });
+  it("keeps the master volume above members and persists presets across reopening", async () => {
+    const {body,card} = setup("group_volume");
+    const ids = ["arc","pair","kitchen"];
+    const saved = [];
+    Object.assign(card._state, {selectedPlayer:ids[0],engineCapabilities:{saved_speaker_groups:true}});
+    Object.assign(card, {
+      _hass:{user:{is_admin:true}},
+      _getSelectedPlayer:()=>({entity_id:ids[0]}),
+      _playerGroupMemberIds:()=>ids,
+      _currentSpeakerGroupOwnerId:()=>ids[0],
+      _currentSpeakerGroupMemberIds:()=>ids,
+      _playerByEntityId:id=>id, _playerDisplayName:id=>id,
+      _homeiiEngineCommand:vi.fn(async (cmd,payload)=>{
+        if (payload.action==="save") saved.push({...payload,id:"rooms"});
+        return saved;
+      }),
+      _groupMenuHtml:()=>savedSpeakerGroupsHtml(card,ids[0],ids)
+        + '<details class="group-volume-card" data-group-volume-panel><input data-group-volume></details>'
+        + '<div class="players-premium-grid">'+ids.map(id=>'<div><input data-menu-group-player="'+id+'"></div>').join("")+'</div>'
+    });
+    const open = async () => {
+      await renderListeningTools(card,body,"group_volume");
+      expect(body.firstElementChild.querySelector("[data-group-volume]")).not.toBeNull();
+      expect(body.firstElementChild.open).toBe(true);
+      expect(body.querySelectorAll("[data-menu-group-player]")).toHaveLength(3);
+      const presets=body.querySelector("[data-saved-speaker-groups]");
+      expect(presets.open).toBe(false);
+      presets.open=true;
+      await vi.waitFor(()=>expect(presets.querySelector("[data-saved-speaker-group-list]").textContent).toBeTruthy());
+    };
+    await open();
+    body.querySelector('input[name="name"]').value="Downstairs";
+    body.querySelector("form button").click();
+    await vi.waitFor(()=>expect(body.textContent).toContain("Group saved"));
+    expect(saved).toEqual([{id:"rooms",kind:"speaker_group",action:"save",name:"Downstairs",player:"arc",members:["pair","kitchen"]}]);
+    await open();
+    expect(body.querySelector("[data-saved-speaker-group-list]").textContent).toContain("Downstairs");
+  });
   it("reuses the existing group volume controls", async () => {
     const {body,card} = setup("group_volume");
     card._getSelectedPlayer=()=>({entity_id:"a"}); card._playerGroupMemberIds=()=>["a","b"];
-    card._groupMenuHtml=()=>'<div>Members</div><details class="group-volume-card"><input data-group-volume></details>';
+    card._groupMenuHtml=()=>'<div>Members</div><details class="group-volume-card" data-group-volume-panel><input data-group-volume></details>';
     await renderListeningTools(card,body,"group_volume");
     expect(body.querySelector("details").open).toBe(true);
     expect(body.textContent).not.toContain("Members");
@@ -107,7 +147,7 @@ it("system screensaver settings save directly to the Engine only on submit",asyn
 it("group volume retains disconnected members for reconnection but never leaks across owners",async()=>{
  const {body,card}=setup("group_volume");let owner="a",members=["a","b"];
  card._getSelectedPlayer=()=>({entity_id:owner});card._playerGroupMemberIds=()=>members;
- card._groupMenuHtml=()=>'<details class="group-volume-card"></details><div class="players-premium-grid"><div><input data-menu-group-player="a"></div><div><input data-menu-group-player="b"></div><div><input data-menu-group-player="c"></div></div>';
+ card._groupMenuHtml=()=>'<details class="group-volume-card" data-group-volume-panel></details><div class="players-premium-grid"><div><input data-menu-group-player="a"></div><div><input data-menu-group-player="b"></div><div><input data-menu-group-player="c"></div></div>';
  await renderListeningTools(card,body,"group_volume");members=["a"];await renderListeningTools(card,body,"group_volume");expect(body.querySelectorAll('[data-menu-group-player]')).toHaveLength(2);
  owner="c";members=["c"];await renderListeningTools(card,body,"group_volume");expect(body.querySelectorAll('[data-menu-group-player]')).toHaveLength(1);expect(body.querySelector('[data-menu-group-player]').dataset.menuGroupPlayer).toBe("c");
 });

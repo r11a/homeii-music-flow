@@ -1,17 +1,20 @@
+import { syncLibraryPlaying } from "./core/media/library-light.js";
+import {phoneAllowed, renderPhone} from "./core/media/phone-handoff.js";
 import { renderListeningScenes } from "./core/media/listening-scenes.js";
-import { libraryWindow, mountLibraryWindow, appendSearchResults } from "./core/media/library-window.js";
+import { libraryWindow, measureMediaWindow, mountLibraryWindow, acceptSearchItem, showSearchResults } from "./core/media/library-window.js";
 import { refreshShortcuts, watchShortcuts } from "./core/media/shortcut-sync.js";
 import { refreshShortcutDock } from "./core/media/radio-shortcuts.js";
 import { bindQuickPicks } from "./core/media/quick-picks.js";
-import { panoramaEnabled, bindPanorama, syncPanoramaPage } from "./core/media/panorama-player.js";
+import { panoramaEnabled, bindPanorama, syncPanoramaPage, rememberPanoramaLibrary, openPanoramaLibrary } from "./core/media/panorama-player.js";
 import { bindSavedSpeakerGroups, savedSpeakerGroupsHtml, savedSpeakerGroupShortcutsHtml } from "./core/media/saved-speaker-groups.js";
 import { dictateWithAssist } from "./core/media/assist-dictation.js";
-import { syncScreenDock } from "./core/media/screen-dock.js";
-import { playerVolumeControlsHtml, openVolumeWheel, closeVolumeWheel } from "./core/media/player-volume.js";
+import { closeScreenCatalogue, syncScreenDock } from "./core/media/screen-dock.js";
+import { volumeGroupKey, mainGroupVolume, mainMuted, mainVolumePercent, mainVolumeIcon, playerVolumeControlsHtml, openVolumeWheel, closeVolumeWheel } from "./core/media/player-volume.js";
 import { bindQueueDrag } from "./core/media/queue-drag.js";
 import { renderListeningTools, refreshArtworkLighting, setArtworkLighting, applyInterfacePreferences, saveNightPreferences } from "./core/media/listening-tools.js";
 import { renderAdvancedMa, advancedMaHeading, mountNativeTimer } from "./core/media/advanced-ma.js";
 import { mountLibraryDetailControls } from "./core/media/library-detail.js";
+import { catalogSection, mountLibraryCatalog, stopCatalogPreview, versionCaption } from "./core/media/library-catalog.js";
 import { captureStartupLibraryView, cancelStartupLibraryView } from "./core/media/library-startup.js";
 import { libraryProviderSelectorHtml, getProviderLibraryItems, selectedLibraryProvider } from "./core/media/library-provider.js";
 import { isEndlessMix, maCommandAvailable } from "./core/media/ma-capabilities.js";
@@ -127,9 +130,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.3.1";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v631";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v631";
+const HOMEII_CARD_VERSION = "6.4.0";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v640";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v640";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -1175,6 +1178,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _layoutModeConfig(options = {}) {
+    if (this._nowPlayingLayout && !options?.compactPopup && !options?.width) return this._nowPlayingLayout.mode;
     const viewportWidth = typeof window !== "undefined" ? Number(window.innerWidth || 0) : 0;
     const viewportHeight = this._getViewportHeight(0);
     const compactPopup = options?.compactPopup === true || !!(this._state?.mobileCompactExpanded && this._mobileCompactModeEnabled?.());
@@ -2844,13 +2848,54 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _onHassReady() {
-    this._hydrateSystemMobileState().catch(() => {});
+    const user = this._hass?.user?.id || "";
+    if (this._engineHassUser !== undefined && user !== this._engineHassUser) {
+      this._resetEngineSession();
+      this._state.engineContext = null;
+      this._state.engineAvailable = false;
+      this._state.engineInstanceId = this._state.engineProfileId = "";
+      this._homeiiEngineContextRequest = null;
+      this._built = false;
+    }
+    this._engineHassUser = user;
+    if (this._state.engineContext) this._hydrateSystemMobileState().catch(() => {});
+  }
+
+  _resetEngineSession() {
+    stopCatalogPreview(this.shadowRoot?.querySelector?.("#mobileMenuBody"));
+    this._unsubscribeHomeiiEngineMusicAssistantEvents();
+    if (this._localSendspinPlayer || this._localSendspinConnecting) this._stopLocalSendspinPlayer("user_request");
+    this._localSendspinPlayerId = "";
+    this._localSendspinDesired = false;
+    clearTimeout(this._systemMobileStatePersistTimer);
+    clearTimeout(this._nowPlayingTransitionTimer);
+    this._systemMobileStateHydrateKey = "";
+    this._nowPlayingSnapshotInFlight = this._queueReadInFlight = this._enginePlayersRefreshPromise = null;
+    this._likedUris = this._likedMeta = this._shortcutCache = this._fanSharedPreferences = null;
+    this._homeiiFavoritesLoadPromise = null;
+    this._homeiiFavoriteMutationPromises?.clear();
+    this._lastSelectedPlaybackSignature = "";
+    this._maCapabilitiesRead = null;
+    this._maCapabilitiesReadAt = this._fanPreferencesLoadedAt = 0;
+    this._engineSessionGeneration = (this._engineSessionGeneration || 0) + 1;
+    for (const cache of [this._engineSnapshotRevisions, this._libraryLoadPromises, this._libraryDetailLoadPromises,
+      this._artistDetailLoadPromises, this._cache.library, this._cache.lyrics, this._waveformCache]) cache?.clear();
+    this._clearImageBlobCache?.();
+    Object.assign(this._state, {
+      selectedPlayer: null, hasAutoSelectedPlayer: false, players: [], enginePlayers: [], enginePlayersLastGoodAt: 0,
+      enginePlayersLastAttemptAt: 0, maQueueState: null, queueItems: [], maCapabilities: null, enginePreferredPlayer: "",
+      mobileRecentHistory: [], mobileHistoryRenderedHtml: "", mobileCurrentHistoryEntry: null, mobileHistoryDrawerOpen: false,
+      mobileRecommendationPlaylists: [], mobileRecommendationPlaylistsFetchedAt: 0, controlRoomFavoritesItems: [],
+      mobileStartSchedules: [], mobileStartTimerPlaylists: [], mobileStartTimerPlaylistsFetchedAt: 0,
+      mobileAnnouncementPresets: this._defaultAnnouncementPresets(), mobileAnnouncementText: "",
+      pinnedPlayerEntities: [], excludedPlayerEntities: [], menuOpen: false, query: "", manualFrontPlayerUntil: 0,
+    });
   }
 
   _systemMobileStateKey() {
     const instanceId = String(this._state.engineInstanceId || this._config?.homeii_engine_instance_id || "").trim();
     const profileId = String(this._state.engineProfileId || this._config?.homeii_engine_profile_id || "").trim();
-    const base = [instanceId || "default", profileId || "default"].join(":");
+    const base = [this._state.engineFamilyScope, instanceId || "default", profileId || "default"].filter(Boolean).join(":");
     const safeBase = base.replace(/[^a-zA-Z0-9._:-]+/g, "_").slice(0, 96) || "default";
     return `homeii_music_flow_mobile_state_v1_${safeBase}`;
   }
@@ -3159,14 +3204,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _homeiiEngineResolvedInstanceId(command = "") {
     const configured = this._homeiiEngineConfiguredInstanceId();
     if (configured) return configured;
-    if (String(command || "") === "get_context") return "";
+    if (["get_context", "bootstrap/get"].includes(command)) return "";
     return HomeiiEngineFoundation.normalizeHomeiiEngineId(this._state.engineInstanceId || this._state.engineContext?.instanceId);
   }
 
   _homeiiEngineResolvedProfileId(command = "") {
     const configured = this._homeiiEngineConfiguredProfileId();
     if (configured) return configured;
-    if (String(command || "") === "get_context") return "";
+    if (["get_context", "bootstrap/get"].includes(command)) return "";
     return HomeiiEngineFoundation.normalizeHomeiiEngineId(this._state.engineProfileId || this._state.engineContext?.profileId);
   }
 
@@ -3215,12 +3260,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._imageRetryTimers?.clear?.();
     try {
       const basePrefix = "homeii_music_flow_queue_snapshot_v1::";
+      const scope = this._state.engineFamilyScope;
       const scopedSuffix = String(this._config?.card_id || "").trim().match(/^[A-Za-z0-9_-]{1,64}$/)
         ? `__${String(this._config.card_id).trim()}`
         : "";
       for (let index = sessionStorage.length - 1; index >= 0; index -= 1) {
         const key = sessionStorage.key(index);
-        if (key && key.startsWith(basePrefix) && (!scopedSuffix || key.endsWith(scopedSuffix))) {
+        if (key && key.startsWith(basePrefix) && (!scopedSuffix || key.endsWith(scopedSuffix))
+          && (scope ? key.includes(`::family:${scope}`) : !key.includes("::family:"))) {
           sessionStorage.removeItem(key);
         }
       }
@@ -3272,19 +3319,29 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const required = options?.required === true
       || (options?.respectRequiredMode !== false && HomeiiEngineFoundation.homeiiEngineModeRequiresEngine(mode));
     // Explicit operation deadlines may exceed the configurable connectivity probe.
+    const generation = this._engineSessionGeneration;
     const requestedTimeout = Number(options?.timeoutMs);
     const timeoutMs = Number.isFinite(requestedTimeout) && requestedTimeout > 0
       ? Math.max(1000, Math.min(60000, requestedTimeout)) : this._homeiiEngineTimeoutMs();
     try {
       const result = await this._callHomeAssistantWs(this._homeiiEngineMessage(command, payload), { timeoutMs });
-      if (options.isCurrent?.() === false) return null;
+      if (generation !== this._engineSessionGeneration || options.isCurrent?.() === false) return null;
       this._state.engineLastTransport = "websocket";
       this._state.engineStatus = "connected";
       this._state.engineAvailable = true;
       this._state.engineLastError = "";
       return result;
     } catch (error) {
-      if (options.isCurrent?.() === false) return null;
+      if (generation !== this._engineSessionGeneration || options.isCurrent?.() === false) return null;
+      if (error?.code === "unauthorized" || error?.code === "ma_permission_denied") {
+        if (error.code === "unauthorized" && ["get_context", "bootstrap/get"].includes(command)) {
+          if (this._state.engineContext) this._resetEngineSession();
+          this._state.engineContext = null;
+          this._state.engineLastError = this._m("Check your HOMEii family assignment and Music Assistant connection.", "יש לבדוק את שיוך המשתמש ב־HOMEii ואת החיבור ל־Music Assistant.");
+        }
+        if (required) throw error;
+        return null;
+      }
       // Provider delays and superseded selections do not indicate a lost Engine.
       if (["playback_superseded", "ma_playlist_delayed", "ma_rate_limited", "ma_playback_busy", "ma_playback_pending"].includes(error?.code)) {
         if (required) throw error;
@@ -3293,14 +3350,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (this._homeiiEngineHttpFallbackAllowed(command)) {
         try {
           const result = await this._homeiiEngineHttpCommand(command, payload, { timeoutMs });
-          if (options.isCurrent?.() === false) return null;
+          if (generation !== this._engineSessionGeneration || options.isCurrent?.() === false) return null;
           this._state.engineLastTransport = "http";
           this._state.engineStatus = "connected";
           this._state.engineAvailable = true;
           this._state.engineLastError = "";
           return result;
         } catch (httpError) {
-          if (options.isCurrent?.() === false) return null;
+          if (generation !== this._engineSessionGeneration || options.isCurrent?.() === false) return null;
           this._debugLog?.("debug", "HOMEii Flow Engine HTTP fallback failed", command, httpError?.message || httpError);
         }
       }
@@ -3323,7 +3380,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const mode = this._homeiiEngineMode();
     const connection = this._hass?.connection;
     const config = this._config;
-    const identityKey = () => JSON.stringify([this._homeiiEngineMode(), this._config?.card_id || "", this._homeiiEngineConfiguredInstanceId(), this._homeiiEngineConfiguredProfileId()]);
+    const identityKey = () => JSON.stringify([this._hass?.user?.id, this._homeiiEngineMode(), this._config?.card_id || "", this._homeiiEngineConfiguredInstanceId(), this._homeiiEngineConfiguredProfileId()]);
     const key = identityKey();
     const matchesIdentity = request => request?.connection === connection && request?.config === config && request?.key === key;
     if (!HomeiiEngineFoundation.homeiiEngineModeAllowsCalls(mode)) {
@@ -3396,6 +3453,17 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const hadItemArtworkProxy = this._state.engineCapabilities?.item_artwork_proxy === true;
       const previousEngineVersion = String(this._state.engineVersion || "").trim();
       const context = HomeiiEngineFoundation.normalizeHomeiiEngineContext(result);
+      const family = context.raw?.family;
+      const scope = family?.scope ? [family.scope, this._hass?.user?.id || "", context.profileId].map(encodeURIComponent).join(":") : "";
+      if (scope !== (this._state.engineFamilyScope || "")) {
+        this._resetEngineSession();
+        this._state.engineFamilyScope = scope;
+        this._loadBaseStoredState();
+        this._loadStoredState();
+        this._applyConfiguredMobileSettings();
+        this._adoptLocalSendspinGlobalSession();
+      }
+      this._state.enginePreferredPlayer = family?.preferred_player || "";
       this._state.engineStatus = "connected";
       this._state.engineAvailable = true;
       this._state.engineLastGoodAt = Date.now();
@@ -3407,6 +3475,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       this._state.engineRequiredConnections = context.raw?.required_connections || context.raw?.connections || null;
       this._state.engineInstanceId = context.instanceId;
       this._state.engineProfileId = context.profileId;
+      this._hydrateSystemMobileState?.().catch(() => {});
       void refreshShortcuts(this);
       this._state.engineInterfacePreferences = context.raw?.interface_preferences || {};
       applyInterfacePreferences(this, this._state.engineInterfacePreferences);
@@ -3558,7 +3627,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const connection = this._hass?.connection;
     if (!connection?.subscribeMessage || !this.isConnected) return;
     const config = this._config;
-    const identityKey = () => JSON.stringify([this._config?.card_id || "", this._homeiiEngineResolvedInstanceId(), this._homeiiEngineConfiguredProfileId()]);
+    const identityKey = () => JSON.stringify([this._hass?.user?.id, this._state.engineFamilyScope, this._config?.card_id || "", this._homeiiEngineResolvedInstanceId(), this._homeiiEngineConfiguredProfileId()]);
     const key = identityKey();
     if (this._homeiiMaEventConnection === connection && this._homeiiMaEventSubscription
       && this._homeiiMaEventConfig === config && this._homeiiMaEventIdentity === key) return this._homeiiMaEventSubscription;
@@ -3783,13 +3852,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     // Preserve Track Radio from the player fan. Other radio-mode entry points
     // still use the legacy availability gate.
     const blockedRadioMode = payload.radio_mode && payload.media_type !== "track"
-      && !this._supportsMusicAssistantRadioMode();
+      && !this._supportsMusicAssistantRadioMode(payload.media_type);
     if (blockedRadioMode || isEndlessMix(payload.media_id)) {
       return Promise.reject(new Error(this._m("Endless Mix is unavailable in this release.", "מיקס מתמשך אינו זמין בגרסה הזו.")));
     }
     if (!maCommandAvailable(this, "player_queues/play_media", {allowUnknown:true})) return Promise.reject(new Error(this._m("Your Music Assistant account cannot control playback.", "לחשבון Music Assistant שלך אין הרשאה לשליטה בניגון.")));
     // Radio preparation and playback confirmation can outlast an ordinary play request.
-    const timeoutMs = Math.max(payload.radio_mode ? 45000 : 20000, this._homeiiEngineTimeoutMs());
+    const timeoutMs = Math.max(payload.radio_mode || payload.append_uris?.length ? 45000 : 20000, this._homeiiEngineTimeoutMs());
     return this._homeiiEngineCommand("playback/play_media", payload, { timeoutMs });
   }
 
@@ -3952,7 +4021,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   async _hydrateSystemMobileState() {
-    if (!this._hass) return false;
+    if (!this._hass || !this._state.engineContext) return false;
     const key = this._systemMobileStateKey();
     if (this._systemMobileStateHydrateKey === key && this._systemMobileStateHydratePromise) {
       return this._systemMobileStateHydratePromise;
@@ -3961,6 +4030,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._systemMobileStateHydratePromise = (async () => {
       try {
         const payload = await this._getHomeAssistantUserData(key);
+        if (this._systemMobileStateHydrateKey !== key || this._systemMobileStateKey() !== key) return false;
         const applied = this._applySystemMobileStatePayload(payload);
         if (applied) {
           this._writeSchedulesToLocalStorage();
@@ -6088,7 +6158,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _groupAverageVolume(player) {
-    return HomeiiPlayersFoundation.groupAverageVolume(player, this._state.players || []);
+    return super._speakerGroupVolumePercent(player);
   }
 
   _groupedPlayerIds() {
@@ -6196,6 +6266,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       diagnostics: "info",
       queue: "queue",
       queue_settings: "settings",
+      phone_handoff: "this_device",
       players: "speaker",
       players_active: "stats",
       transfer: "queue_transfer",
@@ -6214,7 +6285,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       library_podcasts: "podcast",
       library_search: "search",
       quick_search: "search",
-      media_detail: this._state.mobileLibraryDetail?.media_type === "playlist" ? "playlist" : this._state.mobileLibraryDetail?.media_type === "artist" ? "artist" : "album",
+      media_detail: this._state.mobileLibraryDetail?.media_type === "track" ? "tracks" : this._state.mobileLibraryDetail?.media_type === "playlist" ? "playlist" : this._state.mobileLibraryDetail?.media_type === "artist" ? "artist" : "album",
     };
     return map[page] || "menu";
   }
@@ -6277,15 +6348,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _setGroupVolumeFor(entityId, level) {
-    const player = (this._state.players || []).find((p) => p.entity_id === entityId) || this._hass?.states?.[entityId];
-    const ids = this._playerGroupMemberIds(player).filter(Boolean);
-    const targets = ids.length
-      ? ids.filter((id) => {
-        const target = (this._state.players || []).find((p) => p.entity_id === id) || this._hass?.states?.[id];
-        return !this._isStaticGroupPlayer(target);
-      })
-      : [entityId];
-    return this._runControlRoomPlayerBatch([...new Set(targets)], (id) => this._setPlayerVolumeFor(id, level));
+    return super._applySpeakerGroupVolume(entityId, level);
   }
 
   async _toggleMuteFor(entityId) {
@@ -6305,19 +6368,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   async _toggleGroupMuteFor(entityId) {
-    if (!entityId) return;
-    const player = (this._state.players || []).find((p) => p.entity_id === entityId) || this._hass?.states?.[entityId];
-    const ids = this._playerGroupMemberIds(player).filter(Boolean);
-    const targets = (ids.length ? ids : [entityId]).filter((id) => {
-      const target = (this._state.players || []).find((p) => p.entity_id === id) || this._hass?.states?.[id];
-      return !this._isStaticGroupPlayer(target);
-    });
-    const shouldMute = targets.some((id) => {
-      const target = (this._state.players || []).find((p) => p.entity_id === id) || this._hass?.states?.[id];
-      return !(this._muteTargetsByPlayer?.has(id) ? this._muteTargetsByPlayer.get(id) : this._isMuted(target));
-    });
-    await Promise.all(targets.map((id) => this._setPlayerMutedFor(id, shouldMute)));
-    setTimeout(() => this._renderMobileMenu(), 120);
+    return super._toggleSpeakerGroupMute(entityId);
   }
 
   _isGroupMuted(player) {
@@ -6502,6 +6553,12 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._artworkPrefetchTimer = setTimeout(run, immediate ? 0 : 120);
   }
 
+  _artworkPrefetchLimit() {
+    const profile = this._performanceProfile();
+    if (globalThis.navigator?.connection?.saveData || profile === "ultra_lite") return 1;
+    return profile === "low" || profile === "high" ? 2 : 3;
+  }
+
   _enqueueArtworkPrefetch(urls = [], options = {}) {
     const uniqueUrls = (Array.isArray(urls) ? urls : [urls])
       .map((url) => String(url || "").trim())
@@ -6516,7 +6573,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     });
     if (immediate) this._artworkPrefetchQueue.unshift(...pendingUrls);
     else this._artworkPrefetchQueue.push(...pendingUrls);
-    while (this._artworkPrefetchQueue.length > 96) {
+    const limit = this._artworkPrefetchLimit();
+    const capacity = limit === 1 ? 8 : limit === 2 ? 32 : 96;
+    while (this._artworkPrefetchQueue.length > capacity) {
       const dropped = this._artworkPrefetchQueue.pop();
       if (dropped) this._artworkPrefetchQueuedUrls.delete(dropped);
     }
@@ -6524,7 +6583,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _drainArtworkPrefetchQueue() {
-    const maxConcurrent = 3;
+    const maxConcurrent = this._artworkPrefetchLimit();
     while (this._artworkPrefetchActive < maxConcurrent && this._artworkPrefetchQueue.length) {
       const url = this._artworkPrefetchQueue.shift();
       this._artworkPrefetchQueuedUrls.delete(url);
@@ -6576,7 +6635,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       void more._loadPage();
     }
     const virtualList = scroller.matches?.("[data-homeii-virtual-total]") ? scroller : scroller.querySelector?.("[data-homeii-virtual-total]");
-    if (virtualList && !this._virtualExpandPending) {
+    if (virtualList && (virtualList._refreshWindow || !this._virtualExpandPending)) {
       const total = Math.max(0, Number(virtualList.dataset.homeiiVirtualTotal || 0));
       const columns = Math.max(1, Number(virtualList.dataset.virtualColumns || 1));
       const rowHeight = Math.max(48, Number(virtualList.dataset.virtualRowHeight || 88));
@@ -6590,13 +6649,24 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (total > 0 && Math.abs(nextStart - currentStart) >= columns * 2) {
         if (page === "queue") this._queueVirtualStart = nextStart;
         else this._mediaVirtualStarts.set(this._mediaVirtualPageKey(), nextStart);
+        if (virtualList._refreshWindow) {
+          // A jump beyond the four buffered rows needs visible covers before
+          // the next paint. Smaller swipes can share a single frame.
+          const renderedStart = Number(virtualList.dataset.virtualStart || 0);
+          if (Math.abs(nextStart - renderedStart) > 4 * columns) {
+            if (virtualList._windowFrame) cancelAnimationFrame(virtualList._windowFrame);
+            virtualList._windowFrame = null;
+            virtualList._refreshWindow();
+          } else if (!virtualList._windowFrame) {
+            virtualList._windowFrame = requestAnimationFrame(() => {
+              virtualList._windowFrame = null;
+              virtualList._refreshWindow();
+            });
+          }
+          return;
+        }
         this._virtualExpandPending = true;
         requestAnimationFrame(() => {
-          if (virtualList._refreshWindow) {
-            this._virtualExpandPending = false;
-            virtualList._refreshWindow();
-            return;
-          }
           this._renderMobileMenu()
             .catch(() => {})
             .finally(() => { this._virtualExpandPending = false; });
@@ -7577,6 +7647,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _build() {
+    const openLibrary = this._state.menuOpen && this._state.menuPage?.startsWith("library_");
+    const libraryScroll = openLibrary && this.$("mobileMenuBody")?.dataset.menuPage === this._state.menuPage
+      ? this._captureMobileMenuScroll() : null;
     for (const dispose of this._fanDisposers?.values() || []) dispose();
     this.$('npArt')?._cancelCoverTransition?.();
     this.classList.toggle("action-labels", this._mobileFooterMode() !== "icon");
@@ -7854,7 +7927,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             <div class="progress compact-progress-track" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
             <span class="compact-progress-time" id="bigTotalTime">0:00</span>
           </div>
-          ${immersivePlayerDock(this, `<button type="button" class="compact-volume-trigger" id="mobileVolPctLabel" title="${this._i18n("ui.volume_presets")}" aria-label="${this._i18n("ui.volume_presets")}">50%</button><button type="button" id="compactExpandBtn" aria-label="${this._i18n("ui.expand_player")}" title="${this._i18n("ui.expand_player")}">${actionIconSvg(this, "maximize")}</button>`)}
+          ${immersivePlayerDock(this, `<button type="button" hidden class="group-volume-btn" aria-label="${this._esc(this._i18n("ui.group_volume"))}">${this._iconSvg("speaker_group")}</button><button type="button" class="compact-volume-trigger" id="mobileVolPctLabel" title="${this._i18n("ui.volume_presets")}" aria-label="${this._i18n("ui.volume_presets")}">50%</button><button type="button" id="compactExpandBtn" aria-label="${this._i18n("ui.expand_player")}" title="${this._i18n("ui.expand_player")}">${actionIconSvg(this, "maximize")}</button>`)}
         </div>
       </div>`;
     const centerHtml = `
@@ -8051,7 +8124,6 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._syncSleepTimerChip();
     this._syncControlRoomUi();
     this._syncVoiceAssistantDialog();
-    this._restoreMobileMenuAfterBuild("build");
     const cardEl = this.shadowRoot.querySelector(".card");
     cardEl?.addEventListener("pointerdown", this._boundScreensaverActivity, { passive: false });
     cardEl?.addEventListener("keydown", this._boundScreensaverActivity);
@@ -8857,6 +8929,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this.shadowRoot.querySelectorAll("[data-mainbar-action]").forEach((btn) => btn.addEventListener("click", () => {
       const action = btn.dataset.mainbarAction;
       this._pressUiButton(btn);
+      if (action === "library" && panoramaEnabled(this)) return openPanoramaLibrary(this);
       if (action === "library") this._openMobileMenu(this._lastPlaybackTab && this._mobileLibraryTabs().includes(this._lastPlaybackTab) ? this._lastPlaybackTab : "library_playlists");
       else if (action === "search") this._openMobileMenu("library_search");
       else if (action === "settings") this._openMobileMenu("settings");
@@ -8879,7 +8952,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         this._toast(this._i18n("ui.player_is_pinned_from_settings"));
         return;
       }
-      if (immersivePlayerEnabled(this) && this._openPlayerFan) this._openPlayerFan();
+      if (this.$("panoramaLayout")) this.$("panoramaLayout").querySelector('.panorama-dock [data-panorama-page="players"]').click();
+      else if (immersivePlayerEnabled(this) && this._openPlayerFan) this._openPlayerFan();
       else this._openMobileMenu("players");
     });
     this.$("activePlayerPrevBtn")?.addEventListener("click", (e) => {
@@ -8967,12 +9041,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this.shadowRoot.querySelector(".card")?.classList.toggle("player-design-immersive", immersivePlayerEnabled(this));
     bindImmersivePlayer(this);
     if (immersiveDesign && panoramaEnabled(this)) bindPanorama(this);
-    this.$("mobileVolPctLabel")?.addEventListener("click", () => this._config.volume_wheel !== false ? openVolumeWheel(this) : this._openMobileVolumePresets());
+    // Rendering a narrow Panorama panel synchronizes the mini player created by bindPanorama.
+    this._restoreMobileMenuAfterBuild("build", libraryScroll);
+    this.$("mobileVolPctLabel")?.addEventListener("click", () => this._config.volume_wheel !== false ? openVolumeWheel(this,{group:mainGroupVolume(this,this._getSelectedPlayer())}) : this._openMobileVolumePresets());
     this.$("volSlider")?.addEventListener("input", (e) => {
       const pct = Number(e.target.value || 0);
       e.target.style.setProperty("--vol-pct", `${pct}%`);
       const player = this._getSelectedPlayer();
-      if (player?.entity_id) this._setPlayerVolumeOptimistic(player.entity_id, pct / 100);
+      if (player?.entity_id && !mainGroupVolume(this,player)) this._setPlayerVolumeOptimistic(player.entity_id, pct / 100);
       this._setButtonIcon(this.$("btnMute"), pct === 0 ? "volume_mute" : pct < 40 ? "volume_low" : "volume_high");
       this.$("btnMute")?.classList.toggle("muted", pct === 0);
       const volLabel = this.$("mobileVolPctLabel");
@@ -9165,6 +9241,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _closeMobileQueueActionMenu() {
+    closeScreenCatalogue(this.$("mobileQueueActionSheet"));
     this._state.mobileActionContext = "";
     this._state.mobileQueueActionEntry = null;
     this.$("mobileQueueActionModal")?.classList.remove("open");
@@ -9283,7 +9360,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (!host) return;
     host.classList.remove("tablet-volume-sheet-host");
     const selectedPlayer = this._getSelectedPlayer();
-    const current = Math.round(this._effectivePlayerVolumeLevel(selectedPlayer) * 100);
+    const current = mainVolumePercent(this,selectedPlayer);
     const values = Array.from({ length: 11 }, (_, index) => 100 - (index * 10));
     host.innerHTML = `
       <div class="queue-action-header">
@@ -9304,10 +9381,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const player = this._getSelectedPlayer();
     if (!host || !player) return;
     host.classList.add("tablet-volume-sheet-host");
-    const pct = Math.max(0, Math.min(100, Math.round(this._effectivePlayerVolumeLevel(player) * 100)));
+    const pct = mainVolumePercent(this,player);
     host.innerHTML = `
         <div class="tablet-volume-popup">
-        <button class="volume-btn" id="tabletPopupMuteBtn">${this._iconSvg(this._volumeIconName(player))}</button>
+        <button class="volume-btn" id="tabletPopupMuteBtn">${this._iconSvg(mainVolumeIcon(this,player))}</button>
         <input class="volume-slider tablet-volume-popup-slider" id="tabletPopupVolSlider" type="range" min="0" max="100" value="${pct}" style="--vol-pct:${pct}%">
         <div class="tablet-volume-popup-value" id="tabletPopupVolPct">${pct}%</div>
       </div>
@@ -9318,10 +9395,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     slider?.addEventListener("input", (e) => {
       const nextPct = Math.max(0, Math.min(100, Number(e.target.value || 0)));
       e.target.style.setProperty("--vol-pct", `${nextPct}%`);
-      if (player?.entity_id) this._setPlayerVolumeOptimistic(player.entity_id, nextPct / 100);
+      if (this._getSelectedPlayer()?.entity_id !== player.entity_id) return;
+      if (!mainGroupVolume(this,player)) this._setPlayerVolumeOptimistic(player.entity_id, nextPct / 100);
       if (pctLabel) pctLabel.textContent = `${nextPct}%`;
       if (muteBtn) this._setButtonIcon(muteBtn, nextPct === 0 ? "volume_mute" : nextPct < 40 ? "volume_low" : "volume_high");
-      this._setPlayerVolumeFor(player.entity_id, nextPct / 100);
+      this._setVolume(nextPct / 100);
     });
     muteBtn?.addEventListener("click", () => this._toggleMute());
     this.classList.add("volume-preset-open");
@@ -9774,12 +9852,30 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       this._syncLocalSendspinMediaSession?.(this._getSelectedPlayer(), this._state.maQueueState?.current_item || null);
       return;
     }
+    // Take geometry once before writing to the DOM. Never reuse it across ticks.
+    const previous = this._nowPlayingLayout;
+    this._nowPlayingLayout = previous || { height:this._getViewportHeight(), mode:this._layoutModeConfig() };
+    try {
+      this._renderNowPlayingTick();
+    } finally {
+      this._nowPlayingLayout = previous;
+    }
+  }
+
+  _renderNowPlayingTick() {
     this.shadowRoot?.querySelector(".volume-wheel-popover")?._refreshVolumeState?.();
-    if (this.$("immersiveActionsToggle")) queueMicrotask(() => syncImmersivePlayer(this));
+    if (this.$("immersiveActionsToggle") && !this._immersiveSyncQueued) {
+      this._immersiveSyncQueued = true;
+      queueMicrotask(() => {
+        this._immersiveSyncQueued = false;
+        if (this.$("immersiveActionsToggle")) syncImmersivePlayer(this);
+      });
+    }
     this._syncSleepTimerState();
     this._syncNightModeUi();
     const player = this._getSelectedPlayer();
     const currentQueueItem = this._state.maQueueState?.current_item || null;
+    if (this._state.menuOpen) syncLibraryPlaying(this, this.$("mobileMenuBody"), player, currentQueueItem);
     if (this._lyricsSessionActive?.()) this._syncLyricsForCurrentTrack();
     if (this._state.screensaverOpen) {
       this._syncScreensaverDynamicArtwork();
@@ -9795,17 +9891,17 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     }
     const compactTileMode = this._isCompactTileMode();
     const syncMobileVolumeControls = () => {
-      const volumePct = Math.max(0, Math.min(100, Math.round(this._effectivePlayerVolumeLevel(player) * 100)));
+      const volumePct = mainVolumePercent(this,player);
       const slider = this.$("volSlider");
       if (slider) {
         slider.value = volumePct;
         slider.style.setProperty("--vol-pct", `${volumePct}%`);
       }
       const label = this.$("mobileVolPctLabel");
-      if (label) label.innerHTML = compactTileMode && this._isMuted(player) ? this._iconSvg("volume_mute") : `${volumePct}%`;
-      this._setButtonIcon(this.$("btnMute"), this._volumeIconName(player));
-      this.$("btnMute")?.classList.toggle("active", this._isMuted(player));
-      this.$("btnMute")?.classList.toggle("muted", this._isMuted(player));
+      if (label) label.innerHTML = compactTileMode && mainMuted(this,player) ? this._iconSvg("volume_mute") : `${volumePct}%`;
+      this._setButtonIcon(this.$("btnMute"), mainVolumeIcon(this,player));
+      this.$("btnMute")?.classList.toggle("active", mainMuted(this,player));
+      this.$("btnMute")?.classList.toggle("muted", mainMuted(this,player));
       return volumePct;
     };
     const renderCompactTile = ({ title = "", subtitle = "", art = "", icon = "album", duration = 0, position = 0, emptyAction = "", upNextItem = null, sourceQueueItem = null }) => {
@@ -9912,31 +10008,33 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._clearNotice();
     this._setButtonIcon(this.$("btnPlay"), this._playPauseIconName(player));
     this.$("btnPlay")?.classList.toggle("is-playing", player.state === "playing");
-    this._setButtonIcon(this.$("btnMute"), this._volumeIconName(player));
-    this._setButtonIcon(this.$("controlVolumeBtn"), this._volumeIconName(player));
+    this._setButtonIcon(this.$("btnMute"), mainVolumeIcon(this,player));
+    this._setButtonIcon(this.$("controlVolumeBtn"), mainVolumeIcon(this,player));
     this.$("controlVolumeBtn")?.classList.toggle("muted", this._isMuted(player));
     this._setButtonIcon(this.$("mobileShuffleBtn"), "shuffle");
     const repeatMode = player.attributes.repeat || "off";
     const repeatLabel = this._repeatModeLabel(repeatMode);
     this._setButtonIcon(this.$("mobileRepeatBtn"), repeatMode === "one" ? "repeat_one" : "repeat");
     this.$("mobileShuffleBtn")?.classList.toggle("active", !!player.attributes.shuffle);
+    this.$("mobileShuffleBtn")?.setAttribute("aria-pressed", String(!!player.attributes.shuffle));
     const mobileRepeat = this.$("mobileRepeatBtn");
     if (mobileRepeat) {
       mobileRepeat.classList.toggle("active", repeatMode !== "off");
       mobileRepeat.dataset.repeatMode = repeatMode;
+      mobileRepeat.setAttribute("aria-pressed", String(repeatMode !== "off"));
       mobileRepeat.title = repeatLabel;
       mobileRepeat.setAttribute("aria-label", repeatLabel);
     }
     const tabletPopupSlider = this.$("tabletPopupVolSlider");
     const tabletPopupMuteBtn = this.$("tabletPopupMuteBtn");
     const tabletPopupVolPct = this.$("tabletPopupVolPct");
-    const tabletVol = Math.max(0, Math.min(100, Math.round(this._effectivePlayerVolumeLevel(player) * 100)));
+    const tabletVol = mainVolumePercent(this,player);
     if (tabletPopupSlider) {
       tabletPopupSlider.value = tabletVol;
       tabletPopupSlider.style.setProperty("--vol-pct", `${tabletVol}%`);
     }
     if (tabletPopupVolPct) tabletPopupVolPct.textContent = `${tabletVol}%`;
-    if (tabletPopupMuteBtn) this._setButtonIcon(tabletPopupMuteBtn, this._volumeIconName(player));
+    if (tabletPopupMuteBtn) this._setButtonIcon(tabletPopupMuteBtn, mainVolumeIcon(this,player));
     const currentAnchorItem = this._state.maQueueState?.current_item || null;
     const currentAnchorKey = this._getQueueItemStableId(currentAnchorItem)
       || this._getQueueItemUri(currentAnchorItem)
@@ -10079,13 +10177,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       this._setDecodedBackgroundCrossfade(bg, !this._isHotelMode() ? art : "", overlay);
     }
     this._syncDynamicThemeArtwork(art || "").catch(() => {});
-    const vol = Math.round(this._effectivePlayerVolumeLevel(player) * 100);
+    const vol = mainVolumePercent(this,player);
     if (this.$("volSlider")) {
       this.$("volSlider").value = vol;
       this.$("volSlider").style.setProperty("--vol-pct", `${vol}%`);
     }
-    this.$("btnMute")?.classList.toggle("active", this._isMuted(player));
-    this.$("btnMute")?.classList.toggle("muted", this._isMuted(player));
+    this.$("btnMute")?.classList.toggle("active", mainMuted(this,player));
+    this.$("btnMute")?.classList.toggle("muted", mainMuted(this,player));
     const volLabel = this.$("mobileVolPctLabel");
     if (volLabel) volLabel.textContent = `${vol}%`;
     if (this.$("progressFill")) this.$("progressFill").style.width = duration ? `${Math.min(100, (position / duration) * 100)}%` : "0%";
@@ -10116,6 +10214,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       ["libraryBody", body.querySelector?.(".library-body")],
       ["mediaResults", body.querySelector?.("#mobileMediaSearchResults")],
       ["mediaList", body.querySelector?.(".media-items-list")],
+      ["detailTracks", body.querySelector?.(".media-detail-track-list")],
+      ...[...(body.querySelectorAll?.(".catalog-shelf .media-items-list") || [])].map((el, index) => [`shelf-${index}`, el]),
       ["queueFlow", body.querySelector?.("[data-queue-flow-picker]")],
       ["queueList", body.querySelector?.(".queue-list")],
     ];
@@ -10150,7 +10250,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _restoreMobileMenuScrollSnapshot(snapshot = null, page = this._state.menuPage || "main") {
     const key = String(page || snapshot?.page || "main");
     const positions = snapshot?.positions || this._state.mobileMenuScrollPositions?.[key] || {};
+    const detail = key === "media_detail" ? this._state.mobileLibraryDetail : null;
     const apply = () => {
+      if (this._state.menuPage !== key || (detail && detail !== this._state.mobileLibraryDetail)) return;
       const body = this.$("mobileMenuBody");
       if (!body) return;
       this._mobileMenuScrollTargets(body).forEach(([targetKey, el]) => {
@@ -10159,7 +10261,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         const maxTop = Math.max(0, el.scrollHeight - el.clientHeight);
         const maxLeft = Math.max(0, el.scrollWidth - el.clientWidth);
         const nextTop = Math.min(Math.max(0, Number(saved.top || 0) || 0), maxTop);
-        const nextLeft = Math.min(Math.max(0, Number(saved.left || 0) || 0), maxLeft);
+        const nextLeft = Math.min(Math.max(-maxLeft, Number(saved.left || 0) || 0), maxLeft);
         try { el.scrollTo({ top: nextTop, left: nextLeft, behavior: "auto" }); } catch (_) {
           el.scrollTop = nextTop;
           el.scrollLeft = nextLeft;
@@ -10210,11 +10312,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     return normalized;
   }
 
-  _restoreMobileMenuAfterBuild(reason = "build") {
+  _restoreMobileMenuAfterBuild(reason = "build", libraryScroll = null) {
     if (!this._state.menuOpen) return;
     this._state.menuPage = this._normalizeMobileMenuPage(this._state.menuPage || "main");
     this.$("mobileMenu")?.classList.add("open");
-    this._renderMobileMenu().catch((error) => {
+    this._renderMobileMenu(libraryScroll).catch((error) => {
       this._debugLog?.("warn", `[Homeii Menu] failed to restore mobile menu after ${reason}`, error);
     });
   }
@@ -10288,7 +10390,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (!wasOpen || previousPage !== nextPage) closeVolumeWheel(this);
     if (nextPage === "simple_wizard" && previousPage !== "simple_wizard") this._resetSimpleWizardState();
     if (nextPage === "discovery" && previousPage !== "discovery") this._startDiscoverySession();
-    if (wasOpen) this._rememberMobileMenuScroll(previousPage);
+    if (wasOpen) {
+      if (panoramaEnabled(this) && (previousPage.startsWith("library_") || previousPage === "media_detail")) rememberPanoramaLibrary(this);
+      else this._rememberMobileMenuScroll(previousPage);
+    }
     const hasExplicitScrollTop = options?.scrollTop !== undefined && options?.scrollTop !== null;
     const explicitScrollTop = Number(options?.scrollTop);
     const rememberedSettingsScrollTop = nextPage === "settings" ? Number(this._state.mobileSettingsScrollTop || 0) : null;
@@ -10301,7 +10406,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._state.menuOpen = true;
     this._state.menuPage = nextPage;
     let initialQueueScrollTop = null;
-    const resumeLibrary = !wasOpen && nextPage.startsWith("library_") && !!this._state.mobileMenuScrollPositions?.[nextPage];
+    const resumeLibrary = options.panoramaVisit || (!wasOpen && nextPage.startsWith("library_") && !!this._state.mobileMenuScrollPositions?.[nextPage]);
     if (!wasOpen || previousPage !== nextPage) {
       if (nextPage === "queue") {
         const queueItems = this._getNowPlayingQueueItems();
@@ -10329,6 +10434,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     this._syncCompactMenuOverlayState();
     const renderTask = Promise.resolve(this._renderMobileMenu()).catch((error) => {
       this._debugLog?.("warn", "[Homeii Menu] failed to render mobile menu", error);
+      closeScreenCatalogue(this.$("mobileMenuBody")?.parentElement);
       this._state.menuOpen = false;
       this._state.menuPage = "main";
       this.$("mobileMenu")?.classList.remove("open", "search-open", "discovery-open", "action-fullscreen-open", "library-fullscreen-open");
@@ -10337,7 +10443,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     });
     if (resumeLibrary && !hasExplicitScrollTop) {
       renderTask.finally(() => {
-        if (this._state.menuOpen && this._state.menuPage === nextPage) this._restoreMobileMenuScrollSnapshot(null,nextPage);
+        if (this._state.menuOpen && this._state.menuPage === nextPage && (!options.panoramaVisit?.detail || options.panoramaVisit.detail === this._state.mobileLibraryDetail)) {
+          this._restoreMobileMenuScrollSnapshot({positions:options.panoramaVisit?.scroll},nextPage);
+        }
       });
       return;
     }
@@ -10350,6 +10458,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _closeMobileMenu() {
+    rememberPanoramaLibrary(this);
+    closeScreenCatalogue(this.$("mobileMenuBody")?.parentElement);
+    stopCatalogPreview(this.$("mobileMenuBody"));
     cancelStartupLibraryView(this);
     this._screenPlayerReturn = null;
     closeVolumeWheel(this);
@@ -10398,8 +10509,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const previousDetail = this._state.mobileLibraryDetailStack.pop();
       const scrollSnapshot = previousDetail?._homeiiScrollSnapshot || null;
       const parentPage = previousDetail?._homeiiParentPage || this._libraryDetailParentPageForType(previousDetail?.media_type);
-      const { _homeiiScrollSnapshot, _homeiiParentPage, ...detail } = previousDetail || {};
-      this._state.mobileLibraryDetail = detail;
+      this._state.mobileLibraryDetail = previousDetail;
       this._state.mobileLibraryDetailParentPage = parentPage;
       this._syncCompactMenuOverlayState();
       this._renderMobileMenu();
@@ -10415,7 +10525,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (prev !== "queue") this._state.mobileQueueFlowQuickOpen = false;
     this._applyLibraryDefaultLayoutForPage(this._state.menuPage);
     this._syncCompactMenuOverlayState();
-    this._renderMobileMenu();
+    const render = this._renderMobileMenu();
+    if (prev.startsWith("library_")) {
+      const token = this._mobileMenuRenderToken;
+      Promise.resolve(render).then(() => {
+        if (token === this._mobileMenuRenderToken && this._state.menuOpen && this._state.menuPage === prev) {
+          this._restoreMobileMenuScrollSnapshot(null, prev);
+        }
+      }).catch(() => {});
+    }
   }
 
   _pushMobileMenu(page) {
@@ -10423,6 +10541,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (!nextPage || nextPage === this._state.menuPage) return;
     if (nextPage === "simple_wizard") this._resetSimpleWizardState();
     if (nextPage === "discovery") this._startDiscoverySession();
+    rememberPanoramaLibrary(this);
     this._state.menuStack.push(this._state.menuPage);
     this._state.menuPage = nextPage;
     if (nextPage !== "queue") this._state.mobileQueueFlowQuickOpen = false;
@@ -11585,6 +11704,11 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       || "";
   }
 
+  _phoneHandoffShortcut() {
+    if (!phoneAllowed(this)) return "";
+    return `<button type="button" class="chip-btn phone-shortcut" data-menu-nav="phone_handoff">${actionIconSvg(this,"phone")}<span>${this._esc(this._m("Phone & CarPlay","טלפון ו־CarPlay"))}</span></button>`;
+  }
+
   _playersActionHubHtml(options = {}) {
     if (immersivePlayerEnabled(this)) {
       const title = this._esc(options.thisDeviceTitle || this._i18n("ui.player_on_this_device"));
@@ -11593,7 +11717,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       return `<div class="player-choice-summary"><div class="player-choice-counts" dir="${this._isHebrew() ? "rtl" : "ltr"}">
         <span>${this._m("Playing now","מנגנים כעת")}</span>
         <span dir="ltr" title="${this._esc(this._m("Playing / Available","מנגנים / זמינים"))}"><bdi>${playing}</bdi> / <bdi>${available.length}</bdi></span>
-      </div><button type="button" class="player-this-device-cta" data-local-state="${this._esc(options.localStatus || "")}" data-menu-action="${this._esc(options.thisDeviceActionName || "connect_this_device")}" aria-label="${title}">${actionIconSvg(this,"this_device")}<span>${title}</span></button></div>`;
+      </div><button type="button" class="player-this-device-cta" data-local-state="${this._esc(options.localStatus || "")}" data-menu-action="${this._esc(options.thisDeviceActionName || "connect_this_device")}" aria-label="${title}">${actionIconSvg(this,"this_device")}<span>${title}</span></button>${this._phoneHandoffShortcut()}</div>`;
     }
     const queueCount = this._getNowPlayingQueueItems().length || Number(this._state.maQueueState?.items || 0) || 0;
     return `
@@ -11697,7 +11821,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const lang = this._language();
     if (lang === "he") return he;
     if (lang === "de") return de;
-    return en;
+    return homeiiTranslateText(lang, en);
   }
 
   _discoveryPopularGenreProfiles() {
@@ -12205,6 +12329,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         availablePlayers: players,
         localStatus,
       })}
+      ${!options.activeOnly && !immersivePlayerEnabled(this) ? this._phoneHandoffShortcut() : ""}
       ${options.activeOnly ? "" : savedSpeakerGroupShortcutsHtml(this)}
       ${options.activeOnly || hotelMode ? "" : thisDeviceHtml}
       ${!players.length && !options.activeOnly ? `<div class="notice open">${this._i18n("ui.no_players_found_yet")}</div>` : ""}
@@ -12274,6 +12399,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _settingsMenuHtml() {
     this._loadPlayers();
     return `<div class="settings-shell">
+      ${panoramaEnabled(this) ? `<div class="panorama-common">${this._settingsCommonDisplay()}</div>` : ""}
       ${this._settingsAccordionWrap("display", this._i18n("ui.settings_section_display", {}, "Display"), this._settingsSectionDisplay())}
       ${this._settingsAccordionWrap("players_library", this._i18n("ui.settings_section_players_library", {}, "Players & Library"), this._settingsSectionPlayersLibrary())}
       ${this._settingsAccordionWrap("quick_actions_bar", this._i18n("ui.settings_section_quick_actions_bar", {}, "Quick Actions Bar"), this._settingsSectionQuickActionsBar())}
@@ -12285,8 +12411,24 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     </div>`;
   }
 
-  _settingsSectionDisplay() {
+  _settingsCommonDisplay() {
     const theme = this._state.cardTheme === "light" || this._state.cardTheme === "custom" ? this._state.cardTheme : "dark";
+    return `
+        <div class="settings-group">
+          <div class="settings-label">${this._i18n("ui.language")}</div>
+          ${this._settingsLanguageSelectHtml()}
+        </div>
+        <div class="settings-group">
+          <div class="settings-label">${this._i18n("ui.theme_2")}</div>
+          <div class="settings-pills">
+            ${this._settingsPill(this._i18n("ui.dark"), "dark", theme, "data-setting-theme")}
+            ${this._settingsPill(this._i18n("ui.light"), "light", theme, "data-setting-theme")}
+            ${this._settingsPill(this._i18n("ui.custom"), "custom", theme, "data-setting-theme")}
+          </div>
+        </div>`;
+  }
+
+  _settingsSectionDisplay() {
     const performanceProfile = this._performanceProfile();
     const dynamicThemeMode = this._mobileDynamicThemeMode();
     const backgroundMotionMode = this._mobileBackgroundMotionMode();
@@ -12301,17 +12443,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const micMode = this._mobileMicMode();
     const homeShortcut = this._mobileHomeShortcutEnabled();
     return `
+        ${panoramaEnabled(this) ? "" : this._settingsCommonDisplay()}
         <div class="settings-group">
-          <div class="settings-label">${this._i18n("ui.language")}</div>
-          ${this._settingsLanguageSelectHtml()}
-        </div>
-        <div class="settings-group">
-          <div class="settings-label">${this._i18n("ui.theme_2")}</div>
-          <div class="settings-pills">
-            ${this._settingsPill(this._i18n("ui.dark"), "dark", theme, "data-setting-theme")}
-            ${this._settingsPill(this._i18n("ui.light"), "light", theme, "data-setting-theme")}
-            ${this._settingsPill(this._i18n("ui.custom"), "custom", theme, "data-setting-theme")}
-          </div>
           <div class="settings-label">${this._i18n("ui.performance_profile")}</div>
           <div class="settings-pills performance-profile-pills">
             ${this._settingsPill("Full", "full", performanceProfile, "data-setting-performance-profile")}
@@ -13853,7 +13986,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _libraryNavHtml(currentTab) {
     const tabs = this._mobileLibraryTabs();
     return `
-      <div class="library-nav">
+      <div class="library-nav" style="--tab-count:${tabs.length}">
         ${tabs.map((tab) => {
           const meta = this._libraryTabMeta(tab);
           return `<button class="library-nav-btn ${tab === currentTab ? "active" : ""}" data-menu-nav="${this._esc(tab)}" title="${this._esc(meta.title)}" aria-label="${this._esc(meta.title)}" aria-current="${tab === currentTab ? "page" : "false"}">${this._iconSvg(meta.icon)}${this._mobileFooterMode() === "icon" ? "" : `<span>${this._esc(meta.title)}</span>`}</button>`;
@@ -13883,7 +14016,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _libraryShellHtml(content, currentTab) {
     return `
       <div class="library-shell">
-        <div class="library-body">${libraryProviderSelectorHtml(this, this._libraryTabMeta(currentTab).type)}${content}</div>
+        <div class="library-body">${content}</div>
         ${this._libraryNavHtml(currentTab)}
       </div>
     `;
@@ -13940,15 +14073,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           const entry = this._mediaDetailEntryData(track, "track", parentDetail);
           const dataAttrs = this._mediaDetailDataAttrs(entry);
           const liked = this._isEntryLiked(entry);
-          const sub = [entry.artist, entry.album].filter(Boolean).join(" · ");
+          const sub = [entry.artist, entry.album !== parentDetail.name ? entry.album : ""].filter(Boolean).join(" · ");
           const duration = this._fmtDur(track?.duration || track?.media_item?.duration || 0);
           return `
             <div class="media-detail-track-row">
               <div class="media-detail-track-index">${this._esc(String(index + 1))}</div>
-              <div class="media-detail-track-copy">
-                <div class="media-detail-track-title">${this._esc(entry.name || this._i18n("ui.track"))}</div>
-                <div class="media-detail-track-sub">${this._esc(sub || duration || "—")}</div>
-              </div>
+              <button type="button" class="media-detail-track-copy" ${entry.uri && entry.media_type === "track" ? `data-media-open="${this._esc(entry.uri)}" ${dataAttrs}` : "disabled"}>
+                <span class="media-detail-track-title">${this._esc(entry.name || this._i18n("ui.track"))}</span>
+                ${sub ? `<span class="media-detail-track-sub"><bdi>${this._esc(sub)}</bdi></span>` : ""}
+              </button>
               ${duration ? `<div class="media-detail-track-duration">${this._esc(duration)}</div>` : ``}
               <div class="media-detail-track-actions">
                 <button class="media-detail-action-btn primary" data-media-detail-action="play" ${dataAttrs} title="${this._esc(this._i18n("ui.play_now"))}" aria-label="${this._esc(this._i18n("ui.play_now"))}">${this._iconSvg("play")}</button>
@@ -13980,12 +14113,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const mediaType = String(detail.media_type || detail.type || "album").toLowerCase();
     if (mediaType === "artist") return this._libraryArtistDetailHtml(detail);
     const isPodcast = mediaType === "podcast";
-    const kindTitle = isPodcast ? this._i18n("ui.podcasts") : mediaType === "playlist" ? this._i18n("ui.playlist") : this._i18n("ui.album");
+    const isTrack = mediaType === "track";
+    const catalog = isTrack || mediaType === "album";
+    const kindTitle = isTrack ? this._i18n("ui.track") : isPodcast ? this._i18n("ui.podcasts") : mediaType === "playlist" ? this._i18n("ui.playlist") : this._i18n("ui.album");
     const title = detail.name || kindTitle;
     const subtitle = [detail.artist, typeof detail.album === "string" ? detail.album : detail.album?.name].filter(Boolean).join(" · ")
       || kindTitle;
-    const art = detail.image || detail.image_url || this._artUrl(detail);
-    const fallbackIcon = isPodcast ? "podcast" : mediaType === "playlist" ? "playlist" : "album";
+    const art = this._libraryDetailArtworkUrl(detail, this._performanceModeEnabled() ? 384 : 768) || detail.image || detail.image_url;
+    const fallbackIcon = isTrack ? "tracks" : isPodcast ? "podcast" : mediaType === "playlist" ? "playlist" : "album";
     const tracks = Array.isArray(detail.tracks) ? detail.tracks : [];
     const loading = !!detail.loading;
     const itemLabel = isPodcast ? this._m("Episodes", "פרקים") : this._i18n("ui.tracks");
@@ -14000,9 +14135,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const kindLabel = mediaType === "album" ? this._albumKindLabel(detail) : "";
     const artHtml = art ? this._imgHtml(art, "", { fallbackIcon }) : this._iconSvg(fallbackIcon);
     return `
-      <div class="media-detail-shell album-detail-shell">
-        <div class="menu-list-item media-detail-hero album-detail-player">
-          <span class="media-detail-art-stage">
+      <div class="media-detail-shell album-detail-shell ${catalog ? "catalog-detail" : ""}">
+        <div class="menu-list-item media-detail-hero album-detail-player${art ? " has-album-art" : ""}">
+          <span class="media-detail-art-stage${art && mediaType === "album" ? " has-vinyl" : ""}">
             <span class="media-detail-art">${artHtml}</span>
             <span class="media-detail-player-actions media-detail-cover-actions">
               <button class="chip-btn media-detail-play-btn like ${detailLiked ? "active" : ""}" data-media-detail-action="like" ${detailDataAttrs} title="${this._esc(this._i18n("ui.like_2"))}" aria-label="${this._esc(this._i18n("ui.like_2"))}" aria-pressed="${detailLiked ? "true" : "false"}">${this._iconSvg(detailLiked ? "heart_filled" : "heart_outline")}</button>
@@ -14011,15 +14146,18 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           <span class="media-detail-copy">
             <span class="media-detail-kicker">${this._esc(kindTitle)}</span>
             <span class="media-detail-title">${this._esc(title)}</span>
-            <span class="media-detail-sub">${this._esc(trackCount || subtitle || "—")}${kindLabel ? `<span class="media-detail-kind-badge">${this._esc(kindLabel)}</span>` : ``}</span>
+            ${catalog ? `<span class="media-detail-sub" data-catalog-links>${this._esc(subtitle)}</span>` :
+              `<span class="media-detail-sub">${this._esc(trackCount || subtitle || "—")}</span>`}
+            <span class="media-detail-edition">${catalog ? `<span class="catalog-facts" data-catalog-facts></span>` : ""}${kindLabel ? `<span class="media-detail-kind-badge">${this._esc(kindLabel)}</span>` : ""}</span>
             <span class="media-detail-player-actions media-detail-hero-actions">
-              <button class="chip-btn media-detail-play-btn" data-media-more="${this._esc(detailEntry.uri || "")}" ${detailDataAttrs} title="${this._esc(this._i18n("ui.actions_2"))}" aria-label="${this._esc(this._i18n("ui.actions_2"))}">${this._iconSvg("more")}</button>
+              <button class="chip-btn media-detail-play-btn" data-media-detail-action="play" ${detailDataAttrs} title="${this._esc(this._i18n("ui.play_now"))}" aria-label="${this._esc(this._i18n("ui.play_now"))}">${this._iconSvg("play")}${immersivePlayerEnabled(this) ? `<span>${this._esc(this._i18n("ui.play"))}</span>` : ""}</button>
               <button class="chip-btn media-detail-play-btn subtle" data-media-detail-action="add" ${detailDataAttrs} title="${this._esc(this._i18n("ui.add_to_queue"))}" aria-label="${this._esc(this._i18n("ui.add_to_queue"))}">${this._iconSvg("queue_add")}</button>
-              <button class="chip-btn media-detail-play-btn" data-media-detail-action="play" ${detailDataAttrs} title="${this._esc(this._i18n("ui.play_now"))}" aria-label="${this._esc(this._i18n("ui.play_now"))}">${this._iconSvg("play")}</button>
+              <button class="chip-btn media-detail-play-btn" data-media-more="${this._esc(detailEntry.uri || "")}" ${detailDataAttrs} title="${this._esc(this._i18n("ui.actions_2"))}" aria-label="${this._esc(this._i18n("ui.actions_2"))}">${this._iconSvg("more")}</button>
             </span>
             ${browse ? this._albumBrowseSelectHtml(browse) : ``}
           </span>
         </div>
+        ${isTrack ? '<div class="catalog-tools" data-catalog-tools></div>' : `
         <div class="media-detail-toolbar">
           <div class="media-section-title">${this._esc(itemLabel)}</div>
           ${trackCount ? `<div class="media-detail-count-badge">${this._esc(trackCount)}</div>` : ``}
@@ -14028,7 +14166,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: true })
           : tracks.length
             ? this._mediaDetailTrackRowsHtml(tracks, detail)
-            : `<div class="notice open media-detail-empty">${this._esc(emptyCopy)}</div>`}
+            : `<div class="notice open media-detail-empty">${this._esc(emptyCopy)}</div>`}`}
       </div>
     `;
   }
@@ -14061,7 +14199,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             <div class="artist-info-title">${this._esc(title || this._i18n("ui.artist"))}</div>
             <button class="artist-info-close" data-artist-info-close="1" title="${this._esc(this._i18n("ui.close"))}" aria-label="${this._esc(this._i18n("ui.close"))}">${this._iconSvg("close")}</button>
           </div>
-          <div class="artist-info-body">${this._esc(body)}</div>
+          <div class="artist-info-body" dir="auto">${this._esc(body)}</div>
         </div>
       </div>
     `;
@@ -14070,7 +14208,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _libraryArtistDetailHtml(detail = {}) {
     const artistInfo = detail.artistInfo || detail;
     const title = artistInfo.name || detail.name || this._i18n("ui.artist");
-    const art = this._artUrl(artistInfo, { size: 512 }) || detail.image || detail.image_url || this._artUrl(detail, { size: 512 });
+    const art = this._libraryDetailArtworkUrl(detail, this._performanceModeEnabled() ? 512 : 1200) || detail.image || detail.image_url;
     const description = this._artistDescriptionText(artistInfo);
     const albums = Array.isArray(detail.albums) ? detail.albums : [];
     const playlists = Array.isArray(detail.playlists) ? detail.playlists : [];
@@ -14078,12 +14216,18 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const emptyCopy = detail.error || this._m("No albums were returned for this artist.", "לא חזרו אלבומים עבור האמן הזה.");
     const searchQuery = detail.artistSearchQuery || "";
     const searchOpen = !!detail.artistSearchOpen;
-    const albumGroups = this._artistAlbumYearGroups(albums);
+    const releases = [], singles = [];
+    for (const album of albums) {
+      const kind = String(album.album_type || album.release_type || album.metadata?.album_type || "").toLowerCase();
+      (["single", "ep"].includes(kind) ? singles : releases).push(album);
+    }
+    const albumGroups = this._artistAlbumYearGroups(releases);
+    const albumGrid = immersivePlayerEnabled(this) && (this._state.mobileMediaLayout || this._defaultMobileMediaLayout()) === "grid";
     const artistRadioTitle = this._m("Start artist radio", "הפעל רדיו אמן");
     return `
       <div class="media-detail-shell artist-detail-shell">
-        <div class="artist-detail-hero">
-          <span class="artist-detail-art">${art ? this._imgHtml(art, "", { fallbackIcon: "artist" }) : this._iconSvg("artist")}</span>
+        <div class="artist-detail-hero artist-panorama">
+          <span class="artist-detail-art">${art ? this._imgHtml(art, "", { fallbackIcon: "artist", loading:"eager", fetchpriority:"high" }) : this._iconSvg("artist")}</span>
           <span class="artist-detail-copy">
             <span class="media-detail-kicker">${this._esc(this._i18n("ui.artist"))}</span>
             <span class="artist-detail-title">${this._esc(title)}</span>
@@ -14094,6 +14238,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             <button class="artist-info-btn" data-artist-info-open="1" title="${this._esc(this._m("Artist info", "מידע על אמן"))}" aria-label="${this._esc(this._m("Artist info", "מידע על אמן"))}">${this._iconSvg("info")}</button>
           </span>
         </div>
+        ${description ? `<button type="button" data-artist-info-open class="artist-bio" aria-haspopup="dialog" aria-label="${this._esc(this._m("Artist info", "מידע על אמן"))} · ${this._esc(title)}"><span dir="auto">${this._esc(description.slice(0, 480))}</span></button>` : ""}
         ${detail.artistInfoOpen ? this._artistInfoPopupHtml(title, description) : ``}
         ${searchOpen ? `
           <div class="artist-detail-search">
@@ -14104,32 +14249,31 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             </div>
           </div>
         ` : ``}
+        <div data-artist-highlights></div>
         ${loading
           ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: true })
           : `
+            ${catalogSection(this, this._m("Singles and EPs", "סינגלים ומיני־אלבומים"), singles, "album")}
             <div class="artist-detail-section">
               <div class="artist-section-head">
                 <div class="media-section-title">${this._esc(this._i18n("ui.albums"))}</div>
                 <div class="artist-section-actions">
+                  ${releases.length && immersivePlayerEnabled(this) ? `<button type="button" class="media-layout-btn" data-media-layout="${albumGrid ? "list" : "grid"}" aria-label="${this._esc(this._i18n(albumGrid ? "ui.list" : "ui.grid"))}" title="${this._esc(this._i18n(albumGrid ? "ui.list" : "ui.grid"))}">${this._iconSvg(albumGrid ? "list" : "grid")}</button>` : ""}
                   ${albums.length ? `<button class="media-layout-btn library-flow-toggle artist-album-flow-toggle" data-artist-album-flow-open="1" title="${this._esc(this._artistAlbumFlowLabel())}" aria-label="${this._esc(this._artistAlbumFlowLabel())}">${this._iconSvg("queue_flow")}<span>${this._esc(this._artistAlbumFlowLabel(true))}</span></button>` : ``}
-                  ${albums.length ? `<div class="media-detail-count-badge">${this._esc(`${albums.length} ${this._i18n("ui.albums").toLowerCase()}`)}</div>` : ``}
+                  ${releases.length ? `<div class="media-detail-count-badge">${this._esc(`${releases.length} ${this._i18n("ui.albums").toLowerCase()}`)}</div>` : ``}
                 </div>
               </div>
-              ${albumGroups.length
-                ? albumGroups.map(([year, yearAlbums]) => `
+              ${albumGrid && albumGroups.length
+                ? this._mediaItemsListHtml(albumGroups.flatMap(([, items]) => items), "album", { layout: "grid", discography: true })
+                : albumGroups.length ? albumGroups.map(([year, yearAlbums]) => `
                     <div class="artist-year-group">
                       <div class="artist-year-title">${this._esc(year)}</div>
-                      ${this._mediaItemsListHtml(yearAlbums, "album", { albumBadges: true })}
+                      ${this._mediaItemsListHtml(yearAlbums, "album", { albumBadges: true, layout: immersivePlayerEnabled(this) ? "list" : undefined })}
                     </div>
                   `).join("")
-                : `<div class="notice open media-detail-empty">${this._esc(emptyCopy)}</div>`}
+                : singles.length ? "" : `<div class="notice open media-detail-empty">${this._esc(emptyCopy)}</div>`}
             </div>
-            <div class="artist-detail-section">
-              <div class="media-section-title">${this._esc(this._m("Artist playlist recommendations", "המלצות פלייליסטים לאמן"))}</div>
-              ${playlists.length
-                ? this._mediaItemsListHtml(playlists, "playlist", { layout: "list" })
-                : `<div class="notice open media-detail-empty">${this._esc(this._m("No playlist recommendations were returned yet.", "עדיין לא חזרו המלצות פלייליסטים."))}</div>`}
-            </div>
+            ${catalogSection(this, this._m("Artist playlist recommendations", "המלצות פלייליסטים לאמן"), playlists, "playlist")}
           `}
       </div>
     `;
@@ -14169,9 +14313,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         <div class="media-search-zone">
           <div class="media-search-shell">
             <span>${this._iconSvg("search")}</span>
-            <input id="mobileMediaSearchInput" type="text" value="${this._esc(q)}" placeholder="${this._i18n("ui.what_would_you_like_to_listen_to")}">
-            <button class="media-voice-btn ${voiceSupported ? "" : "unsupported"}" id="mobileVoiceSearchBtn" title="${this._esc(this._i18n("ui.voice_search"))}">${this._iconSvg("mic")}</button>
-            <button class="media-search-clear ${q ? "visible" : ""}" id="mobileMediaSearchClear" style="display:${q ? "" : "none"};" title="${this._esc(this._i18n("ui.clear_search"))}">×</button>
+            <input id="mobileMediaSearchInput" type="search" dir="auto" autocomplete="off" enterkeyhint="search" aria-label="${this._esc(this._i18n("ui.search"))}" value="${this._esc(q)}" placeholder="${this._i18n("ui.what_would_you_like_to_listen_to")}">
+            <button class="media-voice-btn ${voiceSupported ? "" : "unsupported"}" id="mobileVoiceSearchBtn" type="button" aria-label="${this._esc(this._i18n("ui.voice_search"))}">${this._iconSvg("mic")}</button>
+            <button class="media-search-clear ${q ? "visible" : ""}" id="mobileMediaSearchClear" style="display:${q ? "" : "none"};" type="button" aria-label="${this._esc(this._i18n("ui.clear_search"))}">${this._iconSvg("close")}</button>
           </div>
         </div>
         <div id="mobileMediaSearchResults"></div>
@@ -15446,8 +15590,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _sortLibraryItemsLocally(items = []) {
     const mode = this._state.mobileLibrarySort || "name_asc";
     const copy = [...items];
-    if (mode === "name_desc") {
-      return copy.sort((a, b) => String(b?.name || "").localeCompare(String(a?.name || ""), this._isHebrew() ? "he" : "en", { sensitivity: "base", numeric: true }));
+    if (mode === "name_desc" || mode === "name_asc") {
+      const collator = new Intl.Collator(this._isHebrew() ? "he" : "en", {sensitivity:"base",numeric:true});
+      const direction = mode === "name_desc" ? -1 : 1;
+      return copy.sort((a,b) => direction * collator.compare(a?.name || "", b?.name || ""));
     }
     if (mode === "date_desc") {
       const ranked = copy.map((item, index) => ({ item, index, date: this._itemDateValue(item) }));
@@ -15589,7 +15735,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     return `
       <div class="${className}">
         <button class="library-tab-search-submit library-tab-search-icon" data-library-tab-search-submit="${this._esc(page)}" title="${this._esc(this._i18n("ui.search"))}" aria-label="${this._esc(this._i18n("ui.search"))}">${this._iconSvg("search")}</button>
-        <input id="${mode === "row" ? "mobileLibraryTabSearchRowInput" : "mobileLibraryTabSearchInput"}" data-library-tab-search-input="${this._esc(page)}" type="search" enterkeyhint="search" value="${this._esc(draft)}" placeholder="${this._esc(placeholder)}" aria-label="${this._esc(placeholder)}">
+        <input id="${mode === "row" ? "mobileLibraryTabSearchRowInput" : "mobileLibraryTabSearchInput"}" data-library-tab-search-input="${this._esc(page)}" type="search" enterkeyhint="search" value="${this._esc(draft)}" placeholder="${this._esc(mode === "inline" && immersivePlayerEnabled(this) ? this._i18n("ui.search") : placeholder)}" aria-label="${this._esc(placeholder)}">
         <button class="library-tab-search-clear ${hasText ? "visible" : ""}" data-library-tab-search-clear="${this._esc(page)}" title="${this._esc(this._i18n("ui.clear_search"))}" aria-label="${this._esc(this._i18n("ui.clear_search"))}">×</button>
       </div>
     `;
@@ -15720,13 +15866,10 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _excludeLibraryDuplicateItems(providerItems = [], libraryItems = [], fallbackType = "") {
-    const seen = new Set((Array.isArray(libraryItems) ? libraryItems : []).map((item) => this._libraryItemStableKey(item, fallbackType)).filter(Boolean));
-    return (Array.isArray(providerItems) ? providerItems : []).filter((item) => {
-      const key = this._libraryItemStableKey(item, fallbackType);
-      if (!key || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+    const seen = new Set();
+    const accept = item => acceptSearchItem(seen, item, fallbackType, this._libraryItemStableKey(item, fallbackType));
+    if (Array.isArray(libraryItems)) libraryItems.forEach(accept);
+    return (Array.isArray(providerItems) ? providerItems : []).filter(accept);
   }
 
   _libraryTabSearchResultsHtml(libraryItems = [], providerItems = [], meta = {}, options = {}) {
@@ -15754,6 +15897,17 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     `;
   }
 
+  _libraryRefineHtml(page) {
+    if (!page) return "";
+    const source = libraryProviderSelectorHtml(this, this._libraryTabMeta(page).type);
+    if (!source && page !== "library_artists" && page !== "library_radio") return "";
+    return `<div class="library-refine">
+      ${source}
+      ${page === "library_artists" ? `<button type="button" class="library-context-toggle ${this._state.albumArtistsOnly ? "active" : ""}" data-album-artists-only="1" title="${this._esc(this._m("Album artists only", "אמני אלבומים בלבד"))}" aria-pressed="${this._state.albumArtistsOnly ? "true" : "false"}">${this._iconSvg("artist")}<span>${this._esc(this._m("Album artists only", "אמני אלבומים בלבד"))}</span></button>` : ""}
+      ${page === "library_radio" ? `<button type="button" class="library-context-toggle" data-menu-nav="favorite_radios">${this._iconSvg("radio")}<span>${this._esc(this._m("Pin stations to player", "הצמד תחנות לנגן"))}</span></button>` : ""}
+    </div>`;
+  }
+
   _mediaLayoutToolbarHtml() {
     const layout = this._state.mobileMediaLayout || this._defaultMobileMediaLayout();
     const sort = this._state.mobileLibrarySort || "name_asc";
@@ -15779,14 +15933,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             <button class="media-layout-btn ${layout === "list" ? "active" : ""}" data-media-layout="list" title="${this._esc(this._i18n("ui.list"))}">${this._iconSvg("list")}</button>
           </div>
         </div>
-        <div class="library-toolbar-actions library-toolbar-sort">
+        <div class="library-toolbar-actions library-toolbar-sort" title="${this._esc(this._mobileSortOptions().find(opt => opt.value === sort)?.label || this._i18n("ui.sort"))}">
+          <span class="library-sort-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h18M3 12h12M3 19h6M19 11v9m-3-3 3 3 3-3"/></svg></span>
           <select class="media-sort-select library-toolbar-sort-select" id="mobileLibrarySortSelect" aria-label="${this._esc(this._i18n("ui.sort"))}">
             ${this._mobileSortOptions().map((opt) => `<option value="${this._esc(opt.value)}" ${opt.value === sort ? "selected" : ""}>${this._esc(opt.label)}</option>`).join("")}
           </select>
         </div>
       </div>
-      ${page === "library_artists" ? `<div class="library-context-controls"><button type="button" class="library-context-toggle ${this._state.albumArtistsOnly ? "active" : ""}" data-album-artists-only="1" aria-pressed="${this._state.albumArtistsOnly ? "true" : "false"}">${this._iconSvg("artist")}<span>${this._esc(this._m("Album artists only", "אמני אלבומים בלבד"))}</span></button></div>` : ""}
-      ${page === "library_radio" ? `<div class="library-context-controls"><button type="button" class="library-context-toggle" data-menu-nav="favorite_radios">${this._iconSvg("radio")}<span>${this._esc(this._m("Pin stations to player", "הצמד תחנות לנגן"))}</span></button></div>` : ""}
+      ${this._libraryRefineHtml(page)}
       ${tabSearchOpen ? this._libraryTabSearchBoxHtml("row") : ""}
     `;
   }
@@ -15838,13 +15992,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _mediaVirtualMetrics(layout = "list") {
-    const width = Number(this.$("mobileMenuBody")?.clientWidth || this.clientWidth || 720);
-    const columns = layout === "grid" ? Math.max(2, Math.min(6, Math.floor(width / 190))) : 1;
-    return {
-      columns,
-      rowHeight: layout === "grid" ? 250 : 88,
-      windowSize: columns * 14,
-    };
+    const body = this.$("mobileMenuBody");
+    const width = Number(body?.clientWidth || this.clientWidth || 720);
+    const measured = this._mediaWindowSize;
+    const matches = measured?.width === width && measured.layout === layout;
+    const columns = matches ? measured.columns : layout === "grid" ? Math.max(2, Math.min(6, Math.floor(width / 190))) : 1;
+    const rowHeight = matches ? measured.rowHeight : layout === "grid" ? 250 : 88;
+    const rows = Math.max(14, Math.ceil((body?.clientHeight || 0) / rowHeight) + 8);
+    return { columns, rowHeight, windowSize: columns * rows };
   }
 
   _mediaItemsListHtml(items = [], mediaType, options = {}) {
@@ -15862,7 +16017,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const topRows = Math.floor(virtualStart / metrics.columns);
     const bottomRows = Math.ceil(Math.max(0, items.length - virtualEnd) / metrics.columns);
     const spacerStyle = "grid-column:1/-1;pointer-events:none;";
-    return `<div class="media-items-list layout-${this._esc(layout)}" data-homeii-virtual-total="${virtualEnabled ? this._esc(String(items.length)) : "0"}" data-virtual-columns="${this._esc(String(metrics.columns))}" data-virtual-row-height="${this._esc(String(metrics.rowHeight))}">${topRows ? `<div class="virtual-list-spacer top" style="${spacerStyle}height:${this._esc(String(topRows * metrics.rowHeight))}px" aria-hidden="true"></div>` : ""}${visibleItems.map((item) => {
+    return `<div class="media-items-list layout-${this._esc(layout)}" data-homeii-virtual-total="${virtualEnabled ? this._esc(String(items.length)) : "0"}" data-virtual-start="${virtualStart}" data-virtual-columns="${this._esc(String(metrics.columns))}" data-virtual-row-height="${this._esc(String(metrics.rowHeight))}">${topRows ? `<div class="virtual-list-spacer top" style="${spacerStyle}height:${this._esc(String(topRows * metrics.rowHeight))}px" aria-hidden="true"></div>` : ""}${visibleItems.map((item) => {
       const entryMediaType = String(item?.media_type || item?.type || mediaType || "album").toLowerCase();
       const canOpenDetails = options.openDetails !== false && this._mediaTypeCanOpenDetails(entryMediaType);
       const art = this._artUrl(item,{size:layout === "grid" ? 300 : 128});
@@ -15871,7 +16026,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         ? `<span class="menu-thumb" data-img="${this._esc(art)}" data-placeholder="${this._esc(fallbackIcon)}">${this._iconSvg(fallbackIcon)}</span>`
         : `<span class="menu-thumb">${this._iconSvg(fallbackIcon)}</span>`;
       const artistName = this._artistName(item) || "";
-      const sub = entryMediaType === "artist"
+      const sub = options.discography
+        ? [this._mediaYearValue(item), this._albumKindLabel(item), this._albumTrackCount(item) && `${this._albumTrackCount(item)} ${this._i18n("ui.tracks").toLowerCase()}`].filter(Boolean).join(" · ")
+        : options.versions ? versionCaption(this, item) : entryMediaType === "artist"
         ? this._i18n("ui.artist")
         : entryMediaType === "radio"
           ? (item.metadata?.description || "")
@@ -15884,7 +16041,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
             ${thumbHtml}
             <span style="min-width:0;flex:1;">
               <span class="menu-item-title">${this._esc(item.name || "")}</span>
-              <span class="menu-item-sub">${this._esc(sub || "—")}</span>
+              <span class="menu-item-sub">${this._esc(entryMediaType === "artist" ? "" : sub || "")}</span>
             </span>
           </button>
           ${options.albumBadges && entryMediaType === "album" ? this._albumCardBadgeHtml(item) : ``}
@@ -15957,7 +16114,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
               <span class="menu-thumb">${entryArt ? this._imgHtml(entryArt, "", { fallbackIcon: "heart_filled" }) : this._iconSvg("heart_filled")}</span>
               <span style="min-width:0;flex:1;">
                 <span class="menu-item-title">${this._esc(entry.name || "")}</span>
-                <span class="menu-item-sub">${this._esc([entry.artist, entry.album].filter(Boolean).join(" · ") || "—")}</span>
+                <span class="menu-item-sub">${this._esc([entry.artist, entry.album].filter(Boolean).join(" · "))}</span>
               </span>
             </button>
             <div class="media-entry-actions">
@@ -16000,6 +16157,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (input && !input.dataset.boundSearch) {
       input.dataset.boundSearch = "1";
       input.addEventListener("input", this._boundMobileMediaInput);
+      input.addEventListener("keydown", event => {
+        if (event.key !== "Enter" || event.isComposing) return;
+        event.preventDefault();
+        if (this._mediaInputTimer) {
+          clearTimeout(this._mediaInputTimer);
+          this._mediaInputTimer = null;
+          this._renderMobileMediaResults();
+        }
+      });
     }
     if (voiceBtn && !voiceBtn.dataset.boundVoice) {
       voiceBtn.dataset.boundVoice = "1";
@@ -16014,6 +16180,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       clearBtn.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
+        clearTimeout(this._mediaInputTimer);
+        this._mediaInputTimer = null;
         this._state.mediaQuery = "";
         if (input) {
           input.value = "";
@@ -16047,16 +16215,26 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (this._state.menuPage === "quick_search") this._hydrateImages(body);
       return;
     }
-    const cachedResults = this._cachedLibrarySearchResults(query, 10);
     const searchRenderOptions = { openDetails: this._state.menuPage !== "quick_search" };
-    let hasInterimResults = this._hasSearchResults(cachedResults);
-    let fastResults = cachedResults;
+    const identity = JSON.stringify([query, this._state.engineFamilyScope, this._state.engineInstanceId, this._state.engineProfileId]);
+    const last = this._cache?.library?.get("catalog-search");
+    if (searchRenderOptions.openDetails && body.dataset.menuPage === "media_detail" && last?.identity === identity && Date.now() - last.ts < 45000) {
+      resultsHost.replaceChildren();
+      showSearchResults(this, resultsHost, last.search, searchRenderOptions);
+      return;
+    }
+    const recent = last?.identity === identity && Date.now() - last.ts < 45000 ? last.search : null;
+    const cachedResults = this._cachedLibrarySearchResults(query, 10);
+    const search = {source:"all", library:cachedResults, providers:this._emptySearchResults(), all:cachedResults};
+    let fastResults = recent?.all || cachedResults;
+    let hasInterimResults = this._hasSearchResults(fastResults);
     resultsHost.innerHTML = hasInterimResults
-      ? this._mediaSearchSectionsHtml(cachedResults, searchRenderOptions)
+      ? this._mediaSearchSectionsHtml(fastResults, searchRenderOptions)
       : this._loadingStateHtml(this._i18n("ui.searching"), { notice: true });
     if (hasInterimResults) this._hydrateImages(body);
     let providerPromise = null;
     let providerError = null;
+    let retryMusic = false;
     let libraryError = null;
     try {
       providerPromise = (async () => {
@@ -16065,24 +16243,33 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         // Spotify playlist search can use a different quota than tracks and
         // albums. Publish each independent batch as soon as it is available.
         const batches = [["track", "artist", "album", "radio", "podcast", "genre"], ["playlist"]];
-        await Promise.all(batches.map(async (mediaTypes) => {
+        const searchBatch = async (mediaTypes, limit = 10) => {
           try {
             const result = await this._withTimeout(
-              this._search(query, { providerOnly: true, limit: 10, strict: true, mediaTypes }),
+              this._search(query, { providerOnly: true, limit, strict: true, mediaTypes }),
               Math.max(this._musicAssistantTimeoutMs(), 18000),
               this._timeoutMessage("Music Assistant provider search"),
             );
             if (!isCurrentSearch()) return;
+            search.providers = this._mergeSearchResults(search.providers, result);
             fastResults = this._mergeSearchResults(fastResults, result);
             if (this._hasSearchResults(fastResults)) {
               hasInterimResults = true;
-              appendSearchResults(this, resultsHost, fastResults, searchRenderOptions);
+              showSearchResults(this, resultsHost, Object.assign(search, {all:fastResults}), searchRenderOptions);
             }
           } catch (error) {
-            providerError = error;
+            if (mediaTypes.includes("track") && error?.code === "provider_search_delayed") retryMusic = true;
+            if (providerError?.code !== "ma_rate_limited") providerError = error;
             this._debugLog("warn", "[HOMEii Flow] provider search batch failed", error);
           }
-        }));
+        };
+        await Promise.all(batches.map(types => searchBatch(types)));
+        // A slow catalogue (e.g. podcasts) can exhaust MA's whole batch budget.
+        // Rescue only empty, still visible searches. Never retry a quota response.
+        if (retryMusic && isCurrentSearch() && !hasInterimResults &&
+            providerError?.code !== "ma_rate_limited" && libraryError?.code !== "ma_rate_limited") {
+          await searchBatch(["artist", "track"], 5);
+        }
         return this._emptySearchResults();
       })().catch((error) => {
         providerError = error;
@@ -16090,6 +16277,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         return this._emptySearchResults();
       });
       const libraryResults = await this._search(query, { fastOnly: true, limit: 25, strict: true });
+      search.library = this._mergeSearchResults(search.library, libraryResults);
       fastResults = this._mergeSearchResults(fastResults, libraryResults);
     } catch (error) {
       libraryError = error;
@@ -16097,7 +16285,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (!isCurrentSearch()) return;
     if (this._hasSearchResults(fastResults)) {
       hasInterimResults = true;
-      appendSearchResults(this, resultsHost, fastResults, searchRenderOptions);
+      showSearchResults(this, resultsHost, Object.assign(search, {all:fastResults}), searchRenderOptions);
     } else if (!hasInterimResults) {
       resultsHost.innerHTML = this._loadingStateHtml(this._i18n("ui.searching"), { notice: true });
     }
@@ -16105,12 +16293,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       await providerPromise;
     }
     if (!isCurrentSearch()) return;
+    if (!providerError && !libraryError && hasInterimResults) {
+      this._cache?.library?.set("catalog-search", {ts:Date.now(), identity, search});
+    }
     if (providerError || libraryError) {
       const delayed = ["provider_search_delayed", "ma_rate_limited"].includes(providerError?.code);
       const message = delayed
         ? this._m("The music provider is taking longer to respond. Try again shortly for more results.", "ספק המוזיקה מתעכב בתגובה. אפשר לנסות שוב בעוד מעט לקבלת תוצאות נוספות.")
         : this._m(hasInterimResults ? "Some search sources could not be loaded. Try again." : "Search could not be completed. Try again.", hasInterimResults ? "חלק ממקורות החיפוש לא נטענו. נסה שוב." : "לא ניתן להשלים את החיפוש. נסה שוב.");
-      const notice = `<div class="notice open" role="${delayed ? "status" : "alert"}">${this._esc(message)}</div><button class="chip-btn" data-menu-action="retry_library">${this._esc(this._m("Retry", "נסה שוב"))}</button>`;
+      const notice = `<div class="search-recovery"><div class="notice open" role="${delayed ? "status" : "alert"}">${this._esc(message)}</div><button class="chip-btn" data-menu-action="retry_library">${this._esc(this._m("Retry", "נסה שוב"))}</button></div>`;
       if (hasInterimResults) resultsHost.insertAdjacentHTML("beforeend", notice);
       else resultsHost.innerHTML = notice;
     } else if (!hasInterimResults) {
@@ -16516,8 +16707,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       ${connectedRow}
       <div class="group-change-row" data-group-change-summary ${changeSummary ? "" : "hidden"}>${this._esc(changeSummary)}</div>
       ${groupCount > 1 ? `
-        <details class="group-volume-card"><summary>${this._esc(this._i18n("ui.group_volume"))}</summary>
+        <details class="group-volume-card" data-group-volume-panel><summary>${this._esc(this._i18n("ui.group_volume"))}</summary>
           <div class="group-volume-title">${this._esc(this._i18n("ui.group_volume"))}<span>${this._esc(String(groupCount))}</span></div>
+          ${groupVolumeAvailable && volumeGroupKey(this,selected) ? `<button type="button" class="chip-btn volume-scope" data-main-volume-scope aria-pressed="${mainGroupVolume(this,selected)}">${this._iconSvg("speaker_group")} ${this._esc(this._m("Link main volume to group","שליטה בקבוצה מהסרגל הראשי"))}</button>` : ""}
           ${!groupVolumeAvailable ? `<div class="player-volume-unavailable" role="status">${this._esc(this._m("Not all members report a volume. Use the available player controls below.", "לא כל חברי הקבוצה מדווחים עוצמה. ניתן להשתמש בשליטה הזמינה לכל נגן בהמשך."))}</div>` : `          <div class="player-volume-row">
             <button class="player-mini-mute ${this._isGroupMuted(selected) ? "active" : ""}" data-group-mute="${this._esc(selected?.entity_id || "")}" title="${this._esc(this._i18n("ui.mute"))}">${this._iconSvg(this._isGroupMuted(selected) ? "volume_mute" : this._volumeIconName(selected))}</button>
             <input class="player-mini-volume" data-group-volume="${this._esc(selected?.entity_id || "")}" type="range" min="0" max="100" value="${groupVol}" style="--vol-pct:${groupVol}%">
@@ -16873,13 +17065,17 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const expanded = String(this._state.expandedQueueItemId || "") === String(key || "");
       const displayPosition = virtualStart + index + 1;
       const queueLead = this._esc(String(displayPosition));
+      const previous = visibleQueueItems[displayPosition-2];
+      const origin = current ? this._m("Now playing","מתנגן עכשיו") :
+        item.added_by_autoplay === true ? this._m("Autoplay","המשך אוטומטי") :
+        previous && this._isQueueItemCurrent(previous) ? this._m("Up next","הבא בתור") : "";
       return `
         <div class="queue-row ${current ? "active" : ""} ${expanded ? "expanded" : ""}" data-queue-item-id="${this._esc(key)}" data-uri="${this._esc(item.media_item?.uri || "")}" data-type="track" data-sort-index="${this._esc(item.sort_index ?? "")}" data-queue-position="${this._esc(String(displayPosition))}">
           <button class="queue-index queue-drag-handle" data-queue-drag title="${this._esc(this._m("Drag to reorder; use Actions to choose a position", "גרור לשינוי סדר; בתפריט הפעולות ניתן לבחור מיקום"))}" aria-label="${this._esc(this._m("Reorder", "שינוי סדר"))} ${queueLead}">${this._iconSvg("grip")}</button>
           <div class="menu-thumb" ${img ? `data-img="${this._esc(img)}" data-placeholder="album"` : ""}>${this._iconSvg("album")}</div>
           <div class="queue-meta">
-            <div class="queue-title">${this._esc(item.media_item?.name || item.name || "")}</div>
-            <div class="queue-sub">${this._esc(artist)}</div>
+            <div class="queue-title" dir="auto">${this._esc(item.media_item?.name || item.name || "")}</div>
+            <div class="queue-sub">${origin ? `<span class="queue-origin">${this._esc(origin)}</span>${artist ? " · " : ""}` : ""}<bdi>${this._esc(artist)}</bdi></div>
           </div>
           <div class="queue-actions">
             <button class="chip-btn queue-more-btn" data-queue-menu="${this._esc(key)}" data-queue-uri="${this._esc(media.uri || "")}" data-queue-sort-index="${this._esc(item.sort_index ?? "")}" data-queue-position="${this._esc(String(displayPosition))}" data-queue-name="${this._esc(media.name || item.name || "")}" data-queue-artist="${this._esc(artist)}" data-queue-album="${this._esc(media.album?.name || "")}" data-queue-image="${this._esc(img || media.image || media.album?.image || "")}" title="${this._esc(this._i18n("ui.actions_2"))}" aria-expanded="${expanded ? "true" : "false"}">${this._iconSvg("more")}</button>
@@ -16961,7 +17157,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     }, 180);
   }
 
-  async _renderMobileMenu() {
+  async _renderMobileMenu(libraryScroll = null) {
     const body = this.$("mobileMenuBody");
     const title = this.$("mobileMenuTitle");
     const back = this.$("mobileMenuBackBtn");
@@ -16981,12 +17177,18 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       && this._state.menuPage === page
     );
     const previousRenderedPage = body.dataset.menuPage || "";
-    const scrollSnapshot = previousRenderedPage === page ? this._captureMobileMenuScroll(page) : null;
+    if (previousRenderedPage === "media_detail") stopCatalogPreview(body);
+    const sameDetail = page !== "media_detail" || body.dataset.detailUri === this._state.mobileLibraryDetail?.uri;
+    const scrollSnapshot = previousRenderedPage === page && sameDetail
+      ? this._captureMobileMenuScroll(page)
+      : libraryScroll?.page === page ? libraryScroll : null;
     const finishMenuRender = () => {
       if (!isCurrentRender()) return false;
       body.dataset.menuPage = page;
       if (["players","players_active","group","group_volume"].includes(page)) bindPlayerGrouping(this, body);
       syncScreenDock(this, body.parentElement, page);
+      const mediaWindow = body.querySelector('.media-items-list[data-homeii-virtual-total]:not([data-homeii-virtual-total="0"])');
+      if (mediaWindow) measureMediaWindow(this, mediaWindow);
       if (page === "queue") body.dataset.queueSignature = this._queueRenderSignature();
       if (scrollSnapshot) this._restoreMobileMenuScrollSnapshot(scrollSnapshot, page);
       this._hydrateImages(body);
@@ -17161,11 +17363,13 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     if (page === "media_detail") {
       const detail = this._state.mobileLibraryDetail || {};
       const mediaType = String(detail.media_type || "").toLowerCase();
-      const iconName = mediaType === "podcast" ? "podcast" : mediaType === "playlist" ? "playlist" : mediaType === "artist" ? "artist" : "album";
-      const fallbackTitle = mediaType === "playlist" ? this._i18n("ui.playlist") : mediaType === "artist" ? this._i18n("ui.artist") : this._i18n("ui.album");
-      this._setMobileMenuHeader(detail.name || fallbackTitle, iconName, "players");
+      body.dataset.detailUri = detail.uri || "";
+      const iconName = mediaType === "track" ? "tracks" : mediaType === "podcast" ? "podcast" : mediaType === "playlist" ? "playlist" : mediaType === "artist" ? "artist" : "album";
+      const fallbackTitle = mediaType === "track" ? this._i18n("ui.track") : mediaType === "playlist" ? this._i18n("ui.playlist") : mediaType === "artist" ? this._i18n("ui.artist") : this._i18n("ui.album");
+      this._setMobileMenuHeader(immersivePlayerEnabled(this) ? (mediaType === "podcast" ? this._i18n("ui.podcasts") : fallbackTitle) : detail.name || fallbackTitle, iconName, "players");
       body.innerHTML = this._libraryDetailPopupShellHtml(this._libraryMediaDetailHtml(detail), mediaType === "artist" ? "artist-detail-page-shell" : "");
       mountLibraryDetailControls(this, body, detail);
+      mountLibraryCatalog(this, body, detail);
       finishMenuRender();
       return;
     }
@@ -17214,7 +17418,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const limit = this._state.engineCapabilities?.library_pagination
         ? (this._state.libraryVisibleLimits?.[limitKey] || 60)
         : (limitMap[meta.type] || 250);
-      const loadMoreHtml = count => this._state.engineCapabilities?.library_pagination && count >= limit && !paging?.state.done
+      const loadMoreHtml = count => this._state.engineCapabilities?.library_pagination && ((count >= limit && !paging?.state.done) || paging?.state.jumpOffset != null)
         ? `<button type="button" class="chip-btn" data-library-load-more="${this._esc(limitKey)}" data-library-current-limit="${limit}">${this._esc(this._m("Load more from Music Assistant", "טען עוד מ־Music Assistant"))}</button>` : "";
       const cacheKey = tabSearchQuery
         ? `tab-search:${meta.type}:${orderBy}:${limit}:${favoritesOnly}:${tabSearchQuery.toLowerCase()}`
@@ -17224,7 +17428,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         ? `album-artists:${orderBy}:${limit}:${favoritesOnly}:${tabSearchQuery.toLowerCase()}`
         : visibleCacheKey);
       if (!cachedLibrary && body.dataset.libraryLoadingKey !== visibleCacheKey) {
-        body.innerHTML = this._libraryShellHtml(this._loadingStateHtml(this._i18n("ui.loading"), { notice: true }), page);
+        body.innerHTML = this._libraryShellHtml(this._libraryRefineHtml(page) + this._loadingStateHtml(this._i18n("ui.loading"), { notice: true }), page);
         body.dataset.libraryLoadingKey = visibleCacheKey;
       }
       const radioSourceMode = providerInstance ? "ma_only" : page === "library_radio" ? this._mobileRadioSourceMode() : "combined";
@@ -17241,7 +17445,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         if (page !== "library_radio") {
           if (!isCurrentRender()) return;
           delete body.dataset.libraryLoadingKey;
-          body.innerHTML = this._libraryShellHtml(`<div class="notice open" role="alert">${this._esc(error?.message || this._m("Could not load the library.", "לא ניתן לטעון את הספרייה."))}</div><button class="chip-btn" data-menu-action="retry_library">${this._esc(this._m("Retry", "נסה שוב"))}</button>`, page);
+          body.innerHTML = this._libraryShellHtml(`${this._libraryRefineHtml(page)}<div class="notice open" role="alert">${this._esc(error?.message || this._m("Could not load the library.", "לא ניתן לטעון את הספרייה."))}</div><button class="chip-btn" data-menu-action="retry_library">${this._esc(this._m("Retry", "נסה שוב"))}</button>`, page);
           finishMenuRender();
           return;
         }
@@ -17443,7 +17647,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       if (!isCurrentRender()) return;
       content += loadMoreHtml(items.length);
       body.innerHTML = this._libraryShellHtml(content, page);
-      mountLibraryWindow(this,body,paging,meta,isCurrentRender);
+      if (page !== "library_radio") mountLibraryWindow(this, body, paging, meta, isCurrentRender, sortedItems);
       this._applyMenuLibraryThemeFromItems(menu, libraryThemeItems, meta.type);
       finishMenuRender();
       this._restoreLibraryTabSearchFocus();
@@ -17453,6 +17657,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
 
     const titles = {
       queue: this._i18n("ui.queue_2"),
+      phone_handoff: this._m("Phone & CarPlay","טלפון ו־CarPlay"),
       players: this._i18n("ui.players"),
       players_active: this._i18n("ui.active_players"),
       transfer: this._i18n("ui.transfer_queue"),
@@ -17493,9 +17698,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const queueCount = this._getNowPlayingQueueItems().length;
       body.innerHTML = `
         <div class="queue-page-head">
-          <div class="queue-page-count">
-            ${this._iconSvg("queue")}
-            <strong>${this._esc(String(queueCount))}</strong>
+          <div class="queue-page-count" aria-label="${this._esc(this._m("Queue", "תור"))}">
+            <strong>${this._esc(String(queueCount))}</strong> <span>${this._esc(this._i18n("ui.tracks"))}</span>
           </div>
           <div class="queue-page-head-actions">
             ${this._mobileQueueFlowEnabled() ? `
@@ -17520,6 +17724,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       body.innerHTML = this._playersMenuHtml();
       bindSavedSpeakerGroups(this, body);
     }
+    else if (page === "phone_handoff") renderPhone(this,body);
     else if (page === "players_active") body.innerHTML = this._playersMenuHtml({ activeOnly: true });
     else if (page === "sleep_timer") {
       body.innerHTML = this._loadingStateHtml(this._i18n("ui.loading_schedules"), { notice: true });
@@ -17593,7 +17798,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     const target = e.target?.closest?.("[data-media-open]");
     const uri = String(target?.dataset?.mediaOpen || "").trim();
     const mediaType = String(target?.dataset?.mediaType || "album").toLowerCase();
-    if (!uri || !this._mediaTypeCanOpenDetails(mediaType)) return;
+    if (!uri || mediaType === "track" || !this._mediaTypeCanOpenDetails(mediaType)) return;
     const key = `${mediaType}:${uri}`;
     if (this._libraryDetailPrefetches.has(key)) return;
     const entry = {
@@ -18065,7 +18270,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         this.$("mobileMenuBody")?.querySelector(".queue-settings-form")?.remove();
         return this._renderMobileMenu();
       }
-      if (action.dataset.menuAction === "retry_library") return this._renderMobileMenu();
+      if (action.dataset.menuAction === "retry_library") return this._isMobileSearchPage() ? this._renderMobileMediaResults() : this._renderMobileMenu();
       if (action.dataset.menuAction === "run_diagnostics") {
         await this._runDiagnostics();
         return;
@@ -18092,6 +18297,14 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         if (ok) return this._closeMobileMenu();
         return;
       }
+    }
+    const scope = eventTarget.closest("[data-main-volume-scope]");
+    if (scope) {
+      const player = this._getSelectedPlayer();
+      this._mainVolumeGroup = mainGroupVolume(this,player) ? "" : volumeGroupKey(this,player);
+      scope.setAttribute("aria-pressed",String(mainGroupVolume(this,player)));
+      this._syncNowPlayingUI();
+      return;
     }
     const volumeWheelBtn = eventTarget.closest("[data-player-volume-wheel],[data-group-volume-wheel]");
     if (volumeWheelBtn) {
@@ -19411,8 +19624,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
 
   async _handleMobileMediaInput(e) {
     this._state.mediaQuery = e.target.value || "";
-    clearTimeout(this._searchTimer);
-    this._searchTimer = setTimeout(() => {
+    clearTimeout(this._mediaInputTimer);
+    this._mediaInputTimer = setTimeout(() => {
+      this._mediaInputTimer = null;
       if (this._state.menuOpen && this._isMobileSearchPage()) this._renderMobileMediaResults();
     }, 220);
   }
@@ -19490,6 +19704,7 @@ if (!customElements.get("homeii-music-mobile-editor")) {
 }
 
 function registerHomeiiDashboardCard() {
+  if (typeof window === "undefined") return;
   const customCardsRegistry = Array.isArray(window.customCards) ? window.customCards : (window.customCards = []);
   for (let index = customCardsRegistry.length - 1; index >= 0; index -= 1) {
     const card = customCardsRegistry[index];

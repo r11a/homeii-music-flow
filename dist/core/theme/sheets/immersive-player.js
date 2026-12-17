@@ -377,4 +377,36 @@ export const immersivePlayerStyles = `
  .card:not(.performance-lite) [data-room-actions] {transition:background-color .14s ease,transform .14s ease}
  .card:not(.performance-lite) [data-room-actions]:not(:disabled):active {transform:scale(.965)}
 }
+
+.card .phone-shortcut.chip-btn {display:flex;align-items:center;gap:8px;width:fit-content;margin:0 auto 14px;min-height:40px}
+.card .phone-shortcut svg{width:19px;height:19px}
+.phone-handoff .phone-actions {display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.phone-handoff a.chip-btn {color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+.phone-handoff .phone-actions .chip-btn {min-height:44px;white-space:normal;text-align:center}
+.phone-handoff label {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:10px}
+.phone-handoff select{width:100%;min-width:0}
+.phone-handoff button:disabled {opacity:.5}
+
+
+.card .volume-scope.chip-btn {display:flex;gap:8px;align-items:center;min-height:40px;padding:6px 14px;margin:8px auto;white-space:normal}
+.card .volume-scope svg {width:18px;height:18px}
+.card .volume-scope[aria-pressed="true"]::after {content:"✓"}
+.card .volume-scope[aria-pressed="true"],.card .group-volume-btn.group-linked {box-shadow:inset 0 0 0 2px var(--ma-accent);background:color-mix(in srgb,var(--ma-accent) 23%,transparent)}
+.card .mobile-volume-inline.group-linked .volume-value {text-decoration:underline;text-decoration-color:var(--ma-accent);text-underline-offset:4px}
+.card .immersive-dock .group-volume-btn {order:1;flex:0 1 38px}
+.card .immersive-dock .group-volume-btn[hidden] {display:none!important}
+.card .immersive-dock .group-volume-btn svg {width:20px;height:20px}
+.card .group-volume-btn:not([hidden]) {position:relative}
+.card .group-volume-btn[data-group-count]:not([hidden])::after {content:attr(data-group-count);position:absolute;top:0;right:0;font-size:10px;font-weight:650;line-height:14px;min-width:14px;border-radius:99px;color:var(--homeii-surface-text);background:var(--homeii-surface-bg,#25272b)}
+
+
+.queue-sub .queue-origin{color:var(--homeii-surface-text);font-weight:600}
+.playlist-editor form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-block:10px}
+.playlist-editor form input{min-width:0;flex:1 1 130px;color:inherit;font:inherit;border:1px solid var(--homeii-surface-border);background:color-mix(in srgb,currentColor 6%,transparent);border-radius:14px;padding:10px}
+.playlist-editor form [role=status]:empty{display:none}
+
+
+.activity-map {display:grid;grid-template-columns:minmax(36px,auto) repeat(6,minmax(0,1fr));gap:4px;align-items:center;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.activity-cell {border-radius:7px;padding:7px 0;background:color-mix(in srgb,var(--ma-accent) var(--activity),var(--flow-premium-glass,#24272e));color:var(--homeii-surface-text);overflow:hidden}
+
 `;

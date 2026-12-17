@@ -1,31 +1,33 @@
-import en from "./en.js?v=6.3.1-bbae40f1f1";
-import da from "./da.js?v=6.3.1-0fc47a3f33";
-import de from "./de.js?v=6.3.1-0aaf5c6ca6";
-import es from "./es.js?v=6.3.1-57e2c6d6d4";
-import fr from "./fr.js?v=6.3.1-9e488ee7e3";
-import he from "./he.js?v=6.3.1-f0a5cc3f9a";
-import it from "./it.js?v=6.3.1-4c9ca67315";
-import lt from "./lt.js?v=6.3.1-f155c21923";
-import nl from "./nl.js?v=6.3.1-6ad2e210bc";
-import pt from "./pt.js?v=6.3.1-2d3b15c6ef";
-import tr from "./tr.js?v=6.3.1-abd9ca6cb5";
-import zh from "./zh.js?v=6.3.1-3cad56e9e5";
+import en, { additionalMessages } from "./en.js?v=6.4.0-d6dc38baec";
+import da from "./da.js?v=6.4.0-4a4e6e2e2b";
+import de from "./de.js?v=6.4.0-777c14c0e7";
+import es from "./es.js?v=6.4.0-57fa7389b3";
+import fr from "./fr.js?v=6.4.0-33aeb08fb0";
+import he from "./he.js?v=6.4.0-dd0699c22a";
+import it from "./it.js?v=6.4.0-d3694c0279";
+import lt from "./lt.js?v=6.4.0-f274303133";
+import nl from "./nl.js?v=6.4.0-f42873f6fd";
+import pt from "./pt.js?v=6.4.0-fd5c9e3544";
+import tr from "./tr.js?v=6.4.0-f2d9bf96a5";
+import zh from "./zh.js?v=6.4.0-732d1a261f";
 
 export const DEFAULT_LANGUAGE = "en";
 
+const withEnglishDefaults = messages => Object.freeze({ ...additionalMessages, ...messages });
+
 export const DICTIONARIES = Object.freeze({
   en,
-  da,
-  de,
-  es,
-  fr,
+  da: withEnglishDefaults(da),
+  de: withEnglishDefaults(de),
+  es: withEnglishDefaults(es),
+  fr: withEnglishDefaults(fr),
   he,
-  it,
-  lt,
-  nl,
-  pt,
+  it: withEnglishDefaults(it),
+  lt: withEnglishDefaults(lt),
+  nl: withEnglishDefaults(nl),
+  pt: withEnglishDefaults(pt),
   tr,
-  zh,
+  zh: withEnglishDefaults(zh),
 });
 
 export const RTL_LANGUAGE_CODES = Object.freeze(["he"]);
@@ -99,7 +101,9 @@ export function isRtlLanguage(value) {
 }
 
 export function keyForEnglishText(text) {
-  return ENGLISH_TEXT_TO_KEY[String(text || "")] || "";
+  const value = String(text || "");
+  return ENGLISH_TEXT_TO_KEY[value] ||
+    (value.endsWith("…") && ENGLISH_TEXT_TO_KEY[value.slice(0, -1) + "..."]) || "";
 }
 
 function interpolate(template, params = {}) {
@@ -117,7 +121,10 @@ export function translate(language, key, params = {}, fallback = "") {
 
 export function translateText(language, englishText, params = {}, fallback = englishText) {
   const key = keyForEnglishText(englishText);
-  if (!key) return interpolate(fallback ?? englishText, params);
+  // Existing Hebrew call sites can give the same English label different meanings.
+  if (!key || (language === "he" && fallback !== englishText && additionalMessages[key])) {
+    return interpolate(fallback ?? englishText, params);
+  }
   return translate(language, key, params, fallback ?? englishText);
 }
 

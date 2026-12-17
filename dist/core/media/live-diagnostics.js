@@ -37,6 +37,18 @@ export function liveDiagnosticRows(card, context = null, refreshed = false) {
   const providers = Array.isArray(capabilities.providers) ? capabilities.providers : [];
   const providerReady = providers.filter(provider => provider.available === true).length;
   add(!current || discovery.providers !== true ? "info" : providers.length && providerReady === providers.length ? "ok" : "warn", "Music providers", "מקורות מוזיקה", `${providerReady}/${providers.length} ${card._m("providers available", "מקורות זמינים")}`);
+  const unavailable = providers.filter(provider=>provider.available === false)
+    .map(provider=>provider.domain).filter(domain=>/^[a-z0-9_-]{1,48}$/i.test(domain || ""));
+  if (current && unavailable.length) add("warn","Unavailable providers","ספקים לא זמינים",[...new Set(unavailable)].join(" · "));
+  const updates = Object.entries(card._hass?.states || {}).filter(([id,state]) =>
+    id.startsWith("update.") && state.state === "on" &&
+    /homeii[ _-]+(?:music[ _-]+flow|flow[ _-]+engine)|music[ _-]+assistant/i.test(id+" "+state.attributes?.friendly_name));
+  for (const [,update] of updates) {
+    const {installed_version:from, latest_version:to, friendly_name:name} = update.attributes || {};
+    const version = v => /^v?\d[\w.-]{0,31}$/.test(v || "") ? v : "";
+    if (version(to) && from !== to) add("info","Update in Home Assistant","עדכון ב־Home Assistant",
+      [card._redactDiagnosticText?.(name || "") || "",[version(from),version(to)].filter(Boolean).join(" → ")].filter(Boolean).join(" · "));
+  }
   const method = String(player?.attributes?.playback_method || card._state.maQueueState?.playback_method || "");
   add("info", "Playback method", "שיטת ניגון", /^[a-z][a-z0-9 _-]{0,47}$/i.test(method) ? method : card._m("Not reported by this player", "לא דווחה על ידי הנגן"));
   const version = String(capabilities.server?.version || card._state.maServerVersion || "");

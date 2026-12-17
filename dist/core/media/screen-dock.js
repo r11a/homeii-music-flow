@@ -1,8 +1,10 @@
 import { actionIconSvg } from "./action-menu.js";
 import { bindImmersivePlayer } from "./immersive-player.js";
 
+const queueActionId = (card, item) => `queue:${card._state.selectedPlayer}:${card._getQueueItemKey(item)}`;
+
 // The same wheel interaction as the player, with screen-specific commands.
-export function screenActions(card, page) {
+export function screenActions(card, page, {queueQuery} = {}) {
   const nav = (id, icon, en, he) => ({ id, icon, label:card._m(en, he) });
   const visual = button => {
     if (button.hasAttribute("data-history-tab")) return {icon:button.dataset.historyTab === "recent" ? "history" : "compass", selected:button.getAttribute("aria-selected") === "true"};
@@ -83,16 +85,35 @@ export function screenActions(card, page) {
       label:button.getAttribute("aria-label") || button.title || button.textContent.trim(), control:button,
     }));
   }
-  if (page === "queue") return [...controls('.queue-page-head-actions button, .queue-playback-options [data-menu-action]'), ...(card._state.engineCapabilities?.saved_playlists ? [nav("saved_playlists","playlist_add","Save queue / playlists","שמירת תור ורשימות")] : []), nav("queue_settings","settings","Queue preferences","העדפות התור"), ...card._getNowPlayingQueueItems().map((item) => ({
-    id:`queue:${card._state.selectedPlayer}:${card._getQueueItemKey(item)}`, icon:"music_note", label:item.media_item?.name || item.name || "—",
-    image:card._queueItemImageUrl(item, 100), item,
-  }))];
+  if (page === "queue") {
+    // The original wheel browses the queue. Panorama shows commands until a
+    // track search is requested, without resolving artwork for the entire queue.
+    const actions = queueQuery ? [] : controls('.queue-page-head-actions button, .queue-playback-options [data-menu-action]');
+    if (!queueQuery) {
+      if (card._state.engineCapabilities?.saved_playlists) actions.push(queueQuery === ""
+        ? nav("saved_playlists","playlist","Engine playlists","רשימות במנוע")
+        : nav("saved_playlists","playlist_add","Save queue / playlists","שמירת תור ורשימות"));
+      actions.push(nav("queue_settings","settings","Queue preferences","העדפות התור"));
+    }
+    if (queueQuery === "") return actions;
+    for (const item of card._getNowPlayingQueueItems()) {
+      const label = item.media_item?.name || item.name || "—";
+      const artist = queueQuery ? card._queueItemPrimaryArtist(item) : "";
+      if (queueQuery && !`${label} ${artist}`.toLocaleLowerCase().includes(queueQuery)) continue;
+      actions.push({
+        id:queueActionId(card,item), icon:"music_note", label,
+        image:card._queueItemImageUrl(item, 100), item, artist,
+      });
+    }
+    return actions;
+  }
   if (page === "sleep_timer") return [15,30,45,60,90,120].map(minutes => ({ id:`timer:${minutes}`, icon:"timer", value:String(minutes), label:card._m(`${minutes} min`, `${minutes} דק׳`) }))
     .concat(card._sleepTimerRemainingMs() > 0 ? [nav("timer:cancel","close","Cancel timer","בטל טיימר")] : [], controls('[data-start-schedule-new]'));
   if (page.startsWith("library_") || page === "media_detail") return [
     ...(page === "media_detail" ? controls('.media-detail-hero-actions button') : []),
     ...(page === "library_radio" ? [nav("favorite_radios","heart_outline","Favorite stations","תחנות מועדפות")] : []),
-    ...controls('.library-toolbar-icons button'),
+    ...controls('.library-toolbar-icons button').filter(item => !card.$?.("panoramaLayout") ||
+      !item.control.matches("[data-library-liked-open],[data-library-tab-search-toggle]")),
     nav("library_search","search","Search","חיפוש"), nav("library_playlists","playlist","Playlists","פלייליסטים"),
     nav("library_artists","artist","Artists","אמנים"), nav("library_albums","album","Albums","אלבומים"),
     nav("library_tracks","music_note","Tracks","שירים"), nav("library_radio","radio","Radio","רדיו"),
@@ -104,14 +125,21 @@ export function screenActions(card, page) {
     nav("queue_settings","settings","Playback","העדפות ניגון"),nav("library_search","search","Search","חיפוש"),nav("main","compass","All actions","כל הפעולות")];
 }
 
+// Sheets are reused when the same page is reopened. Release the backdrop and
+// restore inert controls on exit, even when the next page ID does not change.
+export function closeScreenCatalogue(sheet) {
+  const panel = sheet?.querySelector?.(":scope > .screen-all-actions");
+  if (panel?._closeCatalogue) panel._closeCatalogue();
+  else panel?.remove();
+}
+
 export function syncScreenDock(card, sheet, page, closeScreen) {
   if (!sheet) return;
-  const closeCatalogue = () => { const panel = sheet.querySelector(":scope > .screen-all-actions"); if (panel?._closeCatalogue) panel._closeCatalogue(); else panel?.remove(); };
   // The history/recommendations drawer already sits beside the persistent player dock.
   // A second full dock inside the drawer wastes space and reads as duplicate navigation.
   if (page === "history" && sheet.classList.contains("history-drawer")) {
     sheet.querySelector(":scope > .screen-dock")?.remove();
-    closeCatalogue();
+    closeScreenCatalogue(sheet);
     sheet.classList.remove("has-screen-dock");
     delete sheet.dataset.dockPage;
     return;
@@ -129,7 +157,7 @@ export function syncScreenDock(card, sheet, page, closeScreen) {
     sheet.append(dock);
     dock.querySelector("[data-screen-back]").onclick = () => {
       const panel = sheet.querySelector(":scope > .screen-all-actions");
-      if (panel) { closeCatalogue(); return; }
+      if (panel) { closeScreenCatalogue(sheet); return; }
       if (dock.dataset.page === "studio" && card._state.controlRoomPanel) {
         card._toggleControlRoomPanel(card._state.controlRoomPanel);
         return;
@@ -162,8 +190,9 @@ export function syncScreenDock(card, sheet, page, closeScreen) {
     };
     bindImmersivePlayer(card, { fan:dock.querySelector(".immersive-fan"), toggle:dock.querySelector("[data-screen-wheel]"),
       host:sheet, context:() => ["players","players_active"].includes(dock.dataset.page) ? "player_picker" : dock.dataset.page,
-      pages:() => { const actions = screenActions(card,dock.dataset.page); return [actions]; },
+      pages:filter => [screenActions(card,dock.dataset.page,filter)],
       keepOpen:id => {
+        if (dock.dataset.page === "queue") return false;
         const control = screenActions(card,dock.dataset.page).find(action => action.id === id)?.control;
         return !!control && (control.hasAttribute("data-menu-group-player") || (dock.dataset.page === "lyrics" && control.id !== "lyricsRetryBtn"));
       },
@@ -191,15 +220,15 @@ export function syncScreenDock(card, sheet, page, closeScreen) {
           const key=id.slice(6);
           if (card._discoveryCategoryOptions().some(category=>category.key===key)) await card._selectDiscoveryCategory(key);
         } else if (id.startsWith("control:")) {
-          const action = screenActions(card,dock.dataset.page).find(item=>item.id===id);
+          const action = screenActions(card,dock.dataset.page,{queueQuery:""}).find(item=>item.id===id);
           if (action?.control?.isConnected && !action.control.disabled) {
             action.control.click();
             dock.querySelector(".immersive-fan")._refreshAvailableActions?.();
           }
         } else if (id.startsWith("queue:")) {
-          const action = screenActions(card,"queue").find(item=>item.id===id);
-          if (!action) throw new Error(card._m("Queue changed. Try again.","התור השתנה. נסה שוב."));
-          await card._playQueueItem(card._getQueueItemKey(action.item),card._getQueueItemUri(action.item),action.item.media_item?.media_type || "track",action.item.sort_index);
+          const item = card._getNowPlayingQueueItems().find(row => queueActionId(card,row) === id);
+          if (!item) throw new Error(card._m("Queue changed. Try again.","התור השתנה. נסה שוב."));
+          await card._playQueueItem(card._getQueueItemKey(item),card._getQueueItemUri(item),item.media_item?.media_type || "track",item.sort_index);
         } else if (id.startsWith("timer:")) {
           if (id === "timer:cancel") await card._clearSleepTimer(true);
           else await card._setSleepTimerMinutes(Number(id.split(":")[1]));
@@ -208,7 +237,7 @@ export function syncScreenDock(card, sheet, page, closeScreen) {
     };
   }
   dock.querySelector(".room-actions-fan")?._closeFan?.();
-  if (dock.dataset.page !== page) { closeCatalogue(); dock.querySelector(".immersive-fan").hidden = true; dock.querySelector("[data-screen-wheel]").setAttribute("aria-expanded","false"); }
+  if (dock.dataset.page !== page) { closeScreenCatalogue(sheet); dock.querySelector(".immersive-fan").hidden = true; dock.querySelector("[data-screen-wheel]").setAttribute("aria-expanded","false"); }
   dock.dataset.page = page; dock._closeScreen = closeScreen;
   const selected = card._getSelectedPlayer?.();
   const playerName = selected ? (card._playerDisplayName?.(selected,card._state.players) || selected.attributes?.friendly_name || selected.entity_id) : card._m("Choose player","בחירת נגן");
@@ -218,7 +247,15 @@ export function syncScreenDock(card, sheet, page, closeScreen) {
   playerButton.setAttribute("aria-label",`${card._m("Choose player","בחירת נגן")}: ${playerName}`);
   const wheelLabel = page === "queue" ? card._m("Queue wheel","גלגל התור") : page === "sleep_timer" ? card._m("Timer wheel","גלגל הזמנים") : page.startsWith("library_") || page === "media_detail" ? card._m("Library wheel","גלגל הספרייה") : card._m("Screen wheel","גלגל המסך");
   const wheelToggle = dock.querySelector("[data-screen-wheel]");
-  wheelToggle.setAttribute("aria-label",wheelLabel); wheelToggle.title = wheelLabel;
+  const panelActions = !!dock.closest(".player-design-panorama");
+  if (panelActions) {
+    dock.querySelector("[data-screen-home]").innerHTML = actionIconSvg(card,"music_note");
+    // The media sheet already shows its complete set of commands.
+    wheelToggle.hidden = ["media_actions","queue_actions"].includes(page);
+  }
+  const toggleLabel = !panelActions ? wheelLabel : page === "queue" ? card._i18n("ui.queue_actions") : card._m("All actions","כל האפשרויות");
+  wheelToggle.innerHTML = actionIconSvg(card, panelActions ? "grid" : "fan");
+  wheelToggle.setAttribute("aria-label", toggleLabel); wheelToggle.title = toggleLabel;
   dock.querySelector(".immersive-fan").setAttribute("aria-label",wheelLabel);
   dock.querySelector(".immersive-fan")._refreshAvailableActions?.();
   sheet.querySelector(":scope > .screen-all-actions")?._refreshAvailableActions?.();

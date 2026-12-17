@@ -1,4 +1,4 @@
-import en from "./en.js";
+import en, { additionalMessages } from "./en.js";
 import da from "./da.js";
 import de from "./de.js";
 import es from "./es.js";
@@ -13,19 +13,21 @@ import zh from "./zh.js";
 
 export const DEFAULT_LANGUAGE = "en";
 
+const withEnglishDefaults = messages => Object.freeze({ ...additionalMessages, ...messages });
+
 export const DICTIONARIES = Object.freeze({
   en,
-  da,
-  de,
-  es,
-  fr,
+  da: withEnglishDefaults(da),
+  de: withEnglishDefaults(de),
+  es: withEnglishDefaults(es),
+  fr: withEnglishDefaults(fr),
   he,
-  it,
-  lt,
-  nl,
-  pt,
+  it: withEnglishDefaults(it),
+  lt: withEnglishDefaults(lt),
+  nl: withEnglishDefaults(nl),
+  pt: withEnglishDefaults(pt),
   tr,
-  zh,
+  zh: withEnglishDefaults(zh),
 });
 
 export const RTL_LANGUAGE_CODES = Object.freeze(["he"]);
@@ -99,7 +101,9 @@ export function isRtlLanguage(value) {
 }
 
 export function keyForEnglishText(text) {
-  return ENGLISH_TEXT_TO_KEY[String(text || "")] || "";
+  const value = String(text || "");
+  return ENGLISH_TEXT_TO_KEY[value] ||
+    (value.endsWith("…") && ENGLISH_TEXT_TO_KEY[value.slice(0, -1) + "..."]) || "";
 }
 
 function interpolate(template, params = {}) {
@@ -117,7 +121,10 @@ export function translate(language, key, params = {}, fallback = "") {
 
 export function translateText(language, englishText, params = {}, fallback = englishText) {
   const key = keyForEnglishText(englishText);
-  if (!key) return interpolate(fallback ?? englishText, params);
+  // Existing Hebrew call sites can give the same English label different meanings.
+  if (!key || (language === "he" && fallback !== englishText && additionalMessages[key])) {
+    return interpolate(fallback ?? englishText, params);
+  }
   return translate(language, key, params, fallback ?? englishText);
 }
 

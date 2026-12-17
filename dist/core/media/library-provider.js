@@ -26,7 +26,7 @@ export function libraryProviderSelectorHtml(card, type) {
   if (selected && !providers.some(provider => provider.instance_id === selected)) {
     options.push(`<option value="${card._esc(selected)}" selected disabled>${card._esc(selected)} (${t("Unavailable", "לא זמין")})</option>`);
   }
-  return `<div class="library-context-controls"><label>${t("Library source", "מקור הספרייה")} <select class="media-sort-select settings-select" id="libraryProviderSelect" aria-label="${t("Library source", "מקור הספרייה")}"><option value="" ${!selected ? "selected" : ""}>${t("All music services", "כל שירותי המוזיקה")}</option>${options.join("")}</select></label></div>`;
+  return `<label class="library-source${selected ? " is-filtered" : ""}" title="${t("Library source", "מקור הספרייה")}"><span class="library-source-pulse" aria-hidden="true"></span><select class="media-sort-select settings-select" id="libraryProviderSelect" aria-label="${t("Library source", "מקור הספרייה")}"><option value="" ${!selected ? "selected" : ""}>${t("All music services", "כל שירותי המוזיקה")}</option>${options.join("")}</select></label>`;
 }
 
 export async function getProviderLibraryItems(card, meta, orderBy = "sort_name", limit = 250, query = "", favoritesOnly = false, start = 0) {

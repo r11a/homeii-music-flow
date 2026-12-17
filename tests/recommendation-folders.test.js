@@ -61,11 +61,19 @@ it("skips Endless Mix shelves without requesting their provider and filters libr
   ]);
 });
 
-it("keeps legacy radio on MA 2.9 and hides it when MA uses Endless Mix", () => {
+it("keeps Track Radio and requires native discovery for broader radio seeds", () => {
   const supports = createHomeiiBaseMusicCard({}).prototype._supportsMusicAssistantRadioMode;
   expect(supports.call({ _state: { maServerVersion: "2.9.13" } }, "track")).toBe(true);
   expect(supports.call({ _state: { maServerVersion: "2.9.13" } }, "radio")).toBe(false);
-  expect(supports.call({ _state: { maServerVersion: "2.10.15" } }, "track")).toBe(false);
-  expect(supports.call({ _state: { maServerVersion: "2.11.0rc1" } }, "track")).toBe(false);
+  expect(supports.call({ _state: { maServerVersion: "2.10.15" } }, "track")).toBe(true);
+  expect(supports.call({ _state: { maServerVersion: "2.11.0rc1" } }, "track")).toBe(true);
+  const command = {available: true, parameters: ["radio_mode"]};
+  const provider = {domain: "radio_playlist", available: true};
+  const card = {_state: {maCapabilities: {server: {version: "2.11.0"}, commands: {"player_queues/play_media": command}, providers: [provider]}}};
+  expect(supports.call(card, "artist")).toBe(true);
+  provider.available = false;
+  expect(supports.call(card, "playlist")).toBe(false);
+  command.permitted = false;
+  expect(supports.call(card, "track")).toBe(false);
   expect(supports.call({ _state: {} }, "track")).toBe(false);
 });

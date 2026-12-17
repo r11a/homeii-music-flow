@@ -31,7 +31,10 @@ export function mediaActionSheetHtml(card, entry, queue = false) {
   const collection = ["album","artist","playlist"].includes(type);
   const attribute = queue ? "data-queue-popup" : "data-media-popup";
   const button = (action, icon, label) => contextActionHtml(card, attribute, action, icon, label);
-  const art = card._imageUrl(entry.image || "", 160);
+  const promoteShuffle = collection && (card._state.mobilePlayerDesign ?? card._config?.player_design) === "panorama";
+  const radio = !queue && card._supportsMusicAssistantRadioMode(type) ? button("radio_mode", "radio", t("ui.start_radio_mode")) : "";
+  const shuffle = !queue && collection ? button("shuffle","shuffle",card._m("Shuffle play","ניגון בערבוב")) : "";
+  const art = card._imageUrl(entry.image || "", 240);
   let move = "";
   if (queue) {
     const count = Math.max(1, card._getNowPlayingQueueItems().length || card._state.queueItems?.length || Number(card._state.maQueueState?.items || 1));
@@ -42,9 +45,9 @@ export function mediaActionSheetHtml(card, entry, queue = false) {
     <div class="media-action-heading"><div class="media-action-art">${art ? card._imgHtml(art, "", { fallbackIcon: "music_note" }) : card._iconSvg("music_note")}</div><div class="media-action-copy"><div class="queue-action-player">${card._esc(card._selectedPlayerName())}</div><div class="queue-action-title">${card._esc(entry.name || t(queue ? "ui.queue_actions" : "ui.media_actions"))}</div></div>${button("close", "close", t("ui.close"))}</div>
     ${!queue ? `<button class="media-library-back" type="button" data-media-popup="close">${actionIconSvg(card,"back")}<span>${card._esc(card._m("Back to library","חזרה לספרייה"))}</span></button>` : ""}
     ${move}
-    <div class="media-action-grid">${queue ? `${button("next", "queue_next", t("ui.play_next"))}${button("remove", "trash", t("ui.remove"))}` : `${button("play", "play", t("ui.play"))}${button("next", "queue_next", t("ui.play_next"))}${button("add", "queue_add", t("ui.add_to_queue"))}${card._supportsMusicAssistantRadioMode(type) ? button("radio_mode", "radio", t("ui.start_radio_mode")) : ""}`}${button("like", liked ? "heart_filled" : "heart_outline", card._m(liked ? "Remove like" : "Like", liked ? "הסר לייק" : "הוסף לייק"))}</div>
-    ${!queue ? `<div class="media-action-grid media-action-tools">${card._state.engineCapabilities?.playlist_editing && ["track","album","playlist"].includes(type) ? button("playlist_add","playlist_add",card._m("Add to playlist","הוסף לפלייליסט")) : ""}${collection ? button("shuffle","shuffle",card._m("Shuffle play","ניגון בערבוב")) : ""}${!String(entry.uri || "").startsWith("library://") ? button("library_add","library_add",card._m("Save to library","הוסף לספריית MA")) : ""}${["album","artist","playlist","podcast","audiobook"].includes(type) ? button("details","info",card._m("Open details","פרטי המדיה")) : ""}${canPin(card,entry) ? button("pin_pick","pin",readPins(card).some(item => item.uri === entry.uri) ? card._m("Remove from Quick play","הסר מניגון מהיר") : card._m("Pin to Quick play","נעץ לניגון מהיר")) : ""}</div>` : ""}
-    ${providerActionsHtml(card, entry)}
+    <div class="media-action-choices"><div class="media-action-grid">${queue ? `${button("next", "queue_next", t("ui.play_next"))}${button("remove", "trash", t("ui.remove"))}` : `${button("play", "play", t("ui.play"))}${button("next", "queue_next", t("ui.play_next"))}${button("add", "queue_add", t("ui.add_to_queue"))}${promoteShuffle ? shuffle : radio}`}${button("like", liked ? "heart_filled" : "heart_outline", card._m(liked ? "Remove like" : "Like", liked ? "הסר לייק" : "הוסף לייק"))}</div>
+    ${!queue ? `<div class="media-action-grid media-action-tools">${card._state.engineCapabilities?.playlist_editing && ["track","album","playlist"].includes(type) ? button("playlist_add","playlist_add",card._m("Add to playlist","הוסף לפלייליסט")) : ""}${promoteShuffle ? radio : shuffle}${!String(entry.uri || "").startsWith("library://") ? button("library_add","library_add",card._m("Save to library","הוסף לספריית MA")) : ""}${["album","artist","playlist","podcast","audiobook"].includes(type) ? button("details","info",card._m("Open details","פרטי המדיה")) : ""}${canPin(card,entry) ? button("pin_pick","pin",readPins(card).some(item => item.uri === entry.uri) ? card._m("Remove from Quick play","הסר מניגון מהיר") : card._m("Pin to Quick play","נעץ לניגון מהיר")) : ""}</div>` : ""}
+    ${providerActionsHtml(card, entry)}</div>
     ${!queue ? `<div class="media-action-secondary"><p>${card._esc(card._m("Replace the queue", "החלפת התור הקיים"))}</p><div class="media-action-grid">${button("play_clear", "queue_replace", t("ui.play_now_and_clear_queue"))}${button("next_clear", "queue_next_replace", t("ui.play_next_and_clear_queue"))}</div></div>` : ""}
   </div>`;
 }

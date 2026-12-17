@@ -1,3 +1,4 @@
+import { bindSavedSpeakerGroups } from "./saved-speaker-groups.js";
 import { renderRecommendationShelves } from "./recommendation-shelves.js";
 import { actionIconSvg } from "./action-menu.js";
 import { mountRadioPinEditor } from "./radio-shortcuts.js";
@@ -38,14 +39,14 @@ export async function renderListeningTools(card, body, page) {
   if (page === "group_volume") {
     const template = document.createElement("template");
     template.innerHTML = card._groupMenuHtml();
-    const volume = template.content.querySelector(".group-volume-card");
+    const volume = template.content.querySelector("[data-group-volume-panel]");
     body.replaceChildren();
     if (volume) { volume.open = true; body.append(volume); }
     const selected = card._getSelectedPlayer();
     if (card._groupVolumeSessionOwner !== selected?.entity_id) {
       card._groupVolumeSessionOwner = selected?.entity_id; card._groupVolumeSessionMembers = new Set();
     }
-    card._playerGroupMemberIds(selected).forEach(id => card._groupVolumeSessionMembers.add(id));
+    (card._currentSpeakerGroupMemberIds?.(selected?.entity_id) || card._playerGroupMemberIds(selected)).forEach(id => card._groupVolumeSessionMembers.add(id));
     const grid = template.content.querySelector(".players-premium-grid");
     if (grid) {
       [...grid.children].forEach(row => {
@@ -55,7 +56,12 @@ export async function renderListeningTools(card, body, page) {
       });
       body.append(grid);
     }
-    if (!volume && !grid?.children.length) body.innerHTML = `<div class="state-box">${t("No active group", "אין קבוצה פעילה")}</div>`;
+    const presets = template.content.querySelector("[data-saved-speaker-groups]");
+    if (presets) {
+      body.append(presets);
+      bindSavedSpeakerGroups(card, body);
+    }
+    if (!volume && !presets && !grid?.children.length) body.innerHTML = `<div class="state-box">${t("No active group", "אין קבוצה פעילה")}</div>`;
     return;
   }
   if (page === "smart") {

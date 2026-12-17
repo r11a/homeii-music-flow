@@ -6,7 +6,8 @@ afterEach(()=>vi.clearAllTimers());
 afterAll(()=>vi.useRealTimers());
 const prototype=globalThis.customElements.get('homeii-music-flow').prototype;
 it.each(['library_artists','library_radio'])('keeps the contextual library filter outside hidden toolbar icons on %s', page=>{
- const card={_state:{menuPage:page},_defaultMobileMediaLayout:()=> 'grid',_libraryTabSearchPageKey:()=>page,
+ const card={_state:{menuPage:page},_libraryRefineHtml:prototype._libraryRefineHtml,_libraryTabMeta:prototype._libraryTabMeta,
+  _defaultMobileMediaLayout:()=> 'grid',_libraryTabSearchPageKey:()=>page,
   _libraryTabSearchQuery:()=>'',_libraryFlowPageActive:()=>false,_libraryFavoritesPageKey:()=>'',
   _i18n:x=>x,_esc:x=>x,_m:x=>x,_iconSvg:()=>'<svg></svg>',_libraryPlayerFocusHtml:()=>'',
   _libraryTabSearchBoxHtml:()=>'',_libraryFlowLabel:()=>'',_mobileSortOptions:()=>[]};
@@ -66,6 +67,27 @@ describe('search failure and late response handling',()=>{
       _homeiiEngineSearch:async()=>({groups:{tracks:[]},status:{state:'delayed'}}),_state:{},_normalizeSearchResponse:value=>value,
       _m:text=>text,_debugLog:vi.fn(),_handleMusicAssistantIssue:vi.fn(),_emptySearchResults:()=>results()};
     await expect(prototype._search.call(card,'music',{providerOnly:true,strict:true})).rejects.toMatchObject({code:'provider_search_delayed'});
+  });
+  it('rescues a delayed Hebrew search once, without waiting on another full catalogue',async()=>{
+    const {card,body,render}=fixture(async(query,options)=>{
+      if(options.fastOnly || options.mediaTypes.includes('playlist'))return results();
+      if(options.limit===5)return results(query);
+      throw Object.assign(new Error('Timeout'),{code:'provider_search_delayed'});
+    });
+    card._state.mediaQuery='עומר אדם';
+    const pending=render();await vi.advanceTimersByTimeAsync(650);await pending;
+    expect(card._search).toHaveBeenCalledTimes(4);
+    expect(card._search).toHaveBeenLastCalledWith('עומר אדם',expect.objectContaining({mediaTypes:['artist','track'],providerOnly:true,limit:5}));
+    expect(body.textContent).toContain('עומר אדם');
+  });
+  it('never retries a delayed batch when the other provider batch reported a quota',async()=>{
+    const {card,render}=fixture(async(query,options)=>{
+      if(options.fastOnly)return results();
+      const code=options.mediaTypes.includes('playlist')?'ma_rate_limited':'provider_search_delayed';
+      throw Object.assign(new Error(code),{code});
+    });
+    const pending=render();await vi.advanceTimersByTimeAsync(650);await pending;
+    expect(card._search).toHaveBeenCalledTimes(3);
   });
   it('allows a preferred section order without hiding unspecified sections or changing defaults',()=>{
     const card={_config:{},_layoutModeConfig:()=> 'mobile',_i18n:String,_esc:String,_mediaItemsListHtml:(items,type)=>`<p>${type}</p>`};

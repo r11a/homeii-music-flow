@@ -32,6 +32,30 @@ describe("localization", () => {
     expect(translateText("he", "Not in catalog", {}, "Not in catalog")).toBe("Not in catalog");
   });
 
+  it("translates player commands and reuses existing ellipsis variants", () => {
+    expect(translateText("tr-TR", "Add to playlist")).toBe("Çalma listesine ekle");
+    expect(translateText("tr", "Turkish music")).toBe("Türk müziği");
+    expect(translateText("tr", "Playback")).toBe("Çalma");
+    expect(translateText("tr", "Players & groups")).toBe("Oynatıcılar ve gruplar");
+    expect(translateText("tr", "Smart listening")).toBe("Akıllı dinleme");
+    expect(translateText("tr", "Save to library")).toBe("Kütüphaneye kaydet");
+    expect(translateText("tr", "Loading players…")).toBe(translateText("tr", "Loading players..."));
+    expect(translateText("tr", "Loading…")).toBe("Yükleniyor...");
+    expect(translateText("de", "Playback")).toBe("Playback");
+    expect(translateText("he", "Playback", {}, "העדפות ניגון")).toBe("העדפות ניגון");
+    expect(translateText("he", "Playback")).toBe("ניגון");
+    expect(translateText("he", "ltr")).toBe("rtl");
+    expect(translateText("tr", "ltr")).toBe("ltr");
+  });
+
+  it("keeps Turkish text present and preserves substitution tokens", () => {
+    for (const [key, value] of Object.entries(DICTIONARIES.en)) {
+      const translated = DICTIONARIES.tr[key];
+      expect(translated.trim(), key).not.toBe("");
+      expect((translated.match(/\{\w+\}/g) || []).sort(), key).toEqual((value.match(/\{\w+\}/g) || []).sort());
+    }
+  });
+
   it("detects configured languages and falls back to English", () => {
     expect(detectLanguage({ configLanguage: "es" })).toBe("es");
     expect(detectLanguage({ configLanguage: "fr" })).toBe("fr");

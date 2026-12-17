@@ -13,11 +13,12 @@ export function maCommandSupports(card, command, parameter) {
 export async function refreshMaCapabilities(card, force = false) {
   if (card._maCapabilitiesRead) return card._maCapabilitiesRead;
   if (!force && card._state.maCapabilities && Date.now() - (card._maCapabilitiesReadAt || 0) < 60000) return card._state.maCapabilities;
+  const scope = card._state.engineFamilyScope;
   const instance = card._state.engineInstanceId;
   const profile = card._state.engineProfileId;
   card._maCapabilitiesRead = card._homeiiEngineCommand("capabilities/get", {refresh:force})
     .then(snapshot => {
-      if (card._state.engineInstanceId === instance && card._state.engineProfileId === profile) {
+      if (scope === card._state.engineFamilyScope && card._state.engineInstanceId === instance && card._state.engineProfileId === profile) {
         card._state.maCapabilities = snapshot;
         card._maCapabilitiesReadAt = Date.now();
       }
