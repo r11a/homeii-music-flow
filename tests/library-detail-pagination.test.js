@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
+import { libraryPreview, previousPlaylistPage, mountLibraryDetailControls } from "../src/core/media/library-detail.js";
 import { createHomeiiBaseMusicCard } from "../src/core/base-music-card.js";
 
 const proto = createHomeiiBaseMusicCard({}).prototype;
@@ -12,6 +13,81 @@ function context() {
     _callEngineMaCommand:vi.fn(async (_command, args)=>tracks.slice(args.offset || 0, (args.offset || 0) + (args.limit || 500)))});
   return card;
 }
+
+describe("slow provider recovery", () => {
+  it("does not cache a transient empty playlist over Retry", async () => {
+    const card=context(), entry={uri:"library://playlist/7",media_type:"playlist"};
+    card._callEngineMaCommand.mockResolvedValueOnce([]).mockResolvedValueOnce([tracks[0]]);
+    expect(await card._loadLibraryMediaDetailTracks(entry)).toEqual([]);
+    entry.error="Empty";
+    Object.assign(card._state,{menuPage:"media_detail",mobileLibraryDetail:entry});
+    card._renderMobileMenu=vi.fn();
+    const {document, Event}=globalThis;
+    const body=document.createElement("div");
+    body.innerHTML='<section class="media-detail-shell"><div class="media-detail-toolbar"></div></section>';
+    document.body.append(body);
+    try {
+      mountLibraryDetailControls(card,body,entry);
+      await body.querySelector("[data-detail-retry]").onclick(new Event("click"));
+      expect(entry.tracks).toHaveLength(1);
+      expect(entry.error).toBe("");
+      expect(card._callEngineMaCommand).toHaveBeenCalledTimes(2);
+    } finally {body.remove();}
+  });
+
+  it("previews only this user's exact playlist page while refreshing", async () => {
+    const card=context(), entry={uri:"library://playlist/7",media_type:"playlist"};
+    const list=await card._loadLibraryMediaDetailTracks(entry);
+    expect(previousPlaylistPage(card,entry).page.items).toBe(list);
+    expect(previousPlaylistPage(card,{...entry,sort_field:"name"})).toBeNull();
+    expect(previousPlaylistPage(card,{...entry,uri:"library://playlist/8"})).toBeNull();
+    card._state.engineFamilyScope="other";
+    expect(previousPlaylistPage(card,entry)).toBeNull();
+    delete card._state.engineFamilyScope;
+    const previous=previousPlaylistPage(card,entry);
+    card._state.maCapabilities.commands["music/playlists/playlist_tracks"].permitted=false;
+    expect(previousPlaylistPage(card,entry)).toBeNull();
+    card._state.maCapabilities.commands["music/playlists/playlist_tracks"].permitted=true;
+    previous.ts=Date.now()-3600001;
+    expect(previousPlaylistPage(card,entry)).toBeNull();
+  });
+
+  it.each(["album","artist"])("shows %s library data before the provider and preserves the full result", async type => {
+    vi.useFakeTimers();
+    try {
+      const card=context(), command=type==="album"?"music/albums/album_tracks":"music/artists/artist_albums";
+      card._state.maCapabilities.commands[command]={available:true,parameters:type==="album"?["in_library_only"]:["provider_filter"]};
+      const first={uri:type==="album"?"library://track/2":"library://album/1",name:"Local",media_type:type==="album"?"track":"album"};
+      const full=[first,{...first,uri:first.uri+"3",name:"More"}];
+      card._callEngineMaCommand.mockResolvedValue([first]);
+      Object.assign(card,{_libraryMediaDetailCommandArgsList:()=>[{item_id:"7",provider:"library"}],
+        _libraryMediaItemsFromPayload:raw=>raw,_libraryMediaDetailTracksFromPayload:raw=>raw,
+        _pushMobileMenu:page=>Object.assign(card._state,{menuOpen:true,menuPage:page}),_renderMobileMenu:vi.fn(async()=>{}),
+        _clearLibraryDetailStack:vi.fn(),_albumBrowseContextFromDetail:()=>null});
+      let resolve;
+      const pending=new Promise(r=>{resolve=r;});
+      card._loadLibraryArtistDetail=()=>pending;
+      card._loadLibraryMediaDetailTracks=()=>pending;
+      card._openLibraryMediaDetail({uri:"library://"+type+"/7",media_type:type,name:"Test"});
+      const detail=card._state.mobileLibraryDetail,key=type==="album"?"tracks":"albums";
+      await vi.advanceTimersByTimeAsync(500);
+      expect(detail[key]).toEqual([first]);
+      expect(detail.loading).toBe(true);
+      expect(card._callEngineMaCommand).toHaveBeenCalledWith(command,{item_id:"7",provider_instance_id_or_domain:"library",...(type==="album"?{in_library_only:true}:{})});
+      resolve(type==="album"?full:{albums:full});
+      await vi.advanceTimersByTimeAsync(1);
+      expect(detail[key]).toEqual(full);
+      expect(detail.loading).toBe(false);
+      expect(detail.libraryPreview).toBe(false);
+    } finally {vi.useRealTimers();}
+  });
+
+  it("never guesses a library ID for a provider release",async()=>{
+    const card=context();
+    expect(await libraryPreview(card,{uri:"spotify://album/7",media_type:"album"})).toEqual([]);
+    expect(card._callEngineMaCommand).not.toHaveBeenCalled();
+  });
+});
 
 describe("paged collection details", () => {
   it("requests a fast first page and records that it is incomplete", async () => {

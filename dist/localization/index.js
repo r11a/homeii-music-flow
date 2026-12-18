@@ -1,15 +1,15 @@
-import en, { additionalMessages } from "./en.js?v=6.4.0-d6dc38baec";
-import da from "./da.js?v=6.4.0-4a4e6e2e2b";
-import de from "./de.js?v=6.4.0-777c14c0e7";
-import es from "./es.js?v=6.4.0-57fa7389b3";
-import fr from "./fr.js?v=6.4.0-33aeb08fb0";
-import he from "./he.js?v=6.4.0-dd0699c22a";
-import it from "./it.js?v=6.4.0-d3694c0279";
-import lt from "./lt.js?v=6.4.0-f274303133";
-import nl from "./nl.js?v=6.4.0-f42873f6fd";
-import pt from "./pt.js?v=6.4.0-fd5c9e3544";
-import tr from "./tr.js?v=6.4.0-f2d9bf96a5";
-import zh from "./zh.js?v=6.4.0-732d1a261f";
+import en, { additionalMessages } from "./en.js?v=6.4.1-d6dc38baec";
+import da from "./da.js?v=6.4.1-4a4e6e2e2b";
+import de from "./de.js?v=6.4.1-777c14c0e7";
+import es from "./es.js?v=6.4.1-57fa7389b3";
+import fr from "./fr.js?v=6.4.1-33aeb08fb0";
+import he from "./he.js?v=6.4.1-dd0699c22a";
+import it from "./it.js?v=6.4.1-d3694c0279";
+import lt from "./lt.js?v=6.4.1-f274303133";
+import nl from "./nl.js?v=6.4.1-f42873f6fd";
+import pt from "./pt.js?v=6.4.1-fd5c9e3544";
+import tr from "./tr.js?v=6.4.1-f2d9bf96a5";
+import zh from "./zh.js?v=6.4.1-732d1a261f";
 
 export const DEFAULT_LANGUAGE = "en";
 

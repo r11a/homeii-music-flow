@@ -130,9 +130,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.4.0";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v640";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v640";
+const HOMEII_CARD_VERSION = "6.4.1";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v641";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v641";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -14162,7 +14162,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           <div class="media-section-title">${this._esc(itemLabel)}</div>
           ${trackCount ? `<div class="media-detail-count-badge">${this._esc(trackCount)}</div>` : ``}
         </div>
-        ${loading
+        ${detail.libraryPreview ? `<div class="media-detail-sub" role="status">${this._esc(detail.previewTimestamp ? this._i18n("ui.last_update") + " " + new Date(detail.previewTimestamp).toLocaleTimeString() : this._i18n("ui.in_library"))} · ${this._esc(loading ? this._i18n("ui.loading_library") : detail.error)}</div>` : ""}
+        ${loading && !tracks.length
           ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: true })
           : tracks.length
             ? this._mediaDetailTrackRowsHtml(tracks, detail)
@@ -14250,7 +14251,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
           </div>
         ` : ``}
         <div data-artist-highlights></div>
-        ${loading
+        ${detail.libraryPreview ? `<div class="media-detail-sub" role="status">${this._esc(this._i18n("ui.in_library"))}${loading ? " · " + this._esc(this._i18n("ui.loading_library")) : ""}</div>` : ""}
+        ${loading && !albums.length
           ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: true })
           : `
             ${catalogSection(this, this._m("Singles and EPs", "סינגלים ומיני־אלבומים"), singles, "album")}

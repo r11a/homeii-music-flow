@@ -10,8 +10,8 @@ import { syncScreenDock } from "./media/screen-dock.js";
 import { bindProgressSeek } from "./media/progress-seek.js";
 import { actionIconSvg, contextActionHtml } from "./media/action-menu.js";
 import { isEndlessMix, maCommandAvailable, maCommandSupports } from "./media/ma-capabilities.js";
-import { loadDetailTracks, loadMoreDetailTracks } from "./media/library-detail.js";
-import { stopCatalogPreview } from "./media/library-catalog.js";
+import { loadDetailTracks, loadMoreDetailTracks, libraryPreview, previousPlaylistPage, detailDelayed, detailErrorMessage } from "./media/library-detail.js";
+import { stopCatalogPreview, readCatalog } from "./media/library-catalog.js";
 import { acceptSearchItem } from "./media/library-window.js";
 import { applyStartupLibraryView, cancelStartupLibraryView } from "./media/library-startup.js";
 import * as HomeiiSendspinModule from "../sendspin-js/index.js";
@@ -9655,7 +9655,7 @@ export function createHomeiiBaseMusicCard({
       let rawArtistPayload = null;
       if (uri && maCommandAvailable(this, "music/item_by_uri", {allowUnknown:true})) {
         try {
-          const rawArtist = await this._callEngineMaCommand("music/item_by_uri", { uri });
+          const rawArtist = await this._callEngineMaCommand("music/item_by_uri", { uri, ...(maCommandSupports(this, "music/item_by_uri", "allow_update_metadata") ? {allow_update_metadata:false} : {}) });
           rawArtistPayload = rawArtist;
           const rawItem = rawArtist?.media_item || rawArtist?.item || rawArtist;
           if (rawItem && typeof rawItem === "object") {
@@ -9687,7 +9687,8 @@ export function createHomeiiBaseMusicCard({
         });
         if (maCommandAvailable(this, "music/artists/artist_albums", {allowUnknown:true})) attempts.push({
           command: "music/artists/artist_albums",
-          args: { item_id: commandArgs.item_id, provider_instance_id_or_domain: commandArgs.provider, in_library_only: false },
+          args: { item_id: commandArgs.item_id, provider_instance_id_or_domain: commandArgs.provider,
+            ...(!maCommandSupports(this, "music/artists/artist_albums", "provider_filter") ? {in_library_only:false} : {}) },
           type: "albums",
         });
         if (maCommandAvailable(this, "music/artists/artist_tracks", {allowUnknown:true})) attempts.push({
@@ -9711,7 +9712,9 @@ export function createHomeiiBaseMusicCard({
       for (const attempt of attempts) {
         if (albums.length) break;
         try {
-          const raw = await this._callEngineMaCommand(attempt.command, attempt.args);
+          const raw = attempt.command === "music/artists/artist_albums" && maCommandSupports(this, attempt.command, "provider_filter")
+            ? await readCatalog(this, attempt.command, attempt.args)
+            : await this._callEngineMaCommand(attempt.command, attempt.args);
           const attemptAlbums = attempt.type === "tracks"
             ? this._artistAlbumsFromTracksPayload(raw, name)
             : this._libraryMediaItemsFromPayload(raw, "album");
@@ -9753,7 +9756,7 @@ export function createHomeiiBaseMusicCard({
       // detail afterwards, without holding the album screen behind provider search.
       const playlists = [];
       const detail = { artistInfo, albums, playlists };
-      if (albums.length || playlists.length || !this._state.musicAssistantIssueMessage) {
+      if (albums.length || playlists.length) {
         this._cache.library.set(cacheKey, { ts: Date.now(), detail });
       }
       this._loadArtistPlaylistRecommendations(name).then((recommendations) => {
@@ -9805,6 +9808,8 @@ export function createHomeiiBaseMusicCard({
         playlists: [],
         artistInfo: null,
         artistSearchQuery: "",
+        libraryPreview: false,
+        previewTimestamp: null,
         artistDescriptionExpanded: !!entry.artistDescriptionExpanded,
         albumBrowseContext: albumBrowseContext || null,
         loading: mediaType !== "track",
@@ -9820,11 +9825,40 @@ export function createHomeiiBaseMusicCard({
           this._renderMobileMenu().catch(() => {});
         }
       };
+      const generation = this._engineSessionGeneration;
+      const active = () => generation === this._engineSessionGeneration && this._state.mobileLibraryDetail === current
+        && current.loading && this._state.menuOpen && this._state.menuPage === "media_detail";
+      if (mediaType === "playlist") {
+        setTimeout(() => {
+          if (!active()) return;
+          const previous = previousPlaylistPage(this, current);
+          if (previous) {
+            current.tracks = previous.page.items;
+            current.libraryPreview = true;
+            current.previewTimestamp = previous.ts;
+            refresh();
+          }
+        }, 450);
+      } else if (mediaType === "artist" || mediaType === "album") {
+        setTimeout(async () => {
+          if (!active()) return;
+          try {
+            const items = await libraryPreview(this, current);
+            if (!active() || !items.length) return;
+            current.libraryPreview = true;
+            current[mediaType === "artist" ? "albums" : "tracks"] = items;
+            refresh();
+          } catch (_) { /* The authoritative request is still running. */ }
+        }, 450);
+      }
       if (mediaType === "artist") {
         this._loadLibraryArtistDetail(current)
           .then((artistDetail) => {
             current.artistInfo = artistDetail?.artistInfo || null;
-            current.albums = Array.isArray(artistDetail?.albums) ? artistDetail.albums : [];
+            if (artistDetail?.albums?.length) {
+              current.albums = artistDetail.albums;
+              current.libraryPreview = false;
+            }
             current.playlists = Array.isArray(artistDetail?.playlists) ? artistDetail.playlists : [];
             current.loading = false;
             current.error = current.albums.length
@@ -9833,25 +9867,36 @@ export function createHomeiiBaseMusicCard({
             refresh();
           })
           .catch((error) => {
-            current.albums = [];
+            if (!detailDelayed(error)) {
+              current.albums = [];
+              current.libraryPreview = false;
+            }
             current.playlists = [];
             current.loading = false;
-            current.error = error?.message || this._m("Could not load this artist.", "לא הצלחתי לטעון את האמן.");
+            current.error = detailErrorMessage(this, error) || this._m("Could not load this artist.", "לא הצלחתי לטעון את האמן.");
             refresh();
           });
         return true;
       }
       this._loadLibraryMediaDetailTracks(current)
         .then((tracks) => {
-          current.tracks = tracks;
+          if (tracks.length || !current.libraryPreview || current.previewTimestamp) {
+            current.tracks = tracks;
+            current.libraryPreview = false;
+            current.previewTimestamp = null;
+          }
           current.loading = false;
           current.error = tracks.length ? "" : this._m("No tracks were returned. You can still play it.", "לא נטענו שירים. עדיין אפשר לנגן.");
           refresh();
         })
         .catch((error) => {
-          current.tracks = [];
+          if (!detailDelayed(error)) {
+            current.previewTimestamp = null;
+            current.tracks = [];
+            current.libraryPreview = false;
+          }
           current.loading = false;
-          current.error = error?.message || this._m("Could not load tracks. You can still play it.", "לא הצלחתי לטעון שירים. עדיין אפשר לנגן.");
+          current.error = detailErrorMessage(this, error) || this._m("Could not load tracks. You can still play it.", "לא הצלחתי לטעון שירים. עדיין אפשר לנגן.");
           refresh();
         });
       return true;

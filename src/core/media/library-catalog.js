@@ -18,7 +18,7 @@ export function catalogArgs(card, detail, command, limit) {
   return args;
 }
 
-async function readCatalog(card, command, args) {
+export async function readCatalog(card, command, args) {
   const key = `catalog:${scope(card)}:${command}:${JSON.stringify(args)}`;
   const cached = card._cache.library.get(key);
   if (cached && Date.now() - cached.ts < Number(card._config.cache_ttl || 300000)) return cached.value;
@@ -26,7 +26,7 @@ async function readCatalog(card, command, args) {
   if (pending) return pending;
   const request = card._callEngineMaCommand(command, args).then(raw => {
     const value = raw?.result ?? raw?.response ?? raw;
-    card._cache.library.set(key, {ts:Date.now(), value});
+    if (!Array.isArray(value) || value.length) card._cache.library.set(key, {ts:Date.now(), value});
     return value;
   });
   card._libraryDetailLoadPromises.set(key, request);
@@ -154,7 +154,8 @@ function mountTrackTools(card, host, item, current) {
 
 export function mountLibraryCatalog(card, body, detail) {
   const type = detail.media_type;
-  if (!["album", "track", "artist"].includes(type)) return;
+  // Optional provider lookups should never compete with the primary listing.
+  if (detail.loading || detail.error || !["album", "track", "artist"].includes(type)) return;
   const shell = body.querySelector(".media-detail-shell");
   if (!shell) return;
   const identity = scope(card);

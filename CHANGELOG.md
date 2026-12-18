@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.1](RELEASE_NOTES_6.4.1.md) — 2026-12-18
+
+- Show available library tracks and albums while slower album and artist requests finish.
+- Preview the last successful first page of a playlist during a slow refresh, with a timestamp and safeguards for edits and ordering.
+- Explain provider delays and let Retry request tracks again after an empty response.
+- Keep Engine 1.4.0 and existing card settings.
+
 ## [6.4.0](RELEASE_NOTES_6.4.0.md) — 2026-12-18
 
 - Update to [Engine 1.4.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.4.0) first for the artwork security update and companion features.

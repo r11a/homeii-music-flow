@@ -1,5 +1,6 @@
 // Paged collections remain server-owned. A cached page is never a complete playlist.
 import { maCommandAvailable, maCommandSupports } from "./ma-capabilities.js";
+import { readCatalog } from "./library-catalog.js";
 export const DETAIL_PAGE_SIZE = 100;
 
 function detailScopeKey(card) {
@@ -14,6 +15,42 @@ function sortKey(card, detail) {
   return `media-detail-sort:${detailScopeKey(card)}:${detail.media_type}:${detail.uri}`;
 }
 
+export function previousPlaylistPage(card, detail) {
+  if (detail.media_type !== "playlist" || !maCommandAvailable(card, "music/playlists/playlist_tracks", {allowUnknown:true})) return null;
+  const cached = card._cache.library.get(pageKey(card, detail, 0));
+  // Never mix identities, sorts, pages or edits. This is a labelled read-only
+  // preview of the last successful first page, never a fresh list of positions.
+  if (!cached?.page?.items?.length || Date.now() - cached.ts > 3600000) return null;
+  return cached;
+}
+
+export function detailDelayed(error) {
+  return error?.code === "ma_rate_limited" || /rate.?limit|retry.after|429|timed?\s*out|timeout|respond in time|לא החזיר תשובה בזמן/i.test(String(error?.message || error));
+}
+
+export function detailErrorMessage(card, error) {
+  return detailDelayed(error)
+    ? card._m("The music provider is taking longer to respond. Try again shortly.", "ספק המוזיקה מתעכב בתגובה. אפשר לנסות שוב בעוד מעט.")
+    : error?.message || String(error);
+}
+
+// Only use exact library IDs. A provider listing can include additional releases,
+// so this preview never supplies a page cursor or replaces the complete cache entry.
+export async function libraryPreview(card, detail) {
+  const type = detail.media_type;
+  if (type !== "artist" && type !== "album") return [];
+  const source = card._libraryMediaDetailCommandArgsList(detail, type)[0];
+  if (source?.provider !== "library") return [];
+  const command = type === "artist" ? "music/artists/artist_albums" : "music/albums/album_tracks";
+  if (!maCommandAvailable(card, command)) return [];
+  const only = maCommandSupports(card, command, "in_library_only");
+  if (!only && (type === "album" || !maCommandSupports(card, command, "provider_filter"))) return [];
+  const args = {item_id:source.item_id, provider_instance_id_or_domain:"library", ...(only ? {in_library_only:true} : {})};
+  const raw = await readCatalog(card, command, args);
+  return type === "artist" ? card._libraryMediaItemsFromPayload(raw, "album")
+    : card._libraryMediaDetailTracksFromPayload(raw, {forceTrackItems:true, preserveDuplicates:true});
+}
+
 function supportsDetailSort(card, detail) {
   const command = detail.media_type === "playlist" ? "music/playlists/playlist_tracks" : "music/albums/album_tracks";
   return [command,"player_queues/play_media"].every(endpoint=>["sort_field","sort_direction"].every(parameter=>maCommandSupports(card,endpoint,parameter)));
@@ -24,7 +61,9 @@ export async function loadDetailPage(card, detail, offset = 0, {force = false} =
   const command = type === "playlist" ? "music/playlists/playlist_tracks" : "music/albums/album_tracks";
   const key = pageKey(card, detail, offset);
   const cached = card._cache.library.get(key);
-  if (!force && cached && Date.now() - cached.ts < Number(card._config.cache_ttl || 300000)) return cached.page;
+  // Coalesce pointer-down and click even for empty lists, but expire them quickly.
+  const ttl = Number(card._config.cache_ttl || 300000);
+  if (!force && cached && Date.now() - cached.ts < (cached.page.items.length ? ttl : Math.min(ttl, 5000))) return cached.page;
   const pending = card._libraryDetailLoadPromises.get(key);
   if (pending) return pending;
   const request = (async () => {
@@ -65,7 +104,7 @@ export async function loadDetailPage(card, detail, offset = 0, {force = false} =
       } catch (error) {
         lastError = error;
         // Retrying a denied or throttled request with another mapping hides the actual error.
-        if (/permission|forbidden|unauthorized|rate.?limit|retry.after|429|403|401|timed?\s*out|timeout|respond in time|לא החזיר תשובה בזמן/i.test(String(error?.message || error))) throw error;
+        if (detailDelayed(error) || /permission|forbidden|unauthorized|403|401/i.test(String(error?.message || error))) throw error;
       }
     }
     throw lastError || new Error(card._m("Could not resolve this collection.", "לא ניתן לזהות את הרשימה."));
@@ -165,13 +204,18 @@ export function mountLibraryDetailControls(card, body, detail) {
     retry.onclick=async event=>{
       event.stopPropagation();if (!current()) return;retry.disabled=true;detail.loading=true;
       try {
+        if (detail.error) card._cache.library.delete(pageKey(card, detail, 0));
         const tracks=await loadDetailTracks(card,detail);
-        if (current()) Object.assign(detail,{tracks,error:"",pageError:""});
-      } catch(error) { if(current()) detail.pageError=error.message || String(error); }
+        if (current()) Object.assign(detail,{tracks,libraryPreview:false,previewTimestamp:null,error:tracks.length ? "" : card._m("No tracks were returned. You can still play it.", "לא נטענו שירים. עדיין אפשר לנגן."),pageError:""});
+      } catch(error) { if (current()) {
+          if (detail.libraryPreview && !detailDelayed(error)) Object.assign(detail,{tracks:[],libraryPreview:false,previewTimestamp:null});
+          detail.error=detailErrorMessage(card,error);
+          detail.pageError="";
+        } }
       finally { detail.loading=false;await rerender(); }
     };
   }
-  const sorts = detailSortOptions(card, detail);
+  const sorts = detail.libraryPreview ? [] : detailSortOptions(card, detail);
   if (sorts.length) {
     const label = document.createElement("label"); label.textContent = card._m("Sort", "מיון");
     const select = document.createElement("select"); select.setAttribute("aria-label", label.textContent); select.className = "media-sort-select";
@@ -201,7 +245,7 @@ export function mountLibraryDetailControls(card, body, detail) {
     button.onclick=async event=>{event.stopPropagation();if (button.disabled || !current()) return;button.disabled=true;try {await card._loadMoreLibraryDetailTracks(detail);}catch(error){status.textContent=error.message || String(error);}finally{await rerender();}};
     shell.append(button);
   }
-  if (maCommandSupports(card,"player_queues/play_media","start_item")) {
+  if (!detail.libraryPreview && maCommandSupports(card,"player_queues/play_media","start_item")) {
     body.querySelectorAll(".media-detail-track-row").forEach((row,index)=>{
       const track=detail.tracks?.[index], button=row.querySelector('[data-media-detail-action="play"]');if (!track || !button) return;
       button.title=card._m("Play from here", "נגן מכאן");button.setAttribute("aria-label", `${button.title}: ${track.name || ""}`);button.disabled=track.available===false;
@@ -210,7 +254,7 @@ export function mountLibraryDetailControls(card, body, detail) {
   }
   const play=body.querySelector('.media-detail-hero [data-media-detail-action="play"]');
   if (play && detail.sort_field) play.onclick=event=>{event.preventDefault();event.stopPropagation();void playDetailFromHere(card,detail,null,play).catch(error=>card._toastError(error.message));};
-  if (detail.media_type === "playlist" && (maCommandAvailable(card,"music/playlists/remove_playlist_tracks") || maCommandAvailable(card,"music/playlists/migrate_playlist"))) {
+  if (!detail.libraryPreview && !detail.loading && detail.media_type === "playlist" && (maCommandAvailable(card,"music/playlists/remove_playlist_tracks") || maCommandAvailable(card,"music/playlists/migrate_playlist"))) {
     const edit=document.createElement("button");edit.type="button";edit.className="chip-btn";edit.textContent=card._m("Manage playlist", "ניהול פלייליסט");controls.append(edit);
     edit.onclick=async event=>{event.stopPropagation();edit.disabled=true;try {const {mountPlaylistEditor}=await import("./playlist-actions.js");if(current()) await mountPlaylistEditor(card,shell,detail);}catch(error){status.textContent=error.message || String(error);}finally{edit.disabled=false;}};
   }
