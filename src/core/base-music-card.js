@@ -7,6 +7,7 @@ import * as SpeakerGroups from "./media/speaker-groups.js";
 import { syncPlayerVolumeControls } from "./media/player-volume.js";
 import { applySpeakerGroupVolume, speakerGroupVolumePercent, toggleSpeakerGroupMute } from "./media/speaker-group-volume.js";
 import { syncScreenDock } from "./media/screen-dock.js";
+import { stopVisuals } from "./media/listening-visuals.js";
 import { bindProgressSeek } from "./media/progress-seek.js";
 import { actionIconSvg, contextActionHtml } from "./media/action-menu.js";
 import { isEndlessMix, maCommandAvailable, maCommandSupports } from "./media/ma-capabilities.js";
@@ -2774,7 +2775,9 @@ export function createHomeiiBaseMusicCard({
     _directMaQueueId(playerOrEntityId = null) {
       const player = typeof playerOrEntityId === "string" ? this._playerByEntityId(playerOrEntityId) : playerOrEntityId;
       const attrs = player?.attributes || {};
-      return String(attrs.active_queue || attrs.queue_id || attrs.mass_player_id || attrs.player_id || this._directMaPlayerId(playerOrEntityId)).trim();
+      const queue=this._state?.maQueueState;
+      const id=attrs.mass_player_id || attrs.player_id || this._directMaPlayerId(playerOrEntityId);
+      return String(attrs.active_queue || attrs.queue_id || (id && queue?.player_id===id && queue.queue_id) || id || "").trim();
     }
 
     _isDirectMaPlayer(playerOrEntityId = null) {
@@ -9693,7 +9696,8 @@ export function createHomeiiBaseMusicCard({
         });
         if (maCommandAvailable(this, "music/artists/artist_tracks", {allowUnknown:true})) attempts.push({
           command: "music/artists/artist_tracks",
-          args: { item_id: commandArgs.item_id, provider_instance_id_or_domain: commandArgs.provider, in_library_only: false },
+          args: { item_id: commandArgs.item_id, provider_instance_id_or_domain: commandArgs.provider,
+            ...(!maCommandSupports(this,"music/artists/artist_tracks","provider_filter") ? {in_library_only:false} : {}) },
           type: "tracks",
         });
       });
@@ -13008,6 +13012,7 @@ export function createHomeiiBaseMusicCard({
     }
 
     disconnectedCallback() {
+      stopVisuals(this);
       stopCatalogPreview(this.$("mobileMenuBody"));
       clearInterval(this._shortcutTimer);
       this._closePickFan?.();

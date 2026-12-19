@@ -262,7 +262,12 @@ export async function _applySpeakerGroupFor(entityId, groupMembers = []) {
   const removed=current.filter(id=>id!==entityId && !groupMembers.includes(id));
   const disconnect=removed.length>0 && groupMembers.every(id=>current.includes(id));
   const added=groupMembers.filter(id=>!current.includes(id));
-  return groupFeedback(this, disconnect ? "disconnect" : "connect", () => applySpeakerGroupFor.call(this, entityId, groupMembers), [entityId,...(disconnect ? removed : added)]);
+  const key=JSON.stringify([entityId, [...new Set(groupMembers)].sort(), !!this._state?.pendingGroupOwnerRemoval]);
+  const active=this._pendingGroupChanges ||= new Map();
+  if(active.has(key))return active.get(key);
+  const operation=groupFeedback(this, disconnect ? "disconnect" : "connect", () => applySpeakerGroupFor.call(this, entityId, groupMembers), [entityId,...(disconnect ? removed : added)]);
+  active.set(key,operation);
+  try{return await operation;}finally{active.delete(key);}
 }
 
 async function applySpeakerGroupFor(entityId, groupMembers = []) {
@@ -283,6 +288,12 @@ async function applySpeakerGroupFor(entityId, groupMembers = []) {
   // Reusing a pre-existing Sonos/MA group is a successful no-op. Callers also
   // use this result to decide whether they may start playback on that group.
   if (!added.length && !removed.length) return true;
+  const selected=this._state.selectedPlayer;
+  const followLeader=()=>{
+    if (selected && selected!==leaderId && removed.includes(selected) && this._state.selectedPlayer===selected) {
+      this._selectPlayer?.(leaderId,true);
+    }
+  };
   const canUseHomeiiEngineGroup = typeof this._homeiiEngineApplyGroup === "function"
     && this._homeiiEngineEnabled?.()
     && (this._state?.engineAvailable || this._homeiiEngineRequired?.());
@@ -300,6 +311,7 @@ async function applySpeakerGroupFor(entityId, groupMembers = []) {
         throw new Error(this._m("Group command was sent, but Music Assistant did not confirm the new group state.", "פקודת הקבוצה נשלחה, אבל Music Assistant לא אישר שהקבוצה התעדכנה."));
       }
       this._state.pendingGroupSelections = expectedMembers;
+      followLeader();
       this._state.pendingGroupOwnerRemoval = false;
       this._state.pendingGroupSelectionsDirty = false;
       setTimeout(() => {
@@ -328,6 +340,7 @@ async function applySpeakerGroupFor(entityId, groupMembers = []) {
     throw new Error(this._m("Group command was sent, but Music Assistant did not confirm the new group state.", "פקודת הקבוצה נשלחה, אבל Music Assistant לא אישר שהקבוצה התעדכנה."));
   }
   this._state.pendingGroupSelections = expectedMembers;
+  followLeader();
   this._state.pendingGroupOwnerRemoval = false;
   this._state.pendingGroupSelectionsDirty = false;
   setTimeout(() => {

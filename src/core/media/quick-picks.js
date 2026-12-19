@@ -21,12 +21,13 @@ export function readPins(card) {
       .filter(item => canPin(card, item) && typeof item.uri === "string" && typeof item.name === "string").slice(0, capacity);
   } catch { return []; }
 }
-export function togglePick(card, entry) {
+export function togglePick(card, entry, replaceUri) {
   if (!canPin(card, entry)) return false;
   const previous = readPins(card);
-  const next = previous.filter(p => p.uri !== entry.uri);
-  const adding = previous.length === next.length;
-  if (adding && previous.length === capacity) {
+  const adding = !previous.some(p => p.uri === entry.uri);
+  if (replaceUri && (!adding || !previous.some(p=>p.uri===replaceUri))) return false;
+  const next = previous.filter(p => p.uri !== (replaceUri || entry.uri));
+  if (adding && next.length >= capacity) {
     card._toastError(card._m("Five pins saved. Hold Library to remove one.", "יש חמש נעיצות. לחיצה ארוכה על הספרייה מאפשרת להסיר נעיצה."));
     return false;
   }
@@ -59,12 +60,80 @@ export function quickPicks(card) {
   return items;
 }
 
+function libraryPicker(card, root, replace, back) {
+  const panel=root.querySelector(".pick-fan");
+  const t=(en,he)=>card._esc(card._m(en,he));
+  const types=[["playlist",t("Playlists","פלייליסטים")],["album",t("Albums","אלבומים")],["artist",t("Artists","אמנים")],["track",t("Tracks","שירים")],["radio",t("Radio","רדיו")]];
+  panel.classList.add("picking");
+  panel.innerHTML=`<header><button type="button" data-back aria-label="${t("Back","חזרה")}">${card._isHebrew()?"→":"←"}</button>
+    <strong>${t("Pin to Quick play","נעץ לניגון מהיר")}</strong><bdi>${card._esc(replace?.name || "")}</bdi>
+    <button type="button" data-close aria-label="${t("Close","סגירה")}">×</button></header>
+    <div class="pick-types">${types.map(([key,name])=>`<button type="button" data-type="${key}">${name}</button>`).join("")}</div>
+    <input type="search" aria-label="${t("Search","חיפוש")}" placeholder="${t("Search","חיפוש")}">
+    <div class="pick-results" aria-live="polite"></div>`;
+  const search=panel.querySelector("input"),list=panel.querySelector(".pick-results");
+  const tabs=[...panel.querySelectorAll("[data-type]")];
+  let type="playlist", request=0,timer,saving=false;
+  const pageSize=48;
+  async function load(offset=0){
+    const id=++request;
+    if(!offset){ list.replaceChildren();list.scrollTop=0; }
+    const status=globalThis.document.createElement("button");
+    status.type="button";status.disabled=true;status.textContent="…";list.append(status);
+    try{
+      const rows=await card._fetchLibrary(type,"sort_name",pageSize,false,search.value.trim(),{offset,strict:true});
+      if(!root.isConnected || request!==id)return;
+      const pins=readPins(card);
+      for(const entry of rows){
+        if(!canPin(card,entry))continue;
+        const pinned=pins.some(p=>p.uri===entry.uri);
+        const b=globalThis.document.createElement("button");
+        b.type="button";b.disabled=pinned;b.className="pick-result";
+        const art=card._imageUrl(entry.image || "",120)||card._artUrl(entry,{size:120});
+        b.innerHTML=`<span>${art?card._imgHtml(art,"",{fallbackIcon:type}):card._iconSvg(type==="track"?"music_note":type)}</span>
+          <bdi>${card._esc(entry.name||entry.uri)}<small>${card._esc(entry.artist||"")}</small></bdi>
+          <span>${pinned?"✓":"+"}</span>`;
+        b.onclick=async()=>{
+          if(saving || request!==id || !root.isConnected || readPins(card).some(p=>p.uri===entry.uri))return;
+          saving=true;
+          try{if(await togglePick(card,entry,replace?.uri) && root.isConnected)back();}
+          finally{saving=false;}
+        };
+        list.insertBefore(b,status);
+      }
+      if(list.querySelector("[data-img]"))card._hydrateImages(list);
+      if(rows.length===pageSize && card._state.engineCapabilities?.library_pagination){
+        status.disabled=false;status.textContent=card._m("Load more from Music Assistant","טען עוד מ־Music Assistant");
+        status.onclick=()=>{status.remove();load(offset+pageSize);};
+      }else if(list.children.length===1)status.textContent=card._m("No results","אין תוצאות");
+      else status.remove();
+    }catch{
+      if(request!==id || !root.isConnected)return;
+      status.textContent=card._m("Retry","נסה שוב");status.disabled=false;
+      status.onclick=()=>{status.remove();load(offset);};
+    }
+  }
+  const select=tab=>{
+    clearTimeout(timer);
+    type=tab.dataset.type;
+    for(const b of tabs)b.setAttribute("aria-pressed",String(b===tab));
+    load();
+  };
+  for(const tab of tabs)tab.onclick=()=>select(tab);
+  search.oninput=()=>{clearTimeout(timer);request++;list.replaceChildren();timer=setTimeout(()=>{if(root.isConnected)load();},280);};
+  panel.querySelector("[data-back]").onclick=back;
+  select(tabs[0]);
+  tabs[0].focus({preventScroll:true});
+}
+
 function showFan(card, trigger, keyboard) {
   const shell = card.shadowRoot.querySelector(".card");
   if (!shell || card._isHotelMode?.()) return null;
   card._closePickFan?.();
   shell.querySelectorAll(".immersive-fan:not([hidden])").forEach(fan => fan._closeFan?.());
   const items = quickPicks(card);
+  const writable=shortcutScope(card)!=="global" || card._hass?.user?.is_admin;
+  const full=readPins(card).length>=capacity;
   const root = globalThis.document.createElement("div");
   const t = (en, he) => card._esc(card._m(en, he));
   const label = t("Quick play","ניגון מהיר");
@@ -79,8 +148,9 @@ function showFan(card, trigger, keyboard) {
   root.style.setProperty("--pick-bottom", Math.max(5, Math.min(bounds.height - (constrained ? 162 : 226), bounds.bottom - anchor.top + 6))+"px");
   root.innerHTML = `<section role="dialog" aria-label="${label}" class="pick-fan" dir="${card._isHebrew()?"rtl":"ltr"}">
     <header><strong>${label}</strong><bdi>${card._esc(card._selectedPlayerName())}</bdi>
-    ${items.some(i=>i.pinned) && (shortcutScope(card)!=="global" || card._hass?.user?.is_admin) ? `<button type="button" data-edit aria-pressed="false">${t("Edit","עריכה")}</button>` : ""}
-    <button type="button" data-close aria-label="${t("Close","סגירה")}">${card._iconSvg("close")}</button></header>
+    ${items.some(i=>i.pinned) && writable ? `<button type="button" data-edit aria-pressed="false">${t("Edit","עריכה")}</button>` : ""}
+    ${writable ? `<button type="button" data-add aria-label="${t("Pin to Quick play","נעץ לניגון מהיר")}">+</button>` : ""}
+    <button type="button" data-close aria-label="${t("Close","סגירה")}">×</button></header>
     ${items.length ? `<div class="pick-arc">${items.map((item,i)=>{
       const art = card._imageUrl(item.image || "",180) || card._artUrl(item,{size:180});
       const pos = i - (items.length-1)/2;
@@ -88,14 +158,16 @@ function showFan(card, trigger, keyboard) {
         <span>${art ? card._imgHtml(art,"",{fallbackIcon:item.media_type,loading:"eager"}) : card._iconSvg(item.media_type === "track" ? "music_note" : item.media_type)}${item.pinned ? `<i>${card._iconSvg("pin")}</i>` : ""}</span>
         <bdi>${card._esc(item.name)}</bdi></button>`;
     }).join("")}</div><output aria-live="polite">${t("Release on a cover or tap it to play","שחרור על עטיפה או נגיעה לניגון")}</output>` :
-    `<button type="button" data-browse>${t("Open the library and pin music from the ••• menu","פתיחת הספרייה ונעיצת מוזיקה מתפריט •••")}</button>`}
+    `<button type="button" data-browse>${writable?t("Pin to Quick play","נעץ לניגון מהיר"):t("Library","ספרייה")}</button>`}
   </section>`;
   root.addEventListener("dragstart",event=>event.preventDefault());
   shell.append(root);
   if (root.querySelector("[data-img]")) card._hydrateImages(root);
   trigger.setAttribute("aria-expanded","true");
   const buttons = [...root.querySelectorAll("[data-pick]")], output = root.querySelector("output");
-  let editing = false, selected = -1;
+  let editing = false, replacing = false, selected = -1;
+  const back=()=>showFan(card,trigger,true);
+  const browse=item=>libraryPicker(card,root,item,back);
   const close = () => {
     root.remove();
     trigger.setAttribute("aria-expanded","false");
@@ -111,6 +183,7 @@ function showFan(card, trigger, keyboard) {
   async function choose(index) {
     const item = items[index];
     if (!item || !root.isConnected || room !== card._state.selectedPlayer) { close(); return; }
+    if (replacing) return browse(item);
     if (editing) {
       if (item.pinned && await togglePick(card,item) && root.isConnected) showFan(card,trigger,true);
       return;
@@ -130,9 +203,23 @@ function showFan(card, trigger, keyboard) {
   root.onclick = event => {
     event.stopPropagation();
     if (event.target === root || event.target.closest("[data-close]")) return close();
-    if (event.target.closest("[data-browse]")) { close(); trigger.click(); return; }
+    if (event.target.closest("[data-add],[data-browse]")) {
+      if (!writable) { close(); trigger.click(); return; }
+      if (!full) return browse();
+      if (replacing) return back();
+      replacing=true;
+      root.classList.remove("editing");
+      root.classList.add("replacing");
+      root.querySelector("[data-edit]")?.setAttribute("aria-pressed","false");
+      root.querySelector("[data-add]").textContent="↩";
+      root.querySelector("[data-add]").setAttribute("aria-label",card._m("Back","חזרה"));
+      root.querySelector("[data-edit]")?.remove();
+      output.textContent=card._m("Choose a pin to replace","בחר נעיצה להחלפה");
+      return;
+    }
     const edit = event.target.closest("[data-edit]");
     if (edit) {
+      if(replacing) return back();
       editing = !editing;
       edit.setAttribute("aria-pressed",String(editing));
       edit.textContent = editing ? card._m("Done","סיום") : card._m("Edit","עריכה");
@@ -146,7 +233,7 @@ function showFan(card, trigger, keyboard) {
   };
   root.onkeydown = event => {
     if (event.key === "Tab") {
-      const focusable = [...root.querySelectorAll("button:not(:disabled)")];
+      const focusable = [...root.querySelectorAll("button:not(:disabled),input")];
       const i = focusable.indexOf(card.shadowRoot.activeElement);
       event.preventDefault();
       focusable[(i+(event.shiftKey?-1:1)+focusable.length)%focusable.length].focus();

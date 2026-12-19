@@ -1,5 +1,20 @@
 import { isPlayerAvailable } from "../state/players.js";
 
+export function observePlayback(card, now=Date.now()) {
+  const player=card._getSelectedPlayer?.();
+  const queue=card._state.maQueueState;
+  const attrs=player?.attributes;
+  const elapsed=queue?.elapsed_time ?? attrs?.media_position;
+  if(player?.state!=="playing" || !(attrs?.media_duration>0) || !Number.isFinite(elapsed)) {
+    card._positionSample=null;
+    return;
+  }
+  const key=[card._state.selectedPlayer,queue?.queue_id,queue?.current_item?.queue_item_id,attrs.media_content_id].join("|");
+  const last=card._positionSample;
+  if(last?.key!==key || last.elapsed!==elapsed || now-last.seen>6000) card._positionSample={key,elapsed,start:now,seen:now};
+  else last.seen=now;
+}
+
 export function liveDiagnosticRows(card, context = null, refreshed = false) {
   const rows = [];
   const add = (status, en, he, detail = "") => rows.push({status,title:card._m(en,he),detail});
@@ -21,6 +36,10 @@ export function liveDiagnosticRows(card, context = null, refreshed = false) {
   if (Number.isFinite(performance?.playbackAckMs)) add("info","Last playback command","פקודת ניגון אחרונה",
     card._m("Time to acknowledgement","זמן עד אישור הפקודה") + " · " + performance.playbackAckMs + " ms");
   const player = card._getSelectedPlayer?.();
+  observePlayback(card);
+  const sample=card._positionSample;
+  if (sample && sample.seen-sample.start>=15000) add("warn","Playback position unchanged","מיקום הניגון לא התעדכן",Math.floor((sample.seen-sample.start)/1000)+" s");
+  if(card._liveVisual) add(card._liveVisual.issue?"warn":card._liveVisual.live?"ok":"info","Visuals","תצוגה חיה",card._liveVisual.mode);
   const capabilities = context?.raw?.ma_capabilities || card._state.maCapabilities || {};
   const discovery = capabilities.discovery || {};
   const role = ["admin", "member", "user", "service", "guest"].includes(capabilities.user?.role) ? capabilities.user.role : card._m("Unknown role", "תפקיד לא ידוע");

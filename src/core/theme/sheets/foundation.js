@@ -207,6 +207,49 @@ export default function({ hostMinWidth, height, minCardHeight, fontScale, iconSc
             0 18px 40px rgba(var(--dynamic-glow-rgb, 255 178 56) / .1);
         }
         .bg,.shade,.glow { position:absolute; inset:0; pointer-events:none; }
+        .flow-effect {
+          position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+          opacity:0; object-fit:cover; border-radius:inherit; transition:opacity .55s ease;
+        }
+        .flow-effect-wave,.flow-effect-milk { z-index:2; }
+        .flow-effect-ambient {
+          overflow:hidden;
+          transition:opacity .36s linear,transform .55s ease-out;
+        }
+        /* Two feathered lights. Only transforms move between palette changes. */
+        .flow-effect-ambient::before,.flow-effect-ambient::after {
+          content:""; position:absolute; width:86%; height:74%;
+          background:radial-gradient(ellipse closest-side,currentColor 0%,transparent 100%);
+          transition:color 2.4s ease;
+          animation:flow-aurora 17s ease-in-out infinite alternate;
+        }
+        .flow-effect-ambient::before {
+          top:3%;left:-30%;
+          color:rgb(var(--ambient-color,117 223 208));
+          color:color-mix(in oklab,rgb(var(--dynamic-glow-rgb,var(--ambient-color,117 223 208))) 76%,#65ffe0);
+        }
+        .flow-effect-ambient::after {
+          bottom:1%;right:-33%;
+          color:rgb(var(--dynamic-accent-rgb,184 122 255));
+          color:color-mix(in oklab,rgb(var(--dynamic-accent-rgb,184 122 255)) 66%,#ba80ff);
+          animation:flow-aurora-return 21s ease-in-out -6s infinite alternate;
+        }
+        @keyframes flow-aurora {
+          from{transform:translate(0,-30%) rotate(-22deg)}
+          52%{transform:translate(18%,8%) rotate(12deg)}
+          to{transform:translate(-6%,45%) rotate(30deg)}
+        }
+        @keyframes flow-aurora-return {
+          from{transform:translate(-5%,20%) rotate(25deg)}
+          48%{transform:translate(-20%,-14%) rotate(-14deg)}
+          to{transform:translate(4%,-53%) rotate(-30deg)}
+        }
+        .theme-light .flow-effect-milk-bg { --flow-milk-opacity:.22; }
+        .screensaver-backdrop > .flow-effect { z-index:-1; }
+        @media(prefers-reduced-motion:reduce){
+          .flow-effect-ambient{transform:none!important}
+          .flow-effect-ambient::before,.flow-effect-ambient::after{animation:none}
+        }
         .bg {
           background:
             radial-gradient(circle at 18% 20%, rgba(255,181,64,.18), transparent 34%),

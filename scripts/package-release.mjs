@@ -16,6 +16,7 @@ if (hacs.filename !== "homeii-music-flow.js") throw new Error("HACS filename mus
 // GitHub Pages, outside the install payload and its download failure surface.
 const sources = [
   "dist/homeii-music-flow.js",
+  "dist/flow-milkdrop-650.js",
   "dist/homeii-flow-icon.png",
   "dist/homeii-flow-logo-v2.png",
   "src/core/Lucide-LICENSE.txt",

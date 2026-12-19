@@ -14,6 +14,9 @@ import { bindQueueDrag } from "./core/media/queue-drag.js";
 import { renderListeningTools, refreshArtworkLighting, setArtworkLighting, applyInterfacePreferences, saveNightPreferences } from "./core/media/listening-tools.js";
 import { renderAdvancedMa, advancedMaHeading, mountNativeTimer } from "./core/media/advanced-ma.js";
 import { mountLibraryDetailControls } from "./core/media/library-detail.js";
+import { syncVisuals, canMix } from "./core/media/listening-visuals.js";
+import { observePlayback } from "./core/media/live-diagnostics.js";
+import { mountVisualMenu, mountMix } from "./core/media/visual-menu.js";
 import { catalogSection, mountLibraryCatalog, stopCatalogPreview, versionCaption } from "./core/media/library-catalog.js";
 import { captureStartupLibraryView, cancelStartupLibraryView } from "./core/media/library-startup.js";
 import { libraryProviderSelectorHtml, getProviderLibraryItems, selectedLibraryProvider } from "./core/media/library-provider.js";
@@ -130,9 +133,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.4.1";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v641";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v641";
+const HOMEII_CARD_VERSION = "6.5.0";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v650";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v650";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -3848,17 +3851,18 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     return this._homeiiEngineCommand("players/get", payload, { timeoutMs: Math.max(10000, this._homeiiEngineTimeoutMs()) });
   }
 
-  _homeiiEnginePlayMedia(payload = {}) {
+  _homeiiEnginePlayMedia(payload = {}, mix = false) {
     // Preserve Track Radio from the player fan. Other radio-mode entry points
     // still use the legacy availability gate.
     const blockedRadioMode = payload.radio_mode && payload.media_type !== "track"
       && !this._supportsMusicAssistantRadioMode(payload.media_type);
-    if (blockedRadioMode || isEndlessMix(payload.media_id)) {
+    const explicitMix = mix && payload.media_id?.startsWith("radio_playlist://playlist/") && canMix(this,payload.media_id.slice("radio_playlist://playlist/".length));
+    if (blockedRadioMode || (isEndlessMix(payload.media_id) && !explicitMix)) {
       return Promise.reject(new Error(this._m("Endless Mix is unavailable in this release.", "מיקס מתמשך אינו זמין בגרסה הזו.")));
     }
     if (!maCommandAvailable(this, "player_queues/play_media", {allowUnknown:true})) return Promise.reject(new Error(this._m("Your Music Assistant account cannot control playback.", "לחשבון Music Assistant שלך אין הרשאה לשליטה בניגון.")));
     // Radio preparation and playback confirmation can outlast an ordinary play request.
-    const timeoutMs = Math.max(payload.radio_mode || payload.append_uris?.length ? 45000 : 20000, this._homeiiEngineTimeoutMs());
+    const timeoutMs = Math.max(explicitMix || payload.radio_mode || payload.append_uris?.length ? 45000 : 20000, this._homeiiEngineTimeoutMs());
     return this._homeiiEngineCommand("playback/play_media", payload, { timeoutMs });
   }
 
@@ -9863,6 +9867,8 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   }
 
   _renderNowPlayingTick() {
+    observePlayback(this);
+    syncVisuals(this);
     this.shadowRoot?.querySelector(".volume-wheel-popover")?._refreshVolumeState?.();
     if (this.$("immersiveActionsToggle") && !this._immersiveSyncQueued) {
       this._immersiveSyncQueued = true;
@@ -10570,6 +10576,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
     return new Set([
       "main",
       "simple_wizard",
+      "listening_visuals",
       "queue_settings",
       "quick_search",
       "players",
@@ -17308,6 +17315,12 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       finishMenuRender();
       return;
     }
+    if (page === "listening_visuals") {
+      this._setMobileMenuHeader(this._m("Visuals","תצוגה חיה"),"wand");
+      mountVisualMenu(this,body,isCurrentRender);
+      finishMenuRender();
+      return;
+    }
     if (page === "simple_wizard") {
       this._setMobileMenuHeader("FLOW", this._menuPageIcon(page));
       body.innerHTML = this._simpleWizardHtml();
@@ -17371,6 +17384,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       this._setMobileMenuHeader(immersivePlayerEnabled(this) ? (mediaType === "podcast" ? this._i18n("ui.podcasts") : fallbackTitle) : detail.name || fallbackTitle, iconName, "players");
       body.innerHTML = this._libraryDetailPopupShellHtml(this._libraryMediaDetailHtml(detail), mediaType === "artist" ? "artist-detail-page-shell" : "");
       mountLibraryDetailControls(this, body, detail);
+      mountMix(this,body,detail);
       mountLibraryCatalog(this, body, detail);
       finishMenuRender();
       return;
@@ -17760,7 +17774,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       return;
     }
     else if (["playback_stats", "group_volume", "lighting", "favorite_radios", "smart", "recommendations", "system_screensaver", "night_preferences"].includes(page)) {
-      const headings = {night_preferences:["Night display", "תצוגת לילה", "settings"], system_screensaver:["System screensaver", "שומר מסך מערכתי", "clock"], smart:["Smart", "חכם", "studio"], recommendations:["Recommendations", "המלצות", "compass"], playback_stats:["Listening statistics", "סטטיסטיקות האזנה", "stats"], lighting:["Lighting", "תאורה", "lightbulb"], group_volume:["Group volume", "ווליום משותף", "speaker_group"], favorite_radios:["Favorite stations", "תחנות מועדפות", "radio"]};
+      const headings = {night_preferences:["Night display", "תצוגת לילה", "settings"], system_screensaver:["System screensaver", "שומר מסך מערכתי", "clock"], smart:["Smart", "חכם", "studio"], recommendations:["Recommendations", "המלצות", "compass"], playback_stats:this._state.engineCapabilities?.my_flow ? ["My Flow","My Flow","stats"] : ["Listening statistics", "סטטיסטיקות האזנה", "stats"], lighting:["Lighting", "תאורה", "lightbulb"], group_volume:["Group volume", "ווליום משותף", "speaker_group"], favorite_radios:["Favorite stations", "תחנות מועדפות", "radio"]};
       const [en, he, icon] = headings[page];
       this._setMobileMenuHeader(this._m(en, he), icon);
       await renderListeningTools(this, body, page);

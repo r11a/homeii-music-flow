@@ -90,6 +90,34 @@ describe("slow provider recovery", () => {
 });
 
 describe("paged collection details", () => {
+  it("scrolls the nested list, retries the failed offset and preserves its position",async()=>{
+    const card=context(), entry={uri:"library://playlist/7",media_type:"playlist"};
+    entry.tracks=await card._loadLibraryMediaDetailTracks(entry);
+    Object.assign(card._state,{menuPage:"media_detail",mobileLibraryDetail:entry});
+    const {document,Event}=globalThis, body=document.createElement("div");
+    document.body.append(body);
+    card._renderMobileMenu=()=>{
+      body.innerHTML='<div class="library-body"><section class="media-detail-shell"><div class="media-detail-toolbar"></div></section></div>';
+      Object.defineProperties(body.firstChild,{scrollHeight:{value:7000},clientHeight:{value:600}});
+      mountLibraryDetailControls(card,body,entry);
+    };
+    try{
+      card._renderMobileMenu();
+      card._callEngineMaCommand.mockRejectedValueOnce(new Error("Provider busy"));
+      body.firstChild.scrollTop=6300;
+      body.firstChild.dispatchEvent(new Event("scroll"));
+      body.firstChild.dispatchEvent(new Event("scroll"));
+      await vi.waitFor(()=>expect(entry.pageError).toBe("Provider busy"));
+      expect(body.firstChild.scrollTop).toBe(6300);
+      expect(entry.tracks).toHaveLength(100);
+      expect(body.querySelector("[data-detail-load-more]").textContent).toContain("Retry");
+      body.querySelector("[data-detail-load-more]").click();
+      await vi.waitFor(()=>expect(entry.tracks).toHaveLength(200));
+      expect(body.firstChild.scrollTop).toBe(6300);
+      expect(card._callEngineMaCommand.mock.calls.map(([,args])=>args.offset)).toEqual([0,100,100]);
+    } finally {body.remove();}
+  });
+
   it("requests a fast first page and records that it is incomplete", async () => {
     const card=context(); const entry={uri:"spotify://playlist/7",media_type:"playlist"};
     const result=await card._loadLibraryMediaDetailTracks(entry);

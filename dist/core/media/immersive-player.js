@@ -1,4 +1,5 @@
 import {phoneAllowed} from "./phone-handoff.js";
+import {canMix, startMix} from "./listening-visuals.js";
 import { preferredFanPages, openFanCatalogue } from "./fan-preferences.js";
 import { radioShortcutsHtml, compactRadioShortcutsHtml, bindRadioShortcuts } from "./radio-shortcuts.js";
 import { actionIconSvg, actionLabelsEnabled, actionSymbolHtml } from "./action-menu.js";
@@ -258,9 +259,11 @@ export function immersiveActionPages(card) {
     }))),
     !hotel && item("recommendations", panoramaEnabled(card) ? "bookmark" : "compass", "Recommendations", "המלצות"),
     panoramaEnabled(card) && !hotel && card._state.engineCapabilities?.listening_scenes && item("listening_scenes", "music_note", "Listening scenes", "סצנות האזנה"),
+    !hotel && card._state.engineCapabilities?.listening_visuals && item("listening_visuals", "wand", "Visuals", "תצוגה חיה"),
+    available && canMix(card,current.uri || uri) && item("endless_mix","radio","Endless Mix","מיקס מתמשך"),
     panoramaEnabled(card) && phoneAllowed(card) && item("phone_handoff", "phone", "Phone & CarPlay","טלפון ו־CarPlay"),
     !hotel && card._state.engineAvailable && item("smart", "studio", "Smart", "חכם"),
-    !hotel && card._state.engineAvailable && item("playback_stats", "stats", "Listening statistics", "סטטיסטיקות האזנה"),
+    !hotel && card._state.engineAvailable && (card._state.engineCapabilities?.my_flow ? item("playback_stats","stats","My Flow","My Flow") : item("playback_stats", "stats", "Listening statistics", "סטטיסטיקות האזנה")),
     !hotel && card._ambientLightEntitiesForPlayer?.().length && item("lighting", "lightbulb", "Lighting", "תאורה"),
     !hotel && card._selectedSpeakerGroupCount?.() > 1 && item("group_volume", "speaker_group", "Group volume", "ווליום משותף"),
     !hotel && item("music_flow", "wand", "Music Flow", "Music Flow"),
@@ -734,6 +737,7 @@ export function bindImmersivePlayer(card, options = {}) {
       return action === "shuffle" ? card._toggleShuffle() : card._toggleRepeat();
     }
     close();
+    if (action === "endless_mix") return startMix(card,card._state.maQueueState?.current_item?.media_item?.uri || card._getCurrentMediaUri?.());
     if (action === "track_radio") {
       const currentTrack = card._state.maQueueState?.current_item?.media_item;
       const uri = [currentTrack?.uri, card._getCurrentMediaUri?.()]
@@ -754,7 +758,7 @@ export function bindImmersivePlayer(card, options = {}) {
       return;
     }
     if (action === "this_device") { card._connectThisDevicePlayer(); return; }
-    if (["playback_stats", "lighting", "group_volume", "recommendations", "smart", "phone_handoff", "listening_scenes"].includes(action)) { card._openMobileMenu(action); return; }
+    if (["playback_stats", "lighting", "group_volume", "recommendations", "smart", "phone_handoff", "listening_scenes", "listening_visuals"].includes(action)) { card._openMobileMenu(action); return; }
     if (action === "music_flow") { card._openMobileMenu("simple_wizard"); return; }
     if (action === "quick_search") { card._openMobileMenu("quick_search"); return; }
     if (action === "history") { card._toggleHistoryDrawer(); return; }

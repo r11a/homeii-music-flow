@@ -189,6 +189,8 @@ export function mountLibraryDetailControls(card, body, detail) {
   if (!shell || !toolbar) return;
   const current = () => body.isConnected && card._state.menuPage === "media_detail" && card._state.mobileLibraryDetail === detail;
   const rerender = () => { if (current()) return card._renderMobileMenu(); };
+  const scroller = () => body.querySelector(".library-body") || body;
+  body._flowDetailScroll?.abort();
   const controls = document.createElement("div"); controls.className = "library-detail-controls";
   toolbar.append(controls);
   const status = document.createElement("p"); status.className = "library-detail-status"; status.setAttribute("role", "status");
@@ -198,7 +200,8 @@ export function mountLibraryDetailControls(card, body, detail) {
   if (detail.sort_field === "timestamp_added") notes.push(card._m("Items without a date are treated as oldest by Music Assistant.", "Music Assistant ממיין פריטים ללא תאריך כישנים ביותר."));
   if (card._state.maQueueState?.shuffle_enabled) notes.push(card._m("Shuffle is enabled for this queue.", "ערבוב פעיל בתור הזה."));
   status.textContent = detail.pageError || notes.join(" · ");
-  if ((detail.error || detail.pageError) && !detail.loading) {
+  const retryPage = detail.pageError && detail.trackPage?.hasMore && detail.failedPage === detail.trackPage && !detail.error;
+  if ((detail.error || detail.pageError) && !retryPage && !detail.loading) {
     const retry=document.createElement("button");retry.type="button";retry.className="chip-btn";retry.dataset.detailRetry="";
     retry.textContent=card._m("Retry loading tracks", "נסה לטעון שירים שוב");controls.append(retry);
     retry.onclick=async event=>{
@@ -242,7 +245,29 @@ export function mountLibraryDetailControls(card, body, detail) {
   if (detail.trackPage?.hasMore) {
     const button=document.createElement("button");button.type="button";button.className="chip-btn library-detail-more";button.dataset.detailLoadMore="";
     button.textContent=card._m("Load more tracks", "טעינת שירים נוספים");button.disabled=!!detail.loadingMore;
-    button.onclick=async event=>{event.stopPropagation();if (button.disabled || !current()) return;button.disabled=true;try {await card._loadMoreLibraryDetailTracks(detail);}catch(error){status.textContent=error.message || String(error);}finally{await rerender();}};
+    if (retryPage) button.textContent=card._m("Retry loading tracks", "נסה לטעון שירים שוב");
+    const list=scroller();
+    const load = async () => {
+      if (button.disabled || !current() || !button.isConnected || detail.loading || detail.loadingMore) return;
+      button.disabled=true;
+      const page=detail.trackPage;
+      delete detail.failedPage;
+      try { await card._loadMoreLibraryDetailTracks(detail); }
+      catch(error){ detail.failedPage=page;detail.pageError=error.message || String(error); }
+      finally {
+        const top=list.scrollTop;
+        await rerender();
+        if(current() && top>0) scroller().scrollTop=top;
+      }
+    };
+    button.onclick=event=>{event.stopPropagation();void load();};
+    if (!detail.pageError && typeof globalThis.AbortController==="function" && list.addEventListener) {
+      const controller=body._flowDetailScroll=new globalThis.AbortController();
+      list.addEventListener("scroll",()=>{
+        if(!current()||!button.isConnected){controller.abort();return;}
+        if(list.scrollTop>0 && list.scrollHeight-list.scrollTop-list.clientHeight<320)void load();
+      },{passive:true,signal:controller.signal});
+    }
     shell.append(button);
   }
   if (!detail.libraryPreview && maCommandSupports(card,"player_queues/play_media","start_item")) {

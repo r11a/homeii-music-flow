@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.5.0](RELEASE_NOTES_6.5.0.md)
+
+- My Flow, weekly charts, optional room learning and dynamic playlists.
+- Live visuals, connected displays and provider-aware Endless Mix.
+- Pin from the library, page through large collections and avoid duplicate grouping operations.
+- Update Flow Engine to 1.5.0 first.
+
 ## [6.4.1](RELEASE_NOTES_6.4.1.md) — 2026-12-18
 
 - Show available library tracks and albums while slower album and artist requests finish.

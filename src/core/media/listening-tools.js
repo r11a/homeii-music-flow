@@ -1,3 +1,4 @@
+import {renderMyFlow} from "./my-flow.js";
 import { bindSavedSpeakerGroups } from "./saved-speaker-groups.js";
 import { renderRecommendationShelves } from "./recommendation-shelves.js";
 import { actionIconSvg } from "./action-menu.js";
@@ -75,7 +76,7 @@ export async function renderListeningTools(card, body, page) {
       ["announcements","announcement","Announce","כריזה"],
       ["sleep_timer","timer","Timers","טיימרים"],
       ["sleep_timer","schedule_add","Schedules","תזמונים"],
-      ["playback_stats","stats","Insights","נתוני האזנה"],
+      card._state.engineCapabilities?.my_flow ? ["playback_stats","stats","My Flow","My Flow"] : ["playback_stats","stats","Insights","נתוני האזנה"],
       ["lighting","lightbulb","Lighting","תאורה"],
       ["night_preferences","moon","Night","לילה"],
       ["system_screensaver","clock","Screensaver","שומר מסך"],
@@ -192,6 +193,7 @@ export async function renderListeningTools(card, body, page) {
     }
     return;
   }
+  if (card._state.engineCapabilities?.my_flow && !card._isHotelMode?.()) return renderMyFlow(card,body);
   await renderListeningStatistics(card, body);
 }
 

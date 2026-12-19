@@ -259,3 +259,25 @@ it("syncs pins across devices, isolates scope changes and preserves device pins"
   a._config.shortcut_scope="device";
   expect(readPins(a)[0].uri).toBe(song(3).uri);
 });
+
+it("replaces only the selected pin from a full fan without starting playback",async()=>{
+  const card=setup("panorama");
+  card._toastSuccess=vi.fn();
+  card._playMedia=vi.fn();
+  for(let i=0;i<5;i++)togglePick(card,song(i));
+  const before=readPins(card);
+  const find=selector=>card.shadowRoot.querySelector(selector);
+  card._fetchLibrary=vi.fn(async()=>[song(9)]);
+  find("[data-pick-trigger]").dispatchEvent(new globalThis.KeyboardEvent("keydown",{key:"ArrowUp"}));
+  expect(card.shadowRoot.querySelectorAll("[data-pick]")).toHaveLength(5);
+  find("[data-add]").click();
+  find("[data-pick='1']").click();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(readPins(card)).toEqual(before);
+  find(".pick-result").click();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(readPins(card).map(p=>p.uri)).toEqual([song(9).uri,...before.filter((_,i)=>i!==1).map(p=>p.uri)]);
+  find(".pick-fan [data-close]").click();
+  expect(find(".pick-overlay")).toBeNull();
+  expect(card._playMedia).not.toHaveBeenCalled();
+});

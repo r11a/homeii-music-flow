@@ -34,13 +34,13 @@ test("local packaging contains only install assets with matching checksums", asy
   const dir = await fixture();
   await copyFile(path.join(root, "scripts/package-release.mjs"), path.join(dir, "scripts/package-release.mjs"));
   await writeFile(path.join(dir, "hacs.json"), JSON.stringify({filename: "homeii-music-flow.js"}));
-  for (const file of ["dist/homeii-flow-icon.png", "dist/homeii-flow-logo-v2.png", "src/core/Lucide-LICENSE.txt", "src/core/theme/Heebo-OFL.txt"]) {
+  for (const file of ["dist/flow-milkdrop-650.js", "dist/homeii-flow-icon.png", "dist/homeii-flow-logo-v2.png", "src/core/Lucide-LICENSE.txt", "src/core/theme/Heebo-OFL.txt"]) {
     await writeFile(path.join(dir, file), "fixture");
   }
   const output = path.join(dir, "package");
   execFileSync(process.execPath, [path.join(dir, "scripts/package-release.mjs"), "--output", output]);
   const sums = await readFile(path.join(output, "SHA256SUMS.txt"), "utf8");
-  assert.equal(sums.trim().split("\n").length, 5);
+  assert.equal(sums.trim().split("\n").length, 6);
   assert.equal(await readFile(path.join(output, "homeii-music-flow.js"), "utf8"), bundle);
   assert.ok(sums.includes("  homeii-music-flow.js\n"));
   for (const line of sums.trim().split("\n")) {

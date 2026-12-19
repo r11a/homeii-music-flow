@@ -4,6 +4,30 @@ import "../src/homeii-music-flow.js";
 vi.hoisted(() => { vi.useFakeTimers(); });
 afterAll(() => { vi.clearAllTimers(); vi.useRealTimers(); });
 const prototype = globalThis.customElements.get("homeii-music-flow").prototype;
+describe("confirmed group changes", () => {
+  it.each([true,false])("coalesces duplicate removals and follows the leader (engine=%s)",async engine=>{
+    const card={
+      _state:{selectedPlayer:"child",engineAvailable:engine},
+      _currentSpeakerGroupMemberIds:()=>["leader","child","other"],
+      _groupSelectionDelta:()=>({owner:"leader",current:["leader","child","other"],desired:["other"],added:[],removed:["child"]}),
+      _homeiiEngineEnabled:()=>engine,_homeiiEngineApplyGroup:vi.fn(async()=>{}),
+      _callHaMediaPlayerService:vi.fn(async()=>{}),_waitForSpeakerGroupConfirmation:vi.fn(async()=>({ok:true})),
+      _selectPlayer:vi.fn(),_loadPlayers:vi.fn(),_refreshGroupingState:vi.fn()
+    };
+    const change=()=>prototype._applySpeakerGroupFor.call(card,"leader",["other"]);
+    expect(await Promise.all([change(),change()])).toEqual([true,true]);
+    expect(engine?card._homeiiEngineApplyGroup:card._callHaMediaPlayerService).toHaveBeenCalledTimes(1);
+    expect(card._waitForSpeakerGroupConfirmation).toHaveBeenCalledTimes(1);
+    expect(card._selectPlayer).toHaveBeenCalledExactlyOnceWith("leader",true);
+    card._waitForSpeakerGroupConfirmation.mockImplementationOnce(async()=>{
+      card._state.selectedPlayer="another-room";
+      return {ok:true};
+    });
+    await change();
+    expect(card._selectPlayer).toHaveBeenCalledTimes(1);
+    expect(card._pendingGroupChanges.size).toBe(0);
+  });
+});
 describe("screensaver inactivity delay", () => {
   it("uses the configured delay when no explicit override is supplied", async () => {
     const card={_screensaverSuppressedByEditor:()=>false,_screensaverEnabled:()=>true,isConnected:true,

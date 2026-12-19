@@ -117,6 +117,7 @@ export function actionMenuHtml() {
       nav("transfer", "queue_transfer", this._i18n("ui.transfer_queue_2"), text("Move the current queue to another player", "העברת התור לנגן אחר")),
     ])}
     ${section(text("Listening tools", "כלי האזנה"), [
+      this._state.engineCapabilities?.listening_visuals && nav("listening_visuals","wand",text("Visuals","תצוגה חיה"),text("MilkDrop and displays","MilkDrop ומסכים")),
       nav("sleep_timer", "timer", this._i18n("ui.schedules"), this._i18n("ui.sleep_timer_and_morning_playback")),
       nav("announcements", "announcement", this._i18n("ui.announcements"), this._i18n("ui.send_a_voice_message")),
       this._state.engineCapabilities?.ai_radio_dj && nav("ai_radio", "radio", text("AI Radio", "רדיו AI"), text("A DJ for your current queue", "שדרן לתור הניגון")),

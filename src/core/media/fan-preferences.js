@@ -31,7 +31,7 @@ export function fanActionCategory(action) {
   if (["sleep_timer","announcements","lighting","smart","playback_stats","volume_rules","night_preferences","system_screensaver"].includes(context)) return "smart";
   if (context.startsWith("library_") || ["discovery","recommendations","favorite_radios","saved_playlists"].includes(context)) return "library";
   if (action.player || /^(control:players:|players$|group$|group_volume$|transfer$|this_device$|phone_handoff$|local_device$|player_preferences$)/.test(action.id)) return "players";
-  if (/^(timer(?::|$)|sleep_timer$|listening_scenes$|announcements$|lighting$|smart$|playback_stats$|volume_rules$|night_preferences$|system_screensaver$)/.test(action.id)) return "smart";
+  if (/^(timer(?::|$)|sleep_timer$|listening_scenes$|listening_visuals$|announcements$|lighting$|smart$|playback_stats$|volume_rules$|night_preferences$|system_screensaver$)/.test(action.id)) return "smart";
   if (action.genre || /^(genre:|library_|discovery$|favorite_radios$|quick_search$|recommendations$|history$|music_flow$|saved_playlists$)/.test(action.id)) return "library";
   if (/settings|preferences|edit|theme|diagnostics|studio|home/.test(action.id)) return "settings";
   return "playback";
