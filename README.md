@@ -1,18 +1,24 @@
+<p align="center"><img src="https://raw.githubusercontent.com/r11a/homeii-music-flow/main/icon.png" width="60" alt="HOMEii Music Flow"></p>
 <h1 align="center">HOMEii Music Flow</h1>
 <p align="center"><strong>A Music Assistant player for Home Assistant, from your phone to the wall tablet.</strong></p>
 <p align="center"><a href="#start-with-the-right-pair">Get started</a> · <a href="RELEASE_NOTES_6.5.0.md">What’s new in 6.5.0</a> · <a href="https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.0">Engine 1.5.0</a> · <a href="docs/BETA_UPGRADE_HE.md">שדרוג בעברית</a></p>
 
-<p align="center"><img src="artifacts/panorama-650.jpg" width="100%" alt="Panorama with the Afterglow player on the left and My Flow's personalized playlists on the right"></p>
+<p align="center"><img src="artifacts/panorama-650.jpg" width="92%" alt="Adele playing in Panorama beside the next five tracks"></p>
 
 **Keep the music in sight.** In Panorama, browse your library, find a new mix or move the queue to another room while the player stays on screen. On a phone, the controls travel with you as you browse.
 
 > [!IMPORTANT]
 > Install [Flow Engine 1.5.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.0) first. Restart Home Assistant and verify your players before updating the card. [Upgrading from 5.9.3? Start here.](docs/BETA_GUIDE.md#safe-upgrade-from-593)
 
-## Your week in music
+<details>
+<summary>On your phone &middot; Player, Insights and Visuals</summary>
 
-<p align="center"><img src="artifacts/ambient-650.jpg" width="31%" alt="Ambient light behind the mobile player"> &nbsp; <img src="artifacts/stats-650.jpg" width="31%" alt="Listening minutes by day and album highlights"> &nbsp; <img src="artifacts/visuals-650.jpg" width="31%" alt="Visuals picker with Live Wave and two MilkDrop modes"></p>
-<p align="center"><sub>Music Flow 6.5.0 · Screenshots from the card with original demo artwork and sample listening data.</sub></p>
+<p align="center"><img src="artifacts/ambient-650.jpg" width="31%" alt="Classic mobile player with Adele’s 21"> &nbsp; <img src="artifacts/stats-650.jpg" width="31%" alt="Listening minutes by day and album highlights"> &nbsp; <img src="artifacts/visuals-650.jpg" width="31%" alt="Visuals picker with Live Wave and two MilkDrop modes"></p>
+<p align="center"><sub>Music Flow 6.5.0 with sample listening data. Album artwork belongs to its respective owners.</sub></p>
+
+</details>
+
+## Your week in music
 
 - **Find your next song.** Open **My Flow → For you** to rediscover forgotten favorites, hear what’s been on repeat or try a daily shuffle. Preview the tracks before you press play.
 - **See where the music went.** Open **Insights** for a seven-day chart, room comparisons and highlights from your connected account. Optional room learning is off by default.

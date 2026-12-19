@@ -1,6 +1,7 @@
+<p align="center"><img src="https://raw.githubusercontent.com/r11a/homeii-music-flow/main/icon.png" width="60" alt="HOMEii Music Flow"></p>
 # HOMEii Music Flow Documentation
 
-> **Stable pair: card 6.0.2 + Engine 1.0.2.** Install and verify the Engine first. Follow the [installation and upgrade guide](INSTALL_STEP_BY_STEP.md) before replacing 5.9.3.
+> **Stable pair: card 6.5.0 + Engine 1.5.0.** Install and verify the Engine first. Follow the [installation and upgrade guide](INSTALL_STEP_BY_STEP.md) before replacing 5.9.3.
 
 HOMEii Music Flow is a premium Music Assistant dashboard card for Home Assistant. This documentation is the main place to learn how to install it, configure it, understand every major feature, and troubleshoot real-world Music Assistant setups.
 
