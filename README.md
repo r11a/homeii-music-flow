@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/r11a/homeii-music-flow/main/docs/media/music-flow-650.jpg" width="100%" alt="HOMEii Music Flow on a tablet and phone. Panorama shows No Scrubs and a 34-track queue beside a phone browsing playlists."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/r11a/homeii-music-flow/main/docs/media/music-flow-650-concept.png" width="100%" alt="HOMEii Music Flow listening room concept. A tablet shows No Scrubs and the queue beside a phone browsing playlists."></p>
 
 <p align="center"><strong>HOMEii Music Flow</strong> brings Music Assistant to your Home Assistant dashboard.</p>
 <p align="center"><a href="#install-with-hacs">Install</a> · <a href="docs/README.md">User guide</a> · <a href="docs/BETA_UPGRADE_HE.md">התקנה בעברית</a> · <a href="https://github.com/r11a/homeii-music-flow/releases/tag/v6.5.0">Release notes</a></p>
