@@ -1,32 +1,41 @@
-<p align="center"><img src="artifacts/HOMEii-Flow-Beta-Launch.png" alt="HOMEii Flow 6 — Your music. Within reach." width="1200"></p>
-<p align="center"><a href="https://r11a.github.io/homeii-music-flow/"><img src="https://img.shields.io/badge/%E2%96%B6_WATCH_THE_FILM-60_SECONDS-c89b56?style=for-the-badge&amp;labelColor=151619" alt="Watch the HOMEii Flow film — 60 seconds"></a><br><sub>Watch in your browser · Edited interface demonstration</sub></p>
 <h1 align="center">HOMEii Music Flow</h1>
-<p align="center"><strong>Make your Home Assistant dashboard feel like a place for music.</strong><br>Artwork-driven atmosphere, contextual controls and your Music Assistant library — across the screens in your home.</p>
-<p align="center"><img alt="Published card release" src="https://img.shields.io/badge/Card-6.5.0-c89b56"><img alt="Published Engine" src="https://img.shields.io/badge/Engine-1.5.0-41BDF5"><img alt="Published release status" src="https://img.shields.io/badge/Status-STABLE-2e7d32"></p>
+<p align="center"><strong>A Music Assistant player for Home Assistant, from your phone to the wall tablet.</strong></p>
+<p align="center"><a href="#start-with-the-right-pair">Get started</a> · <a href="RELEASE_NOTES_6.5.0.md">What’s new in 6.5.0</a> · <a href="https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.0">Engine 1.5.0</a> · <a href="docs/BETA_UPGRADE_HE.md">שדרוג בעברית</a></p>
+
+<p align="center"><img src="artifacts/panorama-650.jpg" width="100%" alt="Panorama with the Afterglow player on the left and My Flow's personalized playlists on the right"></p>
+
+**Keep the music in sight.** In Panorama, browse your library, find a new mix or move the queue to another room while the player stays on screen. On a phone, the controls travel with you as you browse.
 
 > [!IMPORTANT]
-<p align="center"><a href="docs/INSTALL_STEP_BY_STEP.md">Install & upgrade</a> · <a href="docs/BETA_UPGRADE_HE.md">שדרוג בעברית</a> · <a href="https://github.com/r11a/homeii-flow-engine">Required Engine</a> · <a href="docs/features.md">Features</a> · <a href="https://github.com/r11a/homeii-music-flow/issues">Support</a></p>
+> Install [Flow Engine 1.5.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.0) first. Restart Home Assistant and verify your players before updating the card. [Upgrading from 5.9.3? Start here.](docs/BETA_GUIDE.md#safe-upgrade-from-593)
 
-> [!WARNING]
-> **BREAKING CHANGE — STOP BEFORE UPGRADING FROM 5.9.3: INSTALL THE MATCHING ENGINE FIRST.**
-> Music Flow 6 requires HOMEii Flow Engine. Updating only the JavaScript card can leave your dashboard without working music controls. Back up HA, your dashboard and current card resource. Configure and verify the Engine before replacing the card. Read the [complete upgrade and rollback guide](docs/BETA_GUIDE.md#safe-upgrade-from-593).
+## Your week in music
 
-> [!IMPORTANT]
-[What’s new in 6.5.0](RELEASE_NOTES_6.5.0.md) · **My Flow**, smart playlists, weekly listening charts, Quick Play pinning, live visuals and improved queue handling. Install [Engine 1.5.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.0) first. For a manual install keep `flow-milkdrop-650.js` beside `homeii-music-flow.js` and register only the latter.
+<p align="center"><img src="artifacts/ambient-650.jpg" width="31%" alt="Ambient light behind the mobile player"> &nbsp; <img src="artifacts/stats-650.jpg" width="31%" alt="Listening minutes by day and album highlights"> &nbsp; <img src="artifacts/visuals-650.jpg" width="31%" alt="Visuals picker with Live Wave and two MilkDrop modes"></p>
+<p align="center"><sub>Music Flow 6.5.0 · Screenshots from the card with original demo artwork and sample listening data.</sub></p>
 
-[What’s new in 6.4.1](RELEASE_NOTES_6.4.1.md) · Faster access to library content while music services respond, with more reliable playlist retries. Update [Engine 1.4.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.4.0) first for the artwork security fix.
+- **Find your next song.** Open **My Flow → For you** to rediscover forgotten favorites, hear what’s been on repeat or try a daily shuffle. Preview the tracks before you press play.
+- **See where the music went.** Open **Insights** for a seven-day chart, room comparisons and highlights from your connected account. Optional room learning is off by default.
+- **Set the mood.** Keep the artwork still, add Ambient light, draw a live waveform or let MilkDrop fill the background or the entire screen. Live effects need a compatible MA visualizer provider and stream.
+- **Make it yours.** Long-press Quick Play and tap **+** to pin a playlist, artist, album, track or radio station. In Panorama, pin up to four favorite actions on this device.
 
-In **Panorama → Actions**, search by keyword or pin up to four actions on this device. To share a dashboard with different Music Assistant accounts, see [family setup](https://github.com/r11a/homeii-flow-engine/blob/v1.5.0/docs/LOCAL_SCENES_AND_INSTANCES.md).
+[Watch the 60-second film](https://r11a.github.io/homeii-music-flow/) · [Explore features](docs/features.md) · [Read the changelog](CHANGELOG.md) · [Report an issue](https://github.com/r11a/homeii-music-flow/issues)
 
-In **Appearance → Radio & Quick Play storage**, choose `user` to sync your pins across devices or `global` for administrator-managed household shortcuts. The default is `device`. For YAML use `shortcut_scope: user`. Match the Engine instance, profile and card ID on each device, then pin items in the chosen scope.
+## Start with the right pair
 
-[What’s new in 6.3.0](RELEASE_NOTES_6.3.0.md) · Panorama, Quick play, room controls, listening scenes and Turkish by [@neynefes](https://github.com/neynefes).
+**New to custom cards? Follow the [complete beginner installation and 5.9.3 upgrade walkthrough](docs/INSTALL_STEP_BY_STEP.md).**
 
-> **Published pair: card `6.5.0` + Engine `1.5.0`.** Install and configure the Engine first, restart Home Assistant, verify its connection to Music Assistant, and only then update the card.
 
-## New in 6.1.0
+1. Read the [breaking-change checklist](docs/BETA_GUIDE.md#safe-upgrade-from-593), especially if using 5.9.3.
+2. Install/configure [Engine `1.5.0`](https://github.com/r11a/homeii-flow-engine), then restart and verify HA.
+3. Install published card `6.5.0` and load only one version of the card.
+4. Check both displayed versions and test one MA speaker before enabling automation or groups.
 
-Faster native library playback, Classic/Ribbon/Orbit glass wheels, consistent library controls, persistent E2E collapse, listening scenes, gradual wake volume, queue copying, favorite radio pins, optional HA Assist dictation, Dutch translation and Engine instance isolation. See the [release notes, upgrade steps and known limits](RELEASE_NOTES_6.1.0.md).
+**Requirements:** official MA integration in HA, MA API schema **63+**, a valid MA API token configured in the Engine, a reachable MA server and a working MA player. MA version labels alone do not guarantee optional API availability. See [full requirements](docs/BETA_GUIDE.md#requirements-and-compatibility).
+
+The published 6.5.0 release is marked **Latest**. Existing 5.9.3 installations must follow the Engine-first migration; automatic updates should be disabled until the Engine is installed and verified.
+
+For manual installs keep `homeii-music-flow.js` and `flow-milkdrop-650.js` together. Register only the main file. [HACS installation](#quick-install) · [Family setup](https://github.com/r11a/homeii-flow-engine/blob/v1.5.0/docs/LOCAL_SCENES_AND_INSTANCES.md)
 
 ## Recommended immersive setup
 
@@ -52,13 +61,9 @@ performance_mode: false
 
 This explicitly enables the immersive edge-to-edge presentation and full visual effects. Use a dedicated dashboard view for a full-screen player. Existing settings are not reset by this example; replace or edit the relevant fields in your own card configuration. On weaker devices, select a lower performance profile in the visual editor instead of forcing full effects. Engine setup and an available Music Assistant player are still required.
 
-## See it in motion
+In **Appearance → Radio & Quick Play storage**, choose `user` to sync your pins across devices or `global` for administrator-managed household shortcuts. The default is `device`. For YAML use `shortcut_scope: user`. Match the Engine instance, profile and card ID on each device, then pin items in the chosen scope.
 
-[Watch the 60-second HOMEii Flow film](https://r11a.github.io/homeii-music-flow/). Edited interface demonstration with staged playback; see [production notes](artifacts/VIDEO-NOTES.md).
-
-[Tester checklist and reporting](docs/BETA_TESTING.md) · [Report a beta bug](https://github.com/r11a/homeii-music-flow/issues/new?template=beta_bug.yml)
-
-## A new listening experience, with a backend built for HA
+## Explore the player
 
 The immersive player gives the artwork room to breathe. Dynamic color and glass surfaces carry the mood through the interface, while contextual action wheels bring the next useful control closer to your hand. Keep the previous presentation if it suits your dashboard better.
 
@@ -73,21 +78,7 @@ The matching [HOMEii Flow Engine](https://github.com/r11a/homeii-flow-engine) ru
 | Go beyond the card | Engine timers, schedules, volume policies, HA entities, announcements and diagnostic services |
 | Explore MA's capabilities | Sendspin This device, synchronized lyrics when available, supported playback preferences and configured AI Radio DJ |
 
-Features depend on MA, the provider, player and browser. Group persistence, some device layouts and mobile background playback still need beta testing. The [capability table and known limitations](docs/BETA_GUIDE.md#what-makes-this-beta-different) describe what is implemented and where support is conditional.
-
-## Start with the right pair
-
-**New to custom cards? Follow the [complete beginner installation and 5.9.3 upgrade walkthrough](docs/INSTALL_STEP_BY_STEP.md).**
-
-
-1. Read the [breaking-change checklist](docs/BETA_GUIDE.md#safe-upgrade-from-593), especially if using 5.9.3.
-2. Install/configure [Engine `1.5.0`](https://github.com/r11a/homeii-flow-engine), then restart and verify HA.
-3. Install published card `6.5.0` and load only one version of the card.
-4. Check both displayed versions and test one MA speaker before enabling automation or groups.
-
-**Requirements:** official MA integration in HA, MA API schema **63+**, a valid MA API token configured in the Engine, a reachable MA server and a working MA player. MA version labels alone do not guarantee optional API availability. See [full requirements](docs/BETA_GUIDE.md#requirements-and-compatibility).
-
-The published 6.5.0 release is marked **Latest**. Existing 5.9.3 installations must follow the Engine-first migration; automatic updates should be disabled until the Engine is installed and verified.
+Features depend on MA, the provider, player and browser. Group persistence, some device layouts and mobile background playback vary by device. The [capability table and known limitations](docs/BETA_GUIDE.md#what-makes-this-beta-different) describe what is implemented and where support is conditional.
 
 ## Documentation and community
 
@@ -95,6 +86,7 @@ The published 6.5.0 release is marked **Latest**. Existing 5.9.3 installations m
 - [אזהרת שדרוג והוראות בעברית](docs/BETA_UPGRADE_HE.md)
 - [Engine installation, configuration, HA services and examples](https://github.com/r11a/homeii-flow-engine)
 - [Configuration reference](docs/configuration.md) · [Feature reference](docs/features.md) · [Diagnostics](docs/diagnostics.md)
+- [6.5.0 release notes](RELEASE_NOTES_6.5.0.md) · [All versions](CHANGELOG.md)
 - [6.1.0 release notes](RELEASE_NOTES_6.1.0.md)
 - [6.0.0 release notes](RELEASE_NOTES_6.0.0.md)
 
@@ -102,6 +94,12 @@ Feedback from different speakers, music providers and real phones/tablets helps 
 
 The sections below retain the broader feature/configuration reference and stable-release history. For this release, the version pair and migration steps above take precedence over historical development-version references.
 
+<details>
+<summary>Earlier releases and migration history</summary>
+
+## New in 6.1.0
+
+Faster native library playback, Classic/Ribbon/Orbit glass wheels, consistent library controls, persistent E2E collapse, listening scenes, gradual wake volume, queue copying, favorite radio pins, optional HA Assist dictation, Dutch translation and Engine instance isolation. See the [release notes, upgrade steps and known limits](RELEASE_NOTES_6.1.0.md).
 
 ## 6.0.0 Engine-First Architecture
 
@@ -133,7 +131,7 @@ After updating, hard-refresh with:
 /local/community/homeii-music-flow/homeii-music-flow.js?v=5.9.3
 ```
 
-
+</details>
 
 ## Quick Install
 
