@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/r11a/homeii-music-flow/main/docs/media/music-flow-650.jpg" width="100%" alt="HOMEii Music Flow on a tablet and phone. Panorama shows Billie Eilish beside the queue, while the phone plays James Blake."></p>
+<p align="center"><img src="https://raw.githubusercontent.com/r11a/homeii-music-flow/main/docs/media/music-flow-650.jpg" width="100%" alt="HOMEii Music Flow on a tablet and phone. Panorama shows No Scrubs and a 34-track queue beside a phone browsing playlists."></p>
 
 <p align="center"><strong>HOMEii Music Flow</strong> brings Music Assistant to your Home Assistant dashboard.</p>
 <p align="center"><a href="#install-with-hacs">Install</a> · <a href="docs/README.md">User guide</a> · <a href="docs/BETA_UPGRADE_HE.md">התקנה בעברית</a> · <a href="https://github.com/r11a/homeii-music-flow/releases/tag/v6.5.0">Release notes</a></p>
@@ -7,14 +7,15 @@
 
 - **My Flow** builds up to seven mixes from your library and listening history. Preview any mix without interrupting the song. Find it under **Actions → Smart listening → My Flow**.
 - **Insights** compares your last two weeks of listening, with album covers, daily minutes and a breakdown by room. Turn on optional room learning for morning and evening mixes.
-- **Visuals** lets you choose soft Ambient lighting, Live Wave or MilkDrop behind the player or in full screen.
+- **Visuals** lets you choose soft Ambient lighting, Live Wave or MilkDrop behind the player or in full screen. [See the options](artifacts/visuals-650.jpg)
 - **Quick Play** now has a **+** button. Pin up to five tracks, albums, artists, playlists or stations straight from your library.
 
 <details>
-<summary>See the phone player, Insights and Visuals</summary>
+<summary>Explore the playlist library, phone player and Insights</summary>
 
-<p align="center"><img src="artifacts/player-650.jpg" width="31%" alt="Mobile player with waveform seeking"> <img src="artifacts/stats-650.jpg" width="31%" alt="My Flow weekly listening chart"> <img src="artifacts/visuals-650.jpg" width="31%" alt="Visuals picker"></p>
-<sub>Card previews use sample playback and listening data. Album artwork belongs to its respective owners.</sub>
+<p align="center"><img src="artifacts/panorama-650.jpg" width="100%" alt="The playlist library in Panorama with No Scrubs playing"></p>
+<p align="center"><img src="artifacts/player-650.jpg" width="31%" alt="Mobile player with waveform seeking"> <img src="artifacts/playlist-650.jpg" width="31%" alt="Ocean Drive, a 34-track playlist on the phone"> <img src="artifacts/stats-650.jpg" width="31%" alt="My Flow weekly listening chart"></p>
+<sub>These previews use real album covers with sample playlists and listening data. Album artwork belongs to its respective owners.</sub>
 
 </details>
 
