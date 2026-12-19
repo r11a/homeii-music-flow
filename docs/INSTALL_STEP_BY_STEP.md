@@ -1,10 +1,10 @@
-# Install HOMEii Flow 6.1.0 — beginner walkthrough
+# Install HOMEii Flow 6.5.0 — beginner walkthrough
 
 **HOMEii Flow 6 is a coordinated card and Engine release. Version 5.9.3 remains available for users who are not ready to migrate.**
 
 > [!CAUTION]
 > **STOP: upgrading from 5.9.3 is a breaking change. Do not replace the card first.**
-> Version 6 requires the separate HOMEii Flow Engine integration. Install, configure and verify Engine **1.1.0** while keeping card **5.9.3** working. Only then replace the card with **6.1.0**. Updating the card alone is unsupported and will break the v6 connection.
+> Version 6 requires the separate HOMEii Flow Engine integration. Install, configure and verify Engine **1.5.0** while keeping card **5.9.3** working. Only then replace the card with **6.5.0**. Updating the card alone is unsupported and will break the v6 connection.
 
 Use only the matching official releases linked below. Do not mix beta, development or older Engine files with the stable card.
 
@@ -38,9 +38,13 @@ A Spotify API key, an HA access token and an MA access token are different crede
 
 ## 4. Download the matching Engine
 
+**HACS:** Add [Flow Engine](https://github.com/r11a/homeii-flow-engine) as a custom **Integration** repository. Install 1.5.0, restart Home Assistant and continue with step 5. Keep your existing integration entry if you already have one.
+
+**Manual installation**
+
 1. Open [Engine releases](https://github.com/r11a/homeii-flow-engine/releases).
-2. Select exactly **1.1.0**.
-3. Under Assets, download `homeii-flow-engine-1.1.0.zip`.
+2. Select exactly **1.5.0**.
+3. Under Assets, download `homeii-flow-engine-1.5.0.zip`.
 4. Extract it on your computer. Inside it, locate `custom_components/homeii_flow`.
 5. Copy the complete `homeii_flow` directory into HA's `/config/custom_components/`.
 6. Create `custom_components` if it does not exist. If updating an existing Engine, replace the component files as one matching set; do not combine individual Python files from different versions.
@@ -79,8 +83,7 @@ Token instructions are documented in the [official MA API guide](https://www.mus
 1. HA → **Settings → Devices & services → Add integration**.
 2. Search for **HOMEii Flow Engine** and open it.
 3. Choose a connection method: **Sign in with a Music Assistant username and password** creates a dedicated token, or **Paste a Music Assistant API token** uses the token from step 5. Automatic sign-in requires MA built-in credentials, not an HA login. The password is not stored. The fields below describe the manual route.
-4. Read the setup instructions at the top of the form.
-4. Fill in:
+4. Use the following values for a typical installation.
 
 | Field | What a normal single-instance installation should use |
 |---|---|
@@ -96,24 +99,26 @@ Token instructions are documented in the [official MA API guide](https://www.mus
 6. If an error appears, fix it using the troubleshooting table below. **Do not upgrade the card yet.**
 7. When the integration is created, open its entry and confirm it loads without a setup error.
 
-**Checkpoint:** Engine 1.1.0 is installed and loaded, and native MA still plays on your test speaker. Only now continue.
+**Checkpoint:** Engine 1.5.0 is installed and loaded, and native MA still plays on your test speaker. Only now continue.
 
 ## 7. Install or upgrade the card
 
-Official HACS catalog inclusion is not required. Add the repository as a custom Dashboard repository or install the release assets manually.
+**HACS:** [Add the card](https://my.home-assistant.io/redirect/hacs_repository/?owner=r11a&repository=homeii-music-flow&category=plugin) as a custom **Dashboard** repository, download 6.5.0, refresh and continue with step 8. Keep the single resource managed by HACS.
+
+**Manual installation**
 
 1. Open [card releases](https://github.com/r11a/homeii-music-flow/releases).
-2. Select **6.1.0**.
-3. Download the card package or the `homeii-music-flow.js`, `homeii-flow-logo-v2.png` and `homeii-flow-icon.png` assets. Use built release assets, not `src/homeii-music-flow.js`.
+2. Select **6.5.0**.
+3. Download `homeii-music-flow.js`, `flow-milkdrop-650.js`, both PNG files and the license files from the release assets. Only the main module should be registered.
 4. Create `/config/www/community/homeii-music-flow/`.
-5. Copy the built JS and image files there. If using the complete package, extract its contents into that folder, with the JS at its root.
+5. Copy the files together into that folder. MilkDrop loads its companion module on demand.
 6. Check this exact file exists: `/config/www/community/homeii-music-flow/homeii-music-flow.js`.
 7. In HA, open your profile and enable Advanced mode if the Resources controls are hidden. Open **Settings → Dashboards → Resources** (some versions put Resources in the three-dot menu), or navigate directly to `/config/lovelace/resources`.
 8. **Existing users:** edit the existing HOMEii resource. **New users:** choose Add resource.
 9. Enter this URL and resource type:
 
 ```text
-URL: /local/community/homeii-music-flow/homeii-music-flow.js?v=6.1.0
+URL: /local/community/homeii-music-flow/homeii-music-flow.js?v=6.5.0
 Type: JavaScript module
 ```
 
@@ -154,16 +159,14 @@ homeii_engine_mode: required
 | No players or playback fails | Verify official MA integration and native MA playback first |
 | Optional action missing | Provider/player/server may not support it; unavailable capabilities are hidden |
 
-Use the [tester guide](BETA_TESTING.md) for diagnostics and reporting. Never share tokens, cookies or backups.
+Use the [diagnostics guide](diagnostics.md) for diagnostics and reporting. Never share tokens, cookies or backups.
 
 ## 10. Return to 5.9.3 if needed
 
 1. Stop/remove any Engine schedules and timers you do not want to retain. Replacing the card does not stop Engine automations.
-2. Restore the saved old resource URL and old card file. Remove any duplicate beta resource entry.
+2. Restore the saved old resource URL and old card file. Remove any duplicate card resource entry.
 3. Restore your saved dashboard configuration if you changed it incompatibly.
 4. Fully reload all clients and verify 5.9.3 with native MA available.
 5. If you also need to revert the integration/backend, use the matching backup. Do not delete HA `.storage` files manually.
 
 Keep a working rollback until you have verified your own speakers, browsers and dashboards.
-
-

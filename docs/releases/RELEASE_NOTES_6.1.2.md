@@ -20,6 +20,6 @@ Stable patch release · 25 October 2026 · Recommended companion: [HOMEii Flow E
 
 Update **Engine to 1.1.1 first**, restart Home Assistant, then update the **card to 6.1.2** and refresh dashboard clients. Existing settings are retained. Keep exactly one HOMEii JavaScript resource. If you used a local test resource, switch back to the HACS-managed resource.
 
-**Upgrading from 5.9.3 is a breaking migration:** version 6 requires the separate HOMEii Flow Engine integration. Back up Home Assistant and dashboard YAML, install and configure the Engine before replacing your old card, and follow the [installation/upgrade/rollback guide](docs/INSTALL_STEP_BY_STEP.md).
+**Upgrading from 5.9.3 is a breaking migration:** version 6 requires the separate HOMEii Flow Engine integration. Back up Home Assistant and dashboard YAML, install and configure the Engine before replacing your old card, and follow the [installation/upgrade/rollback guide](../INSTALL_STEP_BY_STEP.md).
 
 These fixes reduce unnecessary searches and avoid stale empty results. Spotify rate limits and MA provider availability can still delay external searches; this release does not bypass provider limits.

@@ -4,7 +4,7 @@ Stable release · 24 October 2026 · Companion: [Engine 1.1.0](https://github.co
 
 ## Upgrade first: Engine, then card
 
-**BREAKING MIGRATION FROM 5.9.3:** version 6 requires the HOMEii Flow Engine Home Assistant integration. Do not replace a working 5.9.3 card before installing and configuring the Engine. Back up Home Assistant, dashboard YAML and the current resource. See the [beginner installation guide](docs/INSTALL_STEP_BY_STEP.md).
+**BREAKING MIGRATION FROM 5.9.3:** version 6 requires the HOMEii Flow Engine Home Assistant integration. Do not replace a working 5.9.3 card before installing and configuring the Engine. Back up Home Assistant, dashboard YAML and the current resource. See the [beginner installation guide](../INSTALL_STEP_BY_STEP.md).
 
 For existing 6.0.x users: back up HA, update Engine to 1.1.0, restart HA and confirm the integration is loaded. Then update the card to 6.1.0 and refresh all dashboard clients. Keep exactly one HOMEii JavaScript resource. Do not delete the integration entry to upgrade. New Engine-dependent controls are capability-gated.
 

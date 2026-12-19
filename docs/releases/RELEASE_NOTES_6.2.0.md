@@ -1,6 +1,6 @@
 # HOMEii Music Flow 6.2.0
 
-Upgrade to [HOMEii Flow Engine 1.2.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.2.0) first, restart Home Assistant, then update the card in HACS and reload the dashboard. See the [installation and rollback guide](docs/INSTALL_STEP_BY_STEP.md). Music Assistant 2.10 remains supported. Features that need newer APIs appear when the connected server and provider support them.
+Upgrade to [HOMEii Flow Engine 1.2.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.2.0) first, restart Home Assistant, then update the card in HACS and reload the dashboard. See the [installation and rollback guide](../INSTALL_STEP_BY_STEP.md). Music Assistant 2.10 remains supported. Features that need newer APIs appear when the connected server and provider support them.
 
 ## Listening and playback
 

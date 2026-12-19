@@ -16,7 +16,7 @@
 
 ## Before installing
 
-Read [requirements, exact install order and rollback](docs/BETA_GUIDE.md). Use MA schema 63+ and the official MA integration. The Engine is mandatory. Do not assume every MA 2.10 build or every player supports all features. Download the matching Engine from its linked repository.
+Read [requirements, exact install order and rollback](../BETA_GUIDE.md). Use MA schema 63+ and the official MA integration. The Engine is mandatory. Do not assume every MA 2.10 build or every player supports all features. Download the matching Engine from its linked repository.
 
 ## Known beta limitations
 
@@ -34,5 +34,3 @@ Use [card issues](https://github.com/r11a/homeii-music-flow/issues) or the [Engi
 ## German translation
 
 Thank you to [Richard Treichl (@rtreichl)](https://github.com/rtreichl) for contributing German language support in [PR #89](https://github.com/r11a/homeii-music-flow/pull/89).
-
-

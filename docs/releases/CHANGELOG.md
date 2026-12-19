@@ -104,7 +104,7 @@ Reliability audit (2026-09-07, not a public release):
 - Avoid replaying uncertain mutations over HTTP; distinguish queue read failures from confirmed empty queues.
 - Preserve absolute queue indices and explicit current-item metadata in partial snapshots.
 - Add a checksum-verified local deployment script that replaces the card only after the upload finishes.
-- Live installation findings and remaining release checks: [reliability audit](docs/RELIABILITY_AUDIT_2026_09_07_HE.md).
+- Live installation findings and remaining release checks: [reliability audit](../archive/RELIABILITY_AUDIT_2026_09_07_HE.md).
 
 Breaking change:
 

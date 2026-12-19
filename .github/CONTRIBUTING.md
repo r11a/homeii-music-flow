@@ -1,5 +1,7 @@
 # Contributing To HOMEii Flow
 
+[Translation guide](../docs/development/HOW_TO_ADD_A_LANGUAGE.md) · [Glossary](../docs/development/TRANSLATING.md) · [Local deployment](../docs/development/LOCAL_DEPLOYMENT.md) · [Publishing](../docs/development/PUBLISHING.md)
+
 Thank you for wanting to help improve HOMEii Flow.
 
 HOMEii Flow is not meant to be just another Home Assistant card. The goal is to make Music Assistant feel like a polished, visual, app-like music experience inside Home Assistant, especially for wall tablets, phones, multi-room homes, and Hebrew/RTL users. Contributions are welcome when they protect that direction.
@@ -57,7 +59,7 @@ npm run build
 - `tests/` contains Vitest coverage for shared logic.
 - `dist/` is the HACS-ready release output.
 - `hacs.json` tells HACS which JavaScript file to load.
-- `README.md`, `CHANGELOG.md`, `PUBLISHING.md`, and `LOCAL_DEPLOYMENT.md` document install, release, and deployment behavior.
+- `README.md`, `docs/releases/CHANGELOG.md`, `docs/development/PUBLISHING.md`, and `docs/development/LOCAL_DEPLOYMENT.md` document install, release, and deployment behavior.
 
 Most feature work should start in `src/`. Do not hand-edit generated release output in `dist/` unless the change is specifically about packaging and you understand the release flow.
 
@@ -131,7 +133,7 @@ Before opening a pull request:
 - Mention whether the change affects HACS install, `dist/`, config defaults, or card picker registration.
 - Run `npm run check`.
 - Run `npm run build` when runtime or package output changes.
-- Update `README.md` or `CHANGELOG.md` when users need to know about the change.
+- Update `README.md` or `docs/releases/CHANGELOG.md` when users need to know about the change.
 
 ## Bug Reports
 

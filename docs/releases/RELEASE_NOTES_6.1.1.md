@@ -14,7 +14,7 @@ Stable patch release · 25 October 2026 · Companion: HOMEii Flow Engine 1.1.0 (
 
 From 6.1.0: update the card in HACS, then refresh your dashboard clients. No Engine update or configuration migration is required. Keep only one HOMEii JavaScript resource. If you use a manually configured local test resource, switch it back to the HACS-managed resource to receive this release.
 
-**Upgrading from 5.9.3 is a breaking migration:** install and configure HOMEii Flow Engine first, and back up your dashboard configuration and old card before replacing it. Follow the [step-by-step installation and upgrade guide](docs/INSTALL_STEP_BY_STEP.md).
+**Upgrading from 5.9.3 is a breaking migration:** install and configure HOMEii Flow Engine first, and back up your dashboard configuration and old card before replacing it. Follow the [step-by-step installation and upgrade guide](../INSTALL_STEP_BY_STEP.md).
 
 This patch fixes cover browsing. It does not claim to resolve Spotify provider rate limits or Music Assistant playback-lock timeouts.
 

@@ -1,6 +1,6 @@
 # Configuration
 
-> **Preparing 6.0.0 Beta:** install Engine `1.0.0-beta.1` first. Read the [breaking upgrade and beta guide](BETA_GUIDE.md) before replacing 5.9.3. No beta release has been published by this preparation.
+> [Install Flow Engine 1.5.0](INSTALL_STEP_BY_STEP.md) before updating the card to 6.5.0.
 
 HOMEii Music Flow can be configured from the Home Assistant visual editor, the in-card settings screen, or YAML.
 
@@ -37,7 +37,7 @@ Brazilian Portuguese is available as `language: pt-BR`, in the language picker, 
 
 Search section order can be configured in YAML. Omitted sections retain their default relative order after the configured sections; sections with no results remain hidden.
 
-In 6.0.2, `mobile_main_bar_items` selects the main-bar buttons; optional `mobile_main_bar_item_1` through `mobile_main_bar_item_7` order the selected buttons. Unspecified selected items follow in their existing relative order. Values: `home`, `search`, `library`, `players`, `actions`, `settings`, `theme`. Duplicate, unselected or unknown slot values are ignored. The visual editor and in-card settings expose these controls. Set `show_empty_quick_shelf: false` to hide idle recommendations and skip loading that shelf (default: `true`).
+`mobile_main_bar_items` selects the main-bar buttons; optional `mobile_main_bar_item_1` through `mobile_main_bar_item_7` order the selected buttons. Unspecified selected items follow in their existing relative order. Values: `home`, `search`, `library`, `players`, `actions`, `settings`, `theme`. Duplicate, unselected or unknown slot values are ignored. The visual editor and in-card settings expose these controls. Set `show_empty_quick_shelf: false` to hide idle recommendations and skip loading that shelf (default: `true`).
 
 ```yaml
 search_result_order:
@@ -57,11 +57,11 @@ HOMEii Music Flow 6 has one supported backend path: **HOMEii Flow Engine**.
 
 The card is the visual interface. The Engine talks to Home Assistant and Music Assistant, owns the queue/library/search/artwork/playback data path, and returns normalized data to the card. The card does not fall back to the old frontend-only Home Assistant/Music Assistant paths.
 
-The card does not accept or store `ma_url`, `music_assistant_external_url`, or `ma_token` in 6.0.0. Existing legacy values are ignored and removed the next time the visual editor saves the card.
+The card does not accept or store `ma_url`, `music_assistant_external_url`, or `ma_token` in version 6. Existing legacy values are ignored and removed the next time the visual editor saves the card.
 
 ## HOMEii Flow Engine
 
-HOMEii Music Flow 6 requires the HOMEii Flow Engine Home Assistant integration, version `1.0.0-beta.1` for the prepared 6.0.0 beta pair.
+HOMEii Music Flow 6 requires the HOMEii Flow Engine Home Assistant integration, version `1.5.0` for card 6.5.0.
 
 The card is now the visual interface only. Playback, players, queue, library, search, artwork, grouping, schedules, timers, statistics, announcements, volume rules, and diagnostics are handled by the Engine. If the Engine is not installed and loaded, the 6.x card shows an Engine-required message instead of using old frontend-only paths.
 
@@ -83,7 +83,7 @@ Users who want to keep the previous frontend/Home Assistant/Music Assistant beha
 
 ## Sendspin / This Device
 
-The browser-based **This device** player is disabled in 6.0.0 Engine-only mode. Direct Sendspin authentication requires exposing an MA credential to the browser, which conflicts with the single secure Engine-owned connection model. Existing Music Assistant players continue to work normally.
+**This device** uses the authenticated Home Assistant and Engine bridge on supported setups. [Browser playback](playback.md#sendspin-browser-player)
 
 ## Reusable Dashboards
 

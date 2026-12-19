@@ -1,6 +1,6 @@
 # Getting Started
 
-> **Stable pair: card 6.0.2 + Engine 1.0.2.** Install and verify the Engine first. Follow the [installation and upgrade guide](INSTALL_STEP_BY_STEP.md) before replacing 5.9.3.
+> **Stable pair: card 6.5.0 + Engine 1.5.0.** Install and verify the Engine first. Follow the [installation and upgrade guide](INSTALL_STEP_BY_STEP.md) before replacing 5.9.3.
 
 This guide gets HOMEii Music Flow running in Home Assistant for the first time.
 
@@ -10,11 +10,11 @@ Confirm these first:
 
 - Music Assistant is installed and running.
 - Music Assistant is connected to Home Assistant.
-- HOMEii Flow Engine `1.0.2` for the stable 6.0.2 pair is installed and loaded when using HOMEii Music Flow 6.0.0 or newer.
+- HOMEii Flow Engine `1.5.0` for the stable 6.5.0 pair is installed and loaded when using HOMEii Music Flow 6.0.0 or newer.
 - Home Assistant shows at least one Music Assistant player as a `media_player`.
 - You can control that player from Home Assistant before adding HOMEii Music Flow.
 
-HOMEii Music Flow 6.0.0 is a visual frontend for HOMEii Flow Engine. It does not replace Music Assistant and it does not create players by itself, but it also does not run without the Engine.
+HOMEii Music Flow is a visual frontend for HOMEii Flow Engine. It does not replace Music Assistant and it does not create players by itself, but it also does not run without the Engine.
 
 ## Install With HACS
 
@@ -51,11 +51,11 @@ If HACS does not add the resource automatically, add:
 /config/www/community/homeii-music-flow/
 ```
 
-2. Copy the full contents of `dist/` into that folder.
+2. Copy both JavaScript files, images and licenses from [the release](https://github.com/r11a/homeii-music-flow/releases/tag/v6.5.0) into that folder. Register only the main file.
 3. Add this Dashboard resource:
 
 ```text
-/local/community/homeii-music-flow/homeii-music-flow.js?v=6.0.2
+/local/community/homeii-music-flow/homeii-music-flow.js?v=6.5.0
 ```
 
 4. Add the card:

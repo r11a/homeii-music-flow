@@ -1,5 +1,7 @@
 # Feature Guide
 
+[New in 6.5.0](releases/RELEASE_NOTES_6.5.0.md) · [Controls and automation examples](playback.md)
+
 This page explains the main HOMEii Music Flow features and when to use them.
 
 ## Main Player
@@ -113,7 +115,7 @@ The main tools are:
 
 Use these when one dashboard should serve multiple rooms or devices without duplicating the whole YAML file.
 
-See [Configuration: Reusable Dashboards](./configuration.md#reusable-dashboards).
+See [Configuration: Reusable Dashboards](configuration.md#reusable-dashboards).
 
 ## Players
 
@@ -261,4 +263,4 @@ Use it whenever a user reports:
 - HTTPS/HTTP problems
 - mobile-only behavior
 
-See [Diagnostics](./diagnostics.md).
+See [Diagnostics](diagnostics.md).
