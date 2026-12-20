@@ -8,7 +8,7 @@ import it from "./it.js?v=6.5.0-d3694c0279";
 import lt from "./lt.js?v=6.5.0-f274303133";
 import nl from "./nl.js?v=6.5.0-f42873f6fd";
 import pt from "./pt.js?v=6.5.0-fd5c9e3544";
-import tr from "./tr.js?v=6.5.0-494f2402af";
+import tr from "./tr.js?v=6.5.0-5bfa4990ae";
 import zh from "./zh.js?v=6.5.0-732d1a261f";
 
 export const DEFAULT_LANGUAGE = "en";
