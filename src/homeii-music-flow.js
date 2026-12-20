@@ -133,9 +133,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.5.0";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v650";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v650";
+const HOMEII_CARD_VERSION = "6.5.1";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v651";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v651";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -6502,9 +6502,16 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
   _displayArtworkForQueueItem(player = null, item = null, { pending = false, size = 420 } = {}) {
     const queueArt = item ? this._queueItemArtworkUrl(item, size, player) : "";
     const mediaType = String(item?.media_item?.media_type || item?.media_type || "").toLowerCase();
-    const preferLivePlayerArt = mediaType === "radio";
+    const preferLivePlayerArt = mediaType === "radio" || (!mediaType && player?.attributes?.media_content_type === "radio");
     if (queueArt && (pending || !preferLivePlayerArt)) return queueArt;
     const playerArt = this._currentArtworkUrl(player, item || null, size, { preferPlayerArtwork: true });
+    if (!pending && preferLivePlayerArt) {
+      // Live covers can change without a queue change. Keep the station as a last resort.
+      const cover = this._normalizeArtworkUrl(player?.attributes?.entity_picture, {
+        size, cacheKey: this._currentArtworkCacheKey(player, item),
+      });
+      return this._rememberArtworkFallback(cover || playerArt, [playerArt, queueArt], { live: true });
+    }
     if (!item) return playerArt;
     if (!pending && playerArt) return playerArt;
     if (queueArt) return queueArt;
@@ -16114,8 +16121,9 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         const checked = selectedSet.has(uri);
         const entryMediaType = String(entry.media_type || entry.type || "track").toLowerCase();
         const canOpenDetails = this._mediaTypeCanOpenDetails(entryMediaType);
+        const albumName = typeof entry.album === "string" ? entry.album : entry.album?.name || "";
         const entryArt = entry.image || entry.image_url || "";
-        const dataAttrs = `data-media-type="${this._esc(entryMediaType)}" data-media-name="${this._esc(entry.name || "")}" data-media-artist="${this._esc(entry.artist || "")}" data-media-album="${this._esc(entry.album || "")}" data-media-image="${this._esc(entryArt)}" data-media-favorite-scope="${this._esc(entry.favorite_scope || "library")}"`;
+        const dataAttrs = `data-media-type="${this._esc(entryMediaType)}" data-media-name="${this._esc(entry.name || "")}" data-media-artist="${this._esc(entry.artist || "")}" data-media-album="${this._esc(albumName)}" data-media-image="${this._esc(entryArt)}" data-media-favorite-scope="${this._esc(entry.favorite_scope || "library")}"`;
         return `
           <div class="menu-list-item media-entry ${this._esc(layout)} liked-entry media-type-${this._esc(entryMediaType)}" ${canOpenDetails ? "" : `data-media-uri="${this._esc(uri)}"`} ${dataAttrs}>
             ${this._state.likedSelectionMode ? `<label class="liked-select-box ${checked ? "checked" : ""}"><input type="checkbox" data-liked-select-uri="${this._esc(uri)}" ${checked ? "checked" : ""}><span></span></label>` : ``}
@@ -16123,7 +16131,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
               <span class="menu-thumb">${entryArt ? this._imgHtml(entryArt, "", { fallbackIcon: "heart_filled" }) : this._iconSvg("heart_filled")}</span>
               <span style="min-width:0;flex:1;">
                 <span class="menu-item-title">${this._esc(entry.name || "")}</span>
-                <span class="menu-item-sub">${this._esc([entry.artist, entry.album].filter(Boolean).join(" · "))}</span>
+                <span class="menu-item-sub">${this._esc([entry.artist, albumName].filter(Boolean).join(" · "))}</span>
               </span>
             </button>
             <div class="media-entry-actions">

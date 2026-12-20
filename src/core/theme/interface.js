@@ -668,7 +668,12 @@ ${liveDiagnosticsStyles}
     border:1px solid rgba(255,255,255,.3)!important; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   }
   .card.player-design-immersive.theme-light #mobileMenu .media-entry.grid :is(.media-more-btn,.media-play-btn) { background:rgba(255,255,255,.76)!important; color:#20252d!important; border-color:rgba(30,40,55,.18)!important; }
-  .card.player-design-immersive .has-screen-dock .queue-playback-options { display:none; }
+  @media (max-width:599px) {
+    .card.player-design-immersive .has-screen-dock .queue-playback-options { display:none; }
+  }
+  @media (min-width:600px) {
+    .card.player-design-immersive .has-screen-dock .queue-playback-options { flex-wrap:wrap; gap:8px; padding:6px; }
+  }
   .card.player-design-immersive #mobileMenu :is(.queue-page-count,.queue-page-head-actions button,.queue-row.active .queue-title) { color:var(--homeii-surface-text)!important; text-shadow:none!important; }
   .card.player-design-immersive #mobileMenu :is(.queue-page-count,.queue-page-head-actions) svg { color:inherit!important; filter:none; }
   .card.player-design-immersive :is(.settings-pill,.history-tab).active,

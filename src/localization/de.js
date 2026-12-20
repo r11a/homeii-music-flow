@@ -2,6 +2,7 @@
 // Keep keys stable. Translate only the string values.
 // Adapted from rtreichl, PR #89 (7ef61817240c22ca9df9edf6ae6cf70621c5a4b7).
 const messages = Object.freeze({
+  "ui.milkdrop_setup": "MilkDrop Visualizer einrichten",
   "ui.action_menu_labels": "Aktionsnamen unter Symbolen",
   "ui.a_guided_music_wizard": "Ein geführter Musikassistent",
   "ui.a_radio_station": "Ein Radiosender",

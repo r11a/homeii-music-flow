@@ -1,5 +1,5 @@
-import { canMix, mixButton, visualOptions, setMode, visualStatus } from "./listening-visuals.js";
-import { maCommandAvailable } from "./ma-capabilities.js";
+import { hasRelay, canMix, mixButton, visualOptions, setMode, visualStatus } from "./listening-visuals.js";
+import { maCommandAvailable, refreshMaCapabilities } from "./ma-capabilities.js";
 
 export function mountMix(card,body,detail){
   if(!canMix(card,detail?.uri))return;
@@ -37,6 +37,12 @@ function effectPreview(mode,art){
   return scene;
 }
 
+export function milkDropSetupUrl(card){
+  const panels=Object.keys(card._hass?.panels || {}).filter(id=>/^[a-z0-9]+_music_assistant(?:_beta|_nightly)?$/i.test(id));
+  if(card._hass?.user?.is_admin && panels.length===1)return "/"+panels[0]+"/settings/marketplace?types=plugin";
+  return "https://www.music-assistant.io/plugins/milkdrop-visualizer/";
+}
+
 export function mountVisualMenu(card,body,current){
   const t=(en,he)=>card._m(en,he);
   const root=document.createElement("div");
@@ -69,8 +75,11 @@ export function mountVisualMenu(card,body,current){
   .flow-visuals :is(output,[data-cast]):empty{display:none}
   .flow-visuals .effect-links{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
   .flow-visuals .effect-links button{font-size:.9em;border-radius:24px;font-weight:500}
+  .flow-visuals .setup:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px}
+  .flow-visuals .setup a{color:inherit;text-underline-offset:4px}
+  .flow-visuals .setup button{border-radius:24px;font-size:.9em}
   .flow-visuals .effect-links>button{color:var(--tint)}
-  </style><div class="choices"></div><output aria-live="polite"></output><div class="effect-links"><div data-cast></div></div>`;
+  </style><div class="choices"></div><output aria-live="polite"></output><div class="setup" hidden></div><div class="effect-links"><div data-cast></div></div>`;
   body.replaceChildren(root);
   const status=root.querySelector("output");
   const button=(parent,name,run)=>{
@@ -91,11 +100,27 @@ export function mountVisualMenu(card,body,current){
   };
   const cover=card.$("npArt")?.querySelector(".art-stack-slide.center img, .art-stack-card.center img, :scope > img");
   const art=cover?.currentSrc||cover?.src||card._currentArtworkUrl?.(card._getSelectedPlayer(),card._state.maQueueState?.current_item,160);
+  const setup=root.querySelector(".setup");
+  const link=document.createElement("a");
+  link.href=milkDropSetupUrl(card);
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.textContent=card._i18n("ui.milkdrop_setup");
+  setup.append(link);
+  const checkProvider=async()=>{
+    delete status.dataset.notice;
+    await refreshMaCapabilities(card,true);
+    if(root.isConnected && current())draw();
+  };
+  const retry=button(setup,card._i18n("ui.refresh"),checkProvider);
   function draw(){
-    const mode=card._visualMode;
+    const available=!!hasRelay(card);
+    setup.hidden=available;
+    const mode=available?card._visualMode:"classic";
     for(const b of choices.children){
+      b.disabled=!available && b.dataset.effect!=="classic";
       if(b.dataset.effect!=="milk")b.setAttribute("aria-pressed",String(b.dataset.effect===(mode==="milk"?card._beforeMilk:mode)));
-      else b.disabled=card._getSelectedPlayer()?.state!=="playing";
+      else b.disabled=!available || card._getSelectedPlayer()?.state!=="playing";
     }
     if(!status.dataset.notice){
       const message=visualStatus(card);
@@ -121,6 +146,10 @@ export function mountVisualMenu(card,body,current){
   }
   button(root.querySelector(".effect-links"),t("Back to player","חזרה לנגן"),()=>card._closeMobileMenu());
   draw();
+  if(!hasRelay(card)){
+    retry.disabled=true;
+    checkProvider().catch(()=>{}).finally(()=>{retry.disabled=false;});
+  }
   const refresh=()=>{
     if(!root.isConnected || !current())return;
     draw();

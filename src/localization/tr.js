@@ -36,6 +36,7 @@ const messages = Object.freeze({
   "ui.effects_start_when_music_plays": "Efektler müzik çalarken başlar",
   "ui.milkdrop_and_displays": "MilkDrop ve ekranlar",
   "ui.visuals_unavailable_on_this_device": "Bu cihazda görseller kullanılamıyor",
+  "ui.milkdrop_setup": "MilkDrop Visualizer kurulumu",
   "ui.live_effects_require_the_milkdrop_provider_in_music_assistant": "Canlı efektler için Music Assistant'ta MilkDrop sağlayıcısını etkinleştir.",
   "ui.waiting_for_live_audio": "Canlı ses bekleniyor",
   "ui.endless_mix": "Sonsuz Karışım",

@@ -860,6 +860,8 @@ export function createHomeiiBaseMusicCard({
       if (this._isOpaqueMaImageProxyUrl(raw)) return raw;
       try {
         const parsed = new URL(raw, this._currentWindowOrigin() || undefined);
+        // Cover Art Archive download URLs are already unique per image.
+        if (parsed.hostname === "archive.org" && parsed.pathname.startsWith("/download/mbid-")) return raw;
         parsed.searchParams.set("_homeii_art", token);
         return parsed.toString();
       } catch {
@@ -905,12 +907,12 @@ export function createHomeiiBaseMusicCard({
       }
     }
 
-    _rememberArtworkFallback(primaryUrl = "", fallbackUrl = "") {
+    _rememberArtworkFallback(primaryUrl = "", fallbackUrl = "", { live = false } = {}) {
       const primary = String(primaryUrl || "").trim();
       const fallbackValues = (Array.isArray(fallbackUrl) ? fallbackUrl : [fallbackUrl])
         .map((value) => String(value || "").trim())
         .filter((value, index, list) => value && value !== primary && list.indexOf(value) === index);
-      if (!primary || !fallbackValues.length || !this._isMaImageProxyPath(primary)) return primary;
+      if (!primary || !fallbackValues.length || (!live && !this._isMaImageProxyPath(primary))) return primary;
       if (!this._artworkFallbackUrls) this._artworkFallbackUrls = new Map();
       const existing = this._artworkFallbackUrls.get(primary);
       const existingValues = Array.isArray(existing) ? existing : [existing].filter(Boolean);
@@ -1313,6 +1315,16 @@ export function createHomeiiBaseMusicCard({
         const current = img.getAttribute("src") || img.dataset.homeiiArtSrc || "";
         if (current) this._markImageFailed(current);
         const fallback = img.dataset.homeiiArtFallbackIcon || "album";
+        // A visible slide may fail before its background decode finishes.
+        // Try the remaining candidates before replacing the whole slide.
+        const primary = img.dataset.homeiiArtSrc || current;
+        const candidates = [primary, ...this._artworkFallbackCandidates(primary)];
+        const index = candidates.indexOf(current);
+        if (index >= 0 && candidates[index + 1]) {
+          img.dataset.homeiiArtSrc = primary;
+          img.src = candidates[index + 1];
+          return;
+        }
         const host = img.closest?.(".art-stack-card");
         if (host) {
           host.classList.add("placeholder");

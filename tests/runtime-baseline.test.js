@@ -958,6 +958,44 @@ describe("runtime baseline", () => {
     expect(queueArtwork?.value).not.toContain("mass.546866031.xyz");
   });
 
+  it("renders favorite album names in subtitles and action metadata", async () => {
+    await import("../src/homeii-music-flow.js?favorite-album-name");
+    const Card = globalThis.customElements.get("homeii-music-flow");
+    const card = new Card();
+    card._state.mobileMediaLayout = "list";
+    for (const album of [{name:"Night"}, "Night", null, {}]) {
+      const html = card._likedMediaEntriesHtml([{uri:"library://track/1", name:"Track", artist:"Artist", album}]);
+      expect(html).not.toContain("[object Object]");
+      if (album?.name || typeof album === "string") {
+        expect(html).toContain("Artist · Night");
+        expect(html).toContain('data-media-album="Night"');
+      }
+    }
+  });
+
+  it("keeps live archive covers intact and falls back to station art without replacing pending tracks", async () => {
+    await import("../src/homeii-music-flow.js?live-archive");
+    const Card = globalThis.customElements.get("homeii-music-flow");
+    const card = new Card();
+    const cover = "https://archive.org/download/mbid-test/mbid-test_thumb1200.jpg";
+    const player = {attributes:{entity_picture:cover,entity_picture_local:"/api/media_player_proxy/room"}};
+    const item = {media_item:{media_type:"radio"}};
+    const station = "https://example.org/station.jpg";
+    card._queueItemArtworkUrl = () => station;
+    expect(card._displayArtworkForQueueItem(player,item)).toBe(cover);
+    expect(card._artworkFallbackCandidates(cover)).toContain(station);
+    const img = {dataset:{homeiiArtFallback:"1",homeiiArtSrc:cover},src:cover,getAttribute:()=>img.src};
+    card._handleBrandLogoError({target:img});
+    expect(img.src).toContain("/api/media_player_proxy/room");
+    card._handleBrandLogoError({target:img});
+    expect(img.src).toBe(station);
+    card._handleBrandLogoError({target:img});
+    expect(img.src).toBe(station);
+    expect(card._displayArtworkForQueueItem(player,item,{pending:true})).toBe(station);
+    item.media_item.media_type = "track";
+    expect(card._displayArtworkForQueueItem(player,item)).toBe(station);
+  });
+
   it("uses direct image loading for cross-origin hydrated artwork when no token is available", async () => {
     await import("../src/homeii-music-flow.js?runtime-cross-origin-artwork-baseline");
     await Promise.resolve();

@@ -35,6 +35,7 @@ const messages = Object.freeze({
   "ui.effects_start_when_music_plays": "האפקטים יופיעו כשהמוזיקה תתנגן",
   "ui.milkdrop_and_displays": "MilkDrop ומסכים",
   "ui.visuals_unavailable_on_this_device": "התצוגה אינה זמינה במכשיר הזה",
+  "ui.milkdrop_setup": "הגדרת MilkDrop Visualizer",
   "ui.live_effects_require_the_milkdrop_provider_in_music_assistant": "לתצוגה חיה יש להפעיל את ספק MilkDrop ב־Music Assistant.",
   "ui.waiting_for_live_audio": "ממתין לנתוני שמע חיים",
   "ui.endless_mix": "מיקס מתמשך",

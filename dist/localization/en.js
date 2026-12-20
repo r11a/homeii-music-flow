@@ -36,6 +36,7 @@ export const additionalMessages = Object.freeze({
   "ui.effects_start_when_music_plays": "Effects start when music plays",
   "ui.milkdrop_and_displays": "MilkDrop and displays",
   "ui.visuals_unavailable_on_this_device": "Visuals unavailable on this device",
+  "ui.milkdrop_setup": "Set up MilkDrop Visualizer",
   "ui.live_effects_require_the_milkdrop_provider_in_music_assistant": "Live effects require the MilkDrop provider in Music Assistant.",
   "ui.waiting_for_live_audio": "Waiting for live audio",
   "ui.endless_mix": "Endless Mix",

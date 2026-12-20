@@ -2,7 +2,7 @@ import { maCommandAvailable } from "./ma-capabilities.js";
 
 const storageKey = card => JSON.stringify(["flow-visuals",card._hass?.user?.id,card._state.engineFamilyScope,
   card._state.engineInstanceId,card._state.engineProfileId,card._config?.card_id]);
-const hasRelay = card => card._state.engineCapabilities?.listening_visuals &&
+export const hasRelay = card => card._state.engineCapabilities?.listening_visuals &&
   (card._state.maCapabilities?.providers?.some(p=>p.domain==="milkdrop_visualizer" && p.available)
    || maCommandAvailable(card,"milkdrop_visualizer/report_capability"));
 
@@ -14,9 +14,9 @@ export function canMix(card, uri) {
 }
 
 export function visualOptions(card){
-  const mode=preference(card);
+  const mode=hasRelay(card) ? preference(card) : "classic";
   return [["classic",card._m("Classic","קלאסי")],
-    ...(hasRelay(card)?[["ambient","Ambient"],["wave","Live Wave"],["milk-bg","MilkDrop"],["milk","MilkDrop"]]:[])]
+    ["ambient","Ambient"],["wave","Live Wave"],["milk-bg","MilkDrop"],["milk","MilkDrop"]]
     .map(([id,name])=>[id,name,id===mode]);
 }
 
@@ -29,6 +29,7 @@ export function visualStatus(card){
 }
 
 export function setMode(card,mode){
+  if(mode!=="classic" && !hasRelay(card))return;
   if(mode===preference(card) && !card._liveVisual?.issue)return;
   if(mode==="milk" && card._visualMode!=="milk")card._beforeMilk=card._visualMode;
   choose(card,mode);
