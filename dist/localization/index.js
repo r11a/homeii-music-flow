@@ -1,6 +1,6 @@
 import en, { additionalMessages } from "./en.js?v=6.5.0-0c3cafdd73";
 import da from "./da.js?v=6.5.0-4a4e6e2e2b";
-import de from "./de.js?v=6.5.0-777c14c0e7";
+import de from "./de.js?v=6.5.0-7a9dd02e6c";
 import es from "./es.js?v=6.5.0-57fa7389b3";
 import fr from "./fr.js?v=6.5.0-33aeb08fb0";
 import he from "./he.js?v=6.5.0-72c25703ec";
