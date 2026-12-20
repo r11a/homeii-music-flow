@@ -11871,7 +11871,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
         { key: "workout", label: this._discoveryGenreLabel("Workout", "אימון", "Training"), query: "workout dance" },
       ] },
       { key: "rnb", label: this._discoveryGenreLabel("R&B", "R&B", "R&B"), query: "r&b", aliases: ["r&b", "rnb", "rhythm and blues", "afro r&b"], children: [
-        { key: "contemporary", label: this._discoveryGenreLabel("Contemporary", "עכשווי", "Zeitgenoessisch"), query: "contemporary r&b" },
+        { key: "contemporary", label: this._i18n("ui.contemporary"), query: "contemporary r&b" },
         { key: "slow-jams", label: this._discoveryGenreLabel("Slow Jams", "שירים איטיים", "Slow Jams"), query: "slow jams" },
         { key: "rnb-hits", label: this._discoveryGenreLabel("R&B Hits", "להיטי R&B", "R&B-Hits"), query: "r&b hits" },
       ] },
@@ -11887,7 +11887,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       ] },
       { key: "israeli", label: this._i18n("ui.israeli"), query: "israeli hebrew", aliases: ["israeli", "israel", "hebrew", "ישראל", "ישראלית", "עברית"], children: [
         { key: "mizrahi", label: this._discoveryGenreLabel("Mizrahi", "מזרחית", "Mizrahi"), query: "מוזיקה מזרחית" },
-        { key: "hebrew-hits", label: this._discoveryGenreLabel("Hebrew Hits", "להיטים בעברית", "Hebraeische Hits"), query: "להיטים בעברית" },
+        { key: "hebrew-hits", label: this._i18n("ui.hebrew_hits"), query: "להיטים בעברית" },
         { key: "israeli-rock", label: this._discoveryGenreLabel("Israeli Rock", "רוק ישראלי", "Israelischer Rock"), query: "רוק ישראלי" },
       ] },
       { key: "chill", label: this._discoveryGenreLabel("Chill", "צ׳יל", "Chill"), query: "chill", aliases: ["chill", "chillout", "chill out", "lofi", "lo-fi", "lounge", "relax", "relaxing"], children: [

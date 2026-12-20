@@ -958,6 +958,19 @@ describe("runtime baseline", () => {
     expect(queueArtwork?.value).not.toContain("mass.546866031.xyz");
   });
 
+  it("uses German genre names without changing search queries or English labels", async () => {
+    await import("../src/homeii-music-flow.js?discovery-german");
+    const Card = globalThis.customElements.get("homeii-music-flow");
+    const card = new Card();
+    card._language = () => "de";
+    const children = card._discoveryPopularGenreProfiles().flatMap(group => group.children || []);
+    expect(children.find(item => item.key === "contemporary")).toMatchObject({label:"Zeitgenössisch", query:"contemporary r&b"});
+    expect(children.find(item => item.key === "hebrew-hits")).toMatchObject({label:"Hebräische Hits", query:"להיטים בעברית"});
+    card._language = () => "en";
+    expect(card._i18n("ui.autoplay")).toBe("Autoplay");
+    expect(card._i18n("ui.plays_by_time_of_day")).toBe("Plays by time of day");
+  });
+
   it("renders favorite album names in subtitles and action metadata", async () => {
     await import("../src/homeii-music-flow.js?favorite-album-name");
     const Card = globalThis.customElements.get("homeii-music-flow");

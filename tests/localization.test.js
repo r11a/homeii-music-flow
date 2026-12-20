@@ -41,7 +41,7 @@ describe("localization", () => {
     expect(translateText("tr", "Save to library")).toBe("Kütüphaneye kaydet");
     expect(translateText("tr", "Loading players…")).toBe(translateText("tr", "Loading players..."));
     expect(translateText("tr", "Loading…")).toBe("Yükleniyor...");
-    expect(translateText("de", "Playback")).toBe("Playback");
+    expect(translateText("de", "Playback")).toBe("Wiedergabe");
     expect(translateText("he", "Playback", {}, "העדפות ניגון")).toBe("העדפות ניגון");
     expect(translateText("he", "Playback")).toBe("ניגון");
     expect(translateText("he", "ltr")).toBe("rtl");
