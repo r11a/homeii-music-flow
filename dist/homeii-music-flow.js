@@ -303,8 +303,8 @@ function E_(i) {
     let h = 14, A;
     for (let x = 0; x < c.length; x += 4) {
       if (c[x + 3] < 150) continue;
-      const C = c[x], D = c[x + 1], T = c[x + 2], z = Math.max(C, D, T), Q = Math.min(C, D, T), q = z - Q - Math.abs(z + Q - 255) * 0.24;
-      q > h && (h = q, A = [C, D, T]);
+      const C = c[x], D = c[x + 1], T = c[x + 2], q = Math.max(C, D, T), Q = Math.min(C, D, T), L = q - Q - Math.abs(q + Q - 255) * 0.24;
+      L > h && (h = L, A = [C, D, T]);
     }
     const v = A ? "rgb(" + Co(A, { minSaturation: 0.68, minLightness: 0.5, maxLightness: 0.62 }).join(",") + ")" : "";
     return Ja.size >= 120 && Ja.delete(Ja.keys().next().value), Ja.set(e, v), v;
@@ -383,8 +383,8 @@ function T_(i = null, { players: e = [], includeEntityId: t = !0 } = {}) {
   const a = String(i?.entity_id || "").trim(), s = String(i?.attributes?.friendly_name || "").trim(), c = eu(a), h = s || c || a;
   if (!h) return "";
   if (!t || !a) return h;
-  const A = Array.isArray(e) ? e : [], v = Za(s), x = !!v && A.filter((Q) => Za(Q?.attributes?.friendly_name || "") === v).length > 1, C = s ? tu(s) : !1, D = Za(h), T = Za(c || a), z = c && T !== D ? c : a;
-  return (C || x) && z && Za(z) !== D ? `${h} (${z})` : h;
+  const A = Array.isArray(e) ? e : [], v = Za(s), x = !!v && A.filter((Q) => Za(Q?.attributes?.friendly_name || "") === v).length > 1, C = s ? tu(s) : !1, D = Za(h), T = Za(c || a), q = c && T !== D ? c : a;
+  return (C || x) && q && Za(q) !== D ? `${h} (${q})` : h;
 }
 function Vs(i = "") {
   return String(i || "").toLowerCase().replace(/^media_player\./, "").replace(/^button\./, "").replace(/[_\-.]+/g, " ").split(/\s+/).map((e) => e.trim()).filter((e) => e && e.length > 1);
@@ -448,13 +448,13 @@ function F_(i = [], {
   defaultEntityId: v = "",
   stickyEntityId: x = "",
   stickyDefault: C = !1,
-  isPlayerActiveFn: D = (z) => z?.state === "playing",
+  isPlayerActiveFn: D = (q) => q?.state === "playing",
   isExternalBrowserPlayerFn: T = Ga
 } = {}) {
-  const z = Array.isArray(i) ? i : [], Q = new Map(z.map((P) => [P?.entity_id, P]).filter(([P]) => !!P)), q = new Map(z.map((P, I) => [P?.entity_id, I]).filter(([P]) => !!P)), N = new Map((Array.isArray(A) ? A : []).map((P, I) => [String(P || "").trim(), I]).filter(([P]) => !!P)), j = (P) => !!P?.entity_id && zi(P) && !T(P), O = (P) => {
+  const q = Array.isArray(i) ? i : [], Q = new Map(q.map((P) => [P?.entity_id, P]).filter(([P]) => !!P)), L = new Map(q.map((P, I) => [P?.entity_id, I]).filter(([P]) => !!P)), N = new Map((Array.isArray(A) ? A : []).map((P, I) => [String(P || "").trim(), I]).filter(([P]) => !!P)), j = (P) => !!P?.entity_id && zi(P) && !T(P), O = (P) => {
     const I = Q.get(String(P || "").trim());
     return j(I) ? I : null;
-  }, V = (P) => N.has(P?.entity_id) ? N.get(P.entity_id) : 1e5 + (q.get(P?.entity_id) ?? 1e5), X = (P = []) => P.filter(j).sort((I, F) => V(I) - V(F))[0] || null, ie = O(a), o = ie && (Number(s || 0) > Number(c || 0) || !C && ie.state === "playing") ? ie : null;
+  }, V = (P) => N.has(P?.entity_id) ? N.get(P.entity_id) : 1e5 + (L.get(P?.entity_id) ?? 1e5), X = (P = []) => P.filter(j).sort((I, F) => V(I) - V(F))[0] || null, ie = O(a), o = ie && (Number(s || 0) > Number(c || 0) || !C && ie.state === "playing") ? ie : null;
   if (o) return o.entity_id;
   const _ = O(v);
   if (C) {
@@ -464,9 +464,9 @@ function F_(i = [], {
   }
   const g = O(t);
   if (g) return g.entity_id;
-  const y = X(z.filter((P) => P?.state === "playing"));
+  const y = X(q.filter((P) => P?.state === "playing"));
   if (y) return y.entity_id;
-  const k = X(z.filter((P) => D(P)));
+  const k = X(q.filter((P) => D(P)));
   if (k) return k.entity_id;
   if (_) return _.entity_id;
   for (const P of Array.isArray(h) ? h : []) {
@@ -478,7 +478,7 @@ function F_(i = [], {
     if (I) return I.entity_id;
   }
   const E = O(e);
-  return E ? E.entity_id : (z.find(j) || z[0])?.entity_id || "";
+  return E ? E.entity_id : (q.find(j) || q[0])?.entity_id || "";
 }
 function N_(i = "", e = [], t = {}) {
   const a = String(i || "").trim();
@@ -508,7 +508,7 @@ function H_({
     ...Vs(i?.entity_id || ""),
     ...Vs(i?.attributes?.friendly_name || "")
   ].filter((x) => !$c.has(x)), A = c.map((x) => {
-    const C = `${x.entity_id} ${x.attributes?.friendly_name || ""}`.toLowerCase(), D = h.reduce((z, Q) => z + (C.includes(Q) ? 1 : 0), 0), T = /(current|song|track|playing|\u05e0\u05d5\u05db\u05d7\u05d9|\u05de\u05ea\u05e0\u05d2\u05df)/.test(C) ? 0.5 : 0;
+    const C = `${x.entity_id} ${x.attributes?.friendly_name || ""}`.toLowerCase(), D = h.reduce((q, Q) => q + (C.includes(Q) ? 1 : 0), 0), T = /(current|song|track|playing|\u05e0\u05d5\u05db\u05d7\u05d9|\u05de\u05ea\u05e0\u05d2\u05df)/.test(C) ? 0.5 : 0;
     return { entity_id: x.entity_id, score: D + T };
   }).sort((x, C) => C.score - x.score);
   if (A[0]?.score > 0) return A[0].entity_id;
@@ -689,31 +689,31 @@ function ru(i, e) {
   </section>`, e.querySelector("[data-phone-play]")?.addEventListener("click", (O) => {
     (i._state.nowPlayingUri !== C || !ar(i)) && (O.preventDefault(), ru(i, e));
   }), !T) return;
-  const z = e.querySelector(".phone-handoff"), Q = z.querySelectorAll("[data-move]"), q = z.querySelectorAll("select");
+  const q = e.querySelector(".phone-handoff"), Q = q.querySelectorAll("[data-move]"), L = q.querySelectorAll("select");
   let N = !1;
   function j() {
     const O = a === Fs(i) && K_(i, h, A);
     Q.forEach((V) => {
       V.disabled = N || !O;
-    }), q.forEach((V) => {
+    }), L.forEach((V) => {
       V.disabled = N;
-    }), z.querySelector("[role=status]").textContent = O ? i._m("This replaces the destination queue.", "הפעולה מחליפה את התור ביעד.") : i._m("Select two available players. The phone must be outside a group.", "בחרו שני נגנים זמינים. הטלפון צריך להיות מחוץ לקבוצה.");
+    }), q.querySelector("[role=status]").textContent = O ? i._m("This replaces the destination queue.", "הפעולה מחליפה את התור ביעד.") : i._m("Select two available players. The phone must be outside a group.", "בחרו שני נגנים זמינים. הטלפון צריך להיות מחוץ לקבוצה.");
   }
-  z.querySelector("[data-phone]").onchange = (O) => {
+  q.querySelector("[data-phone]").onchange = (O) => {
     h = O.target.value;
     try {
       a && a === Fs(i) && localStorage.setItem(a, h);
     } catch {
     }
     j();
-  }, z.querySelector("[data-room]").onchange = (O) => {
+  }, q.querySelector("[data-room]").onchange = (O) => {
     A = O.target.value, j();
   }, Q.forEach((O) => O.onclick = async () => {
     if (j(), O.disabled) return;
     N = !0, j();
     const V = O.dataset.move === "out";
     try {
-      await i._transferQueueBetween(V ? A : h, V ? h : A) && z.isConnected && i._state.menuPage === "phone_handoff" && i._closeMobileMenu();
+      await i._transferQueueBetween(V ? A : h, V ? h : A) && q.isConnected && i._state.menuPage === "phone_handoff" && i._closeMobileMenu();
     } finally {
       N = !1, j();
     }
@@ -926,9 +926,9 @@ function eh(i, e, t, a) {
     <input type="search" aria-label="${c("Search", "חיפוש")}" placeholder="${c("Search", "חיפוש")}">
     <div class="pick-results" aria-live="polite"></div>`;
   const A = s.querySelector("input"), v = s.querySelector(".pick-results"), x = [...s.querySelectorAll("[data-type]")];
-  let C = "playlist", D = 0, T, z = !1;
+  let C = "playlist", D = 0, T, q = !1;
   const Q = 48;
-  async function q(j = 0) {
+  async function L(j = 0) {
     const O = ++D;
     j || (v.replaceChildren(), v.scrollTop = 0);
     const V = globalThis.document.createElement("button");
@@ -945,35 +945,35 @@ function eh(i, e, t, a) {
         g.innerHTML = `<span>${y ? i._imgHtml(y, "", { fallbackIcon: C }) : i._iconSvg(C === "track" ? "music_note" : C)}</span>
           <bdi>${i._esc(o.name || o.uri)}<small>${i._esc(o.artist || "")}</small></bdi>
           <span>${_ ? "✓" : "+"}</span>`, g.onclick = async () => {
-          if (!(z || D !== O || !e.isConnected || Va(i).some((k) => k.uri === o.uri))) {
-            z = !0;
+          if (!(q || D !== O || !e.isConnected || Va(i).some((k) => k.uri === o.uri))) {
+            q = !0;
             try {
               await Cn(i, o, t?.uri) && e.isConnected && a();
             } finally {
-              z = !1;
+              q = !1;
             }
           }
         }, v.insertBefore(g, V);
       }
       v.querySelector("[data-img]") && i._hydrateImages(v), X.length === Q && i._state.engineCapabilities?.library_pagination ? (V.disabled = !1, V.textContent = i._m("Load more from Music Assistant", "טען עוד מ־Music Assistant"), V.onclick = () => {
-        V.remove(), q(j + Q);
+        V.remove(), L(j + Q);
       }) : v.children.length === 1 ? V.textContent = i._m("No results", "אין תוצאות") : V.remove();
     } catch {
       if (D !== O || !e.isConnected) return;
       V.textContent = i._m("Retry", "נסה שוב"), V.disabled = !1, V.onclick = () => {
-        V.remove(), q(j);
+        V.remove(), L(j);
       };
     }
   }
   const N = (j) => {
     clearTimeout(T), C = j.dataset.type;
     for (const O of x) O.setAttribute("aria-pressed", String(O === j));
-    q();
+    L();
   };
   for (const j of x) j.onclick = () => N(j);
   A.oninput = () => {
     clearTimeout(T), D++, v.replaceChildren(), T = setTimeout(() => {
-      e.isConnected && q();
+      e.isConnected && L();
     }, 280);
   }, s.querySelector("[data-back]").onclick = a, N(x[0]), x[0].focus({ preventScroll: !0 });
 }
@@ -983,8 +983,8 @@ function dn(i, e, t) {
   i._closePickFan?.(), a.querySelectorAll(".immersive-fan:not([hidden])").forEach((P) => P._closeFan?.());
   const s = pu(i), c = ra(i) !== "global" || i._hass?.user?.is_admin, h = Va(i).length >= Sn, A = globalThis.document.createElement("div"), v = (P, I) => i._esc(i._m(P, I)), x = v("Quick play", "ניגון מהיר"), C = i._state.selectedPlayer, D = a.clientHeight < 320;
   A.className = "pick-overlay" + (D ? " short" : "");
-  const T = a.getBoundingClientRect(), z = e.getBoundingClientRect(), Q = Math.max(0, Math.min(T.width - 16, (D ? 78 : 112) * Math.max(3, s.length) + 38)), q = Math.max(8, Math.min(T.width - Q - 8, z.left + z.width / 2 - T.left - Q / 2));
-  A.style.setProperty("--pick-width", Q + "px"), A.style.setProperty("--pick-left", q + "px"), A.style.setProperty("--pick-bottom", Math.max(5, Math.min(T.height - (D ? 162 : 226), T.bottom - z.top + 6)) + "px"), A.innerHTML = `<section role="dialog" aria-label="${x}" class="pick-fan" dir="${i._isHebrew() ? "rtl" : "ltr"}">
+  const T = a.getBoundingClientRect(), q = e.getBoundingClientRect(), Q = Math.max(0, Math.min(T.width - 16, (D ? 78 : 112) * Math.max(3, s.length) + 38)), L = Math.max(8, Math.min(T.width - Q - 8, q.left + q.width / 2 - T.left - Q / 2));
+  A.style.setProperty("--pick-width", Q + "px"), A.style.setProperty("--pick-left", L + "px"), A.style.setProperty("--pick-bottom", Math.max(5, Math.min(T.height - (D ? 162 : 226), T.bottom - q.top + 6)) + "px"), A.innerHTML = `<section role="dialog" aria-label="${x}" class="pick-fan" dir="${i._isHebrew() ? "rtl" : "ltr"}">
     <header><strong>${x}</strong><bdi>${i._esc(i._selectedPlayerName())}</bdi>
     ${s.some((P) => P.pinned) && c ? `<button type="button" data-edit aria-pressed="false">${v("Edit", "עריכה")}</button>` : ""}
     ${c ? `<button type="button" data-add aria-label="${v("Pin to Quick play", "נעץ לניגון מהיר")}">+</button>` : ""}
@@ -1083,36 +1083,36 @@ function th(i) {
   });
 }
 async function _u(i, e) {
-  const t = i._engineSessionGeneration, a = () => t === i._engineSessionGeneration && e.isConnected && i._state.menuPage === "playback_stats", s = (T, z) => i._esc(i._m(T, z)), c = (T) => i._esc(Number.isFinite(Number(T)) ? Math.max(0, Number(T)).toLocaleString(void 0, { maximumFractionDigits: 1 }) : "—"), h = pt(i, "statistics/top_items");
-  e.innerHTML = `<section class="listening-stats ma-feature-page"><div data-engine-totals role="status">${s("Loading player activity…", "טוען פעילות נגנים…")}</div>${h ? `<section><h3>Music Assistant</h3><p class="ma-feature-note">${s("Your MA account history. Separate from Engine player runtime; simultaneous players are not added to these results.", "היסטוריית חשבון MA שלך. נפרדת מזמן הפעילות של הנגנים במנוע; נגנים שמנוגנים במקביל אינם מתווספים לתוצאות אלה.")}</p><label>${s("Period", "תקופה")}<select data-stats-period class="settings-select">${[["today", "Today", "היום"], ["week", "This week", "השבוע"], ["month", "This month", "החודש"], ["year", "This year", "השנה"], ["all_time", "All time", "כל הזמנים"]].map(([T, z, Q]) => `<option value="${T}" ${T === "week" ? "selected" : ""}>${s(z, Q)}</option>`).join("")}</select></label><div data-ma-stats></div></section>` : ""}</section>`;
+  const t = i._engineSessionGeneration, a = () => t === i._engineSessionGeneration && e.isConnected && i._state.menuPage === "playback_stats", s = (T, q) => i._esc(i._m(T, q)), c = (T) => i._esc(Number.isFinite(Number(T)) ? Math.max(0, Number(T)).toLocaleString(void 0, { maximumFractionDigits: 1 }) : "—"), h = pt(i, "statistics/top_items");
+  e.innerHTML = `<section class="listening-stats ma-feature-page"><div data-engine-totals role="status">${s("Loading player activity…", "טוען פעילות נגנים…")}</div>${h ? `<section><h3>Music Assistant</h3><p class="ma-feature-note">${s("Your MA account history. Separate from Engine player runtime; simultaneous players are not added to these results.", "היסטוריית חשבון MA שלך. נפרדת מזמן הפעילות של הנגנים במנוע; נגנים שמנוגנים במקביל אינם מתווספים לתוצאות אלה.")}</p><label>${s("Period", "תקופה")}<select data-stats-period class="settings-select">${[["today", "Today", "היום"], ["week", "This week", "השבוע"], ["month", "This month", "החודש"], ["year", "This year", "השנה"], ["all_time", "All time", "כל הזמנים"]].map(([T, q, Q]) => `<option value="${T}" ${T === "week" ? "selected" : ""}>${s(q, Q)}</option>`).join("")}</select></label><div data-ma-stats></div></section>` : ""}</section>`;
   const A = async () => {
     const T = e.querySelector("[data-engine-totals]");
     try {
-      const z = await i._homeiiEngineGetPlaybackStats();
+      const q = await i._homeiiEngineGetPlaybackStats();
       if (!a()) return;
-      if (!z || !Number.isFinite(Number(z.today_minutes))) throw new Error(i._m("Listening statistics are unavailable.", "סטטיסטיקות האזנה אינן זמינות."));
-      const Q = (q) => {
-        const N = i._playerByEntityId?.(q?.entity_id);
-        return N && i._playerDisplayName?.(N) || q?.friendly_name || q?.entity_id || "";
+      if (!q || !Number.isFinite(Number(q.today_minutes))) throw new Error(i._m("Listening statistics are unavailable.", "סטטיסטיקות האזנה אינן זמינות."));
+      const Q = (L) => {
+        const N = i._playerByEntityId?.(L?.entity_id);
+        return N && i._playerDisplayName?.(N) || L?.friendly_name || L?.entity_id || "";
       };
-      T.removeAttribute("role"), T.innerHTML = `<h3>${s("Player activity today", "פעילות הנגנים היום")}</h3><div class="listening-stats-summary"><div><strong>${c(z.today_minutes)}</strong><span>${s("Minutes", "דקות")}</span></div><div><strong>${c(z.today_sessions)}</strong><span>${s("Sessions", "הפעלות")}</span></div></div>${(Array.isArray(z.players_today) ? z.players_today : []).map((q) => `<div class="listening-stats-row"><span>${i._esc(Q(q))}</span><strong>${c(q.minutes)} ${s("min", "דק׳")}</strong></div>`).join("")}<p class="ma-feature-note">${s("Engine measurements across players may include simultaneous playback.", "מדידות המנוע על פני הנגנים עשויות לכלול ניגון מקביל.")}</p>`;
-    } catch (z) {
-      a() && (T.setAttribute("role", "alert"), T.textContent = i._mediaControlFailureMessage(z));
+      T.removeAttribute("role"), T.innerHTML = `<h3>${s("Player activity today", "פעילות הנגנים היום")}</h3><div class="listening-stats-summary"><div><strong>${c(q.today_minutes)}</strong><span>${s("Minutes", "דקות")}</span></div><div><strong>${c(q.today_sessions)}</strong><span>${s("Sessions", "הפעלות")}</span></div></div>${(Array.isArray(q.players_today) ? q.players_today : []).map((L) => `<div class="listening-stats-row"><span>${i._esc(Q(L))}</span><strong>${c(L.minutes)} ${s("min", "דק׳")}</strong></div>`).join("")}<p class="ma-feature-note">${s("Engine measurements across players may include simultaneous playback.", "מדידות המנוע על פני הנגנים עשויות לכלול ניגון מקביל.")}</p>`;
+    } catch (q) {
+      a() && (T.setAttribute("role", "alert"), T.textContent = i._mediaControlFailureMessage(q));
     }
-  }, v = /* @__PURE__ */ new Map(), x = (T, z) => {
-    const Q = JSON.stringify([T, z]), q = v.get(Q);
-    if (q && q.until > Date.now()) return q.promise;
+  }, v = /* @__PURE__ */ new Map(), x = (T, q) => {
+    const Q = JSON.stringify([T, q]), L = v.get(Q);
+    if (L && L.until > Date.now()) return L.promise;
     const N = { until: 1 / 0 };
-    return N.promise = Promise.resolve(i._callEngineMaCommand(T, z)).then((j) => (Array.isArray(j) ? N.until = Date.now() + 3e4 : v.delete(Q), j), (j) => {
+    return N.promise = Promise.resolve(i._callEngineMaCommand(T, q)).then((j) => (Array.isArray(j) ? N.until = Date.now() + 3e4 : v.delete(Q), j), (j) => {
       throw v.delete(Q), j;
     }), v.set(Q, N), N.promise;
   };
   let C = 0;
   const D = async () => {
     if (!h || !a()) return;
-    const T = ++C, z = e.querySelector("[data-ma-stats]");
-    z.innerHTML = `<p role="status">${s("Loading account history…", "טוען היסטוריית חשבון…")}</p>`;
-    const Q = { period: e.querySelector("select").value, limit: 8, timezone: i._hass?.config?.time_zone || "UTC" }, q = [
+    const T = ++C, q = e.querySelector("[data-ma-stats]");
+    q.innerHTML = `<p role="status">${s("Loading account history…", "טוען היסטוריית חשבון…")}</p>`;
+    const Q = { period: e.querySelector("select").value, limit: 8, timezone: i._hass?.config?.time_zone || "UTC" }, L = [
       ...pt(i, "statistics/listening_activity") ? [["activity", "statistics/listening_activity", { period: Q.period, timezone: Q.timezone }, "Plays by time of day", "השמעות לפי שעות היום", "heatmap"]] : [],
       ["artists", "statistics/top_items", { ...Q, media_type: "artist" }, "Top artists", "אמנים מובילים", "play_count"],
       ...i._state.engineCapabilities?.my_flow ? [["albums", "statistics/top_items", { ...Q, media_type: "album" }, "Albums", "אלבומים", "play_count"]] : [],
@@ -1120,8 +1120,8 @@ async function _u(i, e) {
       ...pt(i, "statistics/listening_time") ? [["time", "statistics/listening_time", { ...Q, group_by: "artist" }, "Listening time", "זמן האזנה", "minutes"]] : [],
       ...pt(i, "statistics/genre_distribution") ? [["genres", "statistics/genre_distribution", Q, "Genres", "סגנונות", "value"]] : []
     ];
-    z.innerHTML = q.map(([N, , , j, O]) => `<section data-stat-section="${N}"><h3>${s(j, O)}</h3><div role="status">${s("Loading…", "טוען…")}</div></section>`).join(""), await Promise.allSettled(q.map(async ([N, j, O, , , V]) => {
-      const X = z.querySelector(`[data-stat-section="${N}"] div`);
+    q.innerHTML = L.map(([N, , , j, O]) => `<section data-stat-section="${N}"><h3>${s(j, O)}</h3><div role="status">${s("Loading…", "טוען…")}</div></section>`).join(""), await Promise.allSettled(L.map(async ([N, j, O, , , V]) => {
+      const X = q.querySelector(`[data-stat-section="${N}"] div`);
       try {
         const ie = await x(j, O);
         if (!a() || T !== C) return;
@@ -1135,7 +1135,7 @@ async function _u(i, e) {
       } catch (ie) {
         a() && T === C && (X.setAttribute("role", "alert"), X.textContent = i._mediaControlFailureMessage(ie));
       }
-    })), a() && T === C && pt(i, "statistics/listening_time") && z.insertAdjacentHTML("beforeend", `<p class="ma-feature-note">${s("MA listening time covers completed plays with known durations and library mappings. It is not a live stopwatch.", "זמן ההאזנה ב־MA מבוסס על השמעות שהושלמו עם משך ושיוך לספרייה. זה אינו שעון זמן אמת.")}</p>`);
+    })), a() && T === C && pt(i, "statistics/listening_time") && q.insertAdjacentHTML("beforeend", `<p class="ma-feature-note">${s("MA listening time covers completed plays with known durations and library mappings. It is not a live stopwatch.", "זמן ההאזנה ב־MA מבוסס על השמעות שהושלמו עם משך ושיוך לספרייה. זה אינו שעון זמן אמת.")}</p>`);
   };
   e.querySelector("[data-stats-period]")?.addEventListener("change", () => void D()), await Promise.allSettled([A(), D()]);
 }
@@ -1230,7 +1230,7 @@ async function hu(i, e) {
     <nav><button type="button" aria-pressed="true" data-mf-tab="home">${a("mix")}</button><button type="button" aria-pressed="false" data-mf-tab="stats">${a("stats")}</button></nav>
     <div data-mf-content><p role="status">${a("loading")}</p></div><div data-mf-detail hidden></div><div data-mf-stats hidden></div>`, e.replaceChildren(t);
   const x = t.querySelector("[data-mf-content]"), C = t.querySelector("[data-mf-detail]"), D = t.querySelector("[data-mf-stats]"), T = [...t.querySelectorAll("[data-mf-tab]")];
-  let z, Q = [], q = !1, N;
+  let q, Q = [], L = !1, N;
   const j = () => hu(i, e), O = (y) => {
     e.scrollTop = 0, x.hidden = y !== "home", C.hidden = y !== "detail", D.hidden = y !== "stats";
     for (const k of T) k.setAttribute("aria-pressed", String(y === "stats" == (k.dataset.mfTab === "stats")));
@@ -1248,30 +1248,30 @@ async function hu(i, e) {
   }
   const ie = (y) => {
     y.querySelector("[data-img]") && i._hydrateImages(y);
-  }, o = (y) => `<div class="mf-grid">${y.filter((k) => z.mixes[k]?.length).map((k) => {
-    const E = z.mixes[k];
+  }, o = (y) => `<div class="mf-grid">${y.filter((k) => q.mixes[k]?.length).map((k) => {
+    const E = q.mixes[k];
     return `<button class="mf-tile" type="button" data-mf-mix="${k}" style="--tone:${rh[k]}"><span class="mf-stack" aria-hidden="true">${E.slice(0, 3).map((P) => `<span>${X(Q[P])}</span>`).join("")}</span><span class="mf-caption">${a(k)}<small>${E.length}</small></span></button>`;
   }).join("")}</div>`;
   function _(y) {
-    const k = z.mixes[y].map((F) => Q[F]), E = e.scrollTop;
+    const k = q.mixes[y].map((F) => Q[F]), E = e.scrollTop;
     C.innerHTML = `<div class="mf-bar"><button type="button" data-mf-back aria-label="${s(i._m("Back", "חזרה"))}">${i._isHebrew() ? "→" : "←"}</button><strong>${a(y)}</strong><button type="button" class="mf-start">${v("play")}${s(i._i18n("ui.play_all"))}</button></div>
       <small>${s(i._selectedPlayerName())} · ${k.length} ${s(i._m("Tracks", "שירים"))}</small>
       ${k.map((F, Y) => `<button type="button" class="mf-song" data-mf-track="${Y}"><span>${X(F)}</span><bdi>${s(F.name)}<small>${s(F.artist)}</small></bdi>${v("play")}</button>`).join("")}`, O("detail"), e.scrollTop = 0, ie(C), C.querySelector("[data-mf-back]").onclick = () => {
       O("home"), e.scrollTop = E;
     };
     async function P(F, Y) {
-      if (!(!A() || q)) {
+      if (!(!A() || L)) {
         if (c !== i._state.selectedPlayer) {
           j();
           return;
         }
-        q = !0, F.disabled = !0;
+        L = !0, F.disabled = !0;
         try {
           await i._playAll(Y);
         } catch (K) {
           A() && i._toastError(i._mediaControlFailureMessage(K));
         } finally {
-          q = !1, F.disabled = !1;
+          L = !1, F.disabled = !1;
         }
       }
     }
@@ -1281,33 +1281,33 @@ async function hu(i, e) {
   }
   const g = (y) => Math.round(y).toLocaleString();
   try {
-    if (z = await i._homeiiEngineCommand("my_flow/get", { selected_player: c || "" }, { required: !0, timeoutMs: 15e3, isCurrent: A }), !A()) return;
-    if (!z) throw new Error();
-    Q = z.tracks.map((K) => {
+    if (q = await i._homeiiEngineCommand("my_flow/get", { selected_player: c || "" }, { required: !0, timeoutMs: 15e3, isCurrent: A }), !A()) return;
+    if (!q) throw new Error();
+    Q = q.tracks.map((K) => {
       const $ = i._normalizeSearchItem(K, "track");
       return { ...$, uri: K.uri, media_type: "track", name: K.name, artist: K.artist || $.artist || "" };
     });
-    const y = Math.max(1, ...z.days.map((K) => K.minutes)), k = new Intl.DateTimeFormat(i._isHebrew() ? "he" : i._hass?.language || "en", { weekday: "narrow", timeZone: "UTC" }), E = s(i._m("min", "דק׳")), P = s(i._selectedPlayerName()), I = g(z.days.reduce((K, $) => K + $.minutes, 0));
-    x.innerHTML = `<div class="mf-hero"><div><small>${a("week")}</small><strong class="mf-number">${I}</strong><small>${a("prev")} · ${g(z.previous)}</small></div>
-      <div class="mf-chart" dir="ltr">${z.days.map((K) => `<span aria-label="${s(K.date)} · ${g(K.minutes)} ${E}" title="${s(K.date)} · ${g(K.minutes)} ${E}"><i style="height:${Math.round(66 * K.minutes / y)}px"></i>${s(k.format(new Date(K.date)))}</span>`).join("")}</div></div>
+    const y = Math.max(1, ...q.days.map((K) => K.minutes)), k = new Intl.DateTimeFormat(i._isHebrew() ? "he" : i._hass?.language || "en", { weekday: "narrow", timeZone: "UTC" }), E = s(i._m("min", "דק׳")), P = s(i._selectedPlayerName()), I = g(q.days.reduce((K, $) => K + $.minutes, 0));
+    x.innerHTML = `<div class="mf-hero"><div><small>${a("week")}</small><strong class="mf-number">${I}</strong><small>${a("prev")} · ${g(q.previous)}</small></div>
+      <div class="mf-chart" dir="ltr">${q.days.map((K) => `<span aria-label="${s(K.date)} · ${g(K.minutes)} ${E}" title="${s(K.date)} · ${g(K.minutes)} ${E}"><i style="height:${Math.round(66 * K.minutes / y)}px"></i>${s(k.format(new Date(K.date)))}</span>`).join("")}</div></div>
       <h3>${s(i._m("Playlists", "פלייליסטים"))}</h3>
-      ${z.partial ? `<button type="button" data-mf-retry>${a("missing")} · ${s(i._m("Retry", "נסה שוב"))}</button>` : ""}
-      ${!Q.length && !z.partial ? `<p>${a("empty")}</p>` : ""}${o(nh)}
-      ${ec.some((K) => z.mixes[K]) ? `<h3>${a("local")} · ${P}</h3>${o(ec)}` : ""}
+      ${q.partial ? `<button type="button" data-mf-retry>${a("missing")} · ${s(i._m("Retry", "נסה שוב"))}</button>` : ""}
+      ${!Q.length && !q.partial ? `<p>${a("empty")}</p>` : ""}${o(nh)}
+      ${ec.some((K) => q.mixes[K]) ? `<h3>${a("local")} · ${P}</h3>${o(ec)}` : ""}
       <div class="mf-foot"><small>${a("auto")}</small>
-      ${typeof z.tracking == "boolean" ? `<button type="button" data-mf-room>${a("record")} · ${P}<span>${z.tracking ? "✓" : "＋"}</span></button><small>${a("privacy")}</small>` : ""}</div>`, N = () => {
-      const K = globalThis.document.createElement("div"), $ = ["#63ead4", "#71c9ff", "#aaa1ff", "#ed99fb", "#ff92ac", "#ffbb73", "#f8e37d"], ue = z.mixes.repeat?.length ? "repeat" : "recent", _e = (z.mixes[ue] || []).slice(0, 3);
+      ${typeof q.tracking == "boolean" ? `<button type="button" data-mf-room>${a("record")} · ${P}<span>${q.tracking ? "✓" : "＋"}</span></button><small>${a("privacy")}</small>` : ""}</div>`, N = () => {
+      const K = globalThis.document.createElement("div"), $ = ["#63ead4", "#71c9ff", "#aaa1ff", "#ed99fb", "#ff92ac", "#ffbb73", "#f8e37d"], ue = q.mixes.repeat?.length ? "repeat" : "recent", _e = (q.mixes[ue] || []).slice(0, 3);
       K.innerHTML = `<div class="mf-week"><small>${a("week")}</small>
         <strong class="mf-number">${I}</strong>
-        <small>${a("prev")} · ${g(z.previous)}</small>
-        <div class="mf-spectrum" dir="ltr">${z.days.map((re, se) => `<div style="--ink:${$[se]};--delay:${se * 45}ms" title="${s(re.date)} · ${g(re.minutes)} ${E}">
+        <small>${a("prev")} · ${g(q.previous)}</small>
+        <div class="mf-spectrum" dir="ltr">${q.days.map((re, se) => `<div style="--ink:${$[se]};--delay:${se * 45}ms" title="${s(re.date)} · ${g(re.minutes)} ${E}">
           <b>${g(re.minutes)}</b><i style="height:${re.minutes ? Math.max(3, Math.round(84 * re.minutes / y)) : 0}px"></i>
           <span>${s(k.format(new Date(re.date)))}</span></div>`).join("")}</div></div>
         ${_e.length ? `<h3>${a(ue)}</h3><div class="mf-covers">${_e.map((re, se) => `<div style="--tone:${165 + se * 78};--delay:${100 + se * 80}ms"><span>${X(Q[re])}</span>
           <bdi>${s(Q[re].name)}</bdi><small dir="auto">${s(Q[re].artist)}</small></div>`).join("")}</div>` : ""}
-        ${z.rooms.length ? `<h3>${a("week")}</h3>` : ""}` + z.rooms.map((re, se) => {
+        ${q.rooms.length ? `<h3>${a("week")}</h3>` : ""}` + q.rooms.map((re, se) => {
         const ee = i._playerByEntityId(re.entity_id);
-        return `<div class="mf-room" style="--ink:${$[se % 7]}"><span>${s(ee ? i._playerDisplayName(ee) : re.entity_id)} <b>${g(re.minutes)} ${E}</b></span><div><i style="width:${100 * re.minutes / Math.max(0.1, z.rooms[0].minutes)}%"></i></div></div>`;
+        return `<div class="mf-room" style="--ink:${$[se % 7]}"><span>${s(ee ? i._playerDisplayName(ee) : re.entity_id)} <b>${g(re.minutes)} ${E}</b></span><div><i style="width:${100 * re.minutes / Math.max(0.1, q.rooms[0].minutes)}%"></i></div></div>`;
       }).join(""), D.prepend(K), ie(K), N = null;
     }, D.hidden || N(), x.hidden ? x.dataset.pending = "1" : ie(x);
     for (const K of x.querySelectorAll("[data-mf-mix]")) K.onclick = () => _(K.dataset.mfMix);
@@ -1319,13 +1319,13 @@ async function hu(i, e) {
         A() && j();
         return;
       }
-      if (z.tracking && !Y.dataset.confirm) {
+      if (q.tracking && !Y.dataset.confirm) {
         Y.dataset.confirm = "1", Y.innerHTML = a("erase");
         return;
       }
       Y.disabled = !0;
       try {
-        await i._homeiiEngineCommand("my_flow/room", { selected_player: c, enabled: !z.tracking }, { required: !0 }), A() && j();
+        await i._homeiiEngineCommand("my_flow/room", { selected_player: c, enabled: !q.tracking }, { required: !0 }), A() && j();
       } catch (K) {
         Y.disabled = !1, A() && i._toastError(i._mediaControlFailureMessage(K));
       }
@@ -1342,15 +1342,20 @@ function sh(i) {
     <p role="status" data-saved-speaker-group-status></p>
   </section>`;
 }
-function oh(i, e, t) {
-  if (!i._state.engineCapabilities?.saved_speaker_groups || i._isHotelMode?.()) return "";
-  const a = (c, h) => i._esc(i._m(c, h)), s = i._hass?.user?.is_admin === !0 && e && t.length > 1;
-  return `<details class="group-volume-card saved-speaker-groups" data-saved-speaker-groups>
-    <summary>${a("Saved speaker groups", "קבוצות רמקולים שמורות")}</summary>
-    ${s ? `<form class="saved-speaker-group-form" data-save-speaker-group>
-      <label>${a("Group name", "שם הקבוצה")}<input name="name" maxlength="120" required></label>
-      ${i._state.engineCapabilities?.saved_speaker_volumes ? `<label><input type="checkbox" name="saveLevels"> ${a("Remember speaker volumes", "שמירת עוצמה לכל רמקול")}</label>` : ""}
-      <button type="submit" class="chip-btn">${a("Save current group", "שמור קבוצה נוכחית")}</button>
+function oh(i, e, t, a = "") {
+  if (!i._state.engineCapabilities?.saved_speaker_groups || i._isHotelMode?.()) return a;
+  const s = (A, v) => i._esc(i._m(A, v)), c = i._hass?.user?.is_admin === !0 && e && t.length > 1;
+  return `${c && a ? `<div class="active-speaker-group">
+    ${a}
+    <button type="button" class="chip-btn" data-open-group-save aria-label="${s("Save current group", "שמור קבוצה נוכחית")}">
+      ${i._iconSvg("bookmark")} ${s("Save", "שמירה")}
+    </button>
+  </div>` : a}<details class="group-volume-card saved-speaker-groups" data-saved-speaker-groups>
+    <summary>${s("Saved speaker groups", "קבוצות רמקולים שמורות")}</summary>
+    ${c ? `<form class="saved-speaker-group-form" data-save-speaker-group>
+      <label>${s("Group name", "שם הקבוצה")}<input name="name" dir="auto" maxlength="120" required></label>
+      ${i._state.engineCapabilities?.saved_speaker_volumes ? `<label><input type="checkbox" name="saveLevels"> ${s("Remember speaker volumes", "שמירת עוצמה לכל רמקול")}</label>` : ""}
+      <button type="submit" class="chip-btn">${s("Save current group", "שמור קבוצה נוכחית")}</button>
     </form>` : ""}
     <div data-saved-speaker-group-list></div>
     <p role="status" data-saved-speaker-group-status></p>
@@ -1359,63 +1364,74 @@ function oh(i, e, t) {
 function Ws(i, e) {
   const t = e.querySelector("[data-saved-speaker-groups]");
   if (!t) return;
-  const a = t.tagName === "SECTION", s = t.querySelector("[data-saved-speaker-group-list]"), c = t.querySelector("[data-saved-speaker-group-status]"), h = (T, z) => i._m(T, z), A = (T, z = {}) => i._homeiiEngineCommand("scenes", { action: T, kind: "speaker_group", ...z }, { required: !0, timeoutMs: 12e3 }), v = (T) => {
-    const z = i._playerByEntityId(T);
-    return z ? i._playerDisplayName(z) : T;
-  }, x = async () => {
-    const T = await A("list");
+  const a = t.tagName === "SECTION", s = t.querySelector("[data-saved-speaker-group-list]"), c = t.querySelector("[data-saved-speaker-group-status]"), h = (q, Q) => i._m(q, Q), A = (q, Q = {}) => i._homeiiEngineCommand("scenes", { action: q, kind: "speaker_group", ...Q }, { required: !0, timeoutMs: 12e3 }), v = (q) => {
+    const Q = i._playerByEntityId(q);
+    return Q ? i._playerDisplayName(Q) : q;
+  };
+  let x = 0;
+  const C = async () => {
+    const q = ++x, Q = await A("list");
+    if (q !== x) return;
     if (a) {
-      t.hidden = !T.length, s.innerHTML = T.map((Q) => `<button type="button" class="chip-btn" dir="auto" data-recall-speaker-group="${i._esc(Q.id)}">${i._esc(Q.name)}${Q.levels ? " · " + i._esc(h("With volume", "כולל עוצמה")) : ""}</button>`).join("");
+      t.hidden = !Q.length, s.innerHTML = Q.map((N) => `<button type="button" class="chip-btn" dir="auto" data-recall-speaker-group="${i._esc(N.id)}">${i._esc(N.name)}${N.levels ? " · " + i._esc(h("With volume", "כולל עוצמה")) : ""}</button>`).join("");
       return;
     }
-    const z = i._hass?.user?.is_admin === !0;
-    s.innerHTML = T.map((Q) => `<article class="saved-speaker-group-row">
-      <div><strong dir="auto">${i._esc(Q.name)}${Q.levels ? " · " + i._esc(h("With volume", "כולל עוצמה")) : ""}</strong><small dir="auto">${i._esc([Q.player, ...Q.members].map(v).join(" · "))}</small></div>
-      <button type="button" class="chip-btn" data-recall-speaker-group="${i._esc(Q.id)}">${i._esc(h("Recall", "הפעל קבוצה"))}</button>
-      ${z ? `<button type="button" class="chip-btn" data-delete-speaker-group="${i._esc(Q.id)}" aria-label="${i._esc(`${h("Delete", "מחק")}: ${Q.name}`)}">${i._esc(h("Delete", "מחק"))}</button>` : ""}
+    const L = i._hass?.user?.is_admin === !0;
+    s.innerHTML = Q.map((N) => `<article class="saved-speaker-group-row">
+      <div><strong dir="auto">${i._esc(N.name)}${N.levels ? " · " + i._esc(h("With volume", "כולל עוצמה")) : ""}</strong><small dir="auto">${i._esc([N.player, ...N.members].map(v).join(" · "))}</small></div>
+      <button type="button" class="chip-btn" data-recall-speaker-group="${i._esc(N.id)}">${i._esc(h("Recall", "הפעל קבוצה"))}</button>
+      ${L ? `<button type="button" class="chip-btn" data-delete-speaker-group="${i._esc(N.id)}" aria-label="${i._esc(`${h("Delete", "מחק")}: ${N.name}`)}">${i._esc(h("Delete", "מחק"))}</button>` : ""}
     </article>`).join("") || `<p>${i._esc(h("No saved groups yet.", "אין עדיין קבוצות שמורות."))}</p>`;
   };
-  let C = !1;
-  const D = async (T, z) => {
-    if (!C) {
-      C = !0, z && (z.disabled = !0), t.setAttribute("aria-busy", "true"), c.textContent = "";
+  let D = !1;
+  const T = async (q, Q) => {
+    if (!D) {
+      D = !0, ++x, Q && (Q.disabled = !0), t.setAttribute("aria-busy", "true"), c.textContent = "";
       try {
-        await T();
-      } catch (Q) {
-        c.textContent = i._mediaControlFailureMessage(Q);
+        await q();
+      } catch (L) {
+        c.textContent = i._mediaControlFailureMessage(L);
       } finally {
-        C = !1, z && (z.disabled = !1), t.removeAttribute("aria-busy");
+        D = !1, Q && (Q.disabled = !1), t.removeAttribute("aria-busy");
       }
     }
   };
-  a ? D(x) : t.addEventListener("toggle", () => {
-    t.open && D(x);
-  }), t.querySelector("form")?.addEventListener("submit", (T) => {
-    T.preventDefault();
-    const z = T.currentTarget;
-    D(async () => {
-      const Q = i._state.selectedPlayer, q = i._currentSpeakerGroupOwnerId(Q) || Q, N = i._currentSpeakerGroupMemberIds(q).filter((j) => j !== q);
-      await A("save", { name: z.elements.name.value, player: q, members: N, ...z.elements.saveLevels?.checked ? { save_levels: !0 } : {} }), z.reset(), await x(), c.textContent = h("Group saved", "הקבוצה נשמרה");
-    }, z.querySelector("button"));
-  }), s.addEventListener("click", (T) => {
-    const z = T.target.closest("[data-recall-speaker-group],[data-delete-speaker-group]");
-    z && D(async () => {
-      if (z.dataset.deleteSpeakerGroup) {
-        await A("delete", { scene_id: z.dataset.deleteSpeakerGroup }), await x();
+  a ? T(C) : t.addEventListener("toggle", () => {
+    if (!t.open || D) return;
+    const q = C(), Q = x;
+    q.catch((L) => {
+      Q === x && (c.textContent = i._mediaControlFailureMessage(L));
+    });
+  }), e.querySelector("[data-open-group-save]")?.addEventListener("click", () => {
+    t.open = !0;
+    const q = t.querySelector('input[name="name"]');
+    q.focus({ preventScroll: !0 }), q.form.scrollIntoView?.({ block: "nearest" });
+  }), t.querySelector("form")?.addEventListener("submit", (q) => {
+    q.preventDefault();
+    const Q = q.currentTarget;
+    T(async () => {
+      const L = i._state.selectedPlayer, N = i._currentSpeakerGroupOwnerId(L) || L, j = i._currentSpeakerGroupMemberIds(N).filter((O) => O !== N);
+      await A("save", { name: Q.elements.name.value, player: N, members: j, ...Q.elements.saveLevels?.checked ? { save_levels: !0 } : {} }), Q.reset(), await C(), c.textContent = h("Group saved", "הקבוצה נשמרה");
+    }, Q.querySelector("button"));
+  }), s.addEventListener("click", (q) => {
+    const Q = q.target.closest("[data-recall-speaker-group],[data-delete-speaker-group]");
+    Q && T(async () => {
+      if (Q.dataset.deleteSpeakerGroup) {
+        await A("delete", { scene_id: Q.dataset.deleteSpeakerGroup }), await C();
         return;
       }
-      const Q = await A("run", { scene_id: z.dataset.recallSpeakerGroup }), q = Q.missing.map(v).join(", "), N = Q.incompatible.map(v).join(", ");
-      if (Q.members.length) {
-        const ie = [Q.owner, ...Q.members];
-        if (!(await i._waitForSpeakerGroupConfirmation(Q.owner, ie)).ok) throw new Error(h("Music Assistant did not confirm the group.", "Music Assistant לא אישר את הקבוצה."));
+      const L = await A("run", { scene_id: Q.dataset.recallSpeakerGroup }), N = L.missing.map(v).join(", "), j = L.incompatible.map(v).join(", ");
+      if (L.members.length) {
+        const o = [L.owner, ...L.members];
+        if (!(await i._waitForSpeakerGroupConfirmation(L.owner, o)).ok) throw new Error(h("Music Assistant did not confirm the group.", "Music Assistant לא אישר את הקבוצה."));
       }
-      const j = [
-        Q.volume_failed?.length && `${h("Volume not restored", "העוצמה לא שוחזרה")}: ${Q.volume_failed.map(v).join(", ")}`,
-        q && `${h("Unavailable speakers", "רמקולים לא זמינים")}: ${q}`,
-        N && `${h("Cannot sync", "לא ניתן לסנכרן")}: ${N}`
-      ].filter(Boolean), O = [Q.owner, ...Q.members].map(v).join(", "), X = [a ? `${h("Connected speakers", "רמקולים מחוברים")}: ${O}` : "", ...j].filter(Boolean).join(" · ") || h("Group recalled", "הקבוצה הופעלה");
-      i._toast(X), c.textContent = X, ["group", "group_volume"].includes(i._state.menuPage) && i._state.selectedPlayer !== Q.owner && i._selectPlayer(Q.owner, !0);
-    }, z);
+      const O = [
+        L.volume_failed?.length && `${h("Volume not restored", "העוצמה לא שוחזרה")}: ${L.volume_failed.map(v).join(", ")}`,
+        N && `${h("Unavailable speakers", "רמקולים לא זמינים")}: ${N}`,
+        j && `${h("Cannot sync", "לא ניתן לסנכרן")}: ${j}`
+      ].filter(Boolean), V = [L.owner, ...L.members].map(v).join(", "), ie = [a ? `${h("Connected speakers", "רמקולים מחוברים")}: ${V}` : "", ...O].filter(Boolean).join(" · ") || h("Group recalled", "הקבוצה הופעלה");
+      i._toast(ie), c.textContent = ie, ["group", "group_volume"].includes(i._state.menuPage) && i._state.selectedPlayer !== L.owner && i._selectPlayer(L.owner, !0);
+    }, Q);
   });
 }
 async function lh(i, e) {
@@ -1432,38 +1448,38 @@ async function lh(i, e) {
         return;
       }
       h.forEach((D, T) => {
-        const z = x(D, T), Q = v.get(z) || D, q = document.createElement("section");
-        q.className = "recommendation-shelf-section";
-        const N = A.has(z), O = (Array.isArray(Q.items) ? Q.items : Q.uri && !["folder", "recommendation_folder"].includes(Q.media_type) ? [Q] : []).map((X) => i._normalizeRecommendationEntry(X, X.media_type || "track", Q)).filter(Boolean), V = N ? O : O.slice(0, 8);
-        if (q.innerHTML = `<header><div><h3>${i._esc(Q.name || Q.title || i._m("For you", "בשבילך"))}</h3><small>${i._esc(Q.provider_label || Q.provider || "")}</small></div></header><div class="recommendation-shelf">${V.map((X) => `<button data-media-uri="${i._esc(X.uri)}" data-media-type="${i._esc(X.media_type || "track")}" data-media-name="${i._esc(X.name || "")}" data-media-image="${i._esc(X.image || "")}"><span class="recommendation-art">${X.image ? i._imgHtml(X.image, "", { loading: "lazy", fallbackIcon: "album" }) : i._iconSvg("album")}</span><strong>${i._esc(X.name || "")}</strong><span>${i._esc(X.artist || X.provider_label || "")}</span></button>`).join("")}</div>`, Q.loading || Q.error || Q.deferred || !O.length) {
+        const q = x(D, T), Q = v.get(q) || D, L = document.createElement("section");
+        L.className = "recommendation-shelf-section";
+        const N = A.has(q), O = (Array.isArray(Q.items) ? Q.items : Q.uri && !["folder", "recommendation_folder"].includes(Q.media_type) ? [Q] : []).map((X) => i._normalizeRecommendationEntry(X, X.media_type || "track", Q)).filter(Boolean), V = N ? O : O.slice(0, 8);
+        if (L.innerHTML = `<header><div><h3>${i._esc(Q.name || Q.title || i._m("For you", "בשבילך"))}</h3><small>${i._esc(Q.provider_label || Q.provider || "")}</small></div></header><div class="recommendation-shelf">${V.map((X) => `<button data-media-uri="${i._esc(X.uri)}" data-media-type="${i._esc(X.media_type || "track")}" data-media-name="${i._esc(X.name || "")}" data-media-image="${i._esc(X.image || "")}"><span class="recommendation-art">${X.image ? i._imgHtml(X.image, "", { loading: "lazy", fallbackIcon: "album" }) : i._iconSvg("album")}</span><strong>${i._esc(X.name || "")}</strong><span>${i._esc(X.artist || X.provider_label || "")}</span></button>`).join("")}</div>`, Q.loading || Q.error || Q.deferred || !O.length) {
           const X = document.createElement("p");
-          X.setAttribute("role", Q.error ? "alert" : "status"), X.textContent = Q.error || (Q.loading ? i._m("Loading this shelf…", "טוען את המדף…") : Q.deferred ? i._m("Load this provider shelf when ready.", "טען את המדף כשנוח לך.") : i._m("No items returned for this shelf.", "הספק לא החזיר פריטים למדף הזה.")), q.append(X);
+          X.setAttribute("role", Q.error ? "alert" : "status"), X.textContent = Q.error || (Q.loading ? i._m("Loading this shelf…", "טוען את המדף…") : Q.deferred ? i._m("Load this provider shelf when ready.", "טען את המדף כשנוח לך.") : i._m("No items returned for this shelf.", "הספק לא החזיר פריטים למדף הזה.")), L.append(X);
         }
         if (Q.provider && Q.item_id || O.length > 8) {
           const X = document.createElement("button");
           X.type = "button", X.className = "chip-btn", X.dataset.shelfShowAll = String(T), X.disabled = !!Q.loading, X.textContent = i._m(N ? "Show less" : Q.error ? "Retry" : Q.deferred ? "Load shelf" : "Show all", N ? "הצג פחות" : Q.error ? "נסה שוב" : Q.deferred ? "טען מדף" : "הצג הכול"), X.onclick = async (ie) => {
             if (ie.preventDefault(), ie.stopPropagation(), !(!a() || X.disabled)) {
               if (N) {
-                A.delete(z), C();
+                A.delete(q), C();
                 return;
               }
               if (Q.provider && Q.item_id && !Q.fullLoaded) {
-                v.set(z, { ...Q, loading: !0, error: "", deferred: !1 }), C();
+                v.set(q, { ...Q, loading: !0, error: "", deferred: !1 }), C();
                 try {
                   const o = await i._callEngineMaCommand("music/recommendations/items", { provider: Q.provider, item_id: Q.item_id });
                   if (!a()) return;
-                  v.set(z, { ...Q, items: i._recommendationFolderItems(o?.response ?? o?.result ?? o), loading: !1, error: "", deferred: !1, fullLoaded: !0 });
+                  v.set(q, { ...Q, items: i._recommendationFolderItems(o?.response ?? o?.result ?? o), loading: !1, error: "", deferred: !1, fullLoaded: !0 });
                 } catch (o) {
                   if (!a()) return;
-                  v.set(z, { ...Q, loading: !1, error: o.message || String(o) }), C();
+                  v.set(q, { ...Q, loading: !1, error: o.message || String(o) }), C();
                   return;
                 }
               }
-              A.add(z), C();
+              A.add(q), C();
             }
-          }, q.querySelector("header").append(X);
+          }, L.querySelector("header").append(X);
         }
-        c.append(q);
+        c.append(L);
       }), i._observeImages?.();
     }
   };
@@ -1623,8 +1639,8 @@ function dh(i = "") {
     if (!c.length) return;
     const h = s.replace(/\[[^\]]+\]/g, "").trim(), A = /<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>([^<]*)/g, v = [...h.matchAll(A)].map((C) => ({ time: Number(C[1]) * 60 + Number(C[2]) + Number((C[3] || "0").padEnd(3, "0")) / 1e3, text: C[4] })).filter((C) => C.text.length), x = h.replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, "");
     x && c.forEach((C) => {
-      const D = Number(C[1]), T = Number(C[2]), z = String(C[3] || "0"), Q = Number(z.padEnd(3, "0").slice(0, 3)), q = D * 60 + T + Q / 1e3, N = c.length === 1 && v.length && v.map((j) => j.text).join("") === x && v.every((j, O) => j.time >= q && (!O || j.time >= v[O - 1].time));
-      Number.isFinite(q) && e.push({ time: q, text: x, ...N ? { words: v } : {} });
+      const D = Number(C[1]), T = Number(C[2]), q = String(C[3] || "0"), Q = Number(q.padEnd(3, "0").slice(0, 3)), L = D * 60 + T + Q / 1e3, N = c.length === 1 && v.length && v.map((j) => j.text).join("") === x && v.every((j, O) => j.time >= L && (!O || j.time >= v[O - 1].time));
+      Number.isFinite(L) && e.push({ time: L, text: x, ...N ? { words: v } : {} });
     });
   }), e.sort((s, c) => s.time - c.time).filter((s, c, h) => c === 0 || s.time !== h[c - 1].time || s.text !== h[c - 1].text);
 }
@@ -1995,8 +2011,8 @@ function xh(i, e, t, a) {
         if (!a()) return;
         const T = un(D?.url || D);
         if (!T.startsWith("https://")) return x();
-        const z = document.createElement("audio");
-        z.dataset.trackPreviewAudio = "", z.controls = !0, z.preload = "none", z.setAttribute("aria-label", v.textContent), z.onerror = x, z.src = T, v.hidden = !0, v.after(z), z.focus();
+        const q = document.createElement("audio");
+        q.dataset.trackPreviewAudio = "", q.controls = !0, q.preload = "none", q.setAttribute("aria-label", v.textContent), q.onerror = x, q.src = T, v.hidden = !0, v.after(q), q.focus();
       } catch {
         x();
       }
@@ -2025,11 +2041,11 @@ function kh(i, e, t) {
       C && (C.innerHTML = wh(i, x));
       const D = s.querySelector("[data-catalog-facts]");
       D && (D.innerHTML = vh(i, x));
-      const T = i._artUrl(x, { size: i._performanceModeEnabled() ? 384 : 768 }), z = s.querySelector(".media-detail-art");
-      if (z && T && z.querySelector("img")?.dataset.homeiiArtSrc !== T) {
-        z.innerHTML = i._imgHtml(T, "", { fallbackIcon: a === "track" ? "tracks" : "album", loading: "eager" }), i._hydrateImages(z);
-        const q = i.$("mobileMenu");
-        q && (q.style.setProperty("--menu-dynamic-art", `url(${JSON.stringify(T)})`), i._applyMenuDetailTheme(q, T, x));
+      const T = i._artUrl(x, { size: i._performanceModeEnabled() ? 384 : 768 }), q = s.querySelector(".media-detail-art");
+      if (q && T && q.querySelector("img")?.dataset.homeiiArtSrc !== T) {
+        q.innerHTML = i._imgHtml(T, "", { fallbackIcon: a === "track" ? "tracks" : "album", loading: "eager" }), i._hydrateImages(q);
+        const L = i.$("mobileMenu");
+        L && (L.style.setProperty("--menu-dynamic-art", `url(${JSON.stringify(T)})`), i._applyMenuDetailTheme(L, T, x));
       }
       const Q = s.querySelector("[data-catalog-tools]");
       a === "track" && Q && xh(i, Q, x, h);
@@ -2045,12 +2061,12 @@ function kh(i, e, t) {
   for (const [v, x, C, D] of A) {
     const T = vu(i, t, v, D);
     if (!T) continue;
-    const z = document.createElement("div");
-    z.className = "catalog-slot", ((v.includes("/top_") ? s.querySelector("[data-artist-highlights]") : s) || s).append(z), pn(i, v, T).then((q) => {
+    const q = document.createElement("div");
+    q.className = "catalog-slot", ((v.includes("/top_") ? s.querySelector("[data-artist-highlights]") : s) || s).append(q), pn(i, v, T).then((L) => {
       if (!h()) return;
-      const N = i._libraryMediaItemsFromPayload(q, x).filter((j) => j.uri && j.uri !== t.uri).slice(0, D);
-      N.length && (z.innerHTML = $s(i, C, N, x, { versions: v.endsWith("_versions"), list: v.endsWith("/top_tracks") }), i._hydrateImages(z));
-    }).catch((q) => i._debugLog?.("debug", "[HOMEii library]", v, q));
+      const N = i._libraryMediaItemsFromPayload(L, x).filter((j) => j.uri && j.uri !== t.uri).slice(0, D);
+      N.length && (q.innerHTML = $s(i, C, N, x, { versions: v.endsWith("_versions"), list: v.endsWith("/top_tracks") }), i._hydrateImages(q));
+    }).catch((L) => i._debugLog?.("debug", "[HOMEii library]", v, L));
   }
 }
 const ic = 100;
@@ -2097,18 +2113,18 @@ async function To(i, e, t = 0, { force: a = !1 } = {}) {
   const C = (async () => {
     let D;
     const T = e.trackPage?.source ? [e.trackPage.source] : i._libraryMediaDetailCommandArgsList(e, s);
-    for (const z of T) {
+    for (const q of T) {
       const Q = {
-        item_id: z.item_id,
-        provider_instance_id_or_domain: z.provider,
+        item_id: q.item_id,
+        provider_instance_id_or_domain: q.provider,
         ...s === "playlist" ? { force_refresh: a } : { in_library_only: !1 }
-      }, q = i._state?.maCapabilities?.commands?.[c]?.parameters, N = Array.isArray(q);
-      let j = !N || !q.includes("limit") || !q.includes("offset");
+      }, L = i._state?.maCapabilities?.commands?.[c]?.parameters, N = Array.isArray(L);
+      let j = !N || !L.includes("limit") || !L.includes("offset");
       if (j && t) throw new Error("This Music Assistant version does not support paged collection details.");
       const O = { ...Q, ...N ? j ? {} : {
         limit: ic,
         offset: t,
-        ...e.sort_field && q.includes("sort_field") && q.includes("sort_direction") ? { sort_field: e.sort_field, sort_direction: e.sort_direction || "asc" } : {}
+        ...e.sort_field && L.includes("sort_field") && L.includes("sort_direction") ? { sort_field: e.sort_field, sort_direction: e.sort_direction || "asc" } : {}
       } : { limit: 0 } };
       try {
         let V;
@@ -2118,7 +2134,7 @@ async function To(i, e, t = 0, { force: a = !1 } = {}) {
           if (t || e.sort_field || !/unexpected keyword|unknown argument|unexpected argument|invalid parameter|extra inputs.*permitted/i.test(String(F?.message))) throw F;
           V = await i._callEngineMaCommand(c, Q), j = !0;
         }
-        const X = i._libraryMediaDetailTracksFromPayload(V, { forceTrackItems: !0, preserveDuplicates: !0 }), ie = V?.result ?? V?.response ?? V, o = Array.isArray(ie) ? ie : ie?.items || ie?.tracks, _ = Array.isArray(o) ? o.length : X.length, g = j && s === "album" ? i._sortLibraryDetailTracks(X) : X, y = V?.total ?? V?.result?.total ?? V?.response?.total, k = Number.isFinite(Number(y)) && y != null ? Number(y) : null, E = t + _, P = !j && _ > 0 && (k !== null ? E < k : _ >= ic), I = { items: g, offset: E, total: k, hasMore: P, complete: !P, source: z, legacy: j };
+        const X = i._libraryMediaDetailTracksFromPayload(V, { forceTrackItems: !0, preserveDuplicates: !0 }), ie = V?.result ?? V?.response ?? V, o = Array.isArray(ie) ? ie : ie?.items || ie?.tracks, _ = Array.isArray(o) ? o.length : X.length, g = j && s === "album" ? i._sortLibraryDetailTracks(X) : X, y = V?.total ?? V?.result?.total ?? V?.response?.total, k = Number.isFinite(Number(y)) && y != null ? Number(y) : null, E = t + _, P = !j && _ > 0 && (k !== null ? E < k : _ >= ic), I = { items: g, offset: E, total: k, hasMore: P, complete: !P, source: q, legacy: j };
         return i._cache.library.set(h, { ts: Date.now(), page: I }), I;
       } catch (V) {
         if (D = V, Pr(V) || /permission|forbidden|unauthorized|403|401/i.test(String(V?.message || V))) throw V;
@@ -2197,8 +2213,8 @@ function Eh(i, e, t) {
   const D = t.pageError && t.trackPage?.hasMore && t.failedPage === t.trackPage && !t.error;
   if ((t.error || t.pageError) && !D && !t.loading) {
     const Q = document.createElement("button");
-    Q.type = "button", Q.className = "chip-btn", Q.dataset.detailRetry = "", Q.textContent = i._m("Retry loading tracks", "נסה לטעון שירים שוב"), v.append(Q), Q.onclick = async (q) => {
-      if (q.stopPropagation(), !!c()) {
+    Q.type = "button", Q.className = "chip-btn", Q.dataset.detailRetry = "", Q.textContent = i._m("Retry loading tracks", "נסה לטעון שירים שוב"), v.append(Q), Q.onclick = async (L) => {
+      if (L.stopPropagation(), !!c()) {
         Q.disabled = !0, t.loading = !0;
         try {
           t.error && i._cache.library.delete(Do(i, t, 0));
@@ -2216,17 +2232,17 @@ function Eh(i, e, t) {
   if (T.length) {
     const Q = document.createElement("label");
     Q.textContent = i._m("Sort", "מיון");
-    const q = document.createElement("select");
-    q.setAttribute("aria-label", Q.textContent), q.className = "media-sort-select", T.forEach((N, j) => {
+    const L = document.createElement("select");
+    L.setAttribute("aria-label", Q.textContent), L.className = "media-sort-select", T.forEach((N, j) => {
       const O = document.createElement("option");
-      O.value = String(j), O.textContent = N.label, O.selected = (t.sort_field || T[0].field) === N.field && (t.sort_direction || "asc") === N.direction, q.append(O);
-    }), Q.append(q), v.append(Q), q.disabled = !!t.loading, q.onchange = async (N) => {
+      O.value = String(j), O.textContent = N.label, O.selected = (t.sort_field || T[0].field) === N.field && (t.sort_direction || "asc") === N.direction, L.append(O);
+    }), Q.append(L), v.append(Q), L.disabled = !!t.loading, L.onchange = async (N) => {
       var ie;
       N.stopPropagation();
-      const j = T[Number(q.value)];
+      const j = T[Number(L.value)];
       if (!j || !c()) return;
       const O = Symbol("sort");
-      t.sortRequest = O, t.loading = !0, q.disabled = !0;
+      t.sortRequest = O, t.loading = !0, L.disabled = !0;
       const V = $r(i, t), X = { ...t, sort_field: j.field, sort_direction: j.direction, trackPage: null };
       try {
         const o = await to(i, X);
@@ -2241,7 +2257,7 @@ function Eh(i, e, t) {
   if (t.trackPage?.hasMore) {
     const Q = document.createElement("button");
     Q.type = "button", Q.className = "chip-btn library-detail-more", Q.dataset.detailLoadMore = "", Q.textContent = i._m("Load more tracks", "טעינת שירים נוספים"), Q.disabled = !!t.loadingMore, D && (Q.textContent = i._m("Retry loading tracks", "נסה לטעון שירים שוב"));
-    const q = A(), N = async () => {
+    const L = A(), N = async () => {
       if (Q.disabled || !c() || !Q.isConnected || t.loading || t.loadingMore) return;
       Q.disabled = !0;
       const j = t.trackPage;
@@ -2251,37 +2267,37 @@ function Eh(i, e, t) {
       } catch (O) {
         t.failedPage = j, t.pageError = O.message || String(O);
       } finally {
-        const O = q.scrollTop;
+        const O = L.scrollTop;
         await h(), c() && O > 0 && (A().scrollTop = O);
       }
     };
     if (Q.onclick = (j) => {
       j.stopPropagation(), N();
-    }, !t.pageError && typeof globalThis.AbortController == "function" && q.addEventListener) {
+    }, !t.pageError && typeof globalThis.AbortController == "function" && L.addEventListener) {
       const j = e._flowDetailScroll = new globalThis.AbortController();
-      q.addEventListener("scroll", () => {
+      L.addEventListener("scroll", () => {
         if (!c() || !Q.isConnected) {
           j.abort();
           return;
         }
-        q.scrollTop > 0 && q.scrollHeight - q.scrollTop - q.clientHeight < 320 && N();
+        L.scrollTop > 0 && L.scrollHeight - L.scrollTop - L.clientHeight < 320 && N();
       }, { passive: !0, signal: j.signal });
     }
     a.append(Q);
   }
-  !t.libraryPreview && Gt(i, "player_queues/play_media", "start_item") && e.querySelectorAll(".media-detail-track-row").forEach((Q, q) => {
-    const N = t.tracks?.[q], j = Q.querySelector('[data-media-detail-action="play"]');
+  !t.libraryPreview && Gt(i, "player_queues/play_media", "start_item") && e.querySelectorAll(".media-detail-track-row").forEach((Q, L) => {
+    const N = t.tracks?.[L], j = Q.querySelector('[data-media-detail-action="play"]');
     !N || !j || (j.title = i._m("Play from here", "נגן מכאן"), j.setAttribute("aria-label", `${j.title}: ${N.name || ""}`), j.disabled = N.available === !1, j.onclick = (O) => {
       O.preventDefault(), O.stopPropagation(), ac(i, t, N, j).catch((V) => i._toastError(V.message));
     });
   });
-  const z = e.querySelector('.media-detail-hero [data-media-detail-action="play"]');
-  if (z && t.sort_field && (z.onclick = (Q) => {
-    Q.preventDefault(), Q.stopPropagation(), ac(i, t, null, z).catch((q) => i._toastError(q.message));
+  const q = e.querySelector('.media-detail-hero [data-media-detail-action="play"]');
+  if (q && t.sort_field && (q.onclick = (Q) => {
+    Q.preventDefault(), Q.stopPropagation(), ac(i, t, null, q).catch((L) => i._toastError(L.message));
   }), !t.libraryPreview && !t.loading && t.media_type === "playlist" && (pt(i, "music/playlists/remove_playlist_tracks") || pt(i, "music/playlists/migrate_playlist"))) {
     const Q = document.createElement("button");
-    Q.type = "button", Q.className = "chip-btn", Q.textContent = i._m("Manage playlist", "ניהול פלייליסט"), v.append(Q), Q.onclick = async (q) => {
-      q.stopPropagation(), Q.disabled = !0;
+    Q.type = "button", Q.className = "chip-btn", Q.textContent = i._m("Manage playlist", "ניהול פלייליסט"), v.append(Q), Q.onclick = async (L) => {
+      L.stopPropagation(), Q.disabled = !0;
       try {
         const { mountPlaylistEditor: N } = await Promise.resolve().then(() => Dh);
         c() && await N(i, a, t);
@@ -2320,22 +2336,22 @@ async function nr(i, e, t) {
   h.style.whiteSpace = "pre-wrap";
   const A = document.createElement("button");
   A.type = "button", A.className = "chip-btn", A.textContent = i._m("Refresh task report", "רענון דוח המשימה"), s.append(c, h, A), e.append(s);
-  const v = i._state.menuPage, x = () => s.isConnected && i._state.menuPage === v, C = (q) => {
-    const N = String(q.status || "pending"), j = { success: i._m("Completed", "הושלם"), partial_success: i._m("Completed with issues", "הושלם עם בעיות"), failed: i._m("Failed", "נכשל"), cancelled: i._m("Cancelled", "בוטל"), running: i._m("Running", "בביצוע"), pending: i._m("Accepted; waiting for completion", "התקבל; ממתין לסיום"), idle: i._m("Accepted; waiting to start", "התקבל; ממתין להתחלה") }[N] || N;
-    return c.textContent = [j, q.progress_text, q.last_error].filter(Boolean).join(" · "), h.textContent = String(q.report || (q.failure_count ? `${q.failure_count} ${i._m("items reported issues. No detailed report was returned.", "פריטים דווחו עם בעיות. לא הוחזר דוח מפורט.")}` : "")), ["success", "partial_success", "failed", "cancelled"].includes(N);
+  const v = i._state.menuPage, x = () => s.isConnected && i._state.menuPage === v, C = (L) => {
+    const N = String(L.status || "pending"), j = { success: i._m("Completed", "הושלם"), partial_success: i._m("Completed with issues", "הושלם עם בעיות"), failed: i._m("Failed", "נכשל"), cancelled: i._m("Cancelled", "בוטל"), running: i._m("Running", "בביצוע"), pending: i._m("Accepted; waiting for completion", "התקבל; ממתין לסיום"), idle: i._m("Accepted; waiting to start", "התקבל; ממתין להתחלה") }[N] || N;
+    return c.textContent = [j, L.progress_text, L.last_error].filter(Boolean).join(" · "), h.textContent = String(L.report || (L.failure_count ? `${L.failure_count} ${i._m("items reported issues. No detailed report was returned.", "פריטים דווחו עם בעיות. לא הוחזר דוח מפורט.")}` : "")), ["success", "partial_success", "failed", "cancelled"].includes(N);
   };
   if (C(a), !pt(i, "tasks/get")) {
     A.remove(), c.textContent += ` · ${i._m("Task reports are unavailable for this Music Assistant role.", "דוחות משימות אינם זמינים לתפקיד Music Assistant הזה.")}`;
     return;
   }
-  let D = !1, T = 60, z;
-  const Q = async (q = !1) => {
+  let D = !1, T = 60, q;
+  const Q = async (L = !1) => {
     if (!(!x() || D)) {
-      clearTimeout(z), D = !0, A.disabled = !0;
+      clearTimeout(q), D = !0, A.disabled = !0;
       try {
         const N = await i._callEngineMaCommand("tasks/get", { task_id: a.task_id });
         if (!x()) return;
-        !C(N?.result || N?.response || N) && T-- > 0 && document.visibilityState !== "hidden" && (z = setTimeout(() => {
+        !C(N?.result || N?.response || N) && T-- > 0 && document.visibilityState !== "hidden" && (q = setTimeout(() => {
           x() && Q(!0);
         }, 2e3));
       } catch (N) {
@@ -2345,18 +2361,18 @@ async function nr(i, e, t) {
       }
     }
   };
-  A.onclick = (q) => {
-    q.stopPropagation(), T = 60, Q();
+  A.onclick = (L) => {
+    L.stopPropagation(), T = 60, Q();
   }, await Q();
 }
 function Su(i, e) {
   if (!pt(i, "music/playlists/import_playlist")) return;
   const t = Gt(i, "music/playlists/import_playlist", "match_policy"), a = t ? i._m("Matches use the same recording. Unavailable items and substitutions are reported by Music Assistant.", "ההתאמה משתמשת באותה הקלטה. Music Assistant מדווח על פריטים חסרים והחלפות.") : i._m("Imports the original track links without replacing unavailable tracks.", "מייבא את הקישורים המקוריים לשירים, ללא החלפה של שירים לא זמינים."), s = document.createElement("details");
   s.className = "playlist-editor playlist-import";
-  const c = (Q, q) => i._esc(i._m(Q, q));
+  const c = (Q, L) => i._esc(i._m(Q, L));
   s.innerHTML = `<summary>${c("Import a playlist into Music Assistant", "ייבוא פלייליסט אל Music Assistant")}</summary><label>${c("M3U / M3U8 file", "קובץ M3U / M3U8")}<input type="file" accept=".m3u,.m3u8,audio/x-mpegurl"></label><label>${c("Or paste M3U content", "או הדבק תוכן M3U")}<textarea rows="5"></textarea></label><p>${i._esc(a)}</p><button type="button" class="chip-btn" data-import-preview>${c("Preview import", "תצוגה מקדימה לייבוא")}</button><div data-import-preview-body></div><p role="status"></p>`, e.append(s);
   const h = s.querySelector("textarea"), A = s.querySelector('[type="file"]'), v = s.querySelector("[data-import-preview-body]"), x = s.querySelector('[role="status"]'), C = i._state.menuPage, D = () => s.isConnected && i._state.menuPage === C;
-  let T = "", z = !1;
+  let T = "", q = !1;
   h.oninput = () => {
     T = "", v.replaceChildren();
   }, A.onchange = async () => {
@@ -2366,17 +2382,17 @@ function Su(i, e) {
       x.textContent = i._m("Maximum file size is 5 MB.", "גודל קובץ מרבי הוא 5 MB.");
       return;
     }
-    const q = await Q.text();
-    D() && (h.value = q, h.oninput());
+    const L = await Q.text();
+    D() && (h.value = L, h.oninput());
   }, s.querySelector("[data-import-preview]").onclick = (Q) => {
-    if (Q.stopPropagation(), !z)
+    if (Q.stopPropagation(), !q)
       try {
-        const q = Lo(h.value);
-        T = h.value, x.textContent = "", v.innerHTML = Mu(i, q);
+        const L = Lo(h.value);
+        T = h.value, x.textContent = "", v.innerHTML = Mu(i, L);
         const N = document.createElement("button");
         N.type = "button", N.className = "chip-btn", N.dataset.importConfirm = "", N.textContent = i._m("Create playlist in Music Assistant", "יצירת הפלייליסט ב־Music Assistant"), v.append(N), N.onclick = async (j) => {
-          if (j.stopPropagation(), !(z || !D() || T !== h.value)) {
-            z = !0, N.disabled = !0, h.disabled = !0, A.disabled = !0;
+          if (j.stopPropagation(), !(q || !D() || T !== h.value)) {
+            q = !0, N.disabled = !0, h.disabled = !0, A.disabled = !0;
             try {
               const O = await i._callEngineMaCommand("music/playlists/import_playlist", { m3u_data: T, ...t ? { match_policy: "same_recording" } : Gt(i, "music/playlists/import_playlist", "library_matching") ? { library_matching: !1 } : {} });
               if (!D()) return;
@@ -2397,12 +2413,12 @@ function Su(i, e) {
                 }, X.click();
               }
             } catch (O) {
-              D() && (x.textContent = O.message || String(O), z = !1, N.disabled = !1, h.disabled = !1, A.disabled = !1);
+              D() && (x.textContent = O.message || String(O), q = !1, N.disabled = !1, h.disabled = !1, A.disabled = !1);
             }
           }
         };
-      } catch (q) {
-        T = "", v.replaceChildren(), x.textContent = q.message || String(q);
+      } catch (L) {
+        T = "", v.replaceChildren(), x.textContent = L.message || String(L);
       }
   };
 }
@@ -2410,21 +2426,21 @@ function Cu(i, e, t) {
   if (!pt(i, "music/playlists/migrate_playlist") || !pt(i, "music/playlists/export_playlist") || t.is_dynamic) return;
   const a = Wa(t);
   if (a?.provider !== "library") return;
-  const s = (i._state.maCapabilities?.providers || []).filter((q) => q.available === !0 && q.supported_features?.includes("playlist_tracks_edit") && q.supported_features.some((N) => ["playlist_create", "playlist_create_tracks"].includes(N))), c = document.createElement("details");
+  const s = (i._state.maCapabilities?.providers || []).filter((L) => L.available === !0 && L.supported_features?.includes("playlist_tracks_edit") && L.supported_features.some((N) => ["playlist_create", "playlist_create_tracks"].includes(N))), c = document.createElement("details");
   c.className = "playlist-migration";
-  const h = (q, N) => i._esc(i._m(q, N));
-  c.innerHTML = `<summary>${h("Copy to another music service", "העתקה לשירות מוזיקה אחר")}</summary><label>${h("Destination", "יעד")}<select>${s.map((q, N) => `<option value="${N}">${i._esc(q.name || q.instance_id)}</option>`).join("")}</select></label><label>${h("New playlist name", "שם הפלייליסט החדש")}<input maxlength="120" value="${i._esc(t.name || "")}"></label><p>${h("Creates a new playlist using the same recording when available. Music Assistant reports substitutions, missing tracks and provider limits.", "יוצר פלייליסט חדש עם אותה הקלטה כשזמינה. Music Assistant מדווח על החלפות, שירים חסרים ומגבלות ספק.")}</p><button type="button" class="chip-btn" data-migration-preview ${s.length ? "" : "disabled"}>${h("Preview complete playlist", "תצוגה מקדימה של הפלייליסט המלא")}</button><div data-migration-preview-body></div><p role="status"></p>`, e.append(c);
-  const A = c.querySelector('[role="status"]'), v = c.querySelector("[data-migration-preview-body]"), x = c.querySelector("select"), C = c.querySelector("input"), D = c.querySelector("[data-migration-preview]"), T = i._state.menuPage, z = () => c.isConnected && i._state.menuPage === T;
+  const h = (L, N) => i._esc(i._m(L, N));
+  c.innerHTML = `<summary>${h("Copy to another music service", "העתקה לשירות מוזיקה אחר")}</summary><label>${h("Destination", "יעד")}<select>${s.map((L, N) => `<option value="${N}">${i._esc(L.name || L.instance_id)}</option>`).join("")}</select></label><label>${h("New playlist name", "שם הפלייליסט החדש")}<input maxlength="120" value="${i._esc(t.name || "")}"></label><p>${h("Creates a new playlist using the same recording when available. Music Assistant reports substitutions, missing tracks and provider limits.", "יוצר פלייליסט חדש עם אותה הקלטה כשזמינה. Music Assistant מדווח על החלפות, שירים חסרים ומגבלות ספק.")}</p><button type="button" class="chip-btn" data-migration-preview ${s.length ? "" : "disabled"}>${h("Preview complete playlist", "תצוגה מקדימה של הפלייליסט המלא")}</button><div data-migration-preview-body></div><p role="status"></p>`, e.append(c);
+  const A = c.querySelector('[role="status"]'), v = c.querySelector("[data-migration-preview-body]"), x = c.querySelector("select"), C = c.querySelector("input"), D = c.querySelector("[data-migration-preview]"), T = i._state.menuPage, q = () => c.isConnected && i._state.menuPage === T;
   let Q = 0;
   x.onchange = C.oninput = () => {
     Q++, v.replaceChildren();
-  }, D.onclick = async (q) => {
-    if (q.stopPropagation(), D.disabled) return;
+  }, D.onclick = async (L) => {
+    if (L.stopPropagation(), D.disabled) return;
     D.disabled = !0;
     const N = ++Q;
     try {
       const j = await i._callEngineMaCommand("music/playlists/export_playlist", { db_playlist_id: a.item_id });
-      if (!z() || N !== Q) return;
+      if (!q() || N !== Q) return;
       const O = typeof j == "string" ? j : j?.result || j?.response;
       v.innerHTML = Mu(i, Lo(O));
       const V = s[Number(x.value)], X = C.value.trim();
@@ -2433,20 +2449,20 @@ function Cu(i, e, t) {
       ie.textContent = `${t.name} → ${X} · ${V.name}`, v.append(ie);
       const o = document.createElement("button");
       o.type = "button", o.className = "chip-btn", o.dataset.migrationConfirm = "", o.textContent = i._m("Create copy at destination", "יצירת עותק ביעד"), v.append(o), o.onclick = async (_) => {
-        if (_.stopPropagation(), !(o.disabled || N !== Q || !z())) {
+        if (_.stopPropagation(), !(o.disabled || N !== Q || !q())) {
           o.disabled = !0, D.disabled = !0, x.disabled = !0, C.disabled = !0;
           try {
             const g = await i._callEngineMaCommand("music/playlists/migrate_playlist", { db_playlist_id: a.item_id, destination_provider: V.instance_id, name: X, match_policy: "same_recording" });
-            z() && (A.textContent = i._m("Migration accepted by Music Assistant.", "Music Assistant קיבל את בקשת ההעברה."), await nr(i, c, g));
+            q() && (A.textContent = i._m("Migration accepted by Music Assistant.", "Music Assistant קיבל את בקשת ההעברה."), await nr(i, c, g));
           } catch (g) {
-            z() && (A.textContent = g.message || String(g), o.disabled = !1, x.disabled = !1, C.disabled = !1, D.disabled = !1);
+            q() && (A.textContent = g.message || String(g), o.disabled = !1, x.disabled = !1, C.disabled = !1, D.disabled = !1);
           }
         }
       };
     } catch (j) {
-      z() && (A.textContent = j.message || String(j));
+      q() && (A.textContent = j.message || String(j));
     } finally {
-      z() && (D.disabled = !1);
+      q() && (D.disabled = !1);
     }
   };
 }
@@ -2526,10 +2542,10 @@ function io(i, e) {
     D.type = "submit", D.className = "chip-btn", D.textContent = i._m("Save entire queue", "שמירת כל התור");
     const T = document.createElement("p");
     T.setAttribute("role", "status"), x.append(C, D, T), s.insertBefore(x, h);
-    const z = i._state.selectedPlayer, Q = i._state.maQueueState?.queue_id || Oa(i);
-    D.disabled = !Q, x.onsubmit = async (q) => {
-      if (q.preventDefault(), q.stopPropagation(), !(D.disabled || !C.value.trim())) {
-        if (z !== i._state.selectedPlayer || Q !== (i._state.maQueueState?.queue_id || Oa(i))) {
+    const q = i._state.selectedPlayer, Q = i._state.maQueueState?.queue_id || Oa(i);
+    D.disabled = !Q, x.onsubmit = async (L) => {
+      if (L.preventDefault(), L.stopPropagation(), !(D.disabled || !C.value.trim())) {
+        if (q !== i._state.selectedPlayer || Q !== (i._state.maQueueState?.queue_id || Oa(i))) {
           T.textContent = i._m("Player changed. Reopen the queue.", "הנגן התחלף. פתחו את התור מחדש.");
           return;
         }
@@ -2550,15 +2566,15 @@ function io(i, e) {
         const x = await Ih(i);
         if (!s.isConnected) return;
         const C = document.createElement("select");
-        C.setAttribute("aria-label", i._m("Destination playlist", "פלייליסט יעד")), x.forEach((z, Q) => {
-          const q = document.createElement("option");
-          q.value = String(Q), q.textContent = z.name, C.append(q);
+        C.setAttribute("aria-label", i._m("Destination playlist", "פלייליסט יעד")), x.forEach((q, Q) => {
+          const L = document.createElement("option");
+          L.value = String(Q), L.textContent = q.name, C.append(L);
         });
         const D = document.createElement("button");
         D.type = "button", D.className = "chip-btn", D.textContent = i._m("Add the entire queue", "הוספת התור המלא"), D.disabled = !x.length;
         const T = document.createElement("p");
-        T.setAttribute("role", "status"), T.textContent = x.length ? i._m("Uses the complete queue held by Music Assistant.", "משתמש בתור המלא שנמצא ב־Music Assistant.") : i._m("No editable provider playlists are available.", "אין פלייליסטים זמינים לעריכה אצל הספקים."), h.replaceChildren(C, D, T), D.onclick = async (z) => {
-          if (z.stopPropagation(), !D.disabled) {
+        T.setAttribute("role", "status"), T.textContent = x.length ? i._m("Uses the complete queue held by Music Assistant.", "משתמש בתור המלא שנמצא ב־Music Assistant.") : i._m("No editable provider playlists are available.", "אין פלייליסטים זמינים לעריכה אצל הספקים."), h.replaceChildren(C, D, T), D.onclick = async (q) => {
+          if (q.stopPropagation(), !D.disabled) {
             D.disabled = !0, C.disabled = !0;
             try {
               const Q = await Eu(i, x[Number(C.value)]);
@@ -2588,19 +2604,19 @@ async function Qh(i, e, t) {
   if (!A.remove && !A.move) x.textContent = i._m("This provider or your Music Assistant role does not permit playlist editing.", "הספק או התפקיד שלך ב־Music Assistant אינם מאפשרים עריכת פלייליסט.");
   else {
     const D = document.createElement("form");
-    D.innerHTML = `<fieldset><legend>${v("Select tracks from the loaded pages", "בחירת שירים מהעמודים שנטענו")}</legend>${(t.tracks || []).map((z, Q) => `<label><input type="checkbox" name="track" value="${Q}" ${Number.isInteger(z.position) && z.position > 0 ? "" : "disabled"}><span>${i._esc(`${z.position || "—"}. ${z.name || ""}`)}</span></label>`).join("")}</fieldset><div class="library-detail-controls">${A.remove ? `<button type="submit" name="action" value="remove" class="chip-btn">${v("Remove selected", "הסרת הנבחרים")}</button>` : ""}${A.move ? `<label>${v("Move block to position", "העברת בלוק למיקום")}<input type="number" name="position" min="1" placeholder="${v("End", "סוף")}"></label><button type="submit" name="action" value="move" class="chip-btn">${v("Move selected", "העברת הנבחרים")}</button>` : ""}</div>`, a.append(D);
+    D.innerHTML = `<fieldset><legend>${v("Select tracks from the loaded pages", "בחירת שירים מהעמודים שנטענו")}</legend>${(t.tracks || []).map((q, Q) => `<label><input type="checkbox" name="track" value="${Q}" ${Number.isInteger(q.position) && q.position > 0 ? "" : "disabled"}><span>${i._esc(`${q.position || "—"}. ${q.name || ""}`)}</span></label>`).join("")}</fieldset><div class="library-detail-controls">${A.remove ? `<button type="submit" name="action" value="remove" class="chip-btn">${v("Remove selected", "הסרת הנבחרים")}</button>` : ""}${A.move ? `<label>${v("Move block to position", "העברת בלוק למיקום")}<input type="number" name="position" min="1" placeholder="${v("End", "סוף")}"></label><button type="submit" name="action" value="move" class="chip-btn">${v("Move selected", "העברת הנבחרים")}</button>` : ""}</div>`, a.append(D);
     let T = !1;
-    D.onsubmit = async (z) => {
-      if (z.preventDefault(), z.stopPropagation(), T || !s()) return;
+    D.onsubmit = async (q) => {
+      if (q.preventDefault(), q.stopPropagation(), T || !s()) return;
       const Q = [...D.querySelectorAll('[name="track"]:checked')].map((j) => t.tracks[Number(j.value)]);
       if (!Q.length) {
         x.textContent = i._m("Select at least one track.", "בחר לפחות שיר אחד.");
         return;
       }
-      const q = z.submitter?.value || "remove", N = D.elements.position?.value;
+      const L = q.submitter?.value || "remove", N = D.elements.position?.value;
       T = !0, D.querySelectorAll("button,input").forEach((j) => j.disabled = !0), x.textContent = i._m("Sending playlist update…", "שולח עדכון לפלייליסט…");
       try {
-        const j = await Bu(i, h, { action: q, tracks: Q, toPosition: N ? Number(N) : null });
+        const j = await Bu(i, h, { action: L, tracks: Q, toPosition: N ? Number(N) : null });
         if (!s()) return;
         x.textContent = i._m("Music Assistant accepted the update. Refresh after it finishes.", "Music Assistant קיבל את העדכון. רענן לאחר שיסתיים."), nr(i, a, j);
       } catch (j) {
@@ -2621,41 +2637,41 @@ async function Qh(i, e, t) {
   }, Cu(i, a, h);
 }
 async function Ir(i, e, t = null) {
-  const a = i._state.menuPage, s = () => e.isConnected && i._state.menuPage === a && (!t || i._state.mobileQueueActionEntry === t), c = (z, Q) => i._esc(i._m(z, Q));
+  const a = i._state.menuPage, s = () => e.isConnected && i._state.menuPage === a && (!t || i._state.mobileQueueActionEntry === t), c = (q, Q) => i._esc(i._m(q, Q));
   e.innerHTML = `<p role="status">${c("Loading saved playlists…", "טוען רשימות שמורות…")}</p>`;
   const h = await i._homeiiEngineCommand("playlists", { action: "list" });
   if (!s() || (t || await i._ensureQueueSnapshot(!0, { full: !0 }), !s())) return;
-  const A = t ? [] : i._getNowPlayingQueueItems(), v = t ? [t.uri] : A.map((z) => i._getQueueItemUri(z)).filter(Boolean), x = A.filter((z) => z.added_by_autoplay !== !0).map((z) => i._getQueueItemUri(z)).filter(Boolean);
-  e.innerHTML = `<section class="smart-settings"><h2>${c("Engine playlists", "רשימות במנוע")}</h2><p>${c("Saved in Home Assistant and available across your devices.", "נשמרות ב־Home Assistant וזמינות בכל המכשירים שלך.")}</p><form data-saved-playlist-form>${!t && x.length < v.length && x.length ? `<label><input type="checkbox" name="curated"> ${c("Exclude autoplay picks", "ללא שירים שנוספו אוטומטית")}</label>` : ""}<label>${c("Playlist name", "שם הרשימה")}<input name="name" maxlength="120" required></label><button type="submit" ${v.length ? "" : "disabled"}>${c(t ? "Save this item as a playlist" : "Save current queue", t ? "שמירת הפריט כרשימה" : "שמירת התור הנוכחי")}</button></form><p role="status"></p><div class="smart-hub-grid">${h.map((z, Q) => `<button data-saved-playlist="${Q}"><span>${i._esc(z.name)}</span><small>${z.uris.length} ${c("items", "פריטים")}</small></button>`).join("")}</div></section>`;
+  const A = t ? [] : i._getNowPlayingQueueItems(), v = t ? [t.uri] : A.map((q) => i._getQueueItemUri(q)).filter(Boolean), x = A.filter((q) => q.added_by_autoplay !== !0).map((q) => i._getQueueItemUri(q)).filter(Boolean);
+  e.innerHTML = `<section class="smart-settings"><h2>${c("Engine playlists", "רשימות במנוע")}</h2><p>${c("Saved in Home Assistant and available across your devices.", "נשמרות ב־Home Assistant וזמינות בכל המכשירים שלך.")}</p><form data-saved-playlist-form>${!t && x.length < v.length && x.length ? `<label><input type="checkbox" name="curated"> ${c("Exclude autoplay picks", "ללא שירים שנוספו אוטומטית")}</label>` : ""}<label>${c("Playlist name", "שם הרשימה")}<input name="name" maxlength="120" required></label><button type="submit" ${v.length ? "" : "disabled"}>${c(t ? "Save this item as a playlist" : "Save current queue", t ? "שמירת הפריט כרשימה" : "שמירת התור הנוכחי")}</button></form><p role="status"></p><div class="smart-hub-grid">${h.map((q, Q) => `<button data-saved-playlist="${Q}"><span>${i._esc(q.name)}</span><small>${q.uris.length} ${c("items", "פריטים")}</small></button>`).join("")}</div></section>`;
   const C = e.querySelector('[role="status"]');
   let D = !1;
-  const T = async (z) => {
+  const T = async (q) => {
     if (D || !s()) return;
     D = !0;
-    const Q = [...e.querySelectorAll("button")], q = Q.map((N) => N.disabled);
+    const Q = [...e.querySelectorAll("button")], L = Q.map((N) => N.disabled);
     Q.forEach((N) => N.disabled = !0), C.textContent = i._m("Saving…", "שומר…");
     try {
-      await z();
+      await q();
     } catch (N) {
       C.textContent = i._mediaControlFailureMessage(N);
     } finally {
-      D = !1, Q.forEach((N, j) => N.disabled = q[j]);
+      D = !1, Q.forEach((N, j) => N.disabled = L[j]);
     }
   };
-  e.querySelector("form").onsubmit = (z) => {
-    z.preventDefault(), z.stopPropagation();
-    const Q = z.target.elements.name.value.trim();
+  e.querySelector("form").onsubmit = (q) => {
+    q.preventDefault(), q.stopPropagation();
+    const Q = q.target.elements.name.value.trim();
     if (!Q || !v.length) return;
-    const q = z.target.elements.curated?.checked ? x : v;
+    const L = q.target.elements.curated?.checked ? x : v;
     T(async () => {
-      await i._homeiiEngineCommand("playlists", { action: "save", name: Q, uris: q }), s() && await Ir(i, e, t);
+      await i._homeiiEngineCommand("playlists", { action: "save", name: Q, uris: L }), s() && await Ir(i, e, t);
     });
-  }, e.querySelectorAll("[data-saved-playlist]").forEach((z) => z.onclick = () => T(async () => {
-    const Q = h[Number(z.dataset.savedPlaylist)];
+  }, e.querySelectorAll("[data-saved-playlist]").forEach((q) => q.onclick = () => T(async () => {
+    const Q = h[Number(q.dataset.savedPlaylist)];
     t ? (await i._homeiiEngineCommand("playlists", { action: "save", playlist_id: Q.id, name: Q.name, uris: [...Q.uris, t.uri] }), C.textContent = i._m("Added to playlist", "נוסף לרשימה")) : (C.textContent = i._m("Starting playback…", "מתחיל ניגון…"), await i._homeiiEngineCommand("playlists", { action: "play", playlist_id: Q.id }), C.textContent = i._m("Playback request accepted", "בקשת הניגון התקבלה"));
-  })), t || e.querySelectorAll("[data-saved-playlist]").forEach((z) => {
-    const Q = h[Number(z.dataset.savedPlaylist)], q = document.createElement("div");
-    q.className = "saved-playlist-row", z.replaceWith(q), q.append(z);
+  })), t || e.querySelectorAll("[data-saved-playlist]").forEach((q) => {
+    const Q = h[Number(q.dataset.savedPlaylist)], L = document.createElement("div");
+    L.className = "saved-playlist-row", q.replaceWith(L), L.append(q);
     const N = document.createElement("button");
     N.type = "button", N.textContent = i._m("Delete", "מחיקה"), N.setAttribute("aria-label", `${i._m("Delete", "מחיקה")} ${Q.name}`), N.onclick = () => {
       if (N.dataset.confirm !== "yes") {
@@ -2665,7 +2681,7 @@ async function Ir(i, e, t = null) {
       return T(async () => {
         await i._homeiiEngineCommand("playlists", { action: "delete", playlist_id: Q.id }), s() && await Ir(i, e);
       });
-    }, q.append(N);
+    }, L.append(N);
   }), t || Su(i, e);
 }
 async function Pu(i, e) {
@@ -2780,16 +2796,16 @@ function Xa(i, e, t, a, s, c = "queue-action-item") {
   return `<button type="button" class="${c}" ${e}="${t}" title="${i._esc(s)}" aria-label="${i._esc(s)}">${ht(i, a)}${Bn(i) ? `<span>${i._esc(s)}</span>` : ""}</button>`;
 }
 function rc(i, e, t = !1) {
-  const a = (Q) => i._i18n(Q), s = i._isEntryLiked(e), c = e.media_type || e.type || "album", h = ["album", "artist", "playlist"].includes(c), A = t ? "data-queue-popup" : "data-media-popup", v = (Q, q, N) => Xa(i, A, Q, q, N), x = h && (i._state.mobilePlayerDesign ?? i._config?.player_design) === "panorama", C = !t && i._supportsMusicAssistantRadioMode(c) ? v("radio_mode", "radio", a("ui.start_radio_mode")) : "", D = !t && h ? v("shuffle", "shuffle", i._m("Shuffle play", "ניגון בערבוב")) : "", T = i._imageUrl(e.image || "", 240);
-  let z = "";
+  const a = (Q) => i._i18n(Q), s = i._isEntryLiked(e), c = e.media_type || e.type || "album", h = ["album", "artist", "playlist"].includes(c), A = t ? "data-queue-popup" : "data-media-popup", v = (Q, L, N) => Xa(i, A, Q, L, N), x = h && (i._state.mobilePlayerDesign ?? i._config?.player_design) === "panorama", C = !t && i._supportsMusicAssistantRadioMode(c) ? v("radio_mode", "radio", a("ui.start_radio_mode")) : "", D = !t && h ? v("shuffle", "shuffle", i._m("Shuffle play", "ניגון בערבוב")) : "", T = i._imageUrl(e.image || "", 240);
+  let q = "";
   if (t) {
-    const Q = Math.max(1, i._getNowPlayingQueueItems().length || i._state.queueItems?.length || Number(i._state.maQueueState?.items || 1)), q = Math.max(1, Math.min(Q, i._queueDisplayPositionForEntry(e, Math.round(Number(e.sort_index || 0)) + 1 || 1)));
-    z = `<div class="queue-move-control"><label><span>${i._esc(a("ui.move_to_position"))}</span>${i._queueMoveSelectHtml(Q, q, e)}</label></div>`;
+    const Q = Math.max(1, i._getNowPlayingQueueItems().length || i._state.queueItems?.length || Number(i._state.maQueueState?.items || 1)), L = Math.max(1, Math.min(Q, i._queueDisplayPositionForEntry(e, Math.round(Number(e.sort_index || 0)) + 1 || 1)));
+    q = `<div class="queue-move-control"><label><span>${i._esc(a("ui.move_to_position"))}</span>${i._queueMoveSelectHtml(Q, L, e)}</label></div>`;
   }
   return `<div class="media-action-layout ${Bn(i) ? "with-labels" : "icons-only"}" dir="${i._m("ltr", "rtl")}">
     <div class="media-action-heading"><div class="media-action-art">${T ? i._imgHtml(T, "", { fallbackIcon: "music_note" }) : i._iconSvg("music_note")}</div><div class="media-action-copy"><div class="queue-action-player">${i._esc(i._selectedPlayerName())}</div><div class="queue-action-title">${i._esc(e.name || a(t ? "ui.queue_actions" : "ui.media_actions"))}</div></div>${v("close", "close", a("ui.close"))}</div>
     ${t ? "" : `<button class="media-library-back" type="button" data-media-popup="close">${ht(i, "back")}<span>${i._esc(i._m("Back to library", "חזרה לספרייה"))}</span></button>`}
-    ${z}
+    ${q}
     <div class="media-action-choices"><div class="media-action-grid">${t ? `${v("next", "queue_next", a("ui.play_next"))}${v("remove", "trash", a("ui.remove"))}` : `${v("play", "play", a("ui.play"))}${v("next", "queue_next", a("ui.play_next"))}${v("add", "queue_add", a("ui.add_to_queue"))}${x ? D : C}`}${v("like", s ? "heart_filled" : "heart_outline", i._m(s ? "Remove like" : "Like", s ? "הסר לייק" : "הוסף לייק"))}</div>
     ${t ? "" : `<div class="media-action-grid media-action-tools">${i._state.engineCapabilities?.playlist_editing && ["track", "album", "playlist"].includes(c) ? v("playlist_add", "playlist_add", i._m("Add to playlist", "הוסף לפלייליסט")) : ""}${x ? C : D}${String(e.uri || "").startsWith("library://") ? "" : v("library_add", "library_add", i._m("Save to library", "הוסף לספריית MA"))}${["album", "artist", "playlist", "podcast", "audiobook"].includes(c) ? v("details", "info", i._m("Open details", "פרטי המדיה")) : ""}${rr(i, e) ? v("pin_pick", "pin", Va(i).some((Q) => Q.uri === e.uri) ? i._m("Remove from Quick play", "הסר מניגון מהיר") : i._m("Pin to Quick play", "נעץ לניגון מהיר")) : ""}</div>`}
     ${Th(i, e)}</div>
@@ -2870,7 +2886,7 @@ async function Rh(i, e, { t, current: a, player: s }) {
   const x = document.createElement("p");
   x.className = "ma-mcp-health", x.setAttribute("data-mcp-health", ""), x.setAttribute("role", "status"), x.setAttribute("aria-live", "polite"), x.dataset.state = "checking", x.textContent = i._m("Checking the MA connection…", "בודק את החיבור ל־MA…"), e.querySelector("section").prepend(x), Promise.resolve().then(() => i._homeiiEngineCommand("mcp/status", {}, { timeoutMs: 2e4 })).then((T) => {
     if (!a() || !x.isConnected) return;
-    const z = {
+    const q = {
       ready: [`MA connected · ${Number(T.tool_count) || 0} tools. Agent access is configured in HA.`, `MA מחובר · ${Number(T.tool_count) || 0} כלים. גישת העוזר מוגדרת ב־HA.`],
       timeout: ["MA did not finish its MCP response. Try again shortly.", "MA לא השלים את תשובת MCP. נסה שוב בעוד מעט."],
       authentication_required: ["Check the MA token and MCP permissions.", "יש לבדוק את הטוקן והרשאות MCP ב־MA."],
@@ -2878,30 +2894,30 @@ async function Rh(i, e, { t, current: a, player: s }) {
       unreachable: ["Cannot reach the MA MCP server.", "שרת MCP של MA אינו נגיש."],
       manual_setup: ["Custom MCP endpoint · complete setup in HA.", "כתובת MCP מותאמת · יש להשלים הגדרה ב־HA."]
     };
-    x.dataset.state = T.status === "ready" ? "ready" : "warning", x.textContent = i._m(...z[T.status] || ["MCP connection needs setup.", "נדרשת הגדרה לחיבור MCP."]);
+    x.dataset.state = T.status === "ready" ? "ready" : "warning", x.textContent = i._m(...q[T.status] || ["MCP connection needs setup.", "נדרשת הגדרה לחיבור MCP."]);
   }).catch(() => {
     a() && x.isConnected && (x.dataset.state = "warning", x.textContent = i._m("MCP status unavailable. Check the Engine connection.", "מצב MCP אינו זמין. בדוק את חיבור המנוע."));
   });
   const C = e.querySelector("form"), D = C.querySelector('[role="status"]');
   C.onsubmit = async (T) => {
     T.preventDefault(), T.stopPropagation();
-    const z = C.querySelector("button");
-    if (z.disabled || !a() || !C.elements.agent.value) return;
+    const q = C.querySelector("button");
+    if (q.disabled || !a() || !C.elements.agent.value) return;
     const Q = C.elements.request.value.trim();
     if (!Q) return;
-    const q = Oa(i);
-    if (!q) {
+    const L = Oa(i);
+    if (!L) {
       D.textContent = i._m("Choose an available MA player first.", "בחר תחילה נגן MA זמין.");
       return;
     }
-    z.disabled = !0, D.textContent = i._m("Waiting for the assistant…", "ממתין לתשובת העוזר…");
+    q.disabled = !0, D.textContent = i._m("Waiting for the assistant…", "ממתין לתשובת העוזר…");
     try {
       const N = await i._callHomeAssistantWs({
         type: "conversation/process",
         agent_id: C.elements.agent.value,
         language: i._voiceAssistantAssistLanguage?.() || i._hass?.language || "en",
         text: `${Q}
-Selected Music Assistant player: ${i._selectedPlayerName()} (player_id: ${q}; Home Assistant entity: ${s}). Use this player unless my request explicitly names another.`
+Selected Music Assistant player: ${i._selectedPlayerName()} (player_id: ${L}; Home Assistant entity: ${s}). Use this player unless my request explicitly names another.`
       }, { timeoutMs: 6e4 });
       if (!a()) return;
       const j = i._assistResponseSpeech(N);
@@ -2909,7 +2925,7 @@ Selected Music Assistant player: ${i._selectedPlayerName()} (player_id: ${q}; Ho
     } catch (N) {
       a() && (D.textContent = i._mediaControlFailureMessage(N));
     } finally {
-      z.disabled = !1;
+      q.disabled = !1;
     }
   };
 }
@@ -2989,10 +3005,10 @@ async function ro(i, e, t) {
   }
   const C = await i._callEngineMaCommand("music/bookmarks", { media_type: x.media_type, item_id: x.item_id, provider_instance_id_or_domain: x.provider });
   if (!s()) return;
-  const D = Array.isArray(C) ? C : [], T = Array.isArray(A.metadata?.chapters) ? A.metadata.chapters : [], z = i._state.maCapabilities?.providers || [], Q = (A.provider_mappings || []).filter((_) => _.available !== !1 && _.provider_instance && _.item_id);
-  !Q.length && z.some((_) => _.instance_id === x.provider) && Q.push({ provider_instance: x.provider, item_id: x.item_id });
-  const q = pt(i, "music/set_bookmark") && Q.length > 0, N = (_) => i._fmtDur?.(Math.max(0, Number(_) || 0)) || `${Math.floor(Number(_) || 0)}s`;
-  e.innerHTML = `<section class="ma-feature-page"><h3 dir="auto">${i._esc(A.name || "")}</h3>${Sr(i)}${T.length ? `<h3>${a("Chapters", "פרקים")}</h3><div class="ma-feature-grid">${T.map((_, g) => `<button class="ma-feature-row" data-chapter="${g}"><strong dir="auto">${i._esc(_.name || _.title || `${g + 1}`)}</strong><span>${i._esc(N(_.start))}</span></button>`).join("")}</div>` : ""}<h3>${a("Bookmarks", "סימניות")}</h3><div class="ma-feature-grid">${D.map((_, g) => `<div class="ma-feature-row"><button class="chip-btn" data-bookmark-play="${g}">${i._esc(_.name || N(_.start))}</button><span>${i._esc(N(_.start))}</span>${pt(i, "music/remove_bookmark") ? `<button class="chip-btn" data-bookmark-remove="${g}">${a("Remove", "הסרה")}</button>` : ""}</div>`).join("")}</div>${D.length ? "" : `<p>${a("No saved bookmarks for this item.", "אין סימניות שמורות לפריט הזה.")}</p>`}${q ? `<form class="smart-settings"><label>${a("Bookmark name", "שם הסימנייה")}<input name="name" maxlength="120" required></label><button type="submit">${a("Save current position", "שמירת המיקום הנוכחי")}</button></form>` : ""}<p role="status"></p></section>`;
+  const D = Array.isArray(C) ? C : [], T = Array.isArray(A.metadata?.chapters) ? A.metadata.chapters : [], q = i._state.maCapabilities?.providers || [], Q = (A.provider_mappings || []).filter((_) => _.available !== !1 && _.provider_instance && _.item_id);
+  !Q.length && q.some((_) => _.instance_id === x.provider) && Q.push({ provider_instance: x.provider, item_id: x.item_id });
+  const L = pt(i, "music/set_bookmark") && Q.length > 0, N = (_) => i._fmtDur?.(Math.max(0, Number(_) || 0)) || `${Math.floor(Number(_) || 0)}s`;
+  e.innerHTML = `<section class="ma-feature-page"><h3 dir="auto">${i._esc(A.name || "")}</h3>${Sr(i)}${T.length ? `<h3>${a("Chapters", "פרקים")}</h3><div class="ma-feature-grid">${T.map((_, g) => `<button class="ma-feature-row" data-chapter="${g}"><strong dir="auto">${i._esc(_.name || _.title || `${g + 1}`)}</strong><span>${i._esc(N(_.start))}</span></button>`).join("")}</div>` : ""}<h3>${a("Bookmarks", "סימניות")}</h3><div class="ma-feature-grid">${D.map((_, g) => `<div class="ma-feature-row"><button class="chip-btn" data-bookmark-play="${g}">${i._esc(_.name || N(_.start))}</button><span>${i._esc(N(_.start))}</span>${pt(i, "music/remove_bookmark") ? `<button class="chip-btn" data-bookmark-remove="${g}">${a("Remove", "הסרה")}</button>` : ""}</div>`).join("")}</div>${D.length ? "" : `<p>${a("No saved bookmarks for this item.", "אין סימניות שמורות לפריט הזה.")}</p>`}${L ? `<form class="smart-settings"><label>${a("Bookmark name", "שם הסימנייה")}<input name="name" maxlength="120" required></label><button type="submit">${a("Save current position", "שמירת המיקום הנוכחי")}</button></form>` : ""}<p role="status"></p></section>`;
   const j = e.querySelector('[role="status"]');
   let O = !1;
   const V = () => s() && (i._getCurrentMediaUri?.() || v) === v, X = async (_, g) => {
@@ -3020,7 +3036,7 @@ async function ro(i, e, t) {
     await i._callEngineMaCommand("music/remove_bookmark", { media_type: x.media_type, provider_instance_id: g.provider_instance, provider_item_id: g.item_id, start: g.start }), V() && await ro(i, e, t);
   }));
   const o = e.querySelector("form");
-  o && Q.length > 1 && o.insertAdjacentHTML("afterbegin", `<label>${a("Book copy", "עותק הספר")}<select name="copy" required><option value="">${a("Choose a source", "בחר מקור")}</option>${Q.map((_, g) => `<option value="${g}">${i._esc(z.find((y) => y.instance_id === _.provider_instance)?.name || _.provider_instance)}</option>`).join("")}</select></label>`), o && (o.onsubmit = (_) => {
+  o && Q.length > 1 && o.insertAdjacentHTML("afterbegin", `<label>${a("Book copy", "עותק הספר")}<select name="copy" required><option value="">${a("Choose a source", "בחר מקור")}</option>${Q.map((_, g) => `<option value="${g}">${i._esc(q.find((y) => y.instance_id === _.provider_instance)?.name || _.provider_instance)}</option>`).join("")}</select></label>`), o && (o.onsubmit = (_) => {
     _.preventDefault(), _.stopPropagation(), X(o.querySelector("button"), async () => {
       if (o.elements.copy?.value === "") return;
       const g = Q[Number(o.elements.copy?.value || 0)], y = Number(i._getCurrentPosition());
@@ -3040,7 +3056,7 @@ async function Gh(i, e, t) {
   const h = i._state.maCapabilities?.providers?.find((Be) => Be.domain === "smart_playlist" && Be.available !== !1), A = Array.isArray(c) ? [...c] : [];
   let v = 1;
   for (; A.some((Be) => Be.name === i._m(`Live Mix ${v}`, `מיקס חי ${v}`)); ) v++;
-  const x = i._m(`Live Mix ${v}`, `מיקס חי ${v}`), C = pt(i, "smart_playlists/create") && pt(i, "smart_playlists/preview_tracks"), D = i._getCurrentMediaUri?.() || "", T = s ? i._selectedPlayerName() : i._m("Choose a player to listen", "בחר נגן להאזנה"), z = () => !!s && !!i._getSelectedPlayer?.() && !["unavailable", "unknown"].includes(i._getSelectedPlayer()?.state);
+  const x = i._m(`Live Mix ${v}`, `מיקס חי ${v}`), C = pt(i, "smart_playlists/create") && pt(i, "smart_playlists/preview_tracks"), D = i._getCurrentMediaUri?.() || "", T = s ? i._selectedPlayerName() : i._m("Choose a player to listen", "בחר נגן להאזנה"), q = () => !!s && !!i._getSelectedPlayer?.() && !["unavailable", "unknown"].includes(i._getSelectedPlayer()?.state);
   e.innerHTML = `<section class="ma-feature-page live-mix-page">
     ${C ? `<form class="live-mix-form" novalidate>
       <section class="live-mix-surface" aria-label="${a("Live mix preview", "תצוגה מקדימה של המיקס")}">
@@ -3067,16 +3083,16 @@ async function Gh(i, e, t) {
     <p role="status" aria-live="polite" class="ma-feature-status" data-mix-status></p>
     <section class="live-mix-saved"><h3>${a("Your mixes", "המיקסים שלך")}</h3><div class="ma-feature-grid" data-mix-saved></div></section>
   </section>`;
-  const Q = e.firstElementChild, q = () => t.current() && Q.isConnected && e.firstElementChild === Q, N = e.querySelector("[data-mix-status]"), j = e.querySelector("[data-mix-saved]"), O = e.querySelector("form");
+  const Q = e.firstElementChild, L = () => t.current() && Q.isConnected && e.firstElementChild === Q, N = e.querySelector("[data-mix-status]"), j = e.querySelector("[data-mix-saved]"), O = e.querySelector("form");
   let V = !1, X = !1, ie = null, o = null;
   const _ = () => {
     Q.querySelectorAll("button").forEach((Ee) => {
       Ee.disabled = V;
     }), Q.querySelectorAll("[data-mix-play]").forEach((Ee) => {
-      Ee.disabled = V || !h || !z();
+      Ee.disabled = V || !h || !q();
     });
     const Be = Q.querySelector("[data-mix-start]");
-    Be && (Be.disabled = V || !h || !z() || !X), O?.querySelectorAll("input,select").forEach((Ee) => {
+    Be && (Be.disabled = V || !h || !q() || !X), O?.querySelectorAll("input,select").forEach((Ee) => {
       Ee.disabled = V;
     });
   }, g = (Be) => Be.uri || (h?.instance_id && Be.playlist_id ? `${h.instance_id}://playlist/${Be.playlist_id}` : ""), y = () => {
@@ -3095,21 +3111,21 @@ async function Gh(i, e, t) {
   };
   y();
   const k = async (Be) => {
-    if (!q() || !z()) return;
+    if (!L() || !q()) return;
     const Ee = g(Be);
     if (!Ee) throw new Error(i._m("MA did not return a playable mix.", "MA לא החזיר מיקס שניתן לנגן."));
     N.textContent = i._m(`Starting on ${T}… Waiting for the player.`, `מתחיל לנגן ב־${T}… ממתין לאישור מהנגן.`);
-    const Ne = await i._playMediaOnPlayer(s, Ee, "playlist", "play", { sourceLabel: Be.name, label: Be.name, verifyPlayback: !0, isCurrentRequest: q });
-    q() && (Ne === !0 ? (N.textContent = i._m("Playback confirmed.", "הניגון אושר."), i._closeMobileMenu?.()) : N.textContent = i._m("Playback was not confirmed. Your saved mix is available below.", "הניגון לא אושר. המיקס השמור שלך זמין למטה."));
+    const Ne = await i._playMediaOnPlayer(s, Ee, "playlist", "play", { sourceLabel: Be.name, label: Be.name, verifyPlayback: !0, isCurrentRequest: L });
+    L() && (Ne === !0 ? (N.textContent = i._m("Playback confirmed.", "הניגון אושר."), i._closeMobileMenu?.()) : N.textContent = i._m("Playback was not confirmed. Your saved mix is available below.", "הניגון לא אושר. המיקס השמור שלך זמין למטה."));
   }, E = async (Be, Ee) => {
-    if (!(V || !q())) {
+    if (!(V || !L())) {
       V = !0, _(), Be.setAttribute("aria-busy", "true");
       try {
         await Ee();
       } catch (Ne) {
-        q() && (N.textContent = i._mediaControlFailureMessage(Ne));
+        L() && (N.textContent = i._mediaControlFailureMessage(Ne));
       } finally {
-        V = !1, q() && (_(), o?.()), Be.removeAttribute("aria-busy");
+        V = !1, L() && (_(), o?.()), Be.removeAttribute("aria-busy");
       }
     }
   };
@@ -3127,11 +3143,11 @@ async function Gh(i, e, t) {
       Ee.hidden = !0;
     }, Ee;
   }, me = (Be, Ee) => {
-    if (!Ee || !q() || Be.generation !== K) return;
+    if (!Ee || !L() || Be.generation !== K) return;
     const Ne = I.children[Be.index]?.querySelector(".live-mix-art");
     Ne && !Ne.querySelector("img") && Ne.append(oe(Ee)), F.firstElementChild || F.append(oe(Ee));
   }, be = () => {
-    for (; se < 2 && ee.length && q(); ) {
+    for (; se < 2 && ee.length && L(); ) {
       const Be = ee.shift();
       if (Be.generation !== K) continue;
       let Ee = re.get(Be.uri);
@@ -3162,7 +3178,7 @@ async function Gh(i, e, t) {
       };
     });
   }, Se = async () => {
-    if (!q()) return;
+    if (!L()) return;
     if (ue || V) {
       _e = !0;
       return;
@@ -3178,33 +3194,33 @@ async function Gh(i, e, t) {
     ue = !0, _e = !1;
     try {
       const Ne = await i._callEngineMaCommand("smart_playlists/preview_tracks", { rules: Ee, limit: 12 });
-      if (!q() || Be !== K) return;
+      if (!L() || Be !== K) return;
       const Je = Array.isArray(Ne) ? Ne.filter(($e) => $e && typeof $e == "object") : [];
       ke(Je), X = Je.length > 0, Y.textContent = Je.length ? i._m("A preview · refreshed at playback", "טעימה מהמיקס · מתחדש בניגון") : i._m("No tracks matched these filters.", "אין שירים התואמים למסננים האלה."), fe(Je, Be);
     } catch (Ne) {
-      q() && Be === K && (ke([]), Y.textContent = i._mediaControlFailureMessage(Ne));
+      L() && Be === K && (ke([]), Y.textContent = i._mediaControlFailureMessage(Ne));
     } finally {
-      ue = !1, q() && Be === K && (I.setAttribute("aria-busy", "false"), _()), _e && q() && Se();
+      ue = !1, L() && Be === K && (I.setAttribute("aria-busy", "false"), _()), _e && L() && Se();
     }
   };
   o = () => {
     _e && Se();
   };
   const De = (Be = !1) => {
-    !q() || V || (K++, clearTimeout($), ee = [], _e = !1, X = !1, we(), _(), I.setAttribute("aria-busy", "true"), Y.textContent = i._m("Updating your sample…", "מעדכן את הטעימה שלך…"), Be ? Se() : $ = setTimeout(() => void Se(), 350));
+    !L() || V || (K++, clearTimeout($), ee = [], _e = !1, X = !1, we(), _(), I.setAttribute("aria-busy", "true"), Y.textContent = i._m("Updating your sample…", "מעדכן את הטעימה שלך…"), Be ? Se() : $ = setTimeout(() => void Se(), 350));
   };
   O.oninput = (Be) => {
     Be.target.name !== "name" && De();
   }, O.onchange = (Be) => {
     Be.target.name !== "name" && De();
   }, O.querySelectorAll("[data-mix-filter]").forEach((Be) => Be.onclick = () => {
-    if (V || !q()) return;
+    if (V || !L()) return;
     const Ee = O.elements, Ne = Be.getAttribute("aria-pressed") === "true";
     Be.dataset.mixFilter === "favorites" && (Ee.favorites.checked = !Ne), Be.dataset.mixFilter === "unplayed" && (Ee.unplayedDays.value = Ne ? "0" : "7"), Be.dataset.mixFilter === "nineties" && (Ee.yearFrom.value = Ne ? "" : "1990", Ee.yearTo.value = Ne ? "" : "1999"), De();
   }), O.querySelector("[data-mix-preview]").onclick = () => De(!0), O.onsubmit = (Be) => {
     Be.preventDefault(), Be.stopPropagation();
     const Ee = Be.submitter?.hasAttribute("data-mix-start") === !0;
-    if (V || !q() || Ee && (!X || !h || !z())) return;
+    if (V || !L() || Ee && (!X || !h || !q())) return;
     if (!O.checkValidity()) {
       O.querySelector("[data-mix-tuning]").open = !0, O.reportValidity();
       return;
@@ -3223,7 +3239,7 @@ async function Gh(i, e, t) {
       N.textContent = i._m("Saving your mix in Music Assistant…", "שומר את המיקס ב־Music Assistant…");
       const je = ie?.signature === $e ? ie.mix : await i._callEngineMaCommand("smart_playlists/create", { name: Ne, rules: Je, ...Gt(i, "smart_playlists/create", "is_dynamic") ? { is_dynamic: !0 } : {} });
       if (!je?.uri) throw new Error(i._m("MA did not return a saved mix.", "MA לא החזיר מיקס שמור."));
-      if (!q()) return;
+      if (!L()) return;
       const Xe = { ...je, name: je.name || Ne };
       ie = { signature: $e, mix: Xe }, A.some((At) => At.uri === Xe.uri) || A.unshift(Xe), y(), Ee ? await k(Xe) : N.textContent = i._m("Mix saved in Music Assistant.", "המיקס נשמר ב־Music Assistant.");
     });
@@ -3300,7 +3316,7 @@ async function Wh(i, e) {
       v.textContent = i._m("The MA timer status could not be read. Its current state is unknown.", "לא ניתן לקרוא את מצב טיימר MA. מצבו הנוכחי אינו ידוע.");
       return;
     }
-    const T = D?.timers?.find((z) => z.scope === "music_assistant" && z.enabled !== !1);
+    const T = D?.timers?.find((q) => q.scope === "music_assistant" && q.enabled !== !1);
     x.hidden = !T, v.textContent = T ? i._m("MA timer active", "טיימר MA פעיל") + ` · ${T.mode || ""}` : i._m("No active MA timer", "אין טיימר MA פעיל");
   };
   h.querySelector("form").onsubmit = async (D) => {
@@ -3310,8 +3326,8 @@ async function Wh(i, e) {
       T.disabled = !0;
       try {
         await i._homeiiEngineCommand("timers/set", { player: c, scope: "music_assistant", mode: A.value, ...A.value === "duration" ? { seconds: Math.min(86400, Math.max(60, Math.round(Number(h.querySelector("[data-native-minutes]").value) || 30) * 60)) } : {} }), s() && await C();
-      } catch (z) {
-        s() && (v.textContent = i._mediaControlFailureMessage(z));
+      } catch (q) {
+        s() && (v.textContent = i._mediaControlFailureMessage(q));
       } finally {
         T.disabled = !1;
       }
@@ -3368,7 +3384,11 @@ async function Kh(i, e, t) {
       i._groupVolumeSessionMembers.has(C?.dataset.menuGroupPlayer) ? C.dataset.groupOwner === "true" && (C.disabled = !0) : x.remove();
     }), e.append(A));
     const v = s.content.querySelector("[data-saved-speaker-groups]");
-    v && (e.append(v), Ws(i, e)), !c && !v && !A?.children.length && (e.innerHTML = `<div class="state-box">${a("No active group", "אין קבוצה פעילה")}</div>`);
+    if (v) {
+      const x = s.content.querySelector(".active-speaker-group");
+      x && e.append(x), e.append(v), Ws(i, e);
+    }
+    !c && !v && !A?.children.length && (e.innerHTML = `<div class="state-box">${a("No active group", "אין קבוצה פעילה")}</div>`);
     return;
   }
   if (t === "smart") {
@@ -3482,24 +3502,24 @@ async function Kh(i, e, t) {
     }
     const s = i._ambientLightEnabled() ? "on" : "off", c = i._state.artworkLighting?.rules?.[i._state.selectedPlayer], h = c?.lights || i._ambientLightEntitiesForPlayer();
     if (e.innerHTML = `<section class="settings-group listening-lighting"><h2>${a("Follow the music", "תאורה בעקבות המוזיקה")}</h2><p>${i._state.engineCapabilities?.artwork_lighting ? a("The Engine follows artwork colors even when this card is closed.", "המנוע עוקב אחר צבעי העטיפה גם כשהכרטיס סגור.") : a("Your configured lights follow artwork colors while this card is open.", "התאורה עוקבת אחר צבעי העטיפה כשהכרטיס פתוח.")}</p><p>${h.map((A) => i._esc(i._hass?.states?.[A]?.attributes?.friendly_name || A)).join(" · ")}</p><div class="settings-pills">${i._settingsPill(i._m("Enabled", "פעיל"), "on", s, "data-setting-ambient-light")}${i._settingsPill(i._m("Disabled", "כבוי"), "off", s, "data-setting-ambient-light")}</div></section>`, i._state.engineCapabilities?.artwork_lighting) {
-      const A = i._state.selectedPlayer, v = i._state.artworkLighting?.status?.[A], x = Object.entries(i._hass?.states || {}).filter(([T, z]) => T.startsWith("light.") && (z.attributes?.supported_color_modes || []).some((Q) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(Q))), C = document.createElement("form");
-      C.className = "smart-settings", C.innerHTML = `<h3>${a("Lights assigned to this player", "תאורה המשויכת לנגן")}</h3>${x.map(([T, z]) => `<label><span>${i._esc(z.attributes.friendly_name || T)}</span><input type="checkbox" name="light" value="${i._esc(T)}" ${h.includes(T) ? "checked" : ""}></label>`).join("")}<label>${a("Maximum brightness (%)", "עוצמת תאורה מרבית (%)")}<input name="brightness" type="number" min="1" max="100" value="${Number(c?.brightness) || i._ambientLightBrightness()}" required></label><label>${a("Transition (seconds)", "מעבר בשניות")}<input name="transition" type="number" min="0" max="120" value="${Number(c?.transition ?? i._ambientLightTransition())}" required></label><button type="submit">${a("Save mapping to Engine", "שמירת שיוך במנוע")}</button><p role="status">${v?.updated_at ? `${a("Last update", "עדכון אחרון")}: ${i._esc(v.updated_at)} · ${i._esc(v.media_title || "")} · ${i._esc(v.state)}` : a("No confirmed lighting update yet", "אין עדיין עדכון תאורה מאומת")}</p>`, e.append(C);
+      const A = i._state.selectedPlayer, v = i._state.artworkLighting?.status?.[A], x = Object.entries(i._hass?.states || {}).filter(([T, q]) => T.startsWith("light.") && (q.attributes?.supported_color_modes || []).some((Q) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(Q))), C = document.createElement("form");
+      C.className = "smart-settings", C.innerHTML = `<h3>${a("Lights assigned to this player", "תאורה המשויכת לנגן")}</h3>${x.map(([T, q]) => `<label><span>${i._esc(q.attributes.friendly_name || T)}</span><input type="checkbox" name="light" value="${i._esc(T)}" ${h.includes(T) ? "checked" : ""}></label>`).join("")}<label>${a("Maximum brightness (%)", "עוצמת תאורה מרבית (%)")}<input name="brightness" type="number" min="1" max="100" value="${Number(c?.brightness) || i._ambientLightBrightness()}" required></label><label>${a("Transition (seconds)", "מעבר בשניות")}<input name="transition" type="number" min="0" max="120" value="${Number(c?.transition ?? i._ambientLightTransition())}" required></label><button type="submit">${a("Save mapping to Engine", "שמירת שיוך במנוע")}</button><p role="status">${v?.updated_at ? `${a("Last update", "עדכון אחרון")}: ${i._esc(v.updated_at)} · ${i._esc(v.media_title || "")} · ${i._esc(v.state)}` : a("No confirmed lighting update yet", "אין עדיין עדכון תאורה מאומת")}</p>`, e.append(C);
       const D = i._state.maCapabilities?.lighting?.owner_selection;
       if (D?.includes("music_assistant")) {
         const T = i._state.maCapabilities.lighting.providers || [];
-        C.insertAdjacentHTML("afterbegin", `<label>${a("Lighting control", "ניהול התאורה")}<select name="owner"><option value="homeii">HOMEii Engine</option><option value="music_assistant" ${c?.owner === "music_assistant" ? "selected" : ""}>Music Assistant</option></select></label><p class="ma-feature-note">${a("Choose one system for these lights. Selecting Music Assistant stops HOMEii updates; configure the lights in MA separately.", "בחר מערכת אחת לתאורה הזאת. בחירת Music Assistant מפסיקה עדכוני HOMEii; יש להגדיר את התאורה בנפרד ב־MA.")} ${T.length ? `${a("Detected in MA", "זוהו ב־MA")}: ${T.map((z) => i._esc(z.name || z.domain)).join(" · ")}` : ""}</p><button type="button" class="chip-btn" data-menu-action="open_app">${a("Open Music Assistant", "פתיחת Music Assistant")}</button>`), c?.owner === "music_assistant" && e.querySelector(".settings-pills")?.remove();
+        C.insertAdjacentHTML("afterbegin", `<label>${a("Lighting control", "ניהול התאורה")}<select name="owner"><option value="homeii">HOMEii Engine</option><option value="music_assistant" ${c?.owner === "music_assistant" ? "selected" : ""}>Music Assistant</option></select></label><p class="ma-feature-note">${a("Choose one system for these lights. Selecting Music Assistant stops HOMEii updates; configure the lights in MA separately.", "בחר מערכת אחת לתאורה הזאת. בחירת Music Assistant מפסיקה עדכוני HOMEii; יש להגדיר את התאורה בנפרד ב־MA.")} ${T.length ? `${a("Detected in MA", "זוהו ב־MA")}: ${T.map((q) => i._esc(q.name || q.domain)).join(" · ")}` : ""}</p><button type="button" class="chip-btn" data-menu-action="open_app">${a("Open Music Assistant", "פתיחת Music Assistant")}</button>`), c?.owner === "music_assistant" && e.querySelector(".settings-pills")?.remove();
       }
       C.onsubmit = async (T) => {
         T.preventDefault(), T.stopPropagation();
-        const z = C.querySelector('[type="submit"]');
-        z.disabled = !0;
+        const q = C.querySelector('[type="submit"]');
+        q.disabled = !0;
         try {
-          const Q = [...C.querySelectorAll('[name="light"]:checked')].map((j) => j.value), q = C.elements.owner?.value || c?.owner || "homeii", N = await i._homeiiEngineCommand("lighting/set", { player: A, lights: Q, enabled: q === "homeii" && !!c?.enabled && Q.length > 0, ...D ? { owner: q } : {}, brightness: Number(C.elements.brightness.value), transition: Number(C.elements.transition.value), cooldown: c?.cooldown || 8 });
+          const Q = [...C.querySelectorAll('[name="light"]:checked')].map((j) => j.value), L = C.elements.owner?.value || c?.owner || "homeii", N = await i._homeiiEngineCommand("lighting/set", { player: A, lights: Q, enabled: L === "homeii" && !!c?.enabled && Q.length > 0, ...D ? { owner: L } : {}, brightness: Number(C.elements.brightness.value), transition: Number(C.elements.transition.value), cooldown: c?.cooldown || 8 });
           i._state.artworkLighting = N, i._lightingReadAt = Date.now(), C.querySelector('[role="status"]').textContent = i._m("Mapping saved in the Engine", "השיוך נשמר במנוע");
         } catch (Q) {
           C.querySelector('[role="status"]').textContent = i._mediaControlFailureMessage(Q);
         } finally {
-          z.disabled = !1;
+          q.disabled = !1;
         }
       };
     }
@@ -3546,28 +3566,28 @@ async function no(i, e, t = "") {
     return;
   }
   if (!x()) return;
-  const D = new Map((i._state.players || []).map((X) => [X.entity_id, i._playerDisplayName(X)])), T = (X) => D.get(X) || i._hass?.states?.[X]?.attributes?.friendly_name || X, z = /* @__PURE__ */ new Map(), Q = new Set(C.map((X) => X.media_id));
+  const D = new Map((i._state.players || []).map((X) => [X.entity_id, i._playerDisplayName(X)])), T = (X) => D.get(X) || i._hass?.states?.[X]?.attributes?.friendly_name || X, q = /* @__PURE__ */ new Map(), Q = new Set(C.map((X) => X.media_id));
   if (Q.size)
     for (const X of i._cache?.library?.values?.() || [])
       for (const ie of X.items || [])
-        Q.has(ie.uri) && ie.name && z.set(ie.uri, ie.name);
-  const q = A ? `<button type="button" class="scene-primary" data-create-scene>${h("plus")}${c("New scene", "יצירת סצנה")}</button>` : "", N = (X) => {
+        Q.has(ie.uri) && ie.name && q.set(ie.uri, ie.name);
+  const L = A ? `<button type="button" class="scene-primary" data-create-scene>${h("plus")}${c("New scene", "יצירת סצנה")}</button>` : "", N = (X) => {
     const ie = [X.player, ...X.members || []].map((o) => `<bdi>${s(T(o))}</bdi>`);
     return `<article class="scene-tile">
       <button type="button" data-run-scene="${s(X.id)}" aria-label="${c("Start", "הפעלת")} ${s(X.name)}">
         <span class="scene-play">${h("play")}</span>
         <span class="scene-copy"><strong dir="auto">${s(X.name)}</strong>
-        ${z.has(X.media_id) ? `<span><bdi>${s(z.get(X.media_id))}</bdi></span>` : ""}
+        ${q.has(X.media_id) ? `<span><bdi>${s(q.get(X.media_id))}</bdi></span>` : ""}
         <span>${ie.join(" · ")}${X.volume == null ? "" : ` · <bdi>${s(X.volume)}%</bdi>`}${X.lights?.length ? h("lightbulb") : ""}</span></span>
       </button>
       ${A ? `<button type="button" data-edit-scene="${s(X.id)}" aria-label="${c("Edit", "עריכת")} ${s(X.name)}">${c("Edit", "עריכה")}</button>` : ""}
       <small role="status"></small>
     </article>`;
   };
-  v.innerHTML = C.length ? `<div class="scene-toolbar">${q}</div>
+  v.innerHTML = C.length ? `<div class="scene-toolbar">${L}</div>
     <div class="scene-list">${C.map(N).join("")}</div>` : `<div class="scene-empty"><span class="scene-emblem">${h("music_note")}${h("speaker")}${h("lightbulb")}</span>
       <h2>${A ? c("Your music, one tap away", "המוזיקה שלך בלחיצה אחת") : c("No saved scenes yet", "אין עדיין סצנות שמורות")}</h2>
-      <p>${A ? c("Choose music and rooms once. Next time, press play.", "בוחרים מוזיקה וחדרים פעם אחת. בפעם הבאה פשוט לוחצים על ניגון.") : c("An administrator can create a scene here.", "מנהל המערכת יכול ליצור כאן סצנה.")}</p>${q}</div>`, t && i._toastSuccess?.(t);
+      <p>${A ? c("Choose music and rooms once. Next time, press play.", "בוחרים מוזיקה וחדרים פעם אחת. בפעם הבאה פשוט לוחצים על ניגון.") : c("An administrator can create a scene here.", "מנהל המערכת יכול ליצור כאן סצנה.")}</p>${L}</div>`, t && i._toastSuccess?.(t);
   let j = 0;
   async function O(X, ie, o) {
     for (const _ of [600, 2400, 8e3]) {
@@ -3645,7 +3665,7 @@ async function no(i, e, t = "") {
       esc: s,
       active: x,
       cancel: g,
-      names: z,
+      names: q,
       refresh: (y) => no(i, e, y)
     });
   }
@@ -3654,7 +3674,7 @@ async function no(i, e, t = "") {
   });
 }
 function Jh({ card: i, root: e, scene: t, room: a, t: s, icon: c, esc: h, active: A, cancel: v, names: x, refresh: C }) {
-  const D = (i._state.players || []).filter(zi), T = D.map((me) => me.entity_id), z = t?.player || (T.includes(i._state.selectedPlayer) ? i._state.selectedPlayer : T[0]), Q = [...new Set([...T, ...t?.members || [], z].filter(Boolean))], q = Object.values(i._hass?.states || {}).filter((me) => me.entity_id.startsWith("light.") && !["unavailable", "unknown"].includes(me.state) && me.attributes?.supported_color_modes?.some((be) => ["hs", "xy", "rgb", "rgbw", "rgbww"].includes(be))), N = [.../* @__PURE__ */ new Set([...q.map((me) => me.entity_id), ...t?.lights || []])], j = i._getCurrentMediaUri?.() || "", O = j.includes("://") ? j : "", V = i._getSelectedPlayer?.()?.attributes?.media_title || i._m("Current track", "השיר הנוכחי"), X = pu(i);
+  const D = (i._state.players || []).filter(zi), T = D.map((me) => me.entity_id), q = t?.player || (T.includes(i._state.selectedPlayer) ? i._state.selectedPlayer : T[0]), Q = [...new Set([...T, ...t?.members || [], q].filter(Boolean))], L = Object.values(i._hass?.states || {}).filter((me) => me.entity_id.startsWith("light.") && !["unavailable", "unknown"].includes(me.state) && me.attributes?.supported_color_modes?.some((be) => ["hs", "xy", "rgb", "rgbw", "rgbww"].includes(be))), N = [.../* @__PURE__ */ new Set([...L.map((me) => me.entity_id), ...t?.lights || []])], j = i._getCurrentMediaUri?.() || "", O = j.includes("://") ? j : "", V = i._getSelectedPlayer?.()?.attributes?.media_title || i._m("Current track", "השיר הנוכחי"), X = pu(i);
   for (const me of X) x.set(me.uri, me.name);
   O && x.set(O, V);
   const ie = globalThis.document.createElement("form");
@@ -3678,7 +3698,7 @@ function Jh({ card: i, root: e, scene: t, room: a, t: s, icon: c, esc: h, active
       ${g("rooms", "speaker", s("Players", "נגנים"), `
         <span id="scene-lead-label">${s("Lead player", "נגן מוביל")}</span>
         <div class="scene-checks" role="radiogroup" aria-labelledby="scene-lead-label">
-          ${Q.map((me) => `<label><input type="radio" name="player" value="${h(me)}" ${me === z ? "checked" : ""} ${T.includes(me) || me === z ? "" : "disabled"}>
+          ${Q.map((me) => `<label><input type="radio" name="player" value="${h(me)}" ${me === q ? "checked" : ""} ${T.includes(me) || me === q ? "" : "disabled"}>
             <bdi>${h(a(me))}${T.includes(me) ? "" : s(" (offline)", " (לא זמין)")}</bdi></label>`).join("") || s("No available player", "אין נגן זמין")}
         </div>
         ${Q.length > 1 ? `<details class="scene-members" ${t?.members?.length ? "open" : ""}><summary>${s("Additional players", "נגנים נוספים")}${c("forward")}</summary>
@@ -3740,7 +3760,7 @@ function Jh({ card: i, root: e, scene: t, room: a, t: s, icon: c, esc: h, active
         be !== me && (be.open = !1);
       }), me === Y && re(y.media.value.includes("://playlist/") ? "playlist" : y.media.value.includes("://radio/") ? "radio" : "recent"));
     };
-  }), !O && !t && (Y.open = !0), z || (k.textContent = i._m("Connect a player to save a scene", "כדי לשמור סצנה יש לחבר נגן")), $.onkeydown = (me) => {
+  }), !O && !t && (Y.open = !0), q || (k.textContent = i._m("Connect a player to save a scene", "כדי לשמור סצנה יש לחבר נגן")), $.onkeydown = (me) => {
     me.key === "Enter" && me.preventDefault();
   };
   const se = ie.querySelector("[data-delete-scene]"), ee = ie.querySelector("[type=submit]");
@@ -3794,7 +3814,7 @@ function Zh(i, e) {
   const a = hn(i), s = Lu(i), c = Gt(i, t, "provider");
   if (!a && (!c || !s.length)) return "";
   const h = (v, x) => i._esc(i._m(v, x)), A = s.map((v) => {
-    const x = v.name || v.instance_id, C = s.filter((z) => (z.name || z.instance_id) === x).length > 1, D = v.available === !1 || !c, T = `${x}${C ? ` · ${v.instance_id}` : ""}`;
+    const x = v.name || v.instance_id, C = s.filter((q) => (q.name || q.instance_id) === x).length > 1, D = v.available === !1 || !c, T = `${x}${C ? ` · ${v.instance_id}` : ""}`;
     return `<option value="${i._esc(v.instance_id)}" ${v.instance_id === a ? "selected" : ""} ${D ? "disabled" : ""}>${i._esc(T)}${D ? ` (${h("Unavailable", "לא זמין")})` : ""}</option>`;
   });
   return a && !s.some((v) => v.instance_id === a) && A.push(`<option value="${i._esc(a)}" selected disabled>${i._esc(a)} (${h("Unavailable", "לא זמין")})</option>`), `<label class="library-source${a ? " is-filtered" : ""}" title="${h("Library source", "מקור הספרייה")}"><span class="library-source-pulse" aria-hidden="true"></span><select class="media-sort-select settings-select" id="libraryProviderSelect" aria-label="${h("Library source", "מקור הספרייה")}"><option value="" ${a ? "" : "selected"}>${h("All music services", "כל שירותי המוזיקה")}</option>${A.join("")}</select></label>`;
@@ -3806,11 +3826,11 @@ async function zu(i, e, t = "sort_name", a = 250, s = "", c = !1, h = 0) {
   const D = v === "artist" && i._state.albumArtistsOnly === !0;
   if (D && !Gt(i, x, "album_artists_only"))
     throw new Error(i._m("Album artist filtering is unavailable for this source.", "סינון אמני אלבומים אינו זמין למקור זה."));
-  const T = `provider-library:${JSON.stringify([i._state.engineInstanceId, i._state.engineProfileId, A, v, t, a, s, c, D, h])}`, z = i._cache.library.get(T);
-  if (z && Date.now() - z.ts < Number(i._config.cache_ttl || 3e5)) return z.items;
+  const T = `provider-library:${JSON.stringify([i._state.engineInstanceId, i._state.engineProfileId, A, v, t, a, s, c, D, h])}`, q = i._cache.library.get(T);
+  if (q && Date.now() - q.ts < Number(i._config.cache_ttl || 3e5)) return q.items;
   const Q = i._libraryLoadPromises.get(T);
   if (Q) return Q;
-  const q = (async () => {
+  const L = (async () => {
     const N = [], j = /* @__PURE__ */ new Set();
     for (let O = 0; O < a; O += 500) {
       const V = Math.min(500, a - O), X = await i._callEngineMaCommand(x, {
@@ -3832,9 +3852,9 @@ async function zu(i, e, t = "sort_name", a = 250, s = "", c = !1, h = 0) {
     }
     return i._cache.library.set(T, { ts: Date.now(), items: N }), N;
   })().finally(() => {
-    i._libraryLoadPromises.get(T) === q && i._libraryLoadPromises.delete(T);
+    i._libraryLoadPromises.get(T) === L && i._libraryLoadPromises.delete(T);
   });
-  return i._libraryLoadPromises.set(T, q), q;
+  return i._libraryLoadPromises.set(T, L), L;
 }
 function qu(i, e, t, a) {
   const s = String(e?.uri || e?.media_item?.uri || "").trim(), c = /* @__PURE__ */ new Set([t + ":" + (s || a)]), h = e?.provider_mappings || e?.media_item?.provider_mappings, A = (e?.media_type || t.replace(/s$/, "")).toLowerCase();
@@ -3872,21 +3892,21 @@ const uc = /* @__PURE__ */ new WeakMap();
 function Xh(i, e, t, a, s, c, h, A, v) {
   let x = uc.get(e);
   (!x || x.key !== t) && (x = { key: t, items: e, done: e.length < v, offset: e.length, inflight: null, snapshot: {} }, uc.set(e, x));
-  const C = a.type === "artist" && i._state.albumArtistsOnly === !0, D = (q) => A ? zu(i, a, s, v, c, h, q) : i._fetchLibrary(a.type, s, v, h, c, {
-    offset: q,
+  const C = a.type === "artist" && i._state.albumArtistsOnly === !0, D = (L) => A ? zu(i, a, s, v, c, h, L) : i._fetchLibrary(a.type, s, v, h, c, {
+    offset: L,
     strict: !0,
     albumArtistsOnly: C,
     snapshot: x.snapshot
   }), T = async () => {
-    const q = await D(x.offset), N = new Set(x.items.map((O) => i._libraryItemStableKey(O, a.type))), j = q.filter((O) => {
+    const L = await D(x.offset), N = new Set(x.items.map((O) => i._libraryItemStableKey(O, a.type))), j = L.filter((O) => {
       const V = i._libraryItemStableKey(O, a.type);
       return N.has(V) ? !1 : (N.add(V), !0);
     });
-    x.offset += q.length, x.done = q.length < v || !j.length, j.length && (x.items = [...x.items, ...j]);
-  }, z = async (q) => (x.inflight && await x.inflight, x.inflight = (async () => {
-    const N = q === 0 ? e : await D(q);
+    x.offset += L.length, x.done = L.length < v || !j.length, j.length && (x.items = [...x.items, ...j]);
+  }, q = async (L) => (x.inflight && await x.inflight, x.inflight = (async () => {
+    const N = L === 0 ? e : await D(L);
     if (!N.length) throw new Error(i._m("Library changed while loading. Try again.", "הספרייה השתנתה בזמן הטעינה. נסה שוב."));
-    Object.assign(x, { items: N, offset: q + N.length, done: N.length < v, jumpOffset: q });
+    Object.assign(x, { items: N, offset: L + N.length, done: N.length < v, jumpOffset: L });
   })().finally(() => {
     x.inflight = null;
   }), x.inflight), Q = a.type === "artist" && !c && s === "sort_name" ? {
@@ -3894,13 +3914,13 @@ function Xh(i, e, t, a, s, c, h, A, v) {
     ...h ? { favorite: !0 } : {},
     ...C ? { album_artists_only: !0 } : {}
   } : null;
-  return { state: x, filters: Q, jump: z, more: () => x.inflight || (x.inflight = T().finally(() => {
+  return { state: x, filters: Q, jump: q, more: () => x.inflight || (x.inflight = T().finally(() => {
     x.inflight = null;
   })) };
 }
 async function $h(i, e, t, a, s) {
   const c = "music/artists/letter_index", { state: h, filters: A } = t, v = i._state.mobileLibrarySort || "name_asc";
-  if (!A || v !== "name_asc" || !pt(i, c) || Object.keys(A).some((q) => !Gt(i, c, q))) return;
+  if (!A || v !== "name_asc" || !pt(i, c) || Object.keys(A).some((L) => !Gt(i, c, L))) return;
   const x = { ...A };
   Gt(i, c, "sort_field") && (x.sort_field = "sort_name"), Gt(i, c, "sort_direction") && (x.sort_direction = "asc");
   const C = h.letters ?? await i._callEngineMaCommand(c, x);
@@ -3908,15 +3928,15 @@ async function $h(i, e, t, a, s) {
   const D = Array.isArray(C) ? C : C?.items;
   if (!Array.isArray(D) || D.length < 2) return;
   h.letters = D;
-  const T = i._m("Jump to letter", "מעבר לאות"), z = document.createElement("select");
-  z.className = "media-sort-select catalog-letter-index", z.setAttribute("aria-label", T), z.add(new globalThis.Option(T, ""));
-  for (const q of D)
-    !q.letter || !Number.isSafeInteger(q.offset) || q.offset < 0 || z.add(new globalThis.Option(q.letter, String(q.offset), !1, h.jumpOffset === q.offset));
-  if (z.options.length < 3) return;
-  z.onchange = async (q) => {
-    if (q.stopPropagation(), z.value === "" || !a() || z.disabled) return;
-    const N = Number(z.value);
-    z.disabled = !0;
+  const T = i._m("Jump to letter", "מעבר לאות"), q = document.createElement("select");
+  q.className = "media-sort-select catalog-letter-index", q.setAttribute("aria-label", T), q.add(new globalThis.Option(T, ""));
+  for (const L of D)
+    !L.letter || !Number.isSafeInteger(L.offset) || L.offset < 0 || q.add(new globalThis.Option(L.letter, String(L.offset), !1, h.jumpOffset === L.offset));
+  if (q.options.length < 3) return;
+  q.onchange = async (L) => {
+    if (L.stopPropagation(), q.value === "" || !a() || q.disabled) return;
+    const N = Number(q.value);
+    q.disabled = !0;
     try {
       if (await t.jump(N), !a()) return;
       i._mediaVirtualStarts.set(i._mediaVirtualPageKey(), 0), s(), e.scrollTop = 0;
@@ -3924,23 +3944,23 @@ async function $h(i, e, t, a, s) {
       j && (j.scrollTop = 0);
     } catch (j) {
       if (!a()) return;
-      z.value = h.jumpOffset == null ? "" : String(h.jumpOffset), i._toastError(j?.message || i._i18n("ui.search_failed"));
+      q.value = h.jumpOffset == null ? "" : String(h.jumpOffset), i._toastError(j?.message || i._i18n("ui.search_failed"));
     } finally {
-      z.disabled = !1;
+      q.disabled = !1;
     }
   };
   const Q = e.closest(".library-body")?.querySelector(".library-refine");
   if (Q) {
-    const q = document.createElement("label");
-    q.className = "library-letter", q.append(z), Q.append(q);
-  } else e.before(z);
+    const L = document.createElement("label");
+    L.className = "library-letter", L.append(q), Q.append(L);
+  } else e.before(q);
 }
 function Ru(i, e) {
   const t = Number(e?.dataset?.homeiiVirtualTotal);
   if (!t || !e.classList.contains("media-items-list")) return;
   const a = e.querySelectorAll(".media-entry"), s = a[0];
   if (!s?.offsetHeight) return;
-  const c = Array.prototype.findIndex.call(a, (z) => z.offsetTop !== s.offsetTop);
+  const c = Array.prototype.findIndex.call(a, (q) => q.offsetTop !== s.offsetTop);
   if (c <= 0) return;
   const h = parseFloat(globalThis.getComputedStyle(e).rowGap) || 0, A = s.getBoundingClientRect().height + h;
   if (!A) return;
@@ -3960,12 +3980,12 @@ function dc(i, e, t, a, s, c) {
     D.innerHTML = i._mediaItemsListHtml(x, a.type, { librarySkin: !0 });
     const T = D.content.firstElementChild;
     if (!T?.matches(".media-items-list")) return;
-    const z = (j) => j.querySelector("[data-media-play]")?.dataset.mediaPlay, Q = A.scrollTop ? A : A.closest(".library-body") || e, q = Q.scrollTop, N = new Map([...A.querySelectorAll(".media-entry")].map((j) => [z(j), j]));
+    const q = (j) => j.querySelector("[data-media-play]")?.dataset.mediaPlay, Q = A.scrollTop ? A : A.closest(".library-body") || e, L = Q.scrollTop, N = new Map([...A.querySelectorAll(".media-entry")].map((j) => [q(j), j]));
     for (const j of T.querySelectorAll(".media-entry")) {
-      const O = z(j);
+      const O = q(j);
       O && N.has(O) && j.replaceWith(N.get(O));
     }
-    Object.assign(A.dataset, T.dataset), A.replaceChildren(...T.childNodes), Ru(i, A), Q.scrollTop !== q && (Q.scrollTop = q), i._hydrateImages(A);
+    Object.assign(A.dataset, T.dataset), A.replaceChildren(...T.childNodes), Ru(i, A), Q.scrollTop !== L && (Q.scrollTop = L), i._hydrateImages(A);
   };
   A._refreshWindow = C, t && (t.filters && (v.letters || !v.done || v.items.length >= 24) && $h(i, A, t, s, () => {
     x = i._sortLibraryItemsLocally(v.items), C(), h && (h.hidden = v.done);
@@ -3974,14 +3994,14 @@ function dc(i, e, t, a, s, c) {
       h.disabled = !0, h.setAttribute("aria-busy", "true");
       try {
         if (await t.more(), !s() || !e.contains(h)) return;
-        const D = A.scrollHeight > A.clientHeight && A.scrollTop ? A : A.closest(".library-body") || e, T = D.getBoundingClientRect().top, Q = [...A.querySelectorAll(".media-entry")].find((O) => O.getBoundingClientRect().bottom > T), q = Q?.getBoundingClientRect().top, N = Q?.querySelector("[data-media-play]")?.dataset.mediaPlay;
+        const D = A.scrollHeight > A.clientHeight && A.scrollTop ? A : A.closest(".library-body") || e, T = D.getBoundingClientRect().top, Q = [...A.querySelectorAll(".media-entry")].find((O) => O.getBoundingClientRect().bottom > T), L = Q?.getBoundingClientRect().top, N = Q?.querySelector("[data-media-play]")?.dataset.mediaPlay;
         x = i._sortLibraryItemsLocally(v.items);
         const j = N ? x.findIndex((O) => O.uri === N) : -1;
         if (j >= 0 && Q) {
           const O = Number(A.dataset.virtualColumns) || 1;
           i._mediaVirtualStarts.set(i._mediaVirtualPageKey(), Math.max(0, j - 4 * O));
         }
-        C(), Q && A.contains(Q) && (D.scrollTop += Q.getBoundingClientRect().top - q), v.done && t.filters ? h.hidden = !0 : v.done && h.remove();
+        C(), Q && A.contains(Q) && (D.scrollTop += Q.getBoundingClientRect().top - L), v.done && t.filters ? h.hidden = !0 : v.done && h.remove();
       } catch (D) {
         s() && e.contains(h) && (h.dataset.manualRetry = "1", h.textContent = i._m("Retry loading more", "נסה לטעון עוד"), i._toastError(D?.message || i._i18n("ui.search_failed")));
       } finally {
@@ -4016,7 +4036,7 @@ function Fu(i) {
   return `<button type="button" data-panorama-full aria-label="${i._esc(e)}" title="${i._esc(e)}">${ht(i, i._panoramaFocus ? "minimize" : "maximize")}</button>`;
 }
 function eA(i, e, t, a, s, { homeButton: c, search: h }) {
-  const A = (D) => ht(i, D), v = (D, T, z) => `<button type="button" data-panorama-page="${D}">${A(T)}<span>${i._esc(z)}</span></button>`, x = i._esc(i._m("Actions", "פעולות")), C = i._esc(i._m("Close", "סגירה"));
+  const A = (D) => ht(i, D), v = (D, T, q) => `<button type="button" data-panorama-page="${D}">${A(T)}<span>${i._esc(q)}</span></button>`, x = i._esc(i._m("Actions", "פעולות")), C = i._esc(i._m("Close", "סגירה"));
   return `<div class="immersive-layout" id="panoramaLayout">
     <header class="panorama-head">
       ${t}${c}${h}
@@ -4168,10 +4188,10 @@ async function nA(i, e) {
   const t = i._hass?.connection, a = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!globalThis.navigator?.mediaDevices?.getUserMedia || !a || !t?.subscribeMessage || !t?.socket)
     throw new Error(i._m("Assist dictation requires HTTPS and microphone support.", "הכתבה ב־Assist דורשת HTTPS ותמיכה במיקרופון."));
-  let s, c, h, A, v, x, C, D, T = !1, z = !1, Q = !1;
-  const q = () => {
-    if (!z) {
-      z = !0, s?.getTracks().forEach((O) => O.stop());
+  let s, c, h, A, v, x, C, D, T = !1, q = !1, Q = !1;
+  const L = () => {
+    if (!q) {
+      q = !0, s?.getTracks().forEach((O) => O.stop());
       try {
         A?.disconnect(), h?.disconnect();
       } catch {
@@ -4180,7 +4200,7 @@ async function nA(i, e) {
     }
   }, N = () => {
     if (!T) {
-      T = !0, q(), clearTimeout(x), clearInterval(C);
+      T = !0, L(), clearTimeout(x), clearInterval(C);
       try {
         v?.();
       } catch {
@@ -4188,7 +4208,7 @@ async function nA(i, e) {
       c?.close().catch(() => {
       }), i._voiceRecognition === j && (i._voiceRecognition = null);
     }
-  }, j = { abort: N, stop: q };
+  }, j = { abort: N, stop: L };
   i._voiceRecognition?.abort?.(), i._voiceRecognition = j;
   try {
     if (c = new a(), await c.resume(), s = await globalThis.navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: !0, noiseSuppression: !0 }, video: !1 }), T || !e?.isConnected) {
@@ -4196,7 +4216,7 @@ async function nA(i, e) {
       return;
     }
     if (h = c.createMediaStreamSource(s), A = c.createScriptProcessor(2048, 1, 1), A.onaudioprocess = (V) => {
-      if (!(T || z || D == null)) {
+      if (!(T || q || D == null)) {
         if (t.socket.readyState !== 1) {
           N(), i._toastError(i._m("Assist connection was lost.", "החיבור ל־Assist נותק."));
           return;
@@ -4211,11 +4231,11 @@ async function nA(i, e) {
             N(), i._toastError(i._m("Assist did not provide an audio input.", "Assist לא סיפק ערוץ להקלטה."));
             return;
           }
-          D = X, h.connect(A), A.connect(c.destination), i._toast(i._m("Listening through Assist — tap the microphone to finish.", "מקשיב דרך Assist — לחץ שוב על המיקרופון לסיום.")), x = setTimeout(q, 15e3);
+          D = X, h.connect(A), A.connect(c.destination), i._toast(i._m("Listening through Assist — tap the microphone to finish.", "מקשיב דרך Assist — לחץ שוב על המיקרופון לסיום.")), x = setTimeout(L, 15e3);
         } else if (V.type === "stt-end") {
           const X = String(V.data?.stt_output?.text || "").trim();
           X && e.isConnected && (e.value = X, i._state.mobileAnnouncementText = X, Q = !0), N(), Q || i._toastError(i._i18n("ui.no_speech_was_captured"));
-        } else V.type === "error" ? (N(), i._toastError(i._m("Assist transcription failed. Check your configured speech-to-text pipeline.", "התמלול ב־Assist נכשל. בדוק את מסלול הזיהוי הקולי שהוגדר."))) : V.type === "run-end" && (q(), clearTimeout(x), x = setTimeout(() => {
+        } else V.type === "error" ? (N(), i._toastError(i._m("Assist transcription failed. Check your configured speech-to-text pipeline.", "התמלול ב־Assist נכשל. בדוק את מסלול הזיהוי הקולי שהוגדר."))) : V.type === "run-end" && (L(), clearTimeout(x), x = setTimeout(() => {
           N(), Q || i._toastError(i._i18n("ui.no_speech_was_captured"));
         }, 100));
     }, { type: "assist_pipeline/run", start_stage: "stt", end_stage: "stt", input: { sample_rate: c.sampleRate }, timeout: 30, ...i._config?.announcement_assist_pipeline ? { pipeline: i._config.announcement_assist_pipeline } : {} }), T) {
@@ -4290,8 +4310,8 @@ function uA(i, e, t, a = !1) {
 }
 function dA(i, e, t, a = !1) {
   const s = new Uint8Array(1024);
-  let c = null, h = null, A = !1, v = 0, x = 0, C = 0, D = 0, T = 0, z = !1, Q = a ? 50 : 1e3 / 30;
-  function q(N) {
+  let c = null, h = null, A = !1, v = 0, x = 0, C = 0, D = 0, T = 0, q = !1, Q = a ? 50 : 1e3 / 30;
+  function L(N) {
     if (c = null, N - v > 190) {
       h = null, A = !1, C = x = 0;
       return;
@@ -4304,16 +4324,16 @@ function dA(i, e, t, a = !1) {
           for (let V = 0; V < O.length; V++) s[V] = O.charCodeAt(0);
         }
         const j = performance.now();
-        i(s, A), A = !1, C && (N - C > Q * 1.55 || performance.now() - j > Q * 0.8) && T++, ++D === 24 && (T >= 5 && (z ? Q = a ? 1e3 / 15 : 50 : (e(), z = !0)), D = T = 0), C = N, x = (x && N - x < Q * 0.5 ? x : N) + Q;
+        i(s, A), A = !1, C && (N - C > Q * 1.55 || performance.now() - j > Q * 0.8) && T++, ++D === 24 && (T >= 5 && (q ? Q = a ? 1e3 / 15 : 50 : (e(), q = !0)), D = T = 0), C = N, x = (x && N - x < Q * 0.5 ? x : N) + Q;
       } catch {
         t();
         return;
       }
-    c = requestAnimationFrame(q);
+    c = requestAnimationFrame(L);
   }
   return {
     push(N, j) {
-      h = N, A || (A = j), v = performance.now(), c === null && (c = requestAnimationFrame(q));
+      h = N, A || (A = j), v = performance.now(), c === null && (c = requestAnimationFrame(L));
     },
     clear() {
       c !== null && cancelAnimationFrame(c), c = h = null, A = !1, C = x = 0;
@@ -4332,21 +4352,21 @@ async function mA(i, e, t, a) {
   if (!e()) return;
   const A = new globalThis.AudioContext();
   let v, x = !1, C, D, T;
-  const z = () => {
+  const q = () => {
     const N = a?.clientWidth || globalThis.innerWidth, j = a?.clientHeight || globalThis.innerHeight;
     let [O, V] = uA(N, j, t, x);
     a && (O = Math.round(O * 0.76), V = Math.round(V * 0.76)), !(i.width === O && i.height === V) && (i.width = O, i.height = V, v?.setRendererSize(O, V));
   }, Q = () => {
-    clearTimeout(C), C = setTimeout(z, 160);
+    clearTimeout(C), C = setTimeout(q, 160);
   };
-  z();
-  const q = () => {
+  q();
+  const L = () => {
     clearTimeout(C), clearTimeout(T), D?.disconnect(), globalThis.removeEventListener("resize", Q), v?.gl?.getExtension("WEBGL_lose_context")?.loseContext(), A.close().catch(() => {
     });
   };
   try {
     if (await A.suspend(), !e()) {
-      q();
+      L();
       return;
     }
     if (v = c.createVisualizer(A, i, {
@@ -4359,13 +4379,13 @@ async function mA(i, e, t, a) {
       textureRatio: 1,
       onlyUseWASM: !0
     }), await v.loadPreset(h[1], 0), !e()) {
-      q();
+      L();
       return;
     }
     a && globalThis.ResizeObserver ? (D = new globalThis.ResizeObserver(Q), D.observe(a)) : globalThis.addEventListener("resize", Q);
     let N = 1, j = performance.now(), O = !1;
-    return { dispose: q, reduce() {
-      x = !0, z();
+    return { dispose: L, reduce() {
+      x = !0, q();
     }, draw(V, X) {
       const ie = performance.now();
       !O && ie - j > 18e3 && (X || ie - j > 26e3) && (j = ie, O = !0, T = setTimeout(() => {
@@ -4378,7 +4398,7 @@ async function mA(i, e, t, a) {
       }, 0)), v.render({ audioLevels: { timeByteArray: V, timeByteArrayL: V, timeByteArrayR: V } });
     } };
   } catch (N) {
-    throw q(), N;
+    throw L(), N;
   }
 }
 function Ro(i) {
@@ -4406,8 +4426,8 @@ function pA(i) {
   return (s, c, h, A = performance.now()) => {
     if (t && A - t < 90) return;
     let v = 0, x = 0;
-    for (const z of s)
-      v += (z - v) * 0.32, x += Math.abs(v);
+    for (const q of s)
+      v += (q - v) * 0.32, x += Math.abs(v);
     const C = Math.min(1, x / (52 * s.length) + h * 0.24), D = Math.min(250, A - t);
     e += (C - e) * (1 - Math.exp(-D / (C > e ? 360 : 950))), t = A;
     const T = c.join(" ");
@@ -4429,17 +4449,17 @@ function An(i) {
     so(i, i._beforeMilk || "classic");
     return;
   }
-  const a = i.ownerDocument, s = i._state.screensaverOpen, c = i.$(s ? "screensaverArt" : "npArt"), h = e === "ambient", A = h || e === "milk-bg", v = A && (s ? i.$("screensaverBackdrop")?.querySelector(".screensaver-bg") : i.$("mobileBg")), x = A ? v?.parentElement : c?.parentElement, C = i._hass?.connection, D = e === "milk", T = D || e === "milk-bg", z = qo(i);
+  const a = i.ownerDocument, s = i._state.screensaverOpen, c = i.$(s ? "screensaverArt" : "npArt"), h = e === "ambient", A = h || e === "milk-bg", v = A && (s ? i.$("screensaverBackdrop")?.querySelector(".screensaver-bg") : i.$("mobileBg")), x = A ? v?.parentElement : c?.parentElement, C = i._hass?.connection, D = e === "milk", T = D || e === "milk-bg", q = qo(i);
   if (!x || !t || !i.isConnected || a.hidden || i._isHotelMode?.() || e === "classic" || !sr(i) || !C?.subscribeMessage || i._getSelectedPlayer()?.state !== "playing") {
     Na(i);
     return;
   }
   const Q = i._liveVisual;
-  if (Q?.key === z && Q.player === t && Q.host === x && Q.mode === e && Q.connection === C && Q.generation === i._engineSessionGeneration) return;
+  if (Q?.key === q && Q.player === t && Q.host === x && Q.mode === e && Q.connection === C && Q.generation === i._engineSessionGeneration) return;
   Na(i);
-  const q = a.createElement(h ? "div" : "canvas");
-  q.setAttribute("aria-hidden", "true");
-  const N = { key: z, mode: e, player: t, host: x, connection: C, generation: i._engineSessionGeneration };
+  const L = a.createElement(h ? "div" : "canvas");
+  L.setAttribute("aria-hidden", "true");
+  const N = { key: q, mode: e, player: t, host: x, connection: C, generation: i._engineSessionGeneration };
   i._liveVisual = N;
   const j = () => i._liveVisual === N;
   let O, V, X, ie, o, _, g;
@@ -4455,18 +4475,18 @@ function An(i) {
     a.hidden && y();
   };
   N.stop = () => {
-    clearTimeout(X), clearTimeout(_), a.removeEventListener("visibilitychange", P), o?.disconnect(), E(O), k(), q.remove(), ie?.remove();
+    clearTimeout(X), clearTimeout(_), a.removeEventListener("visibilitychange", P), o?.disconnect(), E(O), k(), L.remove(), ie?.remove();
   }, a.addEventListener("visibilitychange", P), globalThis.IntersectionObserver && (o = new globalThis.IntersectionObserver((fe) => {
-    j() && !fe[fe.length - 1].isIntersecting && !ie?.open ? (clearTimeout(X), clearTimeout(_), k(), N.live = !1, q.style.opacity = "0", E(O), O = null, N.sleep = !0) : j() && N.sleep && (y(), An(i));
-  }), o.observe(i)), q.className = "flow-effect flow-effect-" + e, A && (!s && x.querySelector(":scope > .shade") || v).after(q);
+    j() && !fe[fe.length - 1].isIntersecting && !ie?.open ? (clearTimeout(X), clearTimeout(_), k(), N.live = !1, L.style.opacity = "0", E(O), O = null, N.sleep = !0) : j() && N.sleep && (y(), An(i));
+  }), o.observe(i)), L.className = "flow-effect flow-effect-" + e, A && (!s && x.querySelector(":scope > .shade") || v).after(L);
   const I = Math.min(globalThis.innerWidth, globalThis.innerHeight) <= 500 || (globalThis.navigator?.hardwareConcurrency || 4) <= 4;
-  e === "wave" && (q.width = q.height = 480, x.append(q));
-  const F = e === "wave" ? q.getContext("2d") : null, Y = F?.createLinearGradient(0, 360, 0, 480);
+  e === "wave" && (L.width = L.height = 480, x.append(L));
+  const F = e === "wave" ? L.getContext("2d") : null, Y = F?.createLinearGradient(0, 360, 0, 480);
   Y?.addColorStop(0, "transparent"), Y?.addColorStop(1, "#081024bc");
-  const K = h ? pA(q) : null;
+  const K = h ? pA(L) : null;
   let $ = [117, 223, 208], ue = 0, _e = !1, re = !1;
   const se = () => {
-    g?.clear(), _e = !1, q.style.opacity = "0", ie?.close(), N.live = !1;
+    g?.clear(), _e = !1, L.style.opacity = "0", ie?.close(), N.live = !1;
   }, ee = () => {
     !j() || N.sleep || N.issue || (N.issue = !0, se(), k(), E(O), O = null);
   };
@@ -4501,17 +4521,17 @@ function An(i) {
         if (re) return;
         re = !0;
         const ke = () => j() && !N.sleep && !N.issue;
-        mA(q, ke, I, A ? x : null).then((Se) => {
+        mA(L, ke, I, A ? x : null).then((Se) => {
           if (!ke() || !Se) {
             Se?.dispose();
             return;
           }
           if (V = Se, g = dA((Be, Ee) => {
-            V.draw(Be, Ee), ie && !ie.open && ie.showModal(), N.live || (N.live = !0, q.style.opacity = A ? "var(--flow-milk-opacity,.43)" : "1");
+            V.draw(Be, Ee), ie && !ie.open && ie.showModal(), N.live || (N.live = !0, L.style.opacity = A ? "var(--flow-milk-opacity,.43)" : "1");
           }, V.reduce, ee, A), !D) return;
           ie = a.createElement("dialog"), ie.style.cssText = "border:0;padding:0;background:#08090f;max-width:none;max-height:none;width:100dvw;height:100dvh;margin:0";
           const De = a.createElement("button");
-          De.setAttribute("aria-label", i._m("Close", "סגירה")), De.textContent = "×", De.style.cssText = "position:absolute;top:20px;right:20px;z-index:3;background:#12131b88;color:white;border:1px solid #fff4;border-radius:50%;width:48px;height:48px;font-size:28px;cursor:pointer", ie.append(q, De), i.shadowRoot.append(ie), De.onclick = ie.oncancel = (Be) => {
+          De.setAttribute("aria-label", i._m("Close", "סגירה")), De.textContent = "×", De.style.cssText = "position:absolute;top:20px;right:20px;z-index:3;background:#12131b88;color:white;border:1px solid #fff4;border-radius:50%;width:48px;height:48px;font-size:28px;cursor:pointer", ie.append(L, De), i.shadowRoot.append(ie), De.onclick = ie.oncancel = (Be) => {
             Be.preventDefault(), so(i, i._beforeMilk || "classic");
           };
         }).catch(ee);
@@ -4525,7 +4545,7 @@ function An(i) {
           h ? K(ke, $, ue) : (F.clearRect(0, 360, 480, 120), F.fillStyle = Y, F.fillRect(0, 360, 480, 120), F.lineCap = "round", F.lineWidth = 3, F.strokeStyle = "rgb(" + $.join(",") + ")", F.beginPath(), ke.forEach((Se, De) => {
             const Be = 28 + De * 424 / (ke.length - 1), Ee = 1 + Math.abs(Se) * 0.28;
             F.moveTo(Be, 429 - Ee), F.lineTo(Be, 429 + Ee);
-          }), F.stroke()), ue *= h ? 0.92 : 0.76, !h && !N.live && (q.style.opacity = "1"), N.live = !0;
+          }), F.stroke()), ue *= h ? 0.92 : 0.76, !h && !N.live && (L.style.opacity = "1"), N.live = !0;
         }
         oe = performance.now(), X || (X = setTimeout(me, 1450));
       } catch {
@@ -4579,7 +4599,7 @@ function gA(i, e, t, a) {
       `<article data-section="settings"><button data-show-edge type="button">${g.innerHTML}<span>${s(g.getAttribute("aria-label"))}</span></button></article>`
     );
   }
-  const z = e.querySelector("[data-find-action]"), Q = h.querySelector("[data-toggle-find]"), q = [...v.querySelectorAll("h3[data-section]")], N = x ? [] : [...v.querySelectorAll("article")], j = new Map(q.map((g) => [g.dataset.section, g.textContent])), O = new Map(N.map((g) => {
+  const q = e.querySelector("[data-find-action]"), Q = h.querySelector("[data-toggle-find]"), L = [...v.querySelectorAll("h3[data-section]")], N = x ? [] : [...v.querySelectorAll("article")], j = new Map(L.map((g) => [g.dataset.section, g.textContent])), O = new Map(N.map((g) => {
     const y = g.dataset.catalogueId || "";
     return [g, _c([g.textContent, y, j.get(g.dataset.section), hA[y]].join(" "))];
   })), V = document.createElement("nav");
@@ -4594,20 +4614,20 @@ function gA(i, e, t, a) {
     const g = document.createElement("section");
     g.className = "panorama-commands", v.before(g), g.append(V, v);
   }
-  let X = j.has(a.section) ? a.section : j.has(hc(i)) ? hc(i) : q[0]?.dataset.section, ie = a.finding;
-  z.value = a.query;
+  let X = j.has(a.section) ? a.section : j.has(hc(i)) ? hc(i) : L[0]?.dataset.section, ie = a.finding;
+  q.value = a.query;
   const o = () => {
-    const g = ie ? _c(z.value) : "", y = g.split(/\s+/), k = !ie && !e._editingPins && D ? new Set([...e.querySelectorAll("[data-shortcut]")].map((I) => I.dataset.shortcut)) : null, E = /* @__PURE__ */ new Set();
+    const g = ie ? _c(q.value) : "", y = g.split(/\s+/), k = !ie && !e._editingPins && D ? new Set([...e.querySelectorAll("[data-shortcut]")].map((I) => I.dataset.shortcut)) : null, E = /* @__PURE__ */ new Set();
     for (const I of N) {
       const F = I.dataset.section;
       I.hidden = g ? !y.every((Y) => O.get(I).includes(Y)) : D && (F !== X || !!k?.has(I.dataset.catalogueId)), I.hidden || E.add(F);
     }
-    for (const I of q) I.hidden = D && !g || !E.has(I.dataset.section);
+    for (const I of L) I.hidden = D && !g || !E.has(I.dataset.section);
     for (const I of V.children) I.setAttribute("aria-pressed", String(I.dataset.section === X));
-    x || (e.querySelector("[data-empty-actions]").hidden = E.size > 0 || !!k?.size), e.classList.toggle("is-searching", !!g), z.parentElement.hidden = !ie, Q.setAttribute("aria-expanded", String(ie));
+    x || (e.querySelector("[data-empty-actions]").hidden = E.size > 0 || !!k?.size), e.classList.toggle("is-searching", !!g), q.parentElement.hidden = !ie, Q.setAttribute("aria-expanded", String(ie));
     const P = (D || x) && !ie && !e._editingPins;
     T.hasAttribute("data-close-actions") !== P && (T.toggleAttribute("data-close-actions", P), T.setAttribute("aria-label", P ? i._i18n("ui.close") : i._m("Back", "חזרה")), T.innerHTML = c(P ? "close" : "back")), D && (e.querySelector(".panorama-pins").hidden = ie || !!e._editingPins), e.scrollTop = v.scrollTop = 0;
-  }, _ = () => !ie && e._editingPins ? (h.querySelector("[data-edit-pins]").click(), !0) : ie ? (ie = !1, z.value = "", x && e._refreshAvailableActions(), o(), Q.focus({ preventScroll: !0 }), !0) : !1;
+  }, _ = () => !ie && e._editingPins ? (h.querySelector("[data-edit-pins]").click(), !0) : ie ? (ie = !1, q.value = "", x && e._refreshAvailableActions(), o(), Q.focus({ preventScroll: !0 }), !0) : !1;
   T.onclick = (g) => {
     _() && g.stopPropagation();
   }, e._backSection = _, V.onclick = (g) => {
@@ -4626,26 +4646,26 @@ function gA(i, e, t, a) {
       _();
       return;
     }
-    ie = !0, o(), z.focus({ preventScroll: !0 });
-  }, z.oninput = () => {
+    ie = !0, o(), q.focus({ preventScroll: !0 });
+  }, q.oninput = () => {
     x && e._refreshAvailableActions(), o();
-  }, D && bA(i, e, N, h, A, o), o(), a.focus && z.focus({ preventScroll: !0 });
+  }, D && bA(i, e, N, h, A, o), o(), a.focus && q.focus({ preventScroll: !0 });
 }
 function bA(i, e, t, a, s, c) {
   const h = [i._lsKey?.("homeii_music_flow_action_pins") || "homeii_music_flow_action_pins", i._hass?.user?.id || "", i._state.engineInstanceId || "", i._state.engineProfileId || ""].join(":"), A = a.querySelector("[data-edit-pins]"), v = document.createElement("div");
   v.className = "panorama-pins", a.after(v);
-  const x = new Map(t.filter((q) => q.dataset.catalogueId).map((q) => [q.dataset.catalogueId, q.querySelector("[data-catalogue-action]")])), C = s.innerHTML, D = A.innerHTML, T = new Map([...x].map(([q, N]) => [q, N.getAttribute("aria-pressed")]));
-  let z = [];
+  const x = new Map(t.filter((L) => L.dataset.catalogueId).map((L) => [L.dataset.catalogueId, L.querySelector("[data-catalogue-action]")])), C = s.innerHTML, D = A.innerHTML, T = new Map([...x].map(([L, N]) => [L, N.getAttribute("aria-pressed")]));
+  let q = [];
   try {
-    const q = JSON.parse(localStorage.getItem(h) || "[]");
-    Array.isArray(q) && (z = [...new Set(q.filter((N) => typeof N == "string"))].slice(0, 4));
+    const L = JSON.parse(localStorage.getItem(h) || "[]");
+    Array.isArray(L) && (q = [...new Set(L.filter((N) => typeof N == "string"))].slice(0, 4));
   } catch {
   }
   const Q = () => {
-    const q = !!e._editingPins, N = z.filter((j) => x.has(j));
-    e.classList.toggle("editing-pins", q), A.setAttribute("aria-pressed", String(q)), A.innerHTML = q ? ht(i, "check") : D, A.title = i._i18n(q ? "ui.save" : "ui.pin"), A.setAttribute("aria-label", A.title), s.innerHTML = C, q && (s.textContent = i._i18n("ui.pin") + " · " + N.length + "/4"), v.replaceChildren();
+    const L = !!e._editingPins, N = q.filter((j) => x.has(j));
+    e.classList.toggle("editing-pins", L), A.setAttribute("aria-pressed", String(L)), A.innerHTML = L ? ht(i, "check") : D, A.title = i._i18n(L ? "ui.save" : "ui.pin"), A.setAttribute("aria-label", A.title), s.innerHTML = C, L && (s.textContent = i._i18n("ui.pin") + " · " + N.length + "/4"), v.replaceChildren();
     for (const [j, O] of x)
-      q ? (O.setAttribute("aria-pressed", String(N.includes(j))), O.disabled = N.length >= 4 && !N.includes(j)) : (O.disabled = !1, T.get(j) === null ? O.removeAttribute("aria-pressed") : O.setAttribute("aria-pressed", T.get(j)));
+      L ? (O.setAttribute("aria-pressed", String(N.includes(j))), O.disabled = N.length >= 4 && !N.includes(j)) : (O.disabled = !1, T.get(j) === null ? O.removeAttribute("aria-pressed") : O.setAttribute("aria-pressed", T.get(j)));
     for (const j of N) {
       const O = x.get(j), V = O.cloneNode(!0);
       V.removeAttribute("data-catalogue-action"), V.dataset.shortcut = j, V.title = O.textContent.trim(), V.onclick = () => O.click(), v.append(V);
@@ -4653,15 +4673,15 @@ function bA(i, e, t, a, s, c) {
   };
   A.onclick = () => {
     e._editingPins = !e._editingPins, Q(), c();
-  }, e._togglePin = (q) => {
-    const N = z.filter((j) => j !== q);
-    if (!z.includes(q)) {
+  }, e._togglePin = (L) => {
+    const N = q.filter((j) => j !== L);
+    if (!q.includes(L)) {
       if (N.length >= 4) {
         const j = N.findIndex((O) => !x.has(O));
         if (j < 0) return;
         N.splice(j, 1);
       }
-      N.push(q);
+      N.push(L);
     }
     try {
       localStorage.setItem(h, JSON.stringify(N));
@@ -4669,7 +4689,7 @@ function bA(i, e, t, a, s, c) {
       i._toastError(i._i18n("ui.try_again"));
       return;
     }
-    z = N, Q();
+    q = N, Q();
   }, Q();
 }
 const oo = (i) => i._lsKey?.("homeii_music_flow_fan_preferences") || "homeii_music_flow_fan_preferences", Ac = (i) => `${i._state?.engineInstanceId || ""}:${i._state?.engineProfileId || ""}:${i._hass?.user?.id || ""}`;
@@ -4775,9 +4795,9 @@ function vA(i, e, t, a, s, c = () => {
   v?._closeCatalogue ? v._closeCatalogue() : v?.remove();
   const x = h?.button || i.shadowRoot?.activeElement || document.activeElement, C = document.createElement("section");
   C.className = "screen-all-actions fan-catalogue";
-  const D = !!h && t === "queue", T = h?.wheel || D ? document.createElement("div") : null, z = () => D ? a({ queueQuery: C.querySelector("[data-find-action]")?.value.trim().toLocaleLowerCase() || "" }) : a();
+  const D = !!h && t === "queue", T = h?.wheel || D ? document.createElement("div") : null, q = () => D ? a({ queueQuery: C.querySelector("[data-find-action]")?.value.trim().toLocaleLowerCase() || "" }) : a();
   h && (h.button.setAttribute("aria-expanded", "true"), C.classList.add("panorama-actions"), D && C.classList.add("panorama-queue-actions"), T && (T.className = "panorama-actions-shade")), C.setAttribute("role", "dialog"), C.setAttribute("aria-modal", "true"), C.setAttribute("aria-label", D ? i._i18n("ui.queue_actions") : i._m("All actions", "כל האפשרויות"));
-  let Q = !1, q = null, N = null, j = "", O = "device", V = !1;
+  let Q = !1, L = null, N = null, j = "", O = "device", V = !1;
   const X = (F) => i._esc(F), ie = (F, Y) => X(i._m(F, Y)), o = /* @__PURE__ */ new Map(), _ = /* @__PURE__ */ new Map(), g = () => {
     _.forEach((Y) => clearTimeout(Y));
     for (const [Y, K] of y) Y.inert = K;
@@ -4796,7 +4816,7 @@ function vA(i, e, t, a, s, c = () => {
     F.shiftKey && ue === K ? (F.preventDefault(), $?.focus()) : !F.shiftKey && ue === $ && (F.preventDefault(), K?.focus());
   });
   const E = () => {
-    const F = q || lo(i, t), Y = D ? z() : tn(a(), F, !1, t);
+    const F = L || lo(i, t), Y = D ? q() : tn(a(), F, !1, t);
     h?.wheel && !F.order?.length && AA(i, Y);
     const K = Q || D ? Y : Object.keys(gc).flatMap((oe) => Y.filter((me) => Us(me) === oe));
     let $ = null;
@@ -4820,8 +4840,8 @@ function vA(i, e, t, a, s, c = () => {
     }
     C.classList.toggle("is-editing", Q), h?.wheel && o.size && k();
   }, P = (F, Y) => {
-    const K = tn(a(), q, !1, t).map((_e) => _e.id), $ = K.indexOf(F), ue = K.indexOf(Y);
-    $ < 0 || ue < 0 || $ === ue || (K.splice($, 1), K.splice(ue, 0, F), q.order = [...K, ...(q.order || []).filter((_e) => !K.includes(_e))], E());
+    const K = tn(a(), L, !1, t).map((_e) => _e.id), $ = K.indexOf(F), ue = K.indexOf(Y);
+    $ < 0 || ue < 0 || $ === ue || (K.splice($, 1), K.splice(ue, 0, F), L.order = [...K, ...(L.order || []).filter((_e) => !K.includes(_e))], E());
   };
   C.onclick = async (F) => {
     if (h && F.target.closest("[data-show-wheel],[data-show-edge]")) {
@@ -4835,13 +4855,13 @@ function vA(i, e, t, a, s, c = () => {
     if (F.target.closest("[data-catalogue-edit]")) {
       if (V) return;
       if (!Q) {
-        q = { ...lo(i, t) }, q.hidden = [...q.hidden || []], Q = !0, E();
+        L = { ...lo(i, t) }, L.hidden = [...L.hidden || []], Q = !0, E();
         return;
       }
       try {
         V = !0, C.querySelector("[data-catalogue-edit]").disabled = !0;
         const ue = JSON.parse(localStorage.getItem(oo(i)) || "{}");
-        O === "device" ? ue[t] = q : (i._fanSharedPreferences = await i._homeiiEngineCommand("wheels/set", { scope: O, context: t, preference: q }), delete ue[t]), localStorage.setItem(oo(i), JSON.stringify(ue)), Q = !1, q = null, c(), E();
+        O === "device" ? ue[t] = L : (i._fanSharedPreferences = await i._homeiiEngineCommand("wheels/set", { scope: O, context: t, preference: L }), delete ue[t]), localStorage.setItem(oo(i), JSON.stringify(ue)), Q = !1, L = null, c(), E();
       } catch {
         i._toastError(i._m("Could not save wheel settings.", "לא ניתן לשמור את הגדרות המניפה."));
       } finally {
@@ -4855,12 +4875,12 @@ function vA(i, e, t, a, s, c = () => {
     if (!Y) return;
     const K = Y.dataset.catalogueId, $ = F.target.closest("[data-catalogue-move]");
     if ($) {
-      const ue = tn(a(), q, !1, t);
+      const ue = tn(a(), L, !1, t);
       P(K, ue[ue.findIndex((_e) => _e.id === K) + Number($.dataset.catalogueMove)]?.id);
       return;
     }
     if (!Q && F.target.closest("[data-catalogue-action]")) {
-      if (!z().some((ue) => ue.id === K)) {
+      if (!q().some((ue) => ue.id === K)) {
         E();
         return;
       }
@@ -4899,7 +4919,7 @@ function vA(i, e, t, a, s, c = () => {
     }
     if (!F.target.matches("[data-catalogue-check]")) return;
     const Y = F.target.closest("[data-catalogue-id]").dataset.catalogueId;
-    q.hidden = [...new Set(F.target.checked ? q.hidden.filter((K) => K !== Y) : [...q.hidden, Y])];
+    L.hidden = [...new Set(F.target.checked ? L.hidden.filter((K) => K !== Y) : [...L.hidden, Y])];
   }, C.ondragstart = (F) => {
     N = F.target.closest("[data-catalogue-id]")?.dataset.catalogueId, F.dataTransfer?.setData("text/plain", N || "");
   }, C.ondragover = (F) => {
@@ -5106,13 +5126,13 @@ function IA({
   pendingIndexValue: A = "",
   browseOffset: v = 0
 } = {}, x = Wi) {
-  const C = Wu(i), D = Vu(e), T = String(t?.attributes?.media_content_id || "").trim(), z = a?.media_item?.name || a?.media_title || a?.name || "", Q = a?.media_artist || (a?.media_item?.artists || []).map((g) => g?.name).filter(Boolean).join(", ") || "", q = Vi(
-    s ? z || t?.attributes?.media_title || "" : t?.attributes?.media_title || z || ""
+  const C = Wu(i), D = Vu(e), T = String(t?.attributes?.media_content_id || "").trim(), q = a?.media_item?.name || a?.media_title || a?.name || "", Q = a?.media_artist || (a?.media_item?.artists || []).map((g) => g?.name).filter(Boolean).join(", ") || "", L = Vi(
+    s ? q || t?.attributes?.media_title || "" : t?.attributes?.media_title || q || ""
   ), N = Vi(
     s ? Q || t?.attributes?.media_artist || "" : t?.attributes?.media_artist || Q || ""
   );
   let j = -1;
-  const O = (g) => Fo(g, q, N);
+  const O = (g) => Fo(g, L, N);
   let V = !1;
   if (s) {
     const g = an(C, {
@@ -5127,9 +5147,9 @@ function IA({
       queueItemId: g,
       uri: y
     }, x);
-    k >= 0 && (s || !q || O(C[k])) && (j = k);
+    k >= 0 && (s || !L || O(C[k])) && (j = k);
   }
-  j < 0 && T && (j = an(C, { uri: T }, x)), j < 0 && !T && q && (j = C.findIndex((g) => O(g))), j < 0 && Number.isFinite(D) && (j = C.findIndex((g) => Number(g?.sort_index) === D)), j < 0 && Number.isFinite(D) && D >= 0 && D < C.length && (j = D), j < 0 && (j = 0);
+  j < 0 && T && (j = an(C, { uri: T }, x)), j < 0 && !T && L && (j = C.findIndex((g) => O(g))), j < 0 && Number.isFinite(D) && (j = C.findIndex((g) => Number(g?.sort_index) === D)), j < 0 && Number.isFinite(D) && D >= 0 && D < C.length && (j = D), j < 0 && (j = 0);
   const X = C.length ? -j : 0, ie = C.length ? C.length - 1 - j : 0, o = Math.max(X, Math.min(ie, Number(v || 0))), _ = Math.max(0, Math.min(C.length - 1, j + o));
   return {
     queueItems: C,
@@ -5190,11 +5210,11 @@ function Ku(i, e, t) {
   if (!v || Date.now() - v.ts > (v.bins ? 36e5 : v.retryMs || 3e5)) {
     if (A(), !i._waveformPending.has(c) && i._waveformPending.size < 2) {
       let D = !1;
-      const T = i._state?.maQueueState?.current_item?.media_item, z = T?.uri === a ? T.provider_mappings || [] : [], Q = [
+      const T = i._state?.maQueueState?.current_item?.media_item, q = T?.uri === a ? T.provider_mappings || [] : [], Q = [
         { item_id: s.item_id, provider_instance_id_or_domain: s.provider },
-        ...z.filter((j) => j.available !== !1 && j.item_id && (j.provider_instance || j.provider_domain)).map((j) => ({ item_id: j.item_id, provider_instance_id_or_domain: j.provider_instance || j.provider_domain }))
-      ], q = Q.filter((j, O) => Q.findIndex((V) => V.item_id === j.item_id && V.provider_instance_id_or_domain === j.provider_instance_id_or_domain) === O).slice(0, 3), N = Promise.resolve().then(async () => {
-        for (const j of q)
+        ...q.filter((j) => j.available !== !1 && j.item_id && (j.provider_instance || j.provider_domain)).map((j) => ({ item_id: j.item_id, provider_instance_id_or_domain: j.provider_instance || j.provider_domain }))
+      ], L = Q.filter((j, O) => Q.findIndex((V) => V.item_id === j.item_id && V.provider_instance_id_or_domain === j.provider_instance_id_or_domain) === O).slice(0, 3), N = Promise.resolve().then(async () => {
+        for (const j of L)
           try {
             const O = DA(await i._callEngineMaCommand("audio_analysis/wave_form", j));
             if (O) return O;
@@ -5221,9 +5241,9 @@ function Ku(i, e, t) {
     const D = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     D.setAttribute("class", "immersive-waveform"), D.setAttribute("viewBox", "0 0 720 44"), D.setAttribute("preserveAspectRatio", "none"), D.setAttribute("aria-hidden", "true");
     const T = TA(v.bins, x);
-    for (const z of ["waveform-base", "waveform-played"]) {
+    for (const q of ["waveform-base", "waveform-played"]) {
       const Q = document.createElementNS(D.namespaceURI, "path");
-      Q.setAttribute("class", z), Q.setAttribute("d", T), D.append(Q);
+      Q.setAttribute("class", q), Q.setAttribute("d", T), D.append(Q);
     }
     e.append(D), e.dataset.waveformRender = C;
   }
@@ -5258,9 +5278,9 @@ function wr(i, e = "info", t = {}) {
   a.classList.toggle("studio-toast", !!this._state.controlRoomOpen && !C), C && a.classList.add("center-toast"), D && a.classList.add("top-toast");
   const T = document.createElement("div");
   T.className = `toast ${c}${C ? " centered" : ""}${D ? " top" : ""}`, T.setAttribute("role", c === "error" ? "alert" : "status"), T.setAttribute("aria-atomic", "true");
-  const z = c === "success" ? "✓" : c === "error" ? "×" : "i";
-  T.innerHTML = `<span class="toast-icon" aria-hidden="true">${z}</span><span class="toast-text">${this._esc(s)}</span>`;
-  const Q = String(t?.issueAckKey || "").trim(), q = String(t?.issueAckText || s).trim();
+  const q = c === "success" ? "✓" : c === "error" ? "×" : "i";
+  T.innerHTML = `<span class="toast-icon" aria-hidden="true">${q}</span><span class="toast-text">${this._esc(s)}</span>`;
+  const Q = String(t?.issueAckKey || "").trim(), L = String(t?.issueAckText || s).trim();
   let N = !1;
   const j = () => {
     N || (N = !0, T.remove(), C && !a.querySelector(".toast.centered") && a.classList.remove("center-toast"), D && !a.querySelector(".toast.top") && a.classList.remove("top-toast"));
@@ -5268,7 +5288,7 @@ function wr(i, e = "info", t = {}) {
   if (Q) {
     const O = document.createElement("button");
     O.type = "button", O.className = "toast-ack", O.textContent = this._i18n("ui.confirm", {}, "OK") || "OK", O.addEventListener("click", (V) => {
-      V?.stopPropagation?.(), this._acknowledgeCardIssue(Q, q), j();
+      V?.stopPropagation?.(), this._acknowledgeCardIssue(Q, L), j();
     }), T.appendChild(O);
   }
   return a.appendChild(T), setTimeout(j, Number(t?.duration || 3300)), j;
@@ -5316,10 +5336,10 @@ function zA(i, e, { animate: t = !1 } = {}) {
   }
   const h = s.querySelector(".art-stack-slide.center .art-stack-card"), A = h?.querySelector("img"), v = c.querySelector(".art-stack-slide.center img"), x = s.querySelector(".art-stack-slide.center")?.dataset.queueItemId, C = c.querySelector(".art-stack-slide.center")?.dataset.queueItemId, T = C && s.querySelector(".art-stack-slide.prev")?.dataset.queueItemId === C ? -100 : 100;
   (!t || A?.getAttribute("src") !== v?.getAttribute("src")) && i._cancelCoverTransition?.();
-  const z = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || i.closest(".performance-lite"), Q = t && !z && (!x || !C || x !== C) && A?.getAttribute("src") && v?.getAttribute("src") && A.getAttribute("src") !== v.getAttribute("src") ? h.cloneNode(!0) : null, q = (_) => _.dataset.queueItemId || `${_.dataset.uri || ""}:${_.dataset.sortIndex || ""}`, N = new Map([...s.children].map((_) => [q(_), _])), j = [...c.children].map((_) => {
-    const g = N.get(q(_)), y = g?.querySelector("img"), k = _.querySelector("img");
+  const q = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || i.closest(".performance-lite"), Q = t && !q && (!x || !C || x !== C) && A?.getAttribute("src") && v?.getAttribute("src") && A.getAttribute("src") !== v.getAttribute("src") ? h.cloneNode(!0) : null, L = (_) => _.dataset.queueItemId || `${_.dataset.uri || ""}:${_.dataset.sortIndex || ""}`, N = new Map([...s.children].map((_) => [L(_), _])), j = [...c.children].map((_) => {
+    const g = N.get(L(_)), y = g?.querySelector("img"), k = _.querySelector("img");
     if (!y || !k || !g.querySelector(".art-stack-card") || !_.querySelector(".art-stack-card") || !_.dataset.uri) return _;
-    N.delete(q(_)), g.className = _.className, Object.assign(g.dataset, _.dataset);
+    N.delete(L(_)), g.className = _.className, Object.assign(g.dataset, _.dataset);
     const E = y.dataset.homeiiArtReady === "1" && y.dataset.homeiiArtSrc && y.dataset.homeiiArtSrc === k.dataset.homeiiArtSrc;
     for (const P of ["src", "srcset", "sizes", "alt"]) {
       if (E && P !== "alt") continue;
@@ -5430,7 +5450,7 @@ function Xu(i) {
   h && (h.hidden = s !== "radio" || a > 0);
 }
 function NA(i) {
-  const e = i._getSelectedPlayer(), t = zi(e), a = i._state.maQueueState?.current_item?.media_item || {}, s = a.media_type || e?.attributes?.media_content_type, c = i._getCurrentMediaUri?.(), h = t && (Number(i._state.maQueueState?.items || 0) > 0 || !!c), A = i._isHotelMode?.(), v = (q, N, j, O) => ({ id: q, icon: N, label: i._m(j, O) }), x = [
+  const e = i._getSelectedPlayer(), t = zi(e), a = i._state.maQueueState?.current_item?.media_item || {}, s = a.media_type || e?.attributes?.media_content_type, c = i._getCurrentMediaUri?.(), h = t && (Number(i._state.maQueueState?.items || 0) > 0 || !!c), A = i._isHotelMode?.(), v = (L, N, j, O) => ({ id: L, icon: N, label: i._m(j, O) }), x = [
     h && v("queue", "queue", "Queue", "תור"),
     t && s === "track" && v("lyrics", "lyrics", "Lyrics", "מילים"),
     t && c && s === "track" && !A && v("track_radio", "radio", "Track radio", "רדיו לפי השיר"),
@@ -5438,10 +5458,10 @@ function NA(i) {
     v("players", Oi(i) ? "speaker" : "speaker_group", "Players", "נגנים"),
     t && !A && v("timer", "timer", "Timer", "טיימר")
   ].filter(Boolean), C = [
-    ...A ? [] : (i._enabledAuxiliaryButtons?.() || []).map((q) => ({
-      id: "auxiliary:" + q.index,
-      icon: q.icon || "power",
-      label: q.name || i._i18n("ui.auxiliary_button")
+    ...A ? [] : (i._enabledAuxiliaryButtons?.() || []).map((L) => ({
+      id: "auxiliary:" + L.index,
+      icon: L.icon || "power",
+      label: L.name || i._i18n("ui.auxiliary_button")
     })),
     !A && v("recommendations", Oi(i) ? "bookmark" : "compass", "Recommendations", "המלצות"),
     Oi(i) && !A && i._state.engineCapabilities?.listening_scenes && v("listening_scenes", "music_note", "Listening scenes", "סצנות האזנה"),
@@ -5462,11 +5482,11 @@ function NA(i) {
     !A && v("announcements", "announcement", "Announce", "כריזה"),
     !A && i._controlRoomEnabled?.() && i._mobileStudioShortcutEnabled?.() !== !1 && v("studio", "studio", "Studio", "סטודיו"),
     i._mobileHomeShortcutEnabled?.() && v("home", "home", "Home", "בית")
-  ].filter(Boolean), D = e?.attributes?.shuffle === !0, T = e?.attributes?.repeat || "off", z = [...A ? [] : [v("this_device", "this_device", "This device", "מכשיר זה")], ...!A && i._state.engineCapabilities?.ai_radio_dj ? [v("ai_radio", "radio", "AI Radio", "רדיו AI")] : [], ...h ? [
+  ].filter(Boolean), D = e?.attributes?.shuffle === !0, T = e?.attributes?.repeat || "off", q = [...A ? [] : [v("this_device", "this_device", "This device", "מכשיר זה")], ...!A && i._state.engineCapabilities?.ai_radio_dj ? [v("ai_radio", "radio", "AI Radio", "רדיו AI")] : [], ...h ? [
     { ...v("shuffle", "shuffle", D ? "Shuffle on" : "Shuffle off", D ? "ערבוב פעיל" : "ערבוב כבוי"), selected: D },
     { ...v("repeat", T === "one" ? "repeat_one" : "repeat", T === "one" ? "Repeat track" : T === "all" ? "Repeat queue" : "Repeat off", T === "one" ? "חזרה על שיר" : T === "all" ? "חזרה על התור" : "חזרה כבויה"), selected: T !== "off" }
   ] : [], ...A ? [] : [v("settings", "settings", "Settings", "הגדרות")]], Q = { track_radio: "player_queues/play_media", like: i._currentMediaFavoriteState?.() ? "music/favorites/remove_item" : "music/favorites/add_item", group_volume: "players/cmd/volume_set", transfer: "player_queues/transfer", group: "players/cmd/group_many", shuffle: "player_queues/shuffle", repeat: "player_queues/repeat", ai_radio: "player_queues/play_media", music_flow: "player_queues/play_media", this_device: "players/cmd/play" };
-  return [x, C, z].map((q) => q.filter((N) => !Q[N.id] || pt(i, Q[N.id], { allowUnknown: !0 }))).filter((q) => q.length);
+  return [x, C, q].map((L) => L.filter((N) => !Q[N.id] || pt(i, Q[N.id], { allowUnknown: !0 }))).filter((L) => L.length);
 }
 function $u(i) {
   const e = (c, h) => i._esc(i._m(c, h)), a = i._mobileMainBarItems?.().includes("home") === !0 ? `<button type="button" data-mainbar-action="home" aria-label="${e("Home", "בית")}" title="${e("Home", "בית")}">${ht(i, "home")}</button>` : "", s = `<button type="button" data-immersive-search aria-label="${e("Quick search", "חיפוש מהיר")}" title="${e("Quick search", "חיפוש מהיר")}">${ht(i, "search")}</button>`;
@@ -5565,7 +5585,7 @@ function Qn(i, e = {}) {
       i._seekFromProgress({ currentTarget: A, clientX: De.left + De.width * Se / we }, { immediate: !0 });
     }), Xu(i);
   }
-  let v = [], x = 0, C = 0, D = 2, T, z = 0, Q = 0, q = 0, N = 0, j = null, O = [], V;
+  let v = [], x = 0, C = 0, D = 2, T, q = 0, Q = 0, L = 0, N = 0, j = null, O = [], V;
   const X = () => globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || a.closest(".performance-lite"), ie = () => {
     clearTimeout(N), a.classList.remove("fan-opening");
   }, o = () => {
@@ -5573,7 +5593,7 @@ function Qn(i, e = {}) {
       ee.classList.remove("fan-pull-item", "fan-pull-ready"), ee.style.removeProperty("--fan-pull-y");
     });
   }, _ = () => {
-    z && globalThis.cancelAnimationFrame?.(z), clearTimeout(Q), z = 0, j = null, a.classList.remove("coasting");
+    q && globalThis.cancelAnimationFrame?.(q), clearTimeout(Q), q = 0, j = null, a.classList.remove("coasting");
   }, g = () => {
     const ee = v.flat();
     if (!ee.length) {
@@ -5607,7 +5627,7 @@ function Qn(i, e = {}) {
     const me = v.flat().length;
     if (!me) return;
     const be = D, fe = () => {
-      D = (ee % me + me) % me, z = 0, j = null, a.classList.remove("coasting"), y(D), g(), oe && O[Math.round(D)]?.focus({ preventScroll: !0 }), a._refreshAvailableActions?.();
+      D = (ee % me + me) % me, q = 0, j = null, a.classList.remove("coasting"), y(D), g(), oe && O[Math.round(D)]?.focus({ preventScroll: !0 }), a._refreshAvailableActions?.();
     };
     if (X() || !globalThis.requestAnimationFrame || Math.abs(ee - be) < 1e-3) {
       fe();
@@ -5624,9 +5644,9 @@ function Qn(i, e = {}) {
         return;
       }
       const De = Math.min(1, (Se - we) / 240);
-      D = be + (ee - be) * (1 - Math.pow(1 - De, 3)), y(D), g(), De < 1 ? z = requestAnimationFrame(ke) : fe();
+      D = be + (ee - be) * (1 - Math.pow(1 - De, 3)), y(D), g(), De < 1 ? q = requestAnimationFrame(ke) : fe();
     };
-    z = requestAnimationFrame(ke);
+    q = requestAnimationFrame(ke);
   }, P = (ee = !1) => {
     const oe = a.closest(".screen-dock")?.parentElement?.clientHeight;
     a.classList.toggle("fan-short", !!oe && oe < 368), a.style.setProperty("--fan-count", String((v[x] || []).length)), a.querySelector(".immersive-fan-actions").innerHTML = '<svg class="fan-ribbon-rail" viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M22 41 Q220 144 418 41"/></svg>' + v.flat().map((me) => `<button type="button" data-immersive-action="${i._esc(me.id)}" ${me.control?.disabled ? 'aria-disabled="true"' : ""} ${typeof me.selected == "boolean" ? `aria-pressed="${me.selected}"` : ""} aria-label="${i._esc(me.control?.getAttribute("aria-label") || me.label)}" title="${i._esc(me.control?.title || me.label)}">${wc(i) === "classic" ? ao(i, me) : `<span class="fan-lens">${ao(i, me)}</span>`}${!me.genre && (me.player || me.artwork || Bn(i)) ? `<span>${i._esc(me.label)}</span>` : ""}</button>`).join(""), O = [...a.querySelectorAll(".immersive-fan-actions button")], D = v.slice(0, x).flat().length + Math.min(i._isCompactTileMode?.() ? 1 : 2, Math.floor((v[x]?.length || 0) / 2)), y(D), g(), a.querySelectorAll("[data-fan-step]").forEach((me) => {
@@ -5635,11 +5655,11 @@ function Qn(i, e = {}) {
   }, I = (ee, oe = !1) => {
     ie(), E(Math.round(j ?? D) + ee, oe);
   }, F = (ee = !1, oe = !1, me) => {
-    _(), clearTimeout(q), T = null, ie(), a.classList.remove("rotating"), t.setAttribute("aria-expanded", "false"), e.onClose?.();
+    _(), clearTimeout(L), T = null, ie(), a.classList.remove("rotating"), t.setAttribute("aria-expanded", "false"), e.onClose?.();
     const be = () => {
       a.hidden = !0, a.classList.remove("fan-closing"), a.inert = !1, o(), me?.();
     };
-    oe && !X() && !a.hidden ? (a.inert = !0, a.classList.add("fan-closing"), q = setTimeout(be, 220)) : be(), ee && t.focus({ preventScroll: !0 });
+    oe && !X() && !a.hidden ? (a.inert = !0, a.classList.add("fan-closing"), L = setTimeout(be, 220)) : be(), ee && t.focus({ preventScroll: !0 });
   };
   a._closeFan = F, a._refreshAvailableActions = () => {
     if (a.hidden || T || j !== null || a.classList.contains("fan-closing")) return;
@@ -5683,7 +5703,7 @@ function Qn(i, e = {}) {
       F(!1, !0);
       return;
     }
-    clearTimeout(q), a.classList.remove("fan-closing"), a.inert = !1, o(), ie(), a.parentElement?.querySelectorAll(".immersive-fan").forEach((oe) => {
+    clearTimeout(L), a.classList.remove("fan-closing"), a.inert = !1, o(), ie(), a.parentElement?.querySelectorAll(".immersive-fan").forEach((oe) => {
       oe !== a && (oe._closeFan ? oe._closeFan() : oe.hidden = !0);
     }), a.hidden = !1, t.setAttribute("aria-expanded", "true"), v = h(), x = 0, P(ee.detail === 0), X() || (a.classList.add("fan-opening"), N = setTimeout(ie, 430));
   }), (e.fan ? a.parentElement : i.shadowRoot.querySelector(".card"))?.addEventListener("click", (ee) => {
@@ -5984,7 +6004,7 @@ function ca(i, e, t, a) {
   let s = e.querySelector(":scope > .screen-dock");
   if (!s) {
     s = document.createElement("nav"), s.className = "immersive-dock screen-dock", s.setAttribute("aria-label", i._m("Screen navigation", "ניווט במסך"));
-    const T = (z, Q) => i._esc(i._m(z, Q));
+    const T = (q, Q) => i._esc(i._m(q, Q));
     s.innerHTML = `<button type="button" data-screen-back aria-label="${T("Back", "חזרה")}">${ht(i, "back")}</button>
       <div class="immersive-fan" role="group" aria-label="${T("Screen wheel", "גלגל המסך")}" hidden><div class="immersive-fan-actions"></div><div class="immersive-fan-navigation"><button data-fan-step="-1" aria-label="${T("Previous", "הקודם")}">‹</button><span class="immersive-page-status" aria-live="polite"></span><button data-immersive-action="more">${T("All actions", "כל הפעולות")}</button><button data-fan-step="1" aria-label="${T("Next", "הבא")}">›</button></div></div>
       <button type="button" data-screen-wheel aria-expanded="false" aria-label="${T("Screen wheel", "גלגל המסך")}">${ht(i, "fan")}</button>
@@ -6002,70 +6022,70 @@ function ca(i, e, t, a) {
     }, s.querySelector("[data-screen-home]").onclick = () => {
       s._closeScreen?.(), i._closeMobileMenu();
     }, s.querySelector("[data-screen-player]").onclick = () => {
-      const z = s.dataset.page;
-      if (["players", "players_active"].includes(z)) return;
-      const Q = i._state.mobileQueueActionEntry, q = i._state.controlRoomPanel, N = !!s._closeScreen, j = [...i._state.menuStack || []];
+      const q = s.dataset.page;
+      if (["players", "players_active"].includes(q)) return;
+      const Q = i._state.mobileQueueActionEntry, L = i._state.controlRoomPanel, N = !!s._closeScreen, j = [...i._state.menuStack || []];
       s._closeScreen?.(), i._openMobileMenu("players"), i._screenPlayerReturn = async () => {
         if (!N)
-          return i._state.menuPage = z, i._state.menuStack = j, i._renderMobileMenu();
-        if (i._closeMobileMenu(), z === "history") return i._setHistoryDrawerOpen(!0);
-        if (z === "lyrics") return i._openLyricsModal();
-        if (z === "studio") {
-          i._openControlRoom(), q && i._toggleControlRoomPanel(q);
+          return i._state.menuPage = q, i._state.menuStack = j, i._renderMobileMenu();
+        if (i._closeMobileMenu(), q === "history") return i._setHistoryDrawerOpen(!0);
+        if (q === "lyrics") return i._openLyricsModal();
+        if (q === "studio") {
+          i._openControlRoom(), L && i._toggleControlRoomPanel(L);
           return;
         }
-        if (z === "queue_actions") return i._openMobileQueueActionMenu(Q);
-        if (z === "media_actions") return i._openMobileMediaActionMenu(Q);
+        if (q === "queue_actions") return i._openMobileQueueActionMenu(Q);
+        if (q === "media_actions") return i._openMobileMediaActionMenu(Q);
       };
     }, Qn(i, {
       fan: s.querySelector(".immersive-fan"),
       toggle: s.querySelector("[data-screen-wheel]"),
       host: e,
       context: () => ["players", "players_active"].includes(s.dataset.page) ? "player_picker" : s.dataset.page,
-      pages: (z) => [Jr(i, s.dataset.page, z)],
-      keepOpen: (z) => {
+      pages: (q) => [Jr(i, s.dataset.page, q)],
+      keepOpen: (q) => {
         if (s.dataset.page === "queue") return !1;
-        const Q = Jr(i, s.dataset.page).find((q) => q.id === z)?.control;
+        const Q = Jr(i, s.dataset.page).find((L) => L.id === q)?.control;
         return !!Q && (Q.hasAttribute("data-menu-group-player") || s.dataset.page === "lyrics" && Q.id !== "lyricsRetryBtn");
       },
-      onAction: async (z) => {
-        await s._dispatchAction(z);
+      onAction: async (q) => {
+        await s._dispatchAction(q);
       }
-    }), s._dispatchAction = async (z) => {
-      if (z === "refresh_stats") {
+    }), s._dispatchAction = async (q) => {
+      if (q === "refresh_stats") {
         await i._renderMobileMenu();
         return;
       }
-      if (z.startsWith("ai-host:")) {
-        const Q = Jr(i, "ai_radio").find((N) => N.id === z), q = i.$("mobileMenuBody");
-        if (!Q || !q) return;
-        q.querySelector("[data-ai-host]").value = Q.hostId, q.querySelector("[data-ai-apply]").click();
+      if (q.startsWith("ai-host:")) {
+        const Q = Jr(i, "ai_radio").find((N) => N.id === q), L = i.$("mobileMenuBody");
+        if (!Q || !L) return;
+        L.querySelector("[data-ai-host]").value = Q.hostId, L.querySelector("[data-ai-apply]").click();
         return;
       }
-      if (z === "studio_back") {
+      if (q === "studio_back") {
         i._toggleControlRoomPanel(i._state.controlRoomPanel);
         return;
       }
-      if (z === "local_device") {
+      if (q === "local_device") {
         s._closeScreen?.(), await i._connectThisDevicePlayer();
         return;
       }
-      if (z === "player_preferences") {
+      if (q === "player_preferences") {
         const Q = i._settingsAccordionOpenSet();
         Q.add("players_library"), i._persistSettingsAccordionOpen(Q), s._closeScreen?.(), i._openMobileMenu("settings");
         return;
       }
-      if (z.startsWith("genre:")) {
-        const Q = z.slice(6);
-        i._discoveryCategoryOptions().some((q) => q.key === Q) && await i._selectDiscoveryCategory(Q);
-      } else if (z.startsWith("control:")) {
-        const Q = Jr(i, s.dataset.page, { queueQuery: "" }).find((q) => q.id === z);
+      if (q.startsWith("genre:")) {
+        const Q = q.slice(6);
+        i._discoveryCategoryOptions().some((L) => L.key === Q) && await i._selectDiscoveryCategory(Q);
+      } else if (q.startsWith("control:")) {
+        const Q = Jr(i, s.dataset.page, { queueQuery: "" }).find((L) => L.id === q);
         Q?.control?.isConnected && !Q.control.disabled && (Q.control.click(), s.querySelector(".immersive-fan")._refreshAvailableActions?.());
-      } else if (z.startsWith("queue:")) {
-        const Q = i._getNowPlayingQueueItems().find((q) => id(i, q) === z);
+      } else if (q.startsWith("queue:")) {
+        const Q = i._getNowPlayingQueueItems().find((L) => id(i, L) === q);
         if (!Q) throw new Error(i._m("Queue changed. Try again.", "התור השתנה. נסה שוב."));
         await i._playQueueItem(i._getQueueItemKey(Q), i._getQueueItemUri(Q), Q.media_item?.media_type || "track", Q.sort_index);
-      } else z.startsWith("timer:") ? (z === "timer:cancel" ? await i._clearSleepTimer(!0) : await i._setSleepTimerMinutes(Number(z.split(":")[1])), await i._renderMobileMenu()) : (s._closeScreen?.(), i._openMobileMenu(z));
+      } else q.startsWith("timer:") ? (q === "timer:cancel" ? await i._clearSleepTimer(!0) : await i._setSleepTimerMinutes(Number(q.split(":")[1])), await i._renderMobileMenu()) : (s._closeScreen?.(), i._openMobileMenu(q));
     };
   }
   s.querySelector(".room-actions-fan")?._closeFan?.(), s.dataset.page !== t && (tr(e), s.querySelector(".immersive-fan").hidden = !0, s.querySelector("[data-screen-wheel]").setAttribute("aria-expanded", "false")), s.dataset.page = t, s._closeScreen = a;
@@ -6109,48 +6129,48 @@ function xc(i, { entityId: e = null, group: t = !1 } = {}) {
   const T = (ie) => {
     const o = Q.getBoundingClientRect();
     return Math.atan2(ie.clientY - o.top - o.height / 2, ie.clientX - o.left - o.width / 2);
-  }, z = document.createElement("section");
-  z.className = "volume-wheel-popover", z.setAttribute("role", "dialog"), z.setAttribute("aria-label", i._m("Volume", "עוצמה")), z.innerHTML = `<button data-volume-close aria-label="${i._esc(i._m("Close", "סגור"))}">${i._iconSvg("close")}</button><div class="volume-wheel-dial" role="slider" tabindex="0" aria-label="${i._esc(i._m("Volume", "עוצמה"))}" aria-valuemin="0" aria-valuemax="100"><output></output></div><button data-volume-mute aria-label="${i._esc(i._m("Mute", "השתק"))}">${i._iconSvg("volume_mute")}</button>`;
-  const Q = z.querySelector("[role=slider]"), q = z.querySelector("[data-volume-mute]"), N = () => {
+  }, q = document.createElement("section");
+  q.className = "volume-wheel-popover", q.setAttribute("role", "dialog"), q.setAttribute("aria-label", i._m("Volume", "עוצמה")), q.innerHTML = `<button data-volume-close aria-label="${i._esc(i._m("Close", "סגור"))}">${i._iconSvg("close")}</button><div class="volume-wheel-dial" role="slider" tabindex="0" aria-label="${i._esc(i._m("Volume", "עוצמה"))}" aria-valuemin="0" aria-valuemax="100"><output></output></div><button data-volume-mute aria-label="${i._esc(i._m("Mute", "השתק"))}">${i._iconSvg("volume_mute")}</button>`;
+  const Q = q.querySelector("[role=slider]"), L = q.querySelector("[data-volume-mute]"), N = () => {
     const ie = s();
     if (ie?.entity_id !== h) {
-      z.remove();
+      q.remove();
       return;
     }
     if (t && (i._currentSpeakerGroupMemberIds?.(h) || i._playerGroupMemberIds(ie)).length < 2) {
-      z.remove();
+      q.remove();
       return;
     }
     const o = t ? i._isGroupMuted(ie) : i._isMuted(ie);
-    q.innerHTML = i._iconSvg(o ? "volume_mute" : i._volumeIconName(ie)), q.setAttribute("aria-pressed", String(o)), q.setAttribute("aria-label", i._m(o ? "Unmute" : "Mute", o ? "בטל השתקה" : "השתק")), q.classList.toggle("active", o), D === null && (C = x(ie), j()), O();
+    L.innerHTML = i._iconSvg(o ? "volume_mute" : i._volumeIconName(ie)), L.setAttribute("aria-pressed", String(o)), L.setAttribute("aria-label", i._m(o ? "Unmute" : "Mute", o ? "בטל השתקה" : "השתק")), L.classList.toggle("active", o), D === null && (C = x(ie), j()), O();
   };
-  z._refreshVolumeState = N;
+  q._refreshVolumeState = N;
   const j = () => {
     Q.setAttribute("aria-valuenow", String(C)), Q.querySelector("output").textContent = `${C}%`, Q.style.setProperty("--dial-value", `${C}%`);
   }, O = () => {
     const ie = a.clientHeight;
     if (!ie) return;
     const o = ie < 440, _ = o ? Math.max(64, Math.min(160, ie - 180)) : 160;
-    z.style.bottom = o ? "8px" : "", Q.style.width = Q.style.height = `${_}px`;
+    q.style.bottom = o ? "8px" : "", Q.style.width = Q.style.height = `${_}px`;
     const g = Q.querySelector("output");
     g.style.width = g.style.height = `${_ - 20}px`;
   }, V = (ie) => {
     if (!v()) {
-      z.remove();
+      q.remove();
       return;
     }
     C = Math.max(0, Math.min(100, C + ie)), j(), t ? i._setGroupVolumeFor(h, C / 100) : e ? i._setPlayerVolumeFor(h, C / 100) : i._setVolume(C / 100);
   };
-  z.querySelector("[data-volume-close]").onclick = () => z.remove(), q.onclick = async () => {
+  q.querySelector("[data-volume-close]").onclick = () => q.remove(), L.onclick = async () => {
     if (!v()) {
-      z.remove();
+      q.remove();
       return;
     }
-    q.setAttribute("aria-busy", "true");
+    L.setAttribute("aria-busy", "true");
     try {
       t ? await i._toggleGroupMuteFor(h) : await i._toggleMuteFor(h);
     } finally {
-      q.removeAttribute("aria-busy"), N();
+      L.removeAttribute("aria-busy"), N();
     }
   }, Q.onwheel = (ie) => {
     ie.preventDefault(), V(ie.deltaY > 0 ? -2 : 2);
@@ -6167,11 +6187,11 @@ function xc(i, { entityId: e = null, group: t = !1 } = {}) {
     g && (D = o, V(g));
   }, Q.onpointerup = Q.onpointercancel = () => {
     D = null;
-  }, z.onkeydown = (ie) => {
-    ie.key === "Escape" && z.remove();
+  }, q.onkeydown = (ie) => {
+    ie.key === "Escape" && q.remove();
   };
   const X = document.createElement("div");
-  X.className = "volume-wheel-title", X.textContent = t ? i._m("Group volume", "ווליום קבוצה") : c.attributes?.friendly_name || i._m("Volume", "עוצמה"), z.insertBefore(X, Q), a.append(z), j(), N(), Q.focus({ preventScroll: !0 });
+  X.className = "volume-wheel-title", X.textContent = t ? i._m("Group volume", "ווליום קבוצה") : c.attributes?.friendly_name || i._m("Volume", "עוצמה"), q.insertBefore(X, Q), a.append(q), j(), N(), Q.focus({ preventScroll: !0 });
 }
 function jA(i, e, t = {}) {
   const a = String(i || "").trim();
@@ -6190,8 +6210,8 @@ function jA(i, e, t = {}) {
     D && (String(D.value) !== String(s) && (D.value = String(s)), D.style.setProperty("--vol-pct", `${s}%`));
     const T = this.$("tabletPopupVolPct");
     T && (T.textContent = `${s}%`);
-    const z = this.$("tabletPopupMuteBtn");
-    z && this._setButtonIcon(z, h);
+    const q = this.$("tabletPopupMuteBtn");
+    q && this._setButtonIcon(q, h);
   }
   this.shadowRoot?.querySelectorAll("[data-player-volume]")?.forEach((A) => {
     if (A.dataset.playerVolume !== a) return;
@@ -6295,10 +6315,10 @@ function OA(i, e = null, t = !1) {
   ad(i);
   const D = i._positionSample;
   D && D.seen - D.start >= 15e3 && s("warn", "Playback position unchanged", "מיקום הניגון לא התעדכן", Math.floor((D.seen - D.start) / 1e3) + " s"), i._liveVisual && s(i._liveVisual.issue ? "warn" : i._liveVisual.live ? "ok" : "info", "Visuals", "תצוגה חיה", i._liveVisual.mode);
-  const T = e?.raw?.ma_capabilities || i._state.maCapabilities || {}, z = T.discovery || {}, Q = ["admin", "member", "user", "service", "guest"].includes(T.user?.role) ? T.user.role : i._m("Unknown role", "תפקיד לא ידוע"), q = Object.values(T.commands || {}), N = q.filter((Y) => Y.permitted === !1).length, j = A && z.permissions === !0, O = N > 0;
-  s(j ? O ? "warn" : "ok" : "info", "Music Assistant permissions", "הרשאות Music Assistant", j ? `${Q} · ${N} ${i._m("restricted commands", "פקודות מוגבלות")}${O ? ` · ${i._m("Use an MA role with access to the intended player. HA permissions are separate.", "יש להשתמש בתפקיד MA עם גישה לנגן הרצוי. הרשאות HA נפרדות.")}` : ""}` : i._m("Permissions have not been verified by the server.", "ההרשאות טרם אומתו מול השרת.")), s(A && z.commands === !0 ? "ok" : "info", "Server capabilities", "יכולות השרת", z.commands === !0 ? `${q.length} ${i._m("published commands", "פקודות שפורסמו")} · ${i._m("Availability does not grant permission.", "זמינות אינה מעניקה הרשאה.")}` : i._m("Older or unavailable server: unsupported and unknown remain distinct.", "שרת ישן או לא זמין: מצב לא ידוע שונה מאי־תמיכה."));
+  const T = e?.raw?.ma_capabilities || i._state.maCapabilities || {}, q = T.discovery || {}, Q = ["admin", "member", "user", "service", "guest"].includes(T.user?.role) ? T.user.role : i._m("Unknown role", "תפקיד לא ידוע"), L = Object.values(T.commands || {}), N = L.filter((Y) => Y.permitted === !1).length, j = A && q.permissions === !0, O = N > 0;
+  s(j ? O ? "warn" : "ok" : "info", "Music Assistant permissions", "הרשאות Music Assistant", j ? `${Q} · ${N} ${i._m("restricted commands", "פקודות מוגבלות")}${O ? ` · ${i._m("Use an MA role with access to the intended player. HA permissions are separate.", "יש להשתמש בתפקיד MA עם גישה לנגן הרצוי. הרשאות HA נפרדות.")}` : ""}` : i._m("Permissions have not been verified by the server.", "ההרשאות טרם אומתו מול השרת.")), s(A && q.commands === !0 ? "ok" : "info", "Server capabilities", "יכולות השרת", q.commands === !0 ? `${L.length} ${i._m("published commands", "פקודות שפורסמו")} · ${i._m("Availability does not grant permission.", "זמינות אינה מעניקה הרשאה.")}` : i._m("Older or unavailable server: unsupported and unknown remain distinct.", "שרת ישן או לא זמין: מצב לא ידוע שונה מאי־תמיכה."));
   const V = Array.isArray(T.providers) ? T.providers : [], X = V.filter((Y) => Y.available === !0).length;
-  s(!A || z.providers !== !0 ? "info" : V.length && X === V.length ? "ok" : "warn", "Music providers", "מקורות מוזיקה", `${X}/${V.length} ${i._m("providers available", "מקורות זמינים")}`);
+  s(!A || q.providers !== !0 ? "info" : V.length && X === V.length ? "ok" : "warn", "Music providers", "מקורות מוזיקה", `${X}/${V.length} ${i._m("providers available", "מקורות זמינים")}`);
   const ie = V.filter((Y) => Y.available === !1).map((Y) => Y.domain).filter((Y) => /^[a-z0-9_-]{1,48}$/i.test(Y || ""));
   A && ie.length && s("warn", "Unavailable providers", "ספקים לא זמינים", [...new Set(ie)].join(" · "));
   const o = Object.entries(i._hass?.states || {}).filter(([Y, K]) => Y.startsWith("update.") && K.state === "on" && /homeii[ _-]+(?:music[ _-]+flow|flow[ _-]+engine)|music[ _-]+assistant/i.test(Y + " " + K.attributes?.friendly_name));
@@ -6434,10 +6454,10 @@ function JA(i, e, t) {
     "milk-bg": a("Animation behind the player", "אנימציה ברקע הנגן")
   }, x = i.$("npArt")?.querySelector(".art-stack-slide.center img, .art-stack-card.center img, :scope > img"), C = x?.currentSrc || x?.src || i._currentArtworkUrl?.(i._getSelectedPlayer(), i._state.maQueueState?.current_item, 160), D = s.querySelector(".setup"), T = document.createElement("a");
   T.href = KA(i), T.target = "_blank", T.rel = "noopener noreferrer", T.textContent = i._i18n("ui.milkdrop_setup"), D.append(T);
-  const z = async () => {
-    delete c.dataset.notice, await au(i, !0), s.isConnected && t() && q();
-  }, Q = h(D, i._i18n("ui.refresh"), z);
-  function q() {
+  const q = async () => {
+    delete c.dataset.notice, await au(i, !0), s.isConnected && t() && L();
+  }, Q = h(D, i._i18n("ui.refresh"), q);
+  function L() {
     const X = !!sr(i);
     D.hidden = X;
     const ie = X ? i._visualMode : "classic";
@@ -6450,7 +6470,7 @@ function JA(i, e, t) {
   }
   for (const [X, ie] of sA(i)) {
     const o = X === "milk", _ = o ? a("MilkDrop in full screen", "MilkDrop במסך מלא") : ie, g = h(A, _, () => {
-      delete c.dataset.notice, lA(i, X), q();
+      delete c.dataset.notice, lA(i, X), L();
     });
     if (g.dataset.effect = X, g.prepend(WA(X, C)), o) g.insertAdjacentHTML("beforeend", '<span class="expand-icon" aria-hidden="true">' + i._iconSvg("fullscreen") + "</span>");
     else {
@@ -6458,12 +6478,12 @@ function JA(i, e, t) {
       y.textContent = v[X], g.append(y);
     }
   }
-  h(s.querySelector(".effect-links"), a("Back to player", "חזרה לנגן"), () => i._closeMobileMenu()), q(), sr(i) || (Q.disabled = !0, z().catch(() => {
+  h(s.querySelector(".effect-links"), a("Back to player", "חזרה לנגן"), () => i._closeMobileMenu()), L(), sr(i) || (Q.disabled = !0, q().catch(() => {
   }).finally(() => {
     Q.disabled = !1;
   }));
   const N = () => {
-    !s.isConnected || !t() || (q(), setTimeout(N, 1200));
+    !s.isConnected || !t() || (L(), setTimeout(N, 1200));
   };
   if (setTimeout(N, 1200), !i._hass?.user?.is_admin || !pt(i, "dashboard/dashboards")) return;
   const j = s.querySelector("[data-cast]"), O = (X, ie = {}) => i._callHomeAssistantWs(i._homeiiEngineMessage(
@@ -6540,8 +6560,8 @@ async function $A(i, e) {
       try {
         if (await i._callEngineMaCommand("ai_radio/queue_dj/set", { queue_id: a, host_id: D }), ((await i._callEngineMaCommand("ai_radio/queue_dj/status"))?.[a] || null) !== D) throw new Error(i._m("MA has not confirmed the DJ change.", "MA לא אישר את שינוי השדרן."));
         T.textContent = i._m("DJ setting confirmed by MA.", "הגדרת השדרן אושרה על ידי MA.");
-      } catch (z) {
-        T.textContent = i._mediaControlFailureMessage(z);
+      } catch (q) {
+        T.textContent = i._mediaControlFailureMessage(q);
       } finally {
         C.disabled = !1;
       }
@@ -6573,8 +6593,8 @@ function eg(i, e, t, a) {
   </div>`;
 }
 function tg(i, e, { attrs: t, active: a, available: s, name: c, track: h, art: A, pinHtml: v }) {
-  const x = i._playerStateLabel(e), C = i._isHotelMode?.(), D = s && !C && i._getAvailableGroupPlayers?.().some((V) => V.entity_id === e.entity_id), T = (i._currentSpeakerGroupMemberIds?.(e.entity_id) || [e.entity_id]).map((V) => i._state.players?.find((X) => X.entity_id === V)).filter(zi), z = T.length > 1, Q = z && T.find((V) => V.entity_id === i._currentSpeakerGroupOwnerId?.(e.entity_id)), q = Q ? i._playerDisplayName(Q) : i._m("Group", "קבוצה"), N = Q?.entity_id === e.entity_id ? i._m("Group leader", "מוביל קבוצה") : i._m("Connected to", "מחובר אל") + ` ${q}`, j = s && !C ? co(i, e, { mutedReadout: !0 }) : "", O = s && !C;
-  return `<div data-group-player="${i._esc(e.entity_id)}" class="player-choice-card ${a ? "selected" : ""} ${e.state === "playing" ? "is-playing" : ""} ${z ? "is-grouped" : ""} ${s ? "" : "unavailable"}">
+  const x = i._playerStateLabel(e), C = i._isHotelMode?.(), D = s && !C && i._getAvailableGroupPlayers?.().some((V) => V.entity_id === e.entity_id), T = (i._currentSpeakerGroupMemberIds?.(e.entity_id) || [e.entity_id]).map((V) => i._state.players?.find((X) => X.entity_id === V)).filter(zi), q = T.length > 1, Q = q && T.find((V) => V.entity_id === i._currentSpeakerGroupOwnerId?.(e.entity_id)), L = Q ? i._playerDisplayName(Q) : i._m("Group", "קבוצה"), N = Q?.entity_id === e.entity_id ? i._m("Group leader", "מוביל קבוצה") : i._m("Connected to", "מחובר אל") + ` ${L}`, j = s && !C ? co(i, e, { mutedReadout: !0 }) : "", O = s && !C;
+  return `<div data-group-player="${i._esc(e.entity_id)}" class="player-choice-card ${a ? "selected" : ""} ${e.state === "playing" ? "is-playing" : ""} ${q ? "is-grouped" : ""} ${s ? "" : "unavailable"}">
     <button type="button" class="player-choice-button" ${t} aria-pressed="${a}" ${s ? "" : "disabled"}>
       <span class="player-choice-symbol" ${D ? `data-group-drag-art draggable="true" title="${i._esc(i._m("Drag onto another player to connect", "גרור לנגן אחר לחיבור"))}"` : ""}>${A ? i._imgHtml(A, "", { fallbackIcon: "speaker" }) : ht(i, "speaker")}</span>
       <span class="player-choice-details">
@@ -6585,7 +6605,7 @@ function tg(i, e, { attrs: t, active: a, available: s, name: c, track: h, art: A
     </button>
     ${O ? `<div class="player-choice-tools"><button class="player-group-drag" type="button" data-room-actions ${D ? 'data-group-drag draggable="true"' : ""} aria-expanded="false" title="${i._esc(i._m("Player actions", "פעולות נגן"))}" aria-label="${i._esc(c + " · " + i._m("Player actions", "פעולות נגן"))}">${ht(i, i.$?.("panoramaLayout") ? "more" : "fan")}</button></div>
       <div class="room-action-controls" hidden>${D ? `<button type="button" data-player-group-open="${i._esc(e.entity_id)}">${i._esc(i._m("Group", "קבוצה"))}</button>` : ""}${v || ""}${eg(i, e, a, s)}</div>` : ""}
-    ${z ? `<div class="player-choice-group" title="${i._esc(T.map((V) => i._playerDisplayName(V)).join(" · "))}"><span class="player-choice-members" aria-hidden="true">${T.slice(0, 3).map((V) => {
+    ${q ? `<div class="player-choice-group" title="${i._esc(T.map((V) => i._playerDisplayName(V)).join(" · "))}"><span class="player-choice-members" aria-hidden="true">${T.slice(0, 3).map((V) => {
     const X = i._playerArtworkUrl?.(V, 180);
     return `<span class="player-choice-member">${X ? i._imgHtml(X, "", { fallbackIcon: "speaker" }) : ht(i, "speaker")}</span>`;
   }).join("")}${T.length > 3 ? `<span class="player-choice-member">+${T.length - 3}</span>` : ""}</span><span>${i._esc(N)}</span></div>` : ""}
@@ -6598,23 +6618,23 @@ function ig(i, e) {
   let t = "", a = null, s = null, c = !1, h = null, A = 0, v = null;
   const x = (Q) => {
     if (!h) return;
-    const q = e.getBoundingClientRect();
-    h.style.left = `${Q.clientX - q.left + e.scrollLeft}px`, h.style.top = `${Q.clientY - q.top + e.scrollTop - 42}px`;
-  }, C = (Q, q) => {
+    const L = e.getBoundingClientRect();
+    h.style.left = `${Q.clientX - L.left + e.scrollLeft}px`, h.style.top = `${Q.clientY - L.top + e.scrollTop - 42}px`;
+  }, C = (Q, L) => {
     h?.remove(), h = document.createElement("div"), h.className = "player-group-preview", h.setAttribute("aria-hidden", "true");
     const N = Q.querySelector(".player-choice-symbol,.player-premium-art")?.cloneNode(!0);
     N && h.append(N);
     const j = document.createElement("span");
-    j.textContent = Q.querySelector(".player-choice-name,.player-premium-name")?.textContent || "", h.append(j), e.append(h), x(q);
+    j.textContent = Q.querySelector(".player-choice-name,.player-premium-name")?.textContent || "", h.append(j), e.append(h), x(L);
   }, D = () => {
     a !== null && e.hasPointerCapture?.(a) && e.releasePointerCapture(a), e.querySelectorAll(".group-drop-target,.group-drag-source").forEach((Q) => Q.classList.remove("group-drop-target", "group-drag-source")), h?.remove(), h = null, t = "", a = null, s = null, v = null;
   }, T = (Q) => {
     s !== Q && (s?.classList.remove("group-drop-target"), s = Q?.dataset.groupPlayer !== t ? Q : null, s?.classList.add("group-drop-target"));
-  }, z = async () => {
-    const Q = t, q = s?.dataset.groupPlayer, N = i._state?.selectedPlayer, j = s;
+  }, q = async () => {
+    const Q = t, L = s?.dataset.groupPlayer, N = i._state?.selectedPlayer, j = s;
     D();
     const O = i._getAvailableGroupPlayers().map((X) => X.entity_id);
-    if (c || !q || q === Q || !O.includes(Q) || !O.includes(q)) return;
+    if (c || !L || L === Q || !O.includes(Q) || !O.includes(L)) return;
     if (i._currentSpeakerGroupMemberIds(Q).length > 1) {
       i._toastError(i._m("Disconnect this player from its group first.", "יש לנתק תחילה את הנגן מהקבוצה שלו."));
       return;
@@ -6623,7 +6643,7 @@ function ig(i, e) {
     const V = document.createElement("div");
     V.className = "player-group-status", V.setAttribute("role", "status"), V.textContent = i._m("Connecting players…", "מחבר נגנים…"), j?.append(V);
     try {
-      const X = i._currentSpeakerGroupOwnerId?.(q) || q, ie = i._playerByEntityId?.(Q);
+      const X = i._currentSpeakerGroupOwnerId?.(L) || L, ie = i._playerByEntityId?.(Q);
       if (ie && Array.isArray(i._playerByEntityId?.(X)?.attributes?.can_group_with)) {
         const g = uo(i, X, ie);
         if (g) {
@@ -6633,7 +6653,7 @@ function ig(i, e) {
       }
       const o = [.../* @__PURE__ */ new Set([...i._currentSpeakerGroupMemberIds(X), Q])];
       i._state && (i._state.pendingGroupOwnerRemoval = !1), await i._applySpeakerGroupFor(X, o) && (j?.classList.add("group-connected"), i._toastSuccess(i._m("Players connected", "הנגנים חוברו")), setTimeout(() => j?.classList.remove("group-connected"), 700), setTimeout(() => {
-        i._state?.selectedPlayer !== N || i._state?.menuOpen === !1 || !["players", "players_active", "group"].includes(i._state?.menuPage) || (i._selectPlayer?.(i._currentSpeakerGroupOwnerId?.(q) || q, !0), i._openMobileMenu?.("group"));
+        i._state?.selectedPlayer !== N || i._state?.menuOpen === !1 || !["players", "players_active", "group"].includes(i._state?.menuPage) || (i._selectPlayer?.(i._currentSpeakerGroupOwnerId?.(L) || L, !0), i._openMobileMenu?.("group"));
       }, 350));
     } catch (X) {
       i._toastError(i._mediaControlFailureMessage(X));
@@ -6647,8 +6667,8 @@ function ig(i, e) {
       return;
     }
     if (c || !Q.target.closest("[data-group-drag],[data-group-drag-art]")) return;
-    const q = Q.target.closest("[data-group-player]");
-    t = q.dataset.groupPlayer, Q.dataTransfer.setData("text/plain", t), C(q, Q), Q.dataTransfer.setDragImage?.(h, 110, 32);
+    const L = Q.target.closest("[data-group-player]");
+    t = L.dataset.groupPlayer, Q.dataTransfer.setData("text/plain", t), C(L, Q), Q.dataTransfer.setDragImage?.(h, 110, 32);
     const N = h;
     setTimeout(() => {
       N && (N.hidden = !0);
@@ -6656,21 +6676,21 @@ function ig(i, e) {
   }), e.addEventListener("dragover", (Q) => {
     t && (Q.preventDefault(), T(Q.target.closest("[data-group-player]")));
   }), e.addEventListener("drop", (Q) => {
-    t && (Q.preventDefault(), z());
+    t && (Q.preventDefault(), q());
   }), e.addEventListener("dragend", () => {
     A = Date.now() + 400, D();
   }), e.addEventListener("pointerdown", (Q) => {
     if (c || a !== null || Q.button != null && Q.button !== 0 || !Q.target.closest("[data-group-drag],[data-group-drag-art]")) return;
-    const q = Q.target.closest("[data-group-player]");
-    t = q.dataset.groupPlayer, v = { x: Q.clientX, y: Q.clientY, row: q }, a = Q.pointerId;
+    const L = Q.target.closest("[data-group-player]");
+    t = L.dataset.groupPlayer, v = { x: Q.clientX, y: Q.clientY, row: L }, a = Q.pointerId;
   }), e.addEventListener("pointermove", (Q) => {
     if (a === Q.pointerId) {
       if (!h) {
         if (Math.hypot(Q.clientX - v.x, Q.clientY - v.y) < 6) return;
         e.setPointerCapture?.(a), C(v.row, Q), v.row.classList.add("group-drag-source");
       }
-      A = Date.now() + 400, x(Q), T([...e.querySelectorAll("[data-group-player]")].find((q) => {
-        const N = q.getBoundingClientRect();
+      A = Date.now() + 400, x(Q), T([...e.querySelectorAll("[data-group-player]")].find((L) => {
+        const N = L.getBoundingClientRect();
         return Q.clientX >= N.left && Q.clientX <= N.right && Q.clientY >= N.top && Q.clientY <= N.bottom;
       }));
     }
@@ -6680,7 +6700,7 @@ function ig(i, e) {
         D();
         return;
       }
-      A = Date.now() + 400, Q.preventDefault(), z();
+      A = Date.now() + 400, Q.preventDefault(), q();
     }
   }), e.addEventListener("pointercancel", D), e.addEventListener("pointerleave", () => {
     h || D();
@@ -6689,9 +6709,9 @@ function ig(i, e) {
       Q.preventDefault(), Q.stopPropagation();
       return;
     }
-    const q = Q.target.closest("[data-room-actions]");
-    if (q) {
-      Q.stopPropagation(), Q.preventDefault(), c || (e.closest(".panorama-panel") ? ag(e, q) : rg(i, e, q));
+    const L = Q.target.closest("[data-room-actions]");
+    if (L) {
+      Q.stopPropagation(), Q.preventDefault(), c || (e.closest(".panorama-panel") ? ag(e, L) : rg(i, e, L));
       return;
     }
     const N = e.parentElement?.querySelector(".room-actions-fan:not([hidden])");
@@ -6765,14 +6785,14 @@ function ag(i, e) {
 function rg(i, e, t) {
   const a = e.parentElement?.querySelector(":scope > .screen-dock"), s = t.closest("[data-group-player]");
   if (!a || !s || i._isHotelMode?.()) return;
-  const c = i._state.selectedPlayer, h = s.dataset.groupPlayer, A = s.querySelector(".player-choice-name").textContent, v = i._selectedPlayerName(), x = c === h ? A : [v, A].map((q) => "⁨" + q + "⁩").join(i._isHebrew() ? "  ←  " : "  →  ");
+  const c = i._state.selectedPlayer, h = s.dataset.groupPlayer, A = s.querySelector(".player-choice-name").textContent, v = i._selectedPlayerName(), x = c === h ? A : [v, A].map((L) => "⁨" + L + "⁩").join(i._isHebrew() ? "  ←  " : "  →  ");
   let C = a.querySelector(".room-actions-fan");
   if (!C) {
     C = globalThis.document.createElement("div"), C.hidden = !0, C.className = "immersive-fan room-actions-fan", C.setAttribute("role", "group"), C.innerHTML = `<div class="immersive-fan-actions"></div><div class="immersive-fan-navigation"><button data-fan-step="-1" aria-label="${i._esc(i._m("Previous", "הקודם"))}">‹</button><span class="immersive-page-status" aria-live="polite"></span><button type="button" data-room-close>${i._esc(i._m("Close", "סגירה"))}</button><button data-fan-step="1" aria-label="${i._esc(i._m("Next", "הבא"))}">›</button></div>`, a.append(C);
-    const q = globalThis.document.createElement("button");
-    C._toggle = q, C.querySelector("[data-room-close]").onclick = () => C._closeFan(), Qn(i, {
+    const L = globalThis.document.createElement("button");
+    C._toggle = L, C.querySelector("[data-room-close]").onclick = () => C._closeFan(), Qn(i, {
       fan: C,
-      toggle: q,
+      toggle: L,
       host: e.parentElement,
       context: () => "room_actions",
       pages: () => [C._room?.actions || []],
@@ -6796,19 +6816,19 @@ function rg(i, e, t) {
   }
   const D = C._room?.trigger === t && !C.hidden;
   if (C._closeFan(), D) return;
-  const T = [], z = (q, N, j, O, V) => {
-    const X = s.querySelector(q);
+  const T = [], q = (L, N, j, O, V) => {
+    const X = s.querySelector(L);
     X && T.push({ id: N, icon: j, control: X, label: i._m(O, V) });
   };
-  z("[data-menu-player]", "choose", "speaker", c === h ? "Now playing" : "Select", c === h ? "לנגן" : "בחירה"), z("[data-player-move]", "move", "queue_transfer", "Move queue", "העברת תור"), z("[data-player-join]", "join", "group_add", "Join", "חיבור"), z("[data-group-quick]", "leave", "group_remove", "Leave", "ניתוק"), z("[data-player-group-open]", "manage", "speaker_group", "Group", "קבוצה");
+  q("[data-menu-player]", "choose", "speaker", c === h ? "Now playing" : "Select", c === h ? "לנגן" : "בחירה"), q("[data-player-move]", "move", "queue_transfer", "Move queue", "העברת תור"), q("[data-player-join]", "join", "group_add", "Join", "חיבור"), q("[data-group-quick]", "leave", "group_remove", "Leave", "ניתוק"), q("[data-player-group-open]", "manage", "speaker_group", "Group", "קבוצה");
   const Q = s.querySelector("[data-front-pin-player]")?.getAttribute("aria-pressed") === "true";
-  z("[data-front-pin-player]", "pin", "pin", Q ? "Unpin" : "Pin", Q ? "ביטול נעיצה" : "נעיצה"), C._room = { trigger: t, source: c, actions: T, label: x }, C.setAttribute("aria-label", x), t.setAttribute("aria-expanded", "true"), s.classList.add("room-focus"), C._toggle.click();
+  q("[data-front-pin-player]", "pin", "pin", Q ? "Unpin" : "Pin", Q ? "ביטול נעיצה" : "נעיצה"), C._room = { trigger: t, source: c, actions: T, label: x }, C.setAttribute("aria-label", x), t.setAttribute("aria-expanded", "true"), s.classList.add("room-focus"), C._toggle.click();
 }
 function ng(i, e) {
   return !e.trigger.isConnected || e.source !== i._state.selectedPlayer || !["players", "players_active"].includes(i._state.menuPage) || i._isHotelMode?.();
 }
 async function rd(i, e) {
-  const t = (Q, q) => i._esc(i._m(Q, q)), a = i._state.menuPage;
+  const t = (Q, L) => i._esc(i._m(Q, L)), a = i._state.menuPage;
   e.innerHTML = `<p role="status">${t("Loading volume limits…", "טוען מגבלות ווליום…")}</p>`;
   const s = await i._homeiiEngineCommand("volume_rules/get");
   if (!e.isConnected || i._state.menuPage !== a) return;
@@ -6818,27 +6838,27 @@ async function rd(i, e) {
     return;
   }
   const h = s.volume_rules || [];
-  e.innerHTML = `<form class="smart-settings"><h2>${t("Volume limits", "מגבלות ווליום")}</h2><p>${t("The Engine enforces these limits even when the card is closed.", "המנוע אוכף את המגבלות גם כשהכרטיס סגור.")}</p><label>${t("Player", "נגן")}<select name="player">${c.map((Q) => `<option value="${i._esc(Q.entity_id)}">${i._esc(i._playerDisplayName(Q))}</option>`).join("")}</select></label><label>${t("Maximum volume (%)", "ווליום מרבי (%)")}<input name="volume" type="number" min="0" max="100" required></label><label>${t("Start (optional)", "התחלה (אופציונלי)")}<input name="start" type="time"></label><label>${t("End (optional)", "סיום (אופציונלי)")}<input name="end" type="time"></label><p>${t("Leave both times empty for an all-day limit. No selected days means every day.", "השאר את שתי השעות ריקות למגבלה לאורך כל היום. ללא בחירת ימים — בכל יום.")}</p><div>${i._nightModeDayOptions().map(([Q, q]) => `<label>${i._esc(q)}<input type="checkbox" name="day" value="${Q}"></label>`).join("")}</div><label>${t("Enabled", "פעיל")}<input name="enabled" type="checkbox"></label><label>${t("Temporarily pause limit", "השהיה זמנית של המגבלה")}<select name="suspend"><option value="">${t("Keep current state", "ללא שינוי")}</option><option value="0">${t("Resume now", "חידוש עכשיו")}</option><option value="30">${t("30 minutes", "30 דקות")}</option><option value="60">${t("1 hour", "שעה")}</option><option value="120">${t("2 hours", "שעתיים")}</option></select></label><p data-suspension></p><button type="submit">${t("Save to Engine", "שמירה במנוע")}</button><button type="button" data-delete-rule>${t("Remove limit", "הסרת מגבלה")}</button><p role="status"></p></form>`;
+  e.innerHTML = `<form class="smart-settings"><h2>${t("Volume limits", "מגבלות ווליום")}</h2><p>${t("The Engine enforces these limits even when the card is closed.", "המנוע אוכף את המגבלות גם כשהכרטיס סגור.")}</p><label>${t("Player", "נגן")}<select name="player">${c.map((Q) => `<option value="${i._esc(Q.entity_id)}">${i._esc(i._playerDisplayName(Q))}</option>`).join("")}</select></label><label>${t("Maximum volume (%)", "ווליום מרבי (%)")}<input name="volume" type="number" min="0" max="100" required></label><label>${t("Start (optional)", "התחלה (אופציונלי)")}<input name="start" type="time"></label><label>${t("End (optional)", "סיום (אופציונלי)")}<input name="end" type="time"></label><p>${t("Leave both times empty for an all-day limit. No selected days means every day.", "השאר את שתי השעות ריקות למגבלה לאורך כל היום. ללא בחירת ימים — בכל יום.")}</p><div>${i._nightModeDayOptions().map(([Q, L]) => `<label>${i._esc(L)}<input type="checkbox" name="day" value="${Q}"></label>`).join("")}</div><label>${t("Enabled", "פעיל")}<input name="enabled" type="checkbox"></label><label>${t("Temporarily pause limit", "השהיה זמנית של המגבלה")}<select name="suspend"><option value="">${t("Keep current state", "ללא שינוי")}</option><option value="0">${t("Resume now", "חידוש עכשיו")}</option><option value="30">${t("30 minutes", "30 דקות")}</option><option value="60">${t("1 hour", "שעה")}</option><option value="120">${t("2 hours", "שעתיים")}</option></select></label><p data-suspension></p><button type="submit">${t("Save to Engine", "שמירה במנוע")}</button><button type="button" data-delete-rule>${t("Remove limit", "הסרת מגבלה")}</button><p role="status"></p></form>`;
   const A = e.querySelector("form"), v = A.elements, x = A.querySelector('[role="status"]'), C = i._state.engineCapabilities?.volume_rule_suspension === !0;
   v.suspend.disabled = !C, v.suspend.closest("label").hidden = !C, c.some((Q) => Q.entity_id === i._state.selectedPlayer) && (v.player.value = i._state.selectedPlayer);
   const D = () => {
     const Q = h.find((N) => N.player === v.player.value);
     v.volume.value = Q?.max_volume ?? 100, v.start.value = Q?.start_time || "", v.end.value = Q?.end_time || "", v.enabled.checked = Q?.enabled ?? !0, A.querySelectorAll('[name="day"]').forEach((N) => N.checked = Q?.days?.includes(Number(N.value)) || !1), A.querySelector("[data-delete-rule]").disabled = !Q, v.suspend.value = "";
-    const q = Date.parse(Q?.suspended_until || "");
-    A.querySelector("[data-suspension]").textContent = q > Date.now() ? i._m("Paused until ", "מושהה עד ") + new Date(q).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+    const L = Date.parse(Q?.suspended_until || "");
+    A.querySelector("[data-suspension]").textContent = L > Date.now() ? i._m("Paused until ", "מושהה עד ") + new Date(L).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
   };
   D(), v.player.onchange = D;
   let T = !1;
-  const z = async (Q = !1) => {
+  const q = async (Q = !1) => {
     if (T || !e.isConnected || i._state.menuPage !== a) return;
     if (!Q && !!v.start.value != !!v.end.value) {
       x.textContent = i._m("Set both times or leave both empty.", "בחר שתי שעות או השאר את שתיהן ריקות.");
       return;
     }
-    const q = v.player.value;
+    const L = v.player.value;
     T = !0, A.querySelectorAll("button").forEach((N) => N.disabled = !0);
     try {
-      Q ? await i._homeiiEngineCommand("volume_rules/delete", { player: q }) : await i._homeiiEngineCommand("volume_rules/set", { player: q, max_volume: Number(v.volume.value), start_time: v.start.value, end_time: v.end.value, enabled: v.enabled.checked, ...C && v.suspend.value !== "" ? { suspend_minutes: Number(v.suspend.value) } : {}, days: [...A.querySelectorAll('[name="day"]:checked')].map((N) => Number(N.value)) }), e.isConnected && i._state.menuPage === a && await rd(i, e);
+      Q ? await i._homeiiEngineCommand("volume_rules/delete", { player: L }) : await i._homeiiEngineCommand("volume_rules/set", { player: L, max_volume: Number(v.volume.value), start_time: v.start.value, end_time: v.end.value, enabled: v.enabled.checked, ...C && v.suspend.value !== "" ? { suspend_minutes: Number(v.suspend.value) } : {}, days: [...A.querySelectorAll('[name="day"]:checked')].map((N) => Number(N.value)) }), e.isConnected && i._state.menuPage === a && await rd(i, e);
     } catch (N) {
       x.textContent = i._mediaControlFailureMessage(N), A.querySelectorAll("button").forEach((j) => j.disabled = !1);
     } finally {
@@ -6846,8 +6866,8 @@ async function rd(i, e) {
     }
   };
   A.onsubmit = (Q) => {
-    Q.preventDefault(), Q.stopPropagation(), z();
-  }, A.querySelector("[data-delete-rule]").onclick = () => z(!0);
+    Q.preventDefault(), Q.stopPropagation(), q();
+  }, A.querySelector("[data-delete-rule]").onclick = () => q(!0);
 }
 const sg = [
   ["Autoplay", "המשך ניגון", "radio", ["autoplay_enabled", "autoplay_mode", "autoplay_playlist"]],
@@ -6881,8 +6901,8 @@ function lg(i, e) {
     if (v.type === "boolean")
       D = `<input type="checkbox" role="switch" ${C} ${v.value ? "checked" : ""}>`;
     else if (v.options?.length || A === "autoplay_playlist") {
-      const T = A === "autoplay_playlist" ? [{ value: "", title: i._m("Choose a playlist", "בחר פלייליסט") }, ...a.map((z) => ({ value: z.uri, title: z.name }))] : v.options;
-      v.value && !T.some((z) => z.value === v.value) && T.push({ value: v.value, title: i._m("Current playlist", "הפלייליסט הנוכחי") }), D = `<select class="settings-select" ${C}>${T.map((z) => `<option value="${c(z.value)}" ${z.value === (v.value ?? "") ? "selected" : ""} ${z.disabled ? "disabled" : ""}>${c(kc[z.value] ? i._m(...kc[z.value]) : z.title)}</option>`).join("")}</select>`;
+      const T = A === "autoplay_playlist" ? [{ value: "", title: i._m("Choose a playlist", "בחר פלייליסט") }, ...a.map((q) => ({ value: q.uri, title: q.name }))] : v.options;
+      v.value && !T.some((q) => q.value === v.value) && T.push({ value: v.value, title: i._m("Current playlist", "הפלייליסט הנוכחי") }), D = `<select class="settings-select" ${C}>${T.map((q) => `<option value="${c(q.value)}" ${q.value === (v.value ?? "") ? "selected" : ""} ${q.disabled ? "disabled" : ""}>${c(kc[q.value] ? i._m(...kc[q.value]) : q.title)}</option>`).join("")}</select>`;
     } else
       D = `<input class="settings-text-input" type="number" ${C} min="${v.range?.[0] ?? 1}" max="${v.range?.[1] ?? 15}" step="1" value="${c(v.value)}">`;
     return `<label class="queue-setting-field ${v.type === "boolean" ? "is-switch" : ""}" data-setting-row="${A}"><span>${c(x)}</span>${D}</label>`;
@@ -6957,10 +6977,10 @@ async function mg() {
   const i = this._discoveryCategoryOptions(), e = this._discoveryCategory(), t = this._discoveryPopularGenreProfiles().find((Q) => Q.key === e.key), a = t?.query || e.key.replaceAll("-", " "), s = this._state.discoveryProviderPath || "all", c = `discovery:results:${e.key}:${s}`, h = this._cache.library.get(c);
   if (h && Date.now() - h.ts < 6e4) return h.items;
   if (this._discoveryLoads || (this._discoveryLoads = /* @__PURE__ */ new Map()), this._discoveryLoads.has(c)) return this._discoveryLoads.get(c);
-  const A = (Q) => this._discoveryUniqueItems(Array.isArray(Q) ? Q : [], "playlist"), v = async (Q, q, N) => {
+  const A = (Q) => this._discoveryUniqueItems(Array.isArray(Q) ? Q : [], "playlist"), v = async (Q, L, N) => {
     const j = this._cache.library.get(Q);
     if (j && Date.now() - j.ts < 6e4) return j.items;
-    const O = await this._callEngineMaCommand(q, N);
+    const O = await this._callEngineMaCommand(L, N);
     if (!Array.isArray(O)) throw new Error("Invalid discovery catalogue response");
     return this._cache.library.set(Q, { ts: Date.now(), items: O }), O;
   };
@@ -6968,9 +6988,9 @@ async function mg() {
   const T = [
     (async () => {
       x = (await v("discovery:sources", "music/browse", { path: "root" })).filter((X) => X.media_type === "folder" && X.path?.includes("://") && !/^(builtin|radiobrowser|podcastfeed|ambient_sounds)/.test(X.path));
-      const q = s === "all" ? x : x.filter((X) => X.path === s);
-      if (!q.length) return [];
-      const N = new Set([a, e.label, ...t?.aliases || []].map((X) => this._discoveryGenreKey(X))), j = await Promise.all(q.map(async (X) => {
+      const L = s === "all" ? x : x.filter((X) => X.path === s);
+      if (!L.length) return [];
+      const N = new Set([a, e.label, ...t?.aliases || []].map((X) => this._discoveryGenreKey(X))), j = await Promise.all(L.map(async (X) => {
         if (!X.path.startsWith("spotify")) return { search: X };
         try {
           const o = (await v(`discovery:folders:${X.path}`, "music/browse", { path: X.path })).find((k) => k.media_type === "folder" && (k.translation_key === "genres_and_moods" || k.path?.split("://")[1] === "categories"));
@@ -6994,15 +7014,15 @@ async function mg() {
       return A([...j.flatMap((X) => X.items || []), ...V]);
     })(),
     (async () => {
-      const Q = await v("discovery:library-genres", "music/genres/library_items", { limit: 1e3 }), q = (V) => this._discoveryGenreKey(V), N = new Set([a, e.label, ...t?.aliases || []].map(q)), j = Q.filter((V) => [V.name, ...Array.isArray(V.aliases) ? V.aliases : []].some((X) => typeof X == "string" && N.has(q(X)))).map((V) => Number(V.item_id)).filter(Number.isFinite);
+      const Q = await v("discovery:library-genres", "music/genres/library_items", { limit: 1e3 }), L = (V) => this._discoveryGenreKey(V), N = new Set([a, e.label, ...t?.aliases || []].map(L)), j = Q.filter((V) => [V.name, ...Array.isArray(V.aliases) ? V.aliases : []].some((X) => typeof X == "string" && N.has(L(X)))).map((V) => Number(V.item_id)).filter(Number.isFinite);
       if (!j.length) return [];
       const O = await Promise.all(["playlists", "albums", "tracks", "radios"].map((V) => this._callEngineMaCommand(`music/${V}/library_items`, { genre: j, limit: 12 })));
       return A(O.flat());
     })(),
     this._fetchRadioBrowserStations("", 16, { tag: a })
-  ], z = Promise.allSettled(T).then((Q) => {
-    const q = [this._m("From music providers", "מספקי המוזיקה"), this._m("From your MA library", "מספריית MA שלך"), this._m("Radio for this genre", "רדיו לז׳אנר הזה")], N = Q.map((O, V) => ({
-      name: q[V],
+  ], q = Promise.allSettled(T).then((Q) => {
+    const L = [this._m("From music providers", "מספקי המוזיקה"), this._m("From your MA library", "מספריית MA שלך"), this._m("Radio for this genre", "רדיו לז׳אנר הזה")], N = Q.map((O, V) => ({
+      name: L[V],
       type: V === 2 ? "radio" : "playlist",
       description: V === 0 && D ? this._m("Some providers could not be searched. Available genre collections are shown.", "לא ניתן היה לחפש בחלק מהספקים. מוצגות קטגוריות הז׳אנר הזמינות.") : V === 0 && C ? this._m("Provider genre collections, with playlist search where a genre collection is unavailable.", "קטגוריות ז׳אנר מהספקים, ובמקורות ללא קטגוריה זמינה — חיפוש פלייליסטים.") : "",
       items: O.status === "fulfilled" ? A(O.value) : [],
@@ -7010,7 +7030,7 @@ async function mg() {
     })), j = { categories: i, activeCategory: e, providers: x, selectedProvider: s, sections: N };
     return this._cache.library.set(c, { ts: Date.now(), items: j }), j;
   }).finally(() => this._discoveryLoads.delete(c));
-  return this._discoveryLoads.set(c, z), z;
+  return this._discoveryLoads.set(c, q), q;
 }
 function pg() {
   const i = this._getSelectedPlayer(), e = i?.attributes?.friendly_name || this._i18n("ui.choose_player"), t = i?.state === "playing", a = this._playerGroupCount(i), s = this._playerArtworkUrl(i, 120), c = t ? i?.attributes?.media_title || this._i18n("ui.playing") : this._i18n("ui.ready");
@@ -22899,16 +22919,16 @@ function po(i, e, t = {}, a = e) {
   function T(re) {
     return Object.keys(re);
   }
-  function z(re, se) {
+  function q(re, se) {
     return [re, se].reduce(((ee, oe) => (T(oe).forEach(((me) => {
       const be = ee[me], fe = oe[me], we = a(be) && a(fe);
-      ee[me] = we ? z(be, fe) : fe;
+      ee[me] = we ? q(be, fe) : fe;
     })), ee)), {});
   }
   function Q(re, se) {
     return se.MouseEvent !== void 0 && re instanceof se.MouseEvent;
   }
-  function q() {
+  function L() {
     let re = [];
     const se = { add: function(ee, oe, me, be = { passive: !0 }) {
       let fe;
@@ -22924,7 +22944,7 @@ function po(i, e, t = {}, a = e) {
     return se;
   }
   function N(re, se, ee, oe) {
-    const me = q(), be = 1e3 / 60;
+    const me = L(), be = 1e3 / 60;
     let fe = null, we = 0, ke = 0;
     function Se(Be) {
       if (!ke) return;
@@ -22983,7 +23003,7 @@ function po(i, e, t = {}, a = e) {
     return Se;
   }
   function V(re, se, ee, oe, me, be, fe, we, ke, Se, De, Be, Ee, Ne, Je, $e, qe, je, Xe) {
-    const { cross: At, direction: dt } = re, at = ["INPUT", "SELECT", "TEXTAREA"], rt = { passive: !1 }, gt = q(), nt = q(), Pt = j(50, 225).constrain(Ne.measure(20)), wt = { mouse: 300, touch: 400 }, Wt = { mouse: 500, touch: 600 }, ai = Je ? 43 : 25;
+    const { cross: At, direction: dt } = re, at = ["INPUT", "SELECT", "TEXTAREA"], rt = { passive: !1 }, gt = L(), nt = L(), Pt = j(50, 225).constrain(Ne.measure(20)), wt = { mouse: 300, touch: 400 }, Wt = { mouse: 500, touch: 600 }, ai = Je ? 43 : 25;
     let ri = !1, Ut = 0, ft = 0, Et = !1, xt = !1, Dt = !1, _t = !1;
     function Kt(Ft) {
       if (!Q(Ft, oe) && Ft.touches.length >= 2) return ni(Ft);
@@ -23377,7 +23397,7 @@ function po(i, e, t = {}, a = e) {
       return { get: function(J) {
         return Me ? (J - it) / -Me : 0;
       } };
-    })(ut), Ei = q(), li = F(se, ee, fe, $e), { slideRegistry: ci } = (function(lt, it, Me, J, r, te) {
+    })(ut), Ei = L(), li = F(se, ee, fe, $e), { slideRegistry: ci } = (function(lt, it, Me, J, r, te) {
       const { groupSlides: Pe } = r, { min: et, max: H } = J;
       return { slideRegistry: (function() {
         const ge = Pe(te), R = !lt || it === "keepSnaps";
@@ -23392,7 +23412,7 @@ function po(i, e, t = {}, a = e) {
   const $ = { align: "center", axis: "x", container: null, slides: null, containScroll: "trimSnaps", direction: "ltr", slidesToScroll: 1, inViewThreshold: 0, breakpoints: {}, dragFree: !1, dragThreshold: 10, loop: !1, skipSnaps: !1, duration: 25, startIndex: 0, active: !0, watchDrag: !0, watchResize: !0, watchSlides: !0, watchFocus: !0 };
   function ue(re) {
     function se(oe, me) {
-      return z(oe, me || {});
+      return q(oe, me || {});
     }
     return { mergeOptions: se, optionsAtMedia: function(oe) {
       const me = oe.breakpoints || {}, be = T(me).filter(((fe) => re.matchMedia(fe).matches)).map(((fe) => me[fe])).reduce(((fe, we) => se(fe, we)), {});
@@ -23409,7 +23429,7 @@ function po(i, e, t = {}, a = e) {
       }, destroy: function() {
         Et = Et.filter(((xt) => xt.destroy()));
       } };
-    })(be), we = q(), ke = /* @__PURE__ */ (function() {
+    })(be), we = L(), ke = /* @__PURE__ */ (function() {
       let ft, Et = {};
       function xt(_t) {
         return Et[_t] || [];
@@ -43811,6 +43831,11 @@ ${Zg}
   .card #mobileMenu .group-actions { width:100%!important; max-width:100%!important; box-sizing:border-box; justify-content:center; }
   .card .group-setup-intro h3 { margin:0 0 8px; font-size:22px; font-weight:550; }
   .card .group-setup-intro p,.card .group-members-summary { margin:0 0 12px; color:var(--homeii-surface-muted); font-size:14px; line-height:1.6; }
+  .card .active-speaker-group { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; margin:0 0 12px; }
+  .card .active-speaker-group .group-members-summary { flex:1 1 9rem; margin:0; overflow-wrap:anywhere; color:inherit; font-weight:550; }
+  .card .active-speaker-group [data-open-group-save] { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 16px; border-radius:999px; background:color-mix(in srgb,currentColor 9%,transparent); border:1px solid color-mix(in srgb,currentColor 16%,transparent); }
+  .card .active-speaker-group [data-open-group-save] svg { width:18px; height:18px; }
+  .card .saved-speaker-group-form input[name="name"] { box-sizing:border-box; width:100%; min-width:0; font-size:16px; }
   .card .group-volume-card { padding:12px 16px!important; border-radius:18px!important; background:transparent!important; box-shadow:none!important; margin-bottom:14px; }
   .card .group-volume-card summary { cursor:pointer; min-height:32px; font-weight:500; }
   .card .group-player-card { background:color-mix(in srgb,var(--homeii-surface-text) 4%,transparent)!important; border:1px solid var(--homeii-surface-border)!important; border-radius:20px!important; box-shadow:none!important; }
@@ -47501,7 +47526,7 @@ function Hb(i = {}) {
     homeiiEditorHelperFor: C,
     HOMEII_CARD_VERSION: D,
     AMBIENT_LIGHT_PAIR_PLAYER_PREFIX: T,
-    AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX: z
+    AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX: q
   } = i;
   return class extends HTMLElement {
     constructor() {
@@ -47510,9 +47535,9 @@ function Hb(i = {}) {
     connectedCallback() {
       this.style.display = "block", t(), this._ensureEditorShell(), this._render();
     }
-    set hass(q) {
+    set hass(L) {
       const N = String(this._hass?.locale?.language || this._hass?.language || ""), j = this._editorPinnedPlayerOptionsKey();
-      this._hass = q, this._ensureEditorShell();
+      this._hass = L, this._ensureEditorShell();
       const O = String(this._hass?.locale?.language || this._hass?.language || ""), V = this._editorPinnedPlayerOptionsKey();
       if (N !== O || j !== V || !this._editorRoot || !this._editorForm) {
         this._render();
@@ -47520,10 +47545,10 @@ function Hb(i = {}) {
       }
       this._syncEditorLiveContext();
     }
-    setConfig(q) {
+    setConfig(L) {
       const N = {
         ...this._getCardCtor().getStubConfig(),
-        ...q
+        ...L
       }, j = this._getConfigValidator?.();
       typeof j == "function" && j(N), this._config = N, this._ensureEditorShell(), this._render();
     }
@@ -47536,8 +47561,8 @@ function Hb(i = {}) {
         hass: this._hass
       }));
     }
-    _esc(q) {
-      return String(q ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    _esc(L) {
+      return String(L ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
     _getConfigValidator() {
       return c.validateBaseCardEditorConfig;
@@ -47551,8 +47576,8 @@ function Hb(i = {}) {
     }
     _currentUiPath() {
       try {
-        const q = window.location?.pathname || "/", N = window.location?.search || "", j = window.location?.hash || "";
-        return `${q}${N}${j}` || "/";
+        const L = window.location?.pathname || "/", N = window.location?.search || "", j = window.location?.hash || "";
+        return `${L}${N}${j}` || "/";
       } catch {
         return "/";
       }
@@ -47565,11 +47590,11 @@ function Hb(i = {}) {
     }
     _syncEditorSponsorLabels() {
       if (!this._editorSponsorLink) return;
-      const q = this._editorSponsorTitle();
-      this._editorSponsorLink.setAttribute("title", q), this._editorSponsorLink.setAttribute("aria-label", q);
+      const L = this._editorSponsorTitle();
+      this._editorSponsorLink.setAttribute("title", L), this._editorSponsorLink.setAttribute("aria-label", L);
     }
-    _editorSanitizeDiagnosticUrl(q = "") {
-      const N = String(q || "").trim();
+    _editorSanitizeDiagnosticUrl(L = "") {
+      const N = String(L || "").trim();
       if (!N) return "";
       if (/(https?|wss?):\/\/<[^>]+>/i.test(N))
         return N.replace(/(token|access_token|auth)=([^&\s]+)/gi, "$1=<redacted>");
@@ -47580,22 +47605,22 @@ function Hb(i = {}) {
         return N.replace(/(https?|wss?):\/\/[^\s]+/gi, (O) => this._editorSanitizeDiagnosticUrl(O)).replace(/(token|access_token|auth)=([^&\s]+)/gi, "$1=<redacted>");
       }
     }
-    _editorDiagnosticHostPrivacyLabel(q = "") {
-      const N = String(q || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+    _editorDiagnosticHostPrivacyLabel(L = "") {
+      const N = String(L || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
       if (!N) return "<host-redacted>";
       if (N === "localhost") return "<localhost>";
       if (N.endsWith(".ui.nabu.casa")) return "<redacted-nabu-casa>";
       const j = typeof window < "u" ? String(window.location?.hostname || "").toLowerCase() : "";
       return j && N === j ? "<home-assistant-host>" : this._editorIsPrivateNetworkHost(N) ? "<private-host>" : "<external-host>";
     }
-    _editorDiagnosticPathPrivacyLabel(q = "") {
-      const N = String(q || "").trim();
+    _editorDiagnosticPathPrivacyLabel(L = "") {
+      const N = String(L || "").trim();
       if (!N || N === "/") return "";
       const j = N.toLowerCase();
       return j.includes("_music_assistant") ? "/<ha-ingress-music-assistant>" : j === "/sendspin" ? "/sendspin" : j.endsWith("/sendspin") ? "/<path-redacted>/sendspin" : j.includes("/api/media_player_proxy/") ? "/api/media_player_proxy/<entity>" : j.includes("/imageproxy") ? "/imageproxy" : j === "/api" ? "/api" : j.endsWith("/api") ? "/<path-redacted>/api" : "/<path-redacted>";
     }
-    _editorDiagnosticUrlDescription(q = "") {
-      const N = String(q || "").trim();
+    _editorDiagnosticUrlDescription(L = "") {
+      const N = String(L || "").trim();
       if (!N) return "(empty)";
       try {
         const j = new URL(N, typeof window < "u" ? window.location.href : "http://homeii.local"), O = j.protocol.replace(/:$/, "") || "unknown", X = this._editorDiagnosticHostPrivacyLabel(j.hostname).replace(/[<>]/g, "").replace("redacted-", ""), ie = this._editorDiagnosticPathPrivacyLabel(j.pathname) || "/";
@@ -47604,8 +47629,8 @@ function Hb(i = {}) {
         return "invalid or unparseable URL";
       }
     }
-    _editorRedactDiagnosticText(q = "") {
-      let N = String(q || "").replace(/Bearer\s+[A-Za-z0-9._-]+/g, "Bearer <redacted>");
+    _editorRedactDiagnosticText(L = "") {
+      let N = String(L || "").replace(/Bearer\s+[A-Za-z0-9._-]+/g, "Bearer <redacted>");
       return [
         this._editorCurrentOrigin()
       ].filter(Boolean).forEach((j) => {
@@ -47620,7 +47645,7 @@ function Hb(i = {}) {
       }
     }
     _editorBrowserSummary() {
-      const q = typeof navigator < "u" ? navigator : typeof window < "u" ? window.navigator : {}, N = String(q?.userAgent || ""), O = [
+      const L = typeof navigator < "u" ? navigator : typeof window < "u" ? window.navigator : {}, N = String(L?.userAgent || ""), O = [
         ["Edge", /Edg\/([\d.]+)/i],
         ["Chrome iOS", /CriOS\/([\d.]+)/i],
         ["Firefox iOS", /FxiOS\/([\d.]+)/i],
@@ -47633,32 +47658,32 @@ function Hb(i = {}) {
         return _ ? `${ie} ${_[1]}` : "";
       }).find(Boolean) || (N ? "Unknown browser" : "Browser unavailable"), V = [];
       /Home Assistant|HomeAssistant|io\.homeassistant|HA Companion/i.test(N) && V.push("HA Companion"), /\bwv\b|Android.*Version\/[\d.]+.*Chrome/i.test(N) && V.push("Android WebView"), /iPhone|iPad|iPod/i.test(N) && /Safari/i.test(N) && !/CriOS|FxiOS|EdgiOS/i.test(N) && V.push("iOS WebKit");
-      const X = String(q?.platform || q?.userAgentData?.platform || "").trim();
+      const X = String(L?.platform || L?.userAgentData?.platform || "").trim();
       return [O, X, ...V].filter(Boolean).join(" / ");
     }
     _editorViewportSummary() {
-      const q = typeof window < "u" ? window : {}, N = typeof navigator < "u" ? navigator : q.navigator, j = Number(q.innerWidth || this.getBoundingClientRect?.().width || this.offsetWidth || 0), O = Number(q.innerHeight || this.getBoundingClientRect?.().height || this.offsetHeight || 0), V = Number(q.devicePixelRatio || 1), X = Number(N?.maxTouchPoints || 0), ie = String(N?.language || this._hass?.locale?.language || this._hass?.language || "").trim();
+      const L = typeof window < "u" ? window : {}, N = typeof navigator < "u" ? navigator : L.navigator, j = Number(L.innerWidth || this.getBoundingClientRect?.().width || this.offsetWidth || 0), O = Number(L.innerHeight || this.getBoundingClientRect?.().height || this.offsetHeight || 0), V = Number(L.devicePixelRatio || 1), X = Number(N?.maxTouchPoints || 0), ie = String(N?.language || this._hass?.locale?.language || this._hass?.language || "").trim();
       return `${Math.round(j)}x${Math.round(O)}, DPR ${Number.isFinite(V) ? V.toFixed(2).replace(/\.00$/, "") : "?"}, touch ${X}${ie ? `, lang ${ie}` : ""}`;
     }
-    _editorIsPrivateNetworkHost(q = "") {
-      const N = String(q || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
+    _editorIsPrivateNetworkHost(L = "") {
+      const N = String(L || "").trim().toLowerCase().replace(/^\[|\]$/g, "");
       if (!N) return !1;
       if (N === "localhost" || N.endsWith(".local") || N.endsWith(".lan") || N === "::1" || N.startsWith("fe80:") || N.startsWith("fc") || N.startsWith("fd") || /^127\./.test(N) || /^10\./.test(N) || /^192\.168\./.test(N) || /^169\.254\./.test(N)) return !0;
       const j = N.match(/^172\.(\d{1,2})\./);
       return !!(j && Number(j[1]) >= 16 && Number(j[1]) <= 31);
     }
-    _editorDiagnosticItem(q, N, j = "", O = "") {
+    _editorDiagnosticItem(L, N, j = "", O = "") {
       return {
-        status: ["ok", "fail", "warn", "info"].includes(String(q || "").toLowerCase()) ? String(q).toLowerCase() : "info",
+        status: ["ok", "fail", "warn", "info"].includes(String(L || "").toLowerCase()) ? String(L).toLowerCase() : "info",
         title: String(N || "").trim(),
         detail: String(j || "").trim(),
         value: String(O || "").trim()
       };
     }
-    _editorWithTimeout(q, N = 8e3, j = "Request timed out") {
+    _editorWithTimeout(L, N = 8e3, j = "Request timed out") {
       return new Promise((O, V) => {
         const X = setTimeout(() => V(new Error(j)), Math.max(1e3, Number(N) || 8e3));
-        Promise.resolve(q).then((ie) => {
+        Promise.resolve(L).then((ie) => {
           clearTimeout(X), O(ie);
         }).catch((ie) => {
           clearTimeout(X), V(ie);
@@ -47671,10 +47696,10 @@ function Hb(i = {}) {
     _editorHomeiiEngineTimeoutMs() {
       return Vd(this._config?.homeii_engine_timeout_ms, 3500);
     }
-    _editorHomeiiEngineMessage(q = "get_context", N = {}) {
+    _editorHomeiiEngineMessage(L = "get_context", N = {}) {
       const j = {
         ...N && typeof N == "object" && !Array.isArray(N) ? N : { payload: N },
-        type: Wd(q),
+        type: Wd(L),
         card_id: String(this._config?.card_id || "").trim(),
         instance_id: Dr(this._config?.homeii_engine_instance_id),
         profile_id: Dr(this._config?.homeii_engine_profile_id)
@@ -47683,19 +47708,19 @@ function Hb(i = {}) {
         j[O] === "" && delete j[O];
       }), j;
     }
-    async _editorCallHomeiiEngine(q = "get_context", N = {}) {
+    async _editorCallHomeiiEngine(L = "get_context", N = {}) {
       if (!Ao(this._editorHomeiiEngineMode())) return null;
-      const j = this._editorHomeiiEngineMessage(q, N);
+      const j = this._editorHomeiiEngineMessage(L, N);
       if (typeof this._hass?.callWS == "function")
         return this._editorWithTimeout(this._hass.callWS(j), this._editorHomeiiEngineTimeoutMs(), "HOMEii Flow Engine timed out.");
       if (typeof this._hass?.connection?.sendMessagePromise == "function")
         return this._editorWithTimeout(this._hass.connection.sendMessagePromise(j), this._editorHomeiiEngineTimeoutMs(), "HOMEii Flow Engine timed out.");
       throw new Error("Home Assistant WebSocket API is unavailable in the visual editor.");
     }
-    async _editorDiagnosticEngineRow(q) {
+    async _editorDiagnosticEngineRow(L) {
       const N = this._editorHomeiiEngineMode();
       if (!Ao(N)) {
-        q("fail", "HOMEii Flow Engine", "HOMEii Flow 6 requires the HOMEii Flow Engine integration. There is no frontend-only compatibility path.", N);
+        L("fail", "HOMEii Flow Engine", "HOMEii Flow 6 requires the HOMEii Flow Engine integration. There is no frontend-only compatibility path.", N);
         return;
       }
       try {
@@ -47705,21 +47730,21 @@ function Hb(i = {}) {
         });
         if (!j) throw new Error("HOMEii Flow Engine returned an empty response.");
         const O = Jd(j);
-        q("ok", "HOMEii Flow Engine", `Connected to HOMEii Flow Engine ${O.version || "unknown version"}. Capabilities: ${Zd(O.capabilities)}.`, N);
+        L("ok", "HOMEii Flow Engine", `Connected to HOMEii Flow Engine ${O.version || "unknown version"}. Capabilities: ${Zd(O.capabilities)}.`, N);
         const [V, X] = await Promise.allSettled([
           this._editorCallHomeiiEngine("players/get", { source: "visual_editor" }),
           this._editorCallHomeiiEngine("stats/get", { source: "visual_editor" })
         ]), ie = Number(V.value?.music_assistant_count ?? X.value?.music_assistant_players ?? 0);
         if (V.status === "fulfilled" || X.status === "fulfilled") {
           const o = Number(X.value?.players_playing ?? 0), _ = Number(X.value?.players_grouped ?? 0);
-          q(ie ? "ok" : "warn", "Engine player state", `${ie} Music Assistant player(s), ${o} playing, ${_} grouped.`);
+          L(ie ? "ok" : "warn", "Engine player state", `${ie} Music Assistant player(s), ${o} playing, ${_} grouped.`);
         }
       } catch (j) {
         const O = "Engine mode is Required, but the Home Assistant integration did not answer. HOMEii Flow 6 will not run until the integration is installed, loaded, and refreshed.", V = j?.message ? ` Last error: ${j.message}` : "";
-        q("fail", "HOMEii Flow Engine", `${O}${V}`, N);
+        L("fail", "HOMEii Flow Engine", `${O}${V}`, N);
       }
     }
-    _editorDiagnosticsReportText(q = []) {
+    _editorDiagnosticsReportText(L = []) {
       const N = [
         "HOMEii Music Flow Editor Diagnostics",
         "Diagnostics: v7",
@@ -47738,38 +47763,38 @@ function Hb(i = {}) {
         `homeii_engine_profile_id configured: ${this._config?.homeii_engine_profile_id ? "yes" : "no"}`,
         "",
         "Checks:",
-        ...q.map((j) => `- [${String(j.status || "info").toUpperCase()}] ${j.title}${j.value ? `: ${j.value}` : ""}${j.detail ? ` - ${j.detail}` : ""}`)
+        ...L.map((j) => `- [${String(j.status || "info").toUpperCase()}] ${j.title}${j.value ? `: ${j.value}` : ""}${j.detail ? ` - ${j.detail}` : ""}`)
       ];
       return this._editorRedactDiagnosticText(N.join(`
 `));
     }
-    _editorDiagnosticsSummary(q = this._editorDiagnosticsItems || []) {
-      const N = Array.isArray(q) ? q : [], j = N.filter((V) => V.status === "fail").length, O = N.filter((V) => V.status === "warn").length;
+    _editorDiagnosticsSummary(L = this._editorDiagnosticsItems || []) {
+      const N = Array.isArray(L) ? L : [], j = N.filter((V) => V.status === "fail").length, O = N.filter((V) => V.status === "warn").length;
       return N.length ? j ? `${j} check${j === 1 ? "" : "s"} need attention.` : O ? `${O} check${O === 1 ? "" : "s"} need review.` : "All visible setup checks passed." : "Run diagnostics to check the current browser, Home Assistant integration, and HOMEii Flow Engine readiness.";
     }
-    _editorDiagnosticStatusLabel(q = "info") {
-      const N = String(q || "info").toLowerCase();
+    _editorDiagnosticStatusLabel(L = "info") {
+      const N = String(L || "info").toLowerCase();
       return N === "ok" ? "V" : N === "fail" ? "X" : N === "warn" ? "!" : "i";
     }
-    _editorDiagnosticRowHtml(q = {}) {
-      const N = ["ok", "fail", "warn", "info"].includes(String(q.status || "").toLowerCase()) ? String(q.status || "info").toLowerCase() : "info";
+    _editorDiagnosticRowHtml(L = {}) {
+      const N = ["ok", "fail", "warn", "info"].includes(String(L.status || "").toLowerCase()) ? String(L.status || "info").toLowerCase() : "info";
       return `
       <div class="editor-diagnostic-row status-${this._esc(N)}">
         <div class="editor-diagnostic-status" aria-label="${this._esc(N)}">${this._esc(this._editorDiagnosticStatusLabel(N))}</div>
         <div class="editor-diagnostic-copy">
-          <div class="editor-diagnostic-title">${this._esc(q.title || "")}</div>
-          ${q.value ? `<div class="editor-diagnostic-value">${this._esc(q.value)}</div>` : ""}
-          ${q.detail ? `<div class="editor-diagnostic-detail">${this._esc(q.detail)}</div>` : ""}
+          <div class="editor-diagnostic-title">${this._esc(L.title || "")}</div>
+          ${L.value ? `<div class="editor-diagnostic-value">${this._esc(L.value)}</div>` : ""}
+          ${L.detail ? `<div class="editor-diagnostic-detail">${this._esc(L.detail)}</div>` : ""}
         </div>
       </div>`;
     }
     _renderEditorDiagnosticsResults() {
       if (!this._editorDiagnosticsPanel || !this._editorDiagnosticsSummaryNode || !this._editorDiagnosticsList) return;
-      const q = Array.isArray(this._editorDiagnosticsItems) ? this._editorDiagnosticsItems : [];
-      this._editorDiagnosticsPanel.hidden = !q.length, this._editorDiagnosticsSummaryNode.textContent = this._editorDiagnosticsSummary(q), this._editorDiagnosticsList.innerHTML = q.map((N) => this._editorDiagnosticRowHtml(N)).join("");
+      const L = Array.isArray(this._editorDiagnosticsItems) ? this._editorDiagnosticsItems : [];
+      this._editorDiagnosticsPanel.hidden = !L.length, this._editorDiagnosticsSummaryNode.textContent = this._editorDiagnosticsSummary(L), this._editorDiagnosticsList.innerHTML = L.map((N) => this._editorDiagnosticRowHtml(N)).join("");
     }
     async _runEditorDiagnostics() {
-      const q = [], N = (g, y, k = "", E = "") => q.push(this._editorDiagnosticItem(g, y, k, E)), j = Object.keys(this._hass?.services?.music_assistant || {}), O = this._hass?.states || {}, V = this._hass?.entities || {}, X = Object.values(O).filter((g) => h.isMusicAssistantPlayer(g, V?.[g.entity_id])), ie = Object.values(O).filter((g) => g?.entity_id?.startsWith?.("media_player.")), o = A.normalizePinnedPlayerEntityList(this._config?.pinned_player_entities), _ = A.normalizePinnedPlayerEntityList(this._config?.excluded_player_entities);
+      const L = [], N = (g, y, k = "", E = "") => L.push(this._editorDiagnosticItem(g, y, k, E)), j = Object.keys(this._hass?.services?.music_assistant || {}), O = this._hass?.states || {}, V = this._hass?.entities || {}, X = Object.values(O).filter((g) => h.isMusicAssistantPlayer(g, V?.[g.entity_id])), ie = Object.values(O).filter((g) => g?.entity_id?.startsWith?.("media_player.")), o = A.normalizePinnedPlayerEntityList(this._config?.pinned_player_entities), _ = A.normalizePinnedPlayerEntityList(this._config?.excluded_player_entities);
       if (N("ok", "Editor version", "Visual editor runtime is loaded.", D), N("ok", "Diagnostics version", "Diagnostic v7 is active.", "v7"), N("info", "Browser", this._editorBrowserSummary()), N("info", "Viewport", this._editorViewportSummary()), N("info", "Diagnostic privacy", "External/private hostnames are redacted in visible and copied diagnostic output."), N(this._hass ? "ok" : "fail", "Home Assistant frontend", this._hass ? "Editor has a Home Assistant frontend object." : "Editor does not have a Home Assistant frontend object."), N(j.length ? "ok" : "fail", "Music Assistant services", j.length ? `${j.length} service(s) are exposed by Home Assistant.` : "No music_assistant services are exposed by Home Assistant."), N(j.length ? "ok" : "warn", "Engine backend mode", j.length ? "HOMEii Flow 6 uses HOMEii Flow Engine as the required backend. Browser-direct Music Assistant access is not used for core card routing." : "Home Assistant does not expose music_assistant services for HOMEii Flow Engine."), await this._editorDiagnosticEngineRow(N), N(j.length ? "ok" : "fail", "Integration signal", `services ${j.length ? "yes" : "no"}, authenticated transport HOMEii Flow Engine`), N(X.length ? "ok" : j.length && ie.length ? "warn" : "fail", "Music Assistant players", X.length ? `${X.length} strict MA player(s), ${ie.length} generic HA media_player(s).` : `${ie.length} generic HA media_player(s), but no strict Music Assistant player markers were detected.`), N("info", "Player filters", `${o.length} pinned, ${_.length} excluded.`), this._hass?.connection?.sendMessagePromise)
         try {
           const g = await this._editorWithTimeout(this._hass.connection.sendMessagePromise({
@@ -47782,13 +47807,13 @@ function Hb(i = {}) {
         }
       else
         N("warn", "Music Assistant config entry", "Home Assistant connection API is not available in this editor context.");
-      return N("ok", "Music Assistant transport", "URL selection, authentication, event streaming, caching, and artwork proxying are owned by HOMEii Flow Engine. No MA token or server URL is stored in the card."), this._editorDiagnosticsItems = q, this._editorDiagnosticsReport = this._editorDiagnosticsReportText(q), this._renderEditorDiagnosticsResults(), this._editorDiagnosticsReport;
+      return N("ok", "Music Assistant transport", "URL selection, authentication, event streaming, caching, and artwork proxying are owned by HOMEii Flow Engine. No MA token or server URL is stored in the card."), this._editorDiagnosticsItems = L, this._editorDiagnosticsReport = this._editorDiagnosticsReportText(L), this._renderEditorDiagnosticsResults(), this._editorDiagnosticsReport;
     }
     async _copyEditorDiagnosticsReport() {
       if (this._editorDiagnosticsRunning) return;
       this._editorDiagnosticsRunning = !0;
-      const q = this._editorDiagnosticsBtn, N = q?.textContent || "Diagnostics";
-      q && (q.disabled = !0, q.textContent = "Running...");
+      const L = this._editorDiagnosticsBtn, N = L?.textContent || "Diagnostics";
+      L && (L.disabled = !0, L.textContent = "Running...");
       try {
         const j = await this._runEditorDiagnostics();
         let O = !1, V = "";
@@ -47805,19 +47830,19 @@ function Hb(i = {}) {
         (V || !O) && (this._editorDiagnosticsItems = [
           ...Array.isArray(this._editorDiagnosticsItems) ? this._editorDiagnosticsItems : [],
           this._editorDiagnosticItem("warn", "Copy diagnostics", V || "Automatic copy was not available. The report is still visible here.")
-        ], this._editorDiagnosticsReport = this._editorDiagnosticsReportText(this._editorDiagnosticsItems), this._renderEditorDiagnosticsResults()), q && (q.textContent = O ? "Copied" : "Ready");
+        ], this._editorDiagnosticsReport = this._editorDiagnosticsReportText(this._editorDiagnosticsItems), this._renderEditorDiagnosticsResults()), L && (L.textContent = O ? "Copied" : "Ready");
       } catch (j) {
-        this._editorDiagnosticsReport = j?.message || "Editor diagnostics failed.", this._editorDiagnosticsItems = [this._editorDiagnosticItem("fail", "Editor diagnostics", this._editorDiagnosticsReport)], this._renderEditorDiagnosticsResults(), q && (q.textContent = "Failed");
+        this._editorDiagnosticsReport = j?.message || "Editor diagnostics failed.", this._editorDiagnosticsItems = [this._editorDiagnosticItem("fail", "Editor diagnostics", this._editorDiagnosticsReport)], this._renderEditorDiagnosticsResults(), L && (L.textContent = "Failed");
       } finally {
-        this._editorDiagnosticsRunning = !1, q && (q.disabled = !1, setTimeout(() => {
+        this._editorDiagnosticsRunning = !1, L && (L.disabled = !1, setTimeout(() => {
           !this._editorDiagnosticsRunning && this._editorDiagnosticsBtn && (this._editorDiagnosticsBtn.textContent = N);
         }, 1600));
       }
     }
     _ensureEditorShell() {
       if (this._editorRoot) return;
-      const q = this.attachShadow({ mode: "open" });
-      if (q.innerHTML = `
+      const L = this.attachShadow({ mode: "open" });
+      if (L.innerHTML = `
       <style>
         ${jo}
         :host {
@@ -48072,7 +48097,7 @@ function Hb(i = {}) {
         <div class="editor-section-nav"><label for="editorSection"></label><select id="editorSection"></select></div>
         <ha-form id="editorForm"></ha-form>
       </div>
-    `, this._editorRoot = q, this._editorForm = q.querySelector("#editorForm"), this._editorUsePathBtn = q.querySelector("#editorUseCurrentPath"), this._editorPathHint = q.querySelector("#editorPathHint"), this._editorSponsorLink = q.querySelector(".editor-sponsor"), this._editorDiagnosticsBtn = q.querySelector(".editor-diagnostics"), this._editorDiagnosticsCloseBtn = q.querySelector("#editorDiagnosticsClose"), this._editorDiagnosticsPanel = q.querySelector("#editorDiagnosticsPanel"), this._editorDiagnosticsSummaryNode = q.querySelector("#editorDiagnosticsSummary"), this._editorDiagnosticsList = q.querySelector("#editorDiagnosticsList"), this._syncEditorSponsorLabels(), this._refreshEditorShellClasses(), !this._editorBound) {
+    `, this._editorRoot = L, this._editorForm = L.querySelector("#editorForm"), this._editorUsePathBtn = L.querySelector("#editorUseCurrentPath"), this._editorPathHint = L.querySelector("#editorPathHint"), this._editorSponsorLink = L.querySelector(".editor-sponsor"), this._editorDiagnosticsBtn = L.querySelector(".editor-diagnostics"), this._editorDiagnosticsCloseBtn = L.querySelector("#editorDiagnosticsClose"), this._editorDiagnosticsPanel = L.querySelector("#editorDiagnosticsPanel"), this._editorDiagnosticsSummaryNode = L.querySelector("#editorDiagnosticsSummary"), this._editorDiagnosticsList = L.querySelector("#editorDiagnosticsList"), this._syncEditorSponsorLabels(), this._refreshEditorShellClasses(), !this._editorBound) {
         this._editorBound = !0, this._editorSponsorLink?.addEventListener("click", (j) => {
           let O = !0;
           try {
@@ -48091,9 +48116,9 @@ function Hb(i = {}) {
             ...this._config,
             mobile_home_shortcut_path: j
           }, this._render(), this._dispatchConfig();
-        }), q.querySelector("#editorSection")?.addEventListener("change", (j) => {
+        }), L.querySelector("#editorSection")?.addEventListener("change", (j) => {
           this._editorSection = j.target.value, this._editorLastSchemaKey = "", this._render();
-        }), q.querySelector("#editorMode")?.addEventListener("change", (j) => {
+        }), L.querySelector("#editorMode")?.addEventListener("change", (j) => {
           this._editorAdvanced = j.target.value === "advanced", this._editorLastSchemaKey = "", this._render();
         });
         const N = (j) => {
@@ -48108,34 +48133,34 @@ function Hb(i = {}) {
           const ie = JSON.stringify(this._withDynamicEditorSchema(this._currentBaseEditorSchema()));
           X !== ie && queueMicrotask(() => this._render());
         };
-        this._editorForm?.addEventListener("value-changed", N), q.querySelector("#editorBasics")?.addEventListener("value-changed", N);
+        this._editorForm?.addEventListener("value-changed", N), L.querySelector("#editorBasics")?.addEventListener("value-changed", N);
       }
     }
     _isTabletStabilityMode() {
       try {
-        const q = String(window.navigator?.userAgent || ""), N = Math.max(
+        const L = String(window.navigator?.userAgent || ""), N = Math.max(
           Number(window.innerWidth || 0),
           Number(this.getBoundingClientRect?.().width || 0),
           Number(this.offsetWidth || 0)
         ), j = Number(window.navigator?.maxTouchPoints || 0);
-        return /Android/i.test(q) && N >= 980 && j > 0;
+        return /Android/i.test(L) && N >= 980 && j > 0;
       } catch {
         return !1;
       }
     }
     _refreshEditorShellClasses() {
-      const q = this._editorRoot?.querySelector(".editor-shell");
-      q && q.classList.toggle("tablet-stable", this._isTabletStabilityMode());
+      const L = this._editorRoot?.querySelector(".editor-shell");
+      L && L.classList.toggle("tablet-stable", this._isTabletStabilityMode());
     }
     _syncEditorLiveContext() {
       this._ensureEditorShell(), this.style.direction = this._isHebrew() ? "rtl" : "ltr", this._refreshEditorShellClasses(), this._syncEditorSponsorLabels(), this._editorUsePathBtn && (this._editorUsePathBtn.textContent = v("ui.use_current_view_for_home_button")), this._editorPathHint && (this._editorPathHint.textContent = `${v("ui.current_path")}: ${this._currentUiPath()}`), this._editorForm && (this._editorForm.hass = this._hass);
     }
-    _editorPlayerOptionLabel(q = null, N = []) {
-      const j = String(q?.entity_id || "").trim(), O = h.playerDisplayName(q, { players: N }) || j;
+    _editorPlayerOptionLabel(L = null, N = []) {
+      const j = String(L?.entity_id || "").trim(), O = h.playerDisplayName(L, { players: N }) || j;
       return !O || !j || O === j || String(O).includes(j) ? O || j : `${O} (${j})`;
     }
     _editorPinnedPlayerOptions() {
-      const q = this._hass?.states || {}, N = this._hass?.entities || {}, j = Object.values(q).filter((_) => _?.entity_id?.startsWith("media_player.")), O = /* @__PURE__ */ new Set([
+      const L = this._hass?.states || {}, N = this._hass?.entities || {}, j = Object.values(L).filter((_) => _?.entity_id?.startsWith("media_player.")), O = /* @__PURE__ */ new Set([
         ...A.normalizePinnedPlayerEntityList(this._config?.pinned_player_entities),
         ...A.normalizePinnedPlayerEntityList(this._config?.excluded_player_entities),
         ...A.normalizePlayerOrderEntities(this._config || {})
@@ -48164,38 +48189,38 @@ function Hb(i = {}) {
       });
     }
     _editorPlayerOrderOptions() {
-      const q = new Set(A.normalizePinnedPlayerEntityList(this._config?.excluded_player_entities));
-      return this._editorPinnedPlayerOptions().filter((N) => !q.has(N.value));
+      const L = new Set(A.normalizePinnedPlayerEntityList(this._config?.excluded_player_entities));
+      return this._editorPinnedPlayerOptions().filter((N) => !L.has(N.value));
     }
-    _playerOrderEntitySelector({ entities: q = [] } = {}) {
+    _playerOrderEntitySelector({ entities: L = [] } = {}) {
       const N = {
         entity: {
           multiple: !1,
           filter: [{ integration: "music_assistant", domain: "media_player" }]
         }
       };
-      return q.length && (N.entity.include_entities = q.map((j) => j.value)), N;
+      return L.length && (N.entity.include_entities = L.map((j) => j.value)), N;
     }
     _editorColorLightOptions() {
-      const q = this._hass?.states || {};
-      return Object.values(q).filter((N) => N?.entity_id?.startsWith("light.")).filter((N) => A.isColorCapableLightEntity(N)).map((N) => ({
+      const L = this._hass?.states || {};
+      return Object.values(L).filter((N) => N?.entity_id?.startsWith("light.")).filter((N) => A.isColorCapableLightEntity(N)).map((N) => ({
         value: N.entity_id,
         label: N.attributes?.friendly_name || N.entity_id
       })).sort((N, j) => String(N.label).localeCompare(String(j.label), void 0, { sensitivity: "base" }));
     }
-    _ambientLightPairPlayerKey(q) {
-      return `${T}${q}`;
+    _ambientLightPairPlayerKey(L) {
+      return `${T}${L}`;
     }
-    _ambientLightPairLightsKey(q) {
-      return `${z}${q}`;
+    _ambientLightPairLightsKey(L) {
+      return `${q}${L}`;
     }
-    _ambientLightPairDisplayKey(q = "player", N = 0) {
-      const j = Math.max(0, Number(N) || 0), O = q === "lights" ? this._ambientLightPairLightsKey(j) : this._ambientLightPairPlayerKey(j), V = this._editorDynamicLabel({ name: O });
+    _ambientLightPairDisplayKey(L = "player", N = 0) {
+      const j = Math.max(0, Number(N) || 0), O = L === "lights" ? this._ambientLightPairLightsKey(j) : this._ambientLightPairPlayerKey(j), V = this._editorDynamicLabel({ name: O });
       if (V) return V;
       const X = j + 1;
-      return q === "lights" ? `Color lights ${X}` : `Music Assistant player ${X}`;
+      return L === "lights" ? `Color lights ${X}` : `Music Assistant player ${X}`;
     }
-    _ambientLightPairFieldInfo(q = "") {
+    _ambientLightPairFieldInfo(L = "") {
       const N = [], j = (V) => {
         if (V != null) {
           if (Array.isArray(V)) {
@@ -48209,7 +48234,7 @@ function Hb(i = {}) {
           N.push(String(V));
         }
       };
-      j(q);
+      j(L);
       const O = (V, X, ie) => {
         const o = String(V || "").indexOf(X);
         if (o < 0) return null;
@@ -48222,7 +48247,7 @@ function Hb(i = {}) {
         if (/^player_order_entity_\d+$/.test(String(V))) continue;
         const X = O(V, T, "player");
         if (X) return X;
-        const ie = O(V, z, "lights");
+        const ie = O(V, q, "lights");
         if (ie) return ie;
         const o = String(V || "").trim(), _ = o.match(/(\d+)\s*$/);
         if (_) {
@@ -48236,28 +48261,28 @@ function Hb(i = {}) {
       }
       return null;
     }
-    _editorSchemaItem(q = {}) {
-      return typeof q == "string" ? { name: q } : Array.isArray(q) ? { name: q[q.length - 1] || q.join(".") } : q && typeof q == "object" ? q : {};
+    _editorSchemaItem(L = {}) {
+      return typeof L == "string" ? { name: L } : Array.isArray(L) ? { name: L[L.length - 1] || L.join(".") } : L && typeof L == "object" ? L : {};
     }
-    _ambientLightPlayerMapConfigFromGroups(q = []) {
-      return q.map((N) => A.formatAmbientLightPlayerMapEntry(N.player, N.lights)).filter(Boolean);
+    _ambientLightPlayerMapConfigFromGroups(L = []) {
+      return L.map((N) => A.formatAmbientLightPlayerMapEntry(N.player, N.lights)).filter(Boolean);
     }
-    _ambientLightPairSelectorData(q = this._config) {
-      const N = {}, j = A.parseAmbientLightPlayerMap(q?.ambient_light_player_map);
+    _ambientLightPairSelectorData(L = this._config) {
+      const N = {}, j = A.parseAmbientLightPlayerMap(L?.ambient_light_player_map);
       j.forEach((V, X) => {
         N[this._ambientLightPairDisplayKey("player", X)] = V.player, N[this._ambientLightPairDisplayKey("lights", X)] = V.lights;
       });
       const O = j.length;
       return N[this._ambientLightPairDisplayKey("player", O)] = this._editorAmbientLightDraft?.player || "", N[this._ambientLightPairDisplayKey("lights", O)] = this._editorAmbientLightDraft?.lights || [], N;
     }
-    _editorFormData(q = this._config) {
+    _editorFormData(L = this._config) {
       return {
-        ...q,
-        ...this._ambientLightPairSelectorData(q)
+        ...L,
+        ...this._ambientLightPairSelectorData(L)
       };
     }
-    _normalizeEditorFormValue(q = {}) {
-      const N = { ...q };
+    _normalizeEditorFormValue(L = {}) {
+      const N = { ...L };
       this._normalizeEditorQuickActionsValue(N), this._normalizeEditorPlayerOrderValue(N);
       const j = /* @__PURE__ */ new Set();
       if (Object.keys(N).forEach((ie) => {
@@ -48271,45 +48296,45 @@ function Hb(i = {}) {
         delete N[g], delete N[y], delete N[o], delete N[_], k && E.length ? V.push({ player: k, lights: E }) : ie >= O && (k || E.length) && (X = { player: k, lights: E });
       }), this._editorAmbientLightDraft = X, N.ambient_light_player_map = this._ambientLightPlayerMapConfigFromGroups(V), N;
     }
-    _normalizeEditorQuickActionsValue(q = {}) {
-      if (!Object.prototype.hasOwnProperty.call(q, "mobile_quick_actions")) return q;
-      const N = A.normalizeMobileQuickActions(q.mobile_quick_actions, []);
-      q.mobile_quick_actions = N;
+    _normalizeEditorQuickActionsValue(L = {}) {
+      if (!Object.prototype.hasOwnProperty.call(L, "mobile_quick_actions")) return L;
+      const N = A.normalizeMobileQuickActions(L.mobile_quick_actions, []);
+      L.mobile_quick_actions = N;
       const j = new Set(N);
       for (let O = 1; O <= 10; O += 1) {
         const V = `mobile_quick_action_${O}`;
-        if (!Object.prototype.hasOwnProperty.call(q, V)) continue;
-        const X = String(q[V] || "").trim();
-        X && !j.has(X) && (q[V] = "");
+        if (!Object.prototype.hasOwnProperty.call(L, V)) continue;
+        const X = String(L[V] || "").trim();
+        X && !j.has(X) && (L[V] = "");
       }
-      return q;
+      return L;
     }
-    _normalizeEditorPlayerOrderValue(q = {}) {
-      if (!Object.keys(q).some((V) => /^player_order_entity_\d+$/.test(V))) return q;
+    _normalizeEditorPlayerOrderValue(L = {}) {
+      if (!Object.keys(L).some((V) => /^player_order_entity_\d+$/.test(V))) return L;
       const j = this._playerOrderSchema()?.schema?.length || 0, O = [];
-      return Object.keys(q).forEach((V) => {
+      return Object.keys(L).forEach((V) => {
         const X = /^player_order_entity_(\d+)$/.exec(V);
         if (!X) return;
         const ie = Number(X[1]) || 0;
         if (!j || ie > j) {
-          delete q[V];
+          delete L[V];
           return;
         }
-        const o = String(q[V] || "").trim();
+        const o = String(L[V] || "").trim();
         o && !O.includes(o) && O.push(o);
-      }), q.player_order_entities = O, q;
+      }), L.player_order_entities = O, L;
     }
-    _ambientLightEntitySelector({ multiple: q = !1, entities: N = [], fallbackFilter: j = [] } = {}) {
+    _ambientLightEntitySelector({ multiple: L = !1, entities: N = [], fallbackFilter: j = [] } = {}) {
       const O = {
         entity: {
-          multiple: q,
+          multiple: L,
           filter: j
         }
       };
       return O.entity.include_entities = N.map((V) => V.value), O;
     }
     _playerOrderSchema() {
-      const q = this._editorPlayerOrderOptions(), N = A.normalizePlayerOrderEntities(this._config || {}), j = Math.max(q.length, Math.min(N.length, q.length || N.length));
+      const L = this._editorPlayerOrderOptions(), N = A.normalizePlayerOrderEntities(this._config || {}), j = Math.max(L.length, Math.min(N.length, L.length || N.length));
       return j ? {
         type: "grid",
         name: "player_order_grid",
@@ -48317,12 +48342,12 @@ function Hb(i = {}) {
         column_min_width: "220px",
         schema: Array.from({ length: j }, (O, V) => ({
           name: `player_order_entity_${V + 1}`,
-          selector: this._playerOrderEntitySelector({ entities: q })
+          selector: this._playerOrderEntitySelector({ entities: L })
         }))
       } : null;
     }
     _ambientLightPlayerPairSchema() {
-      const q = A.parseAmbientLightPlayerMap(this._config?.ambient_light_player_map), N = Math.max(1, q.length + 1), j = this._editorPinnedPlayerOptions(), O = this._editorColorLightOptions(), V = [];
+      const L = A.parseAmbientLightPlayerMap(this._config?.ambient_light_player_map), N = Math.max(1, L.length + 1), j = this._editorPinnedPlayerOptions(), O = this._editorColorLightOptions(), V = [];
       for (let X = 0; X < N; X += 1) {
         const ie = this._ambientLightPairDisplayKey("player", X), o = this._ambientLightPairDisplayKey("lights", X);
         V.push({
@@ -48353,29 +48378,29 @@ function Hb(i = {}) {
         schema: V
       };
     }
-    _editorDynamicLabel(q = {}) {
-      const N = this._ambientLightPairFieldInfo(q);
+    _editorDynamicLabel(L = {}) {
+      const N = this._ambientLightPairFieldInfo(L);
       if (!N) {
-        const O = this._editorSchemaItem(q)?.name || "", V = /^player_order_entity_(\d+)$/.exec(String(O || ""));
+        const O = this._editorSchemaItem(L)?.name || "", V = /^player_order_entity_(\d+)$/.exec(String(O || ""));
         return V ? `${v("ui.player_order")} ${V[1]}` : "";
       }
       const j = N.type === "player" ? "ui.player_light_pair_player" : "ui.player_light_pair_lights";
       return v(j, { number: N.index + 1 });
     }
-    _editorDynamicHelper(q = {}) {
-      const N = this._ambientLightPairFieldInfo(q);
+    _editorDynamicHelper(L = {}) {
+      const N = this._ambientLightPairFieldInfo(L);
       if (!N) {
-        const O = this._editorSchemaItem(q)?.name || "";
+        const O = this._editorSchemaItem(L)?.name || "";
         return /^player_order_entity_\d+$/.test(String(O || "")) ? v("ui.set_custom_player_order") : "";
       }
       const j = N.type === "player" ? "ui.player_light_pair_player_helper" : "ui.player_light_pair_lights_helper";
       return v(j);
     }
     _currentBaseEditorSchema() {
-      const q = this._getCardCtor().getConfigForm?.() || {};
-      return Array.isArray(q) ? q : Array.isArray(q.schema) ? q.schema : [];
+      const L = this._getCardCtor().getConfigForm?.() || {};
+      return Array.isArray(L) ? L : Array.isArray(L.schema) ? L.schema : [];
     }
-    _withDynamicEditorSchema(q = []) {
+    _withDynamicEditorSchema(L = []) {
       const N = this._editorPinnedPlayerOptions(), j = this._editorColorLightOptions(), O = this._config?.player_design !== "classic", V = /* @__PURE__ */ new Set(["mobile_footer_mode", "mobile_cover_flow", "mobile_show_up_next", "mobile_volume_mode"]), X = /* @__PURE__ */ new Set(["volume_wheel", "fan_theme", "fan_style"]), ie = (k) => {
         if (O && V.has(k?.name) || !O && X.has(k?.name)) return null;
         if (!k || typeof k != "object") return k;
@@ -48399,7 +48424,7 @@ function Hb(i = {}) {
           entities: j,
           fallbackFilter: [{ domain: "light" }]
         })), E;
-      }, o = (Array.isArray(q) ? q : []).map(ie).filter(Boolean), _ = o.find((k) => k.name === "connection_section");
+      }, o = (Array.isArray(L) ? L : []).map(ie).filter(Boolean), _ = o.find((k) => k.name === "connection_section");
       _ && (_.title = this._isHebrew() ? "מנוע והגדרות מתקדמות" : "Engine & advanced");
       const g = o.find((k) => k.name === "general_section"), y = g?.schema?.find((k) => k.name === "general_grid");
       if (y) {
@@ -48412,10 +48437,10 @@ function Hb(i = {}) {
     }
     _render() {
       this._ensureEditorShell();
-      const q = this._getCardCtor(), N = {
-        ...q.getStubConfig(),
+      const L = this._getCardCtor(), N = {
+        ...L.getStubConfig(),
         ...this._config
-      }, j = q.getConfigForm?.() || {}, O = this._currentBaseEditorSchema();
+      }, j = L.getConfigForm?.() || {}, O = this._currentBaseEditorSchema();
       let V = this._withDynamicEditorSchema(O);
       if (!this._editorAdvanced) {
         const y = /* @__PURE__ */ new Set(["general_section", "players_section", "appearance_section", "behavior_section", "library_section"]);
@@ -50872,8 +50897,8 @@ async function ry(i, e = [], t = {}) {
     if (T) {
       if (x ?? (x = Date.now()), Date.now() - x >= v) return { ok: !0, skipped: !1, members: C };
     } else x = null;
-    const z = v - (Date.now() - x), Q = T && !t.intervalMs ? Math.min(1100, Math.max(150, z)) : h;
-    T && v && this._groupStatusText && (this._groupStatusText.textContent = this._m("Checking sync…", "מוודא סנכרון…")), await new Promise((q) => setTimeout(q, Math.min(Q, Math.max(0, A - Date.now()))));
+    const q = v - (Date.now() - x), Q = T && !t.intervalMs ? Math.min(1100, Math.max(150, q)) : h;
+    T && v && this._groupStatusText && (this._groupStatusText.textContent = this._m("Checking sync…", "מוודא סנכרון…")), await new Promise((L) => setTimeout(L, Math.min(Q, Math.max(0, A - Date.now()))));
   } while (Date.now() < A);
   return { ok: !1, skipped: !1, members: C };
 }
@@ -50954,8 +50979,8 @@ async function dy(i, e = []) {
     }
   const Q = A.length ? await Promise.allSettled(A.map((O) => this._callHaMediaPlayerService(O, "unjoin"))) : [];
   h.length && c.length && await this._callHaMediaPlayerService(v, "join", { group_members: c });
-  const q = Q.find((O) => O.status === "rejected");
-  if (q && !h.length) throw q.reason || new Error(this._i18n("ui.player_groups_could_not_be_disconnected"));
+  const L = Q.find((O) => O.status === "rejected");
+  if (L && !h.length) throw L.reason || new Error(this._i18n("ui.player_groups_could_not_be_disconnected"));
   const N = [.../* @__PURE__ */ new Set([v, ...c])];
   if (!(await this._waitForSpeakerGroupConfirmation(v, N)).ok)
     throw new Error(this._m("Group command was sent, but Music Assistant did not confirm the new group state.", "פקודת הקבוצה נשלחה, אבל Music Assistant לא אישר שהקבוצה התעדכנה."));
@@ -51080,8 +51105,8 @@ function em(i, e, t, a) {
         ), !A())) return !1;
         if (C)
           for (const T of c) {
-            const z = Pa(i._playerByEntityId(T));
-            z !== null && i._setPlayerVolumeOptimistic(T, z, D);
+            const q = Pa(i._playerByEntityId(T));
+            q !== null && i._setPlayerVolumeOptimistic(T, q, D);
           }
         else {
           for (const T of c) i._optimisticVolumeByPlayer?.delete(T);
@@ -51192,9 +51217,9 @@ class tm {
         if (t.bit_depth === 16)
           D = s.getInt16(C, !0) / 32768;
         else if (t.bit_depth === 24) {
-          const T = s.getUint8(C), z = s.getUint8(C + 1);
-          let q = s.getUint8(C + 2) << 16 | z << 8 | T;
-          q & 8388608 && (q |= 4278190080), D = q / 8388608;
+          const T = s.getUint8(C), q = s.getUint8(C + 1);
+          let L = s.getUint8(C + 2) << 16 | q << 8 | T;
+          L & 8388608 && (L |= 4278190080), D = L / 8388608;
         } else t.bit_depth === 32 && (D = s.getInt32(C, !0) / 2147483648);
         v[x] = D;
       }
@@ -52008,12 +52033,12 @@ class im {
     }
     const A = this._offset + this._drift * s, v = s * s, x = s * this._drift_process_variance;
     let C = this._drift_covariance + x, T = this._offset_drift_covariance + this._drift_covariance * s + 0;
-    const z = s * this._offset_process_variance;
-    let Q = this._offset_covariance + 2 * this._offset_drift_covariance * s + this._drift_covariance * v + z;
-    const q = e - A, N = t * Py;
-    this._count < 100 ? this._count += 1 : Math.abs(q) > N && (C *= this._forget_variance_factor, T *= this._forget_variance_factor, Q *= this._forget_variance_factor);
+    const q = s * this._offset_process_variance;
+    let Q = this._offset_covariance + 2 * this._offset_drift_covariance * s + this._drift_covariance * v + q;
+    const L = e - A, N = t * Py;
+    this._count < 100 ? this._count += 1 : Math.abs(L) > N && (C *= this._forget_variance_factor, T *= this._forget_variance_factor, Q *= this._forget_variance_factor);
     const j = 1 / (Q + h), O = Q * j, V = T * j;
-    this._offset = A + O * q, this._drift += V * q, this._drift_covariance = C - V * T, this._offset_drift_covariance = T - V * Q, this._offset_covariance = Q - O * Q;
+    this._offset = A + O * L, this._drift += V * L, this._drift_covariance = C - V * T, this._offset_drift_covariance = T - V * Q, this._offset_covariance = Q - O * Q;
     const X = this._drift * this._drift;
     this._use_drift = X > this._drift_significance_threshold_squared * this._drift_covariance, this._current_time_element = {
       last_update: this._last_update,
@@ -52380,13 +52405,13 @@ class jy {
           return this.rejectSample(`performanceTime moved backward (${T.toFixed(1)}ms)`, !0), null;
         if (v < D.predictedAudioTimeSec - zy)
           return this.rejectSample(`predicted audio time moved backward ${((D.predictedAudioTimeSec - v) * 1e3).toFixed(1)}ms`, !0), null;
-        const z = D.predictedAudioTimeSec - D.rawAudioTimeSec;
-        if (Math.abs(C - z) > Ly)
-          return this.rejectSample(`timestamp/raw divergence drift ${Math.abs((C - z) * 1e3).toFixed(1)}ms`), null;
+        const q = D.predictedAudioTimeSec - D.rawAudioTimeSec;
+        if (Math.abs(C - q) > Ly)
+          return this.rejectSample(`timestamp/raw divergence drift ${Math.abs((C - q) * 1e3).toFixed(1)}ms`), null;
         if (T >= Dy) {
-          const Q = T / 1e3, q = (s.contextTime - D.contextTimeSec) / Q, N = (v - D.predictedAudioTimeSec) / Q;
-          if (q < Dc || q > Tc)
-            return this.rejectSample(`context slope ${q.toFixed(3)} out of range`), null;
+          const Q = T / 1e3, L = (s.contextTime - D.contextTimeSec) / Q, N = (v - D.predictedAudioTimeSec) / Q;
+          if (L < Dc || L > Tc)
+            return this.rejectSample(`context slope ${L.toFixed(3)} out of range`), null;
           if (N < Dc || N > Tc)
             return this.rejectSample(`predicted slope ${N.toFixed(3)} out of range`), null;
         }
@@ -52717,8 +52742,8 @@ class nm {
             const T = 2 + D;
             if (T >= x.length)
               break;
-            const z = yo[D];
-            x[T] = x[T] * (1 - z) + C * z;
+            const q = yo[D];
+            x[T] = x[T] * (1 - q) + C * q;
           }
         }
         return h;
@@ -52733,8 +52758,8 @@ class nm {
             const T = s - 3 - D;
             if (T < 0)
               break;
-            const z = yo[D];
-            x[T] = x[T] * (1 - z) + C * z;
+            const q = yo[D];
+            x[T] = x[T] * (1 - q) + C * q;
           }
         }
         return h;
@@ -52885,41 +52910,41 @@ class nm {
       if (this.nextPlaybackTime > 0 && x >= v)
         break;
       const C = this.audioBufferQueue.shift();
-      let D, T, z;
-      const Q = this.computeTargetPlaybackTime(C.serverTime, t, c, h), q = this.clockSource.active === "timestamp";
+      let D, T, q;
+      const Q = this.computeTargetPlaybackTime(C.serverTime, t, c, h), L = this.clockSource.active === "timestamp";
       if (this.nextPlaybackTime === 0 || this.lastScheduledServerTime === 0) {
-        this.recorrectionMonitor.armStartupGrace(s, q), D = Q, T = D - A;
+        this.recorrectionMonitor.armStartupGrace(s, L), D = Q, T = D - A;
         const ie = this.recorrectionMonitor.minScheduleTimeSec;
-        ie !== null && (T = Math.max(T, ie), D = T + A), this.recorrectionMonitor.clearMinScheduleTime(), z = 1, C.buffer = this.copyBuffer(C.buffer);
+        ie !== null && (T = Math.max(T, ie), D = T + A), this.recorrectionMonitor.clearMinScheduleTime(), q = 1, C.buffer = this.copyBuffer(C.buffer);
       } else {
         const o = (C.serverTime - this.lastScheduledServerTime) / 1e6;
         if (Math.abs(o) < 0.1) {
-          const g = (this.nextPlaybackTime - Q) * 1e3, y = this.applySyncErrorEma(g), k = this.correctionThresholds[this._correctionMode], E = this.recorrectionMonitor.canUseHardResync(s, q);
+          const g = (this.nextPlaybackTime - Q) * 1e3, y = this.applySyncErrorEma(g), k = this.correctionThresholds[this._correctionMode], E = this.recorrectionMonitor.canUseHardResync(s, L);
           if (Math.abs(y) > k.resyncAboveMs && E)
-            this.recorrectionMonitor.noteHardResync(s), this.resyncCount++, this._intervalResyncCount++, this.resetSyncErrorEma(), this.cutScheduledSources(Q - A), D = Q, T = D - A, z = 1, this.currentCorrectionMethod = "resync", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
+            this.recorrectionMonitor.noteHardResync(s), this.resyncCount++, this._intervalResyncCount++, this.resetSyncErrorEma(), this.cutScheduledSources(Q - A), D = Q, T = D - A, q = 1, this.currentCorrectionMethod = "resync", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
           else if (Math.abs(y) > k.resyncAboveMs)
-            D = this.nextPlaybackTime, T = this.nextScheduleTime, z = Number.isFinite(k.rate2AboveMs) ? y > 0 ? 1.02 : 0.98 : 1, this.currentCorrectionMethod = z === 1 ? "none" : "rate", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
+            D = this.nextPlaybackTime, T = this.nextScheduleTime, q = Number.isFinite(k.rate2AboveMs) ? y > 0 ? 1.02 : 0.98 : 1, this.currentCorrectionMethod = q === 1 ? "none" : "rate", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
           else if (Math.abs(y) < k.deadbandBelowMs)
-            D = this.nextPlaybackTime, T = this.nextScheduleTime, z = 1, this.currentCorrectionMethod = "none", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
+            D = this.nextPlaybackTime, T = this.nextScheduleTime, q = 1, this.currentCorrectionMethod = "none", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
           else if (Math.abs(y) <= k.samplesBelowMs) {
-            D = this.nextPlaybackTime, T = this.nextScheduleTime, z = 1;
+            D = this.nextPlaybackTime, T = this.nextScheduleTime, q = 1;
             const P = y > 0 ? -1 : 1;
             C.buffer = this.adjustBufferSamples(C.buffer, P), this.currentCorrectionMethod = "samples", this.lastSamplesAdjusted = P;
           } else {
             D = this.nextPlaybackTime, T = this.nextScheduleTime;
             const P = Math.abs(y);
-            y > 0 ? z = P >= k.rate2AboveMs ? 1.02 : P >= k.rate1AboveMs ? 1.01 : 1 : z = P >= k.rate2AboveMs ? 0.98 : P >= k.rate1AboveMs ? 0.99 : 1, this.currentCorrectionMethod = z === 1 ? "none" : "rate", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
+            y > 0 ? q = P >= k.rate2AboveMs ? 1.02 : P >= k.rate1AboveMs ? 1.01 : 1 : q = P >= k.rate2AboveMs ? 0.98 : P >= k.rate1AboveMs ? 0.99 : 1, this.currentCorrectionMethod = q === 1 ? "none" : "rate", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
           }
         } else
-          this.recorrectionMonitor.canUseHardResync(s, q) && (this.recorrectionMonitor.noteHardResync(s), this.resyncCount++, this._intervalResyncCount++, this.cutScheduledSources(Q - A)), D = Q, T = D - A, z = 1, this.currentCorrectionMethod = "resync", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
+          this.recorrectionMonitor.canUseHardResync(s, L) && (this.recorrectionMonitor.noteHardResync(s), this.resyncCount++, this._intervalResyncCount++, this.cutScheduledSources(Q - A)), D = Q, T = D - A, q = 1, this.currentCorrectionMethod = "resync", this.lastSamplesAdjusted = 0, C.buffer = this.copyBuffer(C.buffer);
       }
-      if (this.currentPlaybackRate = z, D < a) {
+      if (this.currentPlaybackRate = q, D < a) {
         this.nextPlaybackTime = 0, this.nextScheduleTime = 0, this.lastScheduledServerTime = 0;
         continue;
       }
       const N = Math.max(T, a), j = N + (D - T), O = this.audioContext.createBufferSource();
-      O.buffer = C.buffer, O.playbackRate.value = z, O.connect(this.gainNode), O.start(N);
-      const V = C.buffer.duration / z;
+      O.buffer = C.buffer, O.playbackRate.value = q, O.connect(this.gainNode), O.start(N);
+      const V = C.buffer.duration / q;
       this.nextPlaybackTime = j + V, this.nextScheduleTime = N + V, this.lastScheduledServerTime = C.serverTime + C.buffer.duration * 1e6;
       const X = {
         source: O,
@@ -53180,9 +53205,9 @@ function vf({
   HomeiiFavoritesFoundation: C,
   HomeiiPlayersFoundation: D,
   HomeiiRevisionedSnapshotsFoundation: T,
-  getBaseCardConfigForm: z,
+  getBaseCardConfigForm: q,
   getRadioBrowserCountrySelectorOptions: Q,
-  homeiiRadioBrowserCountryLabel: q,
+  homeiiRadioBrowserCountryLabel: L,
   homeiiCountryFlagEmoji: N,
   homeiiDetectLanguage: j,
   homeiiIsRtlLanguage: O,
@@ -53434,7 +53459,7 @@ function vf({
       };
     }
     static getConfigForm() {
-      return z();
+      return q();
     }
     static assertConfig(o) {
       if (!o || typeof o != "object" || Array.isArray(o))
@@ -59664,7 +59689,7 @@ function vf({
         (y, k = {}, E = "") => this._i18n(y, k, E),
         o
       ).map((y) => [y.value, y.label]), g = this._mobileRadioBrowserCountry();
-      return g !== "all" && !_.some(([y]) => y === g) && _.push([g, q(g, (y) => this._i18n(y), o)]), _;
+      return g !== "all" && !_.some(([y]) => y === g) && _.push([g, L(g, (y) => this._i18n(y), o)]), _;
     }
     _mobileRadioBrowserCountry() {
       const o = String(this._state.mobileRadioBrowserCountry || "all").trim().toUpperCase();
@@ -61800,7 +61825,7 @@ function jf({
     editingText: s,
     widthDelta: A,
     heightDelta: v
-  }), C = Number(i || 0) >= h, D = Number(e || 0) >= h, T = c ? 140 : 48, z = c ? 180 : 48, Q = !x && C === D && A < T && v < z;
+  }), C = Number(i || 0) >= h, D = Number(e || 0) >= h, T = c ? 140 : 48, q = c ? 180 : 48, Q = !x && C === D && A < T && v < q;
   return {
     widthDelta: A,
     heightDelta: v,
@@ -61808,7 +61833,7 @@ function jf({
     previousTablet: C,
     currentTablet: D,
     widthThreshold: T,
-    heightThreshold: z,
+    heightThreshold: q,
     softSync: Q
   };
 }
@@ -61990,10 +62015,10 @@ function Xo(i = {}, e = [], {
   if (!Array.isArray(e) || !e.length) return null;
   const a = String(i?.uri || "").trim(), s = String(i?.media_type || i?.type || "track").toLowerCase(), c = String(i?.library_item_id || "").trim(), h = String(i?.item_id || i?.id || "").trim(), A = String(i?.provider || i?.provider_domain || i?.provider_instance || "").trim().toLowerCase(), v = xr(ko(i)), x = xr(xn(i));
   for (const C of e) {
-    const D = String(C?.library_item_id || "").trim(), T = String(C?.item_id || C?.id || "").trim(), z = String(C?.provider || C?.provider_domain || C?.provider_instance || "").trim().toLowerCase(), Q = String(C?.uri || "").trim(), q = String(C?.media_type || C?.type || "").toLowerCase();
-    if (c && D && c === D || h && T && A && z && h === T && A === z || Q && a && Q === a)
+    const D = String(C?.library_item_id || "").trim(), T = String(C?.item_id || C?.id || "").trim(), q = String(C?.provider || C?.provider_domain || C?.provider_instance || "").trim().toLowerCase(), Q = String(C?.uri || "").trim(), L = String(C?.media_type || C?.type || "").toLowerCase();
+    if (c && D && c === D || h && T && A && q && h === T && A === q || Q && a && Q === a)
       return C;
-    const N = t(a, s || "track"), j = t(Q, q || s || "track");
+    const N = t(a, s || "track"), j = t(Q, L || s || "track");
     if (N.provider && j.provider && N.provider === j.provider && N.item_id && N.item_id === j.item_id)
       return C;
     const O = xr(ko(C)), V = xr(xn(C));
@@ -62083,8 +62108,8 @@ function c0({
     return { media_type: C.media_type || e, library_item_id: C.item_id };
   const D = A(i, t, { parseMediaReferenceFn: c });
   if (D) {
-    const z = h(D, e, c);
-    if (z) return z;
+    const q = h(D, e, c);
+    if (q) return q;
   }
   const T = v(i, t, e, {
     parseMediaReferenceFn: c,
@@ -62143,8 +62168,8 @@ function gm(i = [], e = {}) {
     Q < 0 || Q >= t.length || D.has(Q) || (D.add(Q), C.push(Q));
   };
   T(s);
-  const z = Math.max(h, A);
-  for (let Q = 1; Q <= z; Q += 1)
+  const q = Math.max(h, A);
+  for (let Q = 1; Q <= q; Q += 1)
     Q <= A && T(s + Q), Q <= h && T(s - Q);
   for (let Q = v; Q < Math.min(t.length, v + x); Q += 1)
     T(Q);
@@ -62254,8 +62279,8 @@ function bm(i = null, e = {}, t = {}, a = Wi) {
     v(i)
   ].map((Q) => String(Q || "").trim()).filter(Boolean);
   if (x && T.includes(x)) return !0;
-  const z = v(i);
-  return C && z && a(z, C, i?.media_item?.media_type || i?.media_type || "track") ? !0 : Number.isFinite(D) && Number(i?.sort_index) === D;
+  const q = v(i);
+  return C && q && a(q, C, i?.media_item?.media_type || i?.media_type || "track") ? !0 : Number.isFinite(D) && Number(i?.sort_index) === D;
 }
 function ym({
   state: i = {},
@@ -62289,7 +62314,7 @@ function w0({
   artworkUrlFn: x = null,
   size: C = 420
 } = {}) {
-  const D = c || ur(s), T = !!D?.hasPendingPlay, z = T && ym({
+  const D = c || ur(s), T = !!D?.hasPendingPlay, q = T && ym({
     state: s,
     pendingState: D,
     currentQueueItem: e,
@@ -62297,19 +62322,19 @@ function w0({
     queueItems: a,
     accessors: A,
     compareMediaRefs: v
-  }) || e, Q = z?.media_item || {}, q = Array.isArray(Q?.artists) ? Q.artists.map((g) => g?.name).filter(Boolean).join(", ") : "", N = Q?.name || z?.media_title || z?.name || "", j = z?.media_artist || z?.artist_str || q || z?.artist || "", O = Q?.album?.name || z?.media_album_name || z?.album || "", V = T || !i?.attributes?.media_title, X = V ? N || i?.attributes?.media_title || h : i?.attributes?.media_title || N || h, ie = V ? j || i?.attributes?.media_artist || "" : i?.attributes?.media_artist || j || "", o = V ? O || i?.attributes?.media_album_name || "" : i?.attributes?.media_album_name || O || "", _ = String(
-    V ? Q?.media_type || z?.media_type || i?.attributes?.media_content_type || i?.attributes?.media_channel || "" : i?.attributes?.media_content_type || i?.attributes?.media_channel || Q?.media_type || z?.media_type || ""
+  }) || e, Q = q?.media_item || {}, L = Array.isArray(Q?.artists) ? Q.artists.map((g) => g?.name).filter(Boolean).join(", ") : "", N = Q?.name || q?.media_title || q?.name || "", j = q?.media_artist || q?.artist_str || L || q?.artist || "", O = Q?.album?.name || q?.media_album_name || q?.album || "", V = T || !i?.attributes?.media_title, X = V ? N || i?.attributes?.media_title || h : i?.attributes?.media_title || N || h, ie = V ? j || i?.attributes?.media_artist || "" : i?.attributes?.media_artist || j || "", o = V ? O || i?.attributes?.media_album_name || "" : i?.attributes?.media_album_name || O || "", _ = String(
+    V ? Q?.media_type || q?.media_type || i?.attributes?.media_content_type || i?.attributes?.media_channel || "" : i?.attributes?.media_content_type || i?.attributes?.media_channel || Q?.media_type || q?.media_type || ""
   ).toLowerCase();
   return {
     hasPendingPlay: T,
-    queueItem: z,
+    queueItem: q,
     media: Q,
     title: X,
     artist: ie,
     album: o,
     mediaType: _,
-    art: typeof x == "function" ? x(i, z, { pending: T, size: C }) : "",
-    uri: String(z && el(A).getQueueItemUri(z) || "").trim()
+    art: typeof x == "function" ? x(i, q, { pending: T, size: C }) : "",
+    uri: String(q && el(A).getQueueItemUri(q) || "").trim()
   };
 }
 function x0(i = {}, e = [], t = Date.now()) {
@@ -62357,7 +62382,7 @@ function fm({
     i?.attributes?.provider_name,
     x.provider,
     ...C.flatMap((Q) => [Q?.provider, Q?.provider_domain, Q?.provider_instance, Q?.provider_name])
-  ].filter(Boolean).map((Q) => a(Q, { libraryLabel: c, radioLabel: h })).find(Boolean) || null, z = s([
+  ].filter(Boolean).map((Q) => a(Q, { libraryLabel: c, radioLabel: h })).find(Boolean) || null, q = s([
     v?.audio_format,
     v?.quality,
     v?.streamdetails,
@@ -62375,7 +62400,7 @@ function fm({
   return {
     providerKey: T?.key || "",
     providerLabel: T?.label || "",
-    qualityLabel: z
+    qualityLabel: q
   };
 }
 function M0({
@@ -62387,16 +62412,16 @@ function M0({
   artUrlFn: s,
   buildCurrentSourceBadgeMetaFn: c = fm
 } = {}) {
-  const h = e || null, A = h?.media_item || h || {}, v = String(t?.(h) || A?.uri || "").trim(), x = String(i?.attributes?.media_content_id || "").trim(), C = !h || v && v === x ? i?.attributes || {} : {}, D = A?.name || h?.name || C.media_title || "", T = Array.isArray(A?.artists) ? A.artists.map((O) => O?.name).filter(Boolean).join(", ") : A?.artist_str || A?.publisher || C.media_artist || "", z = A?.album?.name || A?.podcast?.name || h?.album || C.media_album_name || "", Q = v || x, q = String(A?.media_type || h?.media_type || i?.attributes?.media_content_type || "track").toLowerCase(), N = [D, T, z].map((O) => String(O || "").trim().toLowerCase()).join("|");
-  if (!N || !Q || q === "radio") return null;
+  const h = e || null, A = h?.media_item || h || {}, v = String(t?.(h) || A?.uri || "").trim(), x = String(i?.attributes?.media_content_id || "").trim(), C = !h || v && v === x ? i?.attributes || {} : {}, D = A?.name || h?.name || C.media_title || "", T = Array.isArray(A?.artists) ? A.artists.map((O) => O?.name).filter(Boolean).join(", ") : A?.artist_str || A?.publisher || C.media_artist || "", q = A?.album?.name || A?.podcast?.name || h?.album || C.media_album_name || "", Q = v || x, L = String(A?.media_type || h?.media_type || i?.attributes?.media_content_type || "track").toLowerCase(), N = [D, T, q].map((O) => String(O || "").trim().toLowerCase()).join("|");
+  if (!N || !Q || L === "radio") return null;
   const j = c({ player: i, queueItem: h });
   return {
     key: N,
     uri: Q,
-    media_type: q || "track",
+    media_type: L || "track",
     title: D,
     artist: T,
-    album: z,
+    album: q,
     image: a?.(h, 180) || s?.(A) || s?.(h) || "",
     provider_label: j.providerLabel || "",
     quality_label: j.qualityLabel || ""
@@ -62716,29 +62741,29 @@ function R0(i = "") {
 function Sm(i = {}, e = "", t = qn(e)) {
   const a = il(i?.media_type || "", ""), s = di(i?.name || i?.title || ""), c = di(i?.artist || ""), h = di(i?.album || ""), A = Rn(e), v = A.query, x = A.title, C = A.artist, D = [s, c, h].filter(Boolean).join(" ");
   let T = 0;
-  a === t.type ? T += t.explicit ? 24 : 10 : !t.explicit && a === "track" ? T += 10 : !t.explicit && a === "album" ? T += 3 : !t.explicit && a === "artist" ? T += 2 : (!t.explicit && a === "playlist" || t.explicit) && (T -= 8), i?._homeiiVoiceFocused === !0 && (T += 8), v && s === v ? T += 28 : v && s.startsWith(v) ? T += 16 : v && s.includes(v) && (T += 10), x && s === x ? T += 34 : x && s.startsWith(x) ? T += 22 : x && s.includes(x) && (T += 15), C && (c === C ? T += 30 : c.includes(C) || C.includes(c) ? T += 18 : C.split(" ").filter(Boolean).every((q) => D.includes(q)) && (T += 12));
-  const z = ir([A.title, A.artist].filter(Boolean).join(" ") || v), Q = Cr(z, D);
-  return T += Q * 6, z.length && Q === z.length && (T += 12), z.length && !Q && (T -= 30), !t.explicit && a === "playlist" && (s.includes("hits") || s.includes("top") || s.includes("radio")) && (T -= 4), T;
+  a === t.type ? T += t.explicit ? 24 : 10 : !t.explicit && a === "track" ? T += 10 : !t.explicit && a === "album" ? T += 3 : !t.explicit && a === "artist" ? T += 2 : (!t.explicit && a === "playlist" || t.explicit) && (T -= 8), i?._homeiiVoiceFocused === !0 && (T += 8), v && s === v ? T += 28 : v && s.startsWith(v) ? T += 16 : v && s.includes(v) && (T += 10), x && s === x ? T += 34 : x && s.startsWith(x) ? T += 22 : x && s.includes(x) && (T += 15), C && (c === C ? T += 30 : c.includes(C) || C.includes(c) ? T += 18 : C.split(" ").filter(Boolean).every((L) => D.includes(L)) && (T += 12));
+  const q = ir([A.title, A.artist].filter(Boolean).join(" ") || v), Q = Cr(q, D);
+  return T += Q * 6, q.length && Q === q.length && (T += 12), q.length && !Q && (T -= 30), !t.explicit && a === "playlist" && (s.includes("hits") || s.includes("top") || s.includes("radio")) && (T -= 4), T;
 }
 function Cm(i = {}, e = "", t = qn(e), a = 0) {
-  const s = il(i?.media_type || "", ""), c = di(i?.name || i?.title || ""), h = di(i?.artist || ""), A = di(i?.album || ""), v = Rn(e), x = ir([v.title, v.artist].filter(Boolean).join(" ") || v.query), C = ir(v.title), D = ir(v.artist), T = [c, h, A].filter(Boolean).join(" "), z = Cr(x, T), Q = Cr(C, c), q = Cr(D, [h, A, T].filter(Boolean).join(" ")), N = !!v.title && (c === v.title || c.startsWith(v.title) || c.includes(v.title)), j = !!v.query && (c === v.query || c.startsWith(v.query) || c.includes(v.query)), O = N || j || C.length > 0 && Q === C.length, V = !!h, X = D.length ? Math.min(D.length, Math.max(1, Math.ceil(D.length * 0.6))) : 0, ie = D.length > 0 && q >= X, o = Sm(i, e, t);
+  const s = il(i?.media_type || "", ""), c = di(i?.name || i?.title || ""), h = di(i?.artist || ""), A = di(i?.album || ""), v = Rn(e), x = ir([v.title, v.artist].filter(Boolean).join(" ") || v.query), C = ir(v.title), D = ir(v.artist), T = [c, h, A].filter(Boolean).join(" "), q = Cr(x, T), Q = Cr(C, c), L = Cr(D, [h, A, T].filter(Boolean).join(" ")), N = !!v.title && (c === v.title || c.startsWith(v.title) || c.includes(v.title)), j = !!v.query && (c === v.query || c.startsWith(v.query) || c.includes(v.query)), O = N || j || C.length > 0 && Q === C.length, V = !!h, X = D.length ? Math.min(D.length, Math.max(1, Math.ceil(D.length * 0.6))) : 0, ie = D.length > 0 && L >= X, o = Sm(i, e, t);
   let _ = !1;
   if (D.length && !C.length)
     _ = ie;
   else if (D.length && C.length)
     _ = O && (ie || !V);
   else if (x.length === 1)
-    _ = z === 1 && (N || j || Q === 1 || q === 1);
+    _ = q === 1 && (N || j || Q === 1 || L === 1);
   else if (x.length > 1) {
     const g = Math.min(x.length, Math.max(2, Math.ceil(x.length * 0.55)));
-    _ = O || z >= g;
+    _ = O || q >= g;
   }
   return t.explicit && s !== t.type && (_ = !1), {
     candidate: i,
     index: a,
     score: o,
     accepted: _,
-    matchedTokens: z,
+    matchedTokens: q,
     queryTokenCount: x.length,
     exactTitlePhrase: N,
     exactQueryPhrase: j
@@ -63954,20 +63979,20 @@ class ya extends So {
             }
             C.drawImage(A, 0, 0, x, x);
             const { data: D } = C.getImageData(0, 0, x, x);
-            let T = [0, 0, 0], z = 0, Q = [0, 0, 0], q = 0;
+            let T = [0, 0, 0], q = 0, Q = [0, 0, 0], L = 0;
             for (let O = 0; O < D.length; O += 16) {
               const V = (D[O + 3] || 0) / 255;
               if (V < 0.08) continue;
               const X = [D[O], D[O + 1], D[O + 2]], [ie, o, _] = this._rgbToHsl(X), g = 1 - Math.abs(_ - 0.52), y = V * (0.35 + o * 0.9 + g * 0.55);
-              T = T.map((P, I) => P + X[I] * y), z += y;
+              T = T.map((P, I) => P + X[I] * y), q += y;
               const k = this._tunePaletteColor(X, { minSaturation: 0.48, minLightness: 0.4, maxLightness: 0.58 }), E = V * (0.2 + o * 1.9 + g * 0.85 + ie * 0.05);
-              Q = Q.map((P, I) => P + k[I] * E), q += E;
+              Q = Q.map((P, I) => P + k[I] * E), L += E;
             }
-            if (!z || !q) {
+            if (!q || !L) {
               h(null);
               return;
             }
-            const N = T.map((O) => this._clampByte(O / z)), j = Q.map((O) => this._clampByte(O / q));
+            const N = T.map((O) => this._clampByte(O / q)), j = Q.map((O) => this._clampByte(O / L));
             h(vi.buildDynamicThemePalette({
               baseTuple: N,
               vividTuple: j,
@@ -64314,7 +64339,7 @@ class ya extends So {
     return `${A} · ${c} · ${x} · ${v}% · ${h}`;
   }
   async _setScheduledStartFromMenu() {
-    const e = this.$("scheduledStartTimeInput"), t = this.$("scheduledStartPlayerSelect"), a = this.$("scheduledStartPlaylistSelect"), s = this.$("scheduledStartVolumeInput"), c = this.$("scheduledStartAfterRunSelect"), h = Array.from(this.shadowRoot?.querySelectorAll("input[data-start-timer-day]:checked") || []).map((z) => Number(z.dataset.startTimerDay)).filter((z) => Number.isInteger(z) && z >= 0 && z <= 6), A = String(t?.value || this._state.selectedPlayer || "").trim();
+    const e = this.$("scheduledStartTimeInput"), t = this.$("scheduledStartPlayerSelect"), a = this.$("scheduledStartPlaylistSelect"), s = this.$("scheduledStartVolumeInput"), c = this.$("scheduledStartAfterRunSelect"), h = Array.from(this.shadowRoot?.querySelectorAll("input[data-start-timer-day]:checked") || []).map((q) => Number(q.dataset.startTimerDay)).filter((q) => Number.isInteger(q) && q >= 0 && q <= 6), A = String(t?.value || this._state.selectedPlayer || "").trim();
     if (!A)
       return this._toastError(this._i18n("ui.select_a_player_first")), !1;
     const v = String(this._state.mobileStartScheduleEditId || "").trim(), x = this._normalizeScheduledStartSchedule({
@@ -64329,8 +64354,8 @@ class ya extends So {
       days: this._normalizeNightModeDays(h),
       lastRunKey: "",
       afterRun: String(c?.value || "keep") === "disable" ? "disable" : "keep"
-    }), C = this._scheduledStartSchedules(), D = C.findIndex((z) => z.id === x.id);
-    D >= 0 ? C[D] = x : C.push(x), this._state.mobileStartSchedules = C, this._state.mobileStartScheduleEditId = "", this._state.mobileStartTimerEnabled = C.some((z) => z.enabled !== !1), this._state.mobileStartTimerTime = x.time, this._state.mobileStartTimerPlayer = x.player, this._state.mobileStartTimerPlaylist = x.playlist, this._state.mobileStartTimerPlaylistName = x.playlistName, this._state.mobileStartTimerVolume = x.volume, this._state.mobileStartTimerFadeSeconds = x.fadeSeconds || 0, this._state.mobileStartTimerDays = x.days, this._state.mobileStartTimerLastRunKey = x.lastRunKey, this._state.mobileStartTimerAfterRun = x.afterRun || "keep", this._persistMobileAppearance();
+    }), C = this._scheduledStartSchedules(), D = C.findIndex((q) => q.id === x.id);
+    D >= 0 ? C[D] = x : C.push(x), this._state.mobileStartSchedules = C, this._state.mobileStartScheduleEditId = "", this._state.mobileStartTimerEnabled = C.some((q) => q.enabled !== !1), this._state.mobileStartTimerTime = x.time, this._state.mobileStartTimerPlayer = x.player, this._state.mobileStartTimerPlaylist = x.playlist, this._state.mobileStartTimerPlaylistName = x.playlistName, this._state.mobileStartTimerVolume = x.volume, this._state.mobileStartTimerFadeSeconds = x.fadeSeconds || 0, this._state.mobileStartTimerDays = x.days, this._state.mobileStartTimerLastRunKey = x.lastRunKey, this._state.mobileStartTimerAfterRun = x.afterRun || "keep", this._persistMobileAppearance();
     const T = await this._syncScheduleToHomeiiEngine(x, { toast: !0 });
     return this._toastSuccess(T ? this._m("Schedule saved to HOMEii Flow Engine", "התזמון נשמר ב-HOMEii Flow Engine") : this._i18n("ui.scheduled_start_saved")), !0;
   }
@@ -64451,8 +64476,8 @@ class ya extends So {
     try {
       const h = await this._homeiiEngineGetTimers({}, { required: !0, timeoutMs: this._homeiiEngineTimeoutMs() }), A = Array.isArray(h?.timers) ? h.timers : [], v = Date.now();
       return A.some((x) => {
-        const C = String(x?.type || x?.timer_type || "sleep"), D = Date.parse(x?.ends_at || x?.target_at || ""), T = s && String(x?.id || x?.timer_id || "").trim() === s, z = c && String(x?.player || x?.entity_id || "").trim() === c;
-        return C === "sleep" && x.enabled !== !1 && (T || z) && Number.isFinite(D) && D > v && (!a || Math.abs(D - a) < 1e3);
+        const C = String(x?.type || x?.timer_type || "sleep"), D = Date.parse(x?.ends_at || x?.target_at || ""), T = s && String(x?.id || x?.timer_id || "").trim() === s, q = c && String(x?.player || x?.entity_id || "").trim() === c;
+        return C === "sleep" && x.enabled !== !1 && (T || q) && Number.isFinite(D) && D > v && (!a || Math.abs(D - a) < 1e3);
       });
     } catch {
       return !1;
@@ -64593,17 +64618,17 @@ class ya extends So {
       };
     const T = [C, D].filter(Boolean).join(" ").trim();
     if (!T) return null;
-    const z = await this._searchEverything(T), Q = [
-      ...Array.isArray(z?.tracks) ? z.tracks.map((V) => ({ ...V, media_type: V?.media_type || "track" })) : [],
-      ...Array.isArray(z?.albums) ? z.albums.map((V) => ({ ...V, media_type: V?.media_type || "album" })) : [],
-      ...Array.isArray(z?.artists) ? z.artists.map((V) => ({ ...V, media_type: V?.media_type || "artist" })) : [],
-      ...Array.isArray(z?.playlists) ? z.playlists.map((V) => ({ ...V, media_type: V?.media_type || "playlist" })) : []
+    const q = await this._searchEverything(T), Q = [
+      ...Array.isArray(q?.tracks) ? q.tracks.map((V) => ({ ...V, media_type: V?.media_type || "track" })) : [],
+      ...Array.isArray(q?.albums) ? q.albums.map((V) => ({ ...V, media_type: V?.media_type || "album" })) : [],
+      ...Array.isArray(q?.artists) ? q.artists.map((V) => ({ ...V, media_type: V?.media_type || "artist" })) : [],
+      ...Array.isArray(q?.playlists) ? q.playlists.map((V) => ({ ...V, media_type: V?.media_type || "playlist" })) : []
     ].filter((V) => String(V?.uri || "").trim()).filter((V) => this._supportsMusicAssistantRadioMode(String(V?.media_type || "").toLowerCase()));
     if (!Q.length) return null;
-    const q = String(C || "").trim().toLowerCase(), N = String(D || "").trim().toLowerCase(), j = (V) => {
+    const L = String(C || "").trim().toLowerCase(), N = String(D || "").trim().toLowerCase(), j = (V) => {
       const X = String(V?.name || V?.title || "").trim().toLowerCase(), ie = String(V?.artist || V?.artist_str || this._artistName(V) || "").trim().toLowerCase();
       let o = 0;
-      return q && X === q ? o += 6 : q && X.includes(q) && (o += 3), N && ie === N ? o += 4 : N && ie.includes(N) && (o += 2), String(V?.media_type || "").toLowerCase() === "track" && (o += 2), o;
+      return L && X === L ? o += 6 : L && X.includes(L) && (o += 3), N && ie === N ? o += 4 : N && ie.includes(N) && (o += 2), String(V?.media_type || "").toLowerCase() === "track" && (o += 2), o;
     }, O = [...Q].sort((V, X) => j(X) - j(V))[0];
     return O ? {
       uri: String(O.uri || "").trim(),
@@ -65137,18 +65162,18 @@ class ya extends So {
       })), !D())) return null;
       if (!T)
         return x && this._state.engineContext && this._state.engineVersion ? (this._state.engineStatus = "degraded", this._state.engineAvailable = !0, this._state.engineConsecutiveFailures = Number(this._state.engineConsecutiveFailures || 0) + 1, this._state.engineContext) : (this._state.engineStatus = this._homeiiEngineRequired() ? "required_missing" : "missing", this._state.engineAvailable = !1, this._state.engineVersion = "", this._state.engineCapabilities = {}, this._state.engineContext = null, this._state.engineRequiredConnections = null, this._state.engineInstanceId = "", this._state.engineProfileId = "", null);
-      const z = this._state.engineCapabilities?.item_artwork_proxy === !0, Q = String(this._state.engineVersion || "").trim(), q = Ri.normalizeHomeiiEngineContext(T), N = q.raw?.family, j = N?.scope ? [N.scope, this._hass?.user?.id || "", q.profileId].map(encodeURIComponent).join(":") : "";
-      j !== (this._state.engineFamilyScope || "") && (this._resetEngineSession(), this._state.engineFamilyScope = j, this._loadBaseStoredState(), this._loadStoredState(), this._applyConfiguredMobileSettings(), this._adoptLocalSendspinGlobalSession()), this._state.enginePreferredPlayer = N?.preferred_player || "", this._state.engineStatus = "connected", this._state.engineAvailable = !0, this._state.engineLastGoodAt = Date.now(), this._state.engineConsecutiveFailures = 0, this._state.engineVersion = q.version, this._state.engineCapabilities = q.capabilities, this._state.maCapabilities = q.raw?.ma_capabilities || q.raw?.context?.ma_capabilities || null, this._state.engineContext = q, this._state.engineRequiredConnections = q.raw?.required_connections || q.raw?.connections || null, this._state.engineInstanceId = q.instanceId, this._state.engineProfileId = q.profileId, this._hydrateSystemMobileState?.().catch(() => {
-      }), Br(this), this._state.engineInterfacePreferences = q.raw?.interface_preferences || {}, _n(this, this._state.engineInterfacePreferences), this._state.engineLastError = "";
-      const O = q.raw?.player_snapshot, V = Array.isArray(O?.music_assistant_players) ? O.music_assistant_players : Array.isArray(O?.players) ? O.players : [];
+      const q = this._state.engineCapabilities?.item_artwork_proxy === !0, Q = String(this._state.engineVersion || "").trim(), L = Ri.normalizeHomeiiEngineContext(T), N = L.raw?.family, j = N?.scope ? [N.scope, this._hass?.user?.id || "", L.profileId].map(encodeURIComponent).join(":") : "";
+      j !== (this._state.engineFamilyScope || "") && (this._resetEngineSession(), this._state.engineFamilyScope = j, this._loadBaseStoredState(), this._loadStoredState(), this._applyConfiguredMobileSettings(), this._adoptLocalSendspinGlobalSession()), this._state.enginePreferredPlayer = N?.preferred_player || "", this._state.engineStatus = "connected", this._state.engineAvailable = !0, this._state.engineLastGoodAt = Date.now(), this._state.engineConsecutiveFailures = 0, this._state.engineVersion = L.version, this._state.engineCapabilities = L.capabilities, this._state.maCapabilities = L.raw?.ma_capabilities || L.raw?.context?.ma_capabilities || null, this._state.engineContext = L, this._state.engineRequiredConnections = L.raw?.required_connections || L.raw?.connections || null, this._state.engineInstanceId = L.instanceId, this._state.engineProfileId = L.profileId, this._hydrateSystemMobileState?.().catch(() => {
+      }), Br(this), this._state.engineInterfacePreferences = L.raw?.interface_preferences || {}, _n(this, this._state.engineInterfacePreferences), this._state.engineLastError = "";
+      const O = L.raw?.player_snapshot, V = Array.isArray(O?.music_assistant_players) ? O.music_assistant_players : Array.isArray(O?.players) ? O.players : [];
       Qm.acceptEngineSnapshot(
         this._engineSnapshotRevisions,
         "players",
         O,
         "music_assistant"
       ) && V.length && typeof this._normalizeEnginePlayerEntity == "function" && (this._state.enginePlayers = V.map((o) => this._normalizeEnginePlayerEntity(o)).filter(Boolean), this._state.enginePlayers.length && (this._state.enginePlayersLastGoodAt = Date.now(), this._state.enginePlayersLastAttemptAt = this._state.enginePlayersLastGoodAt));
-      const ie = q.raw?.music_assistant || q.raw?.required_connections?.realtime_events || null;
-      return ie && (this._state.maServerVersion = String(ie.server_version || "").trim(), this._state.maSchemaVersion = String(ie.schema_version ?? "").trim()), this._subscribeHomeiiEngineMusicAssistantEvents(), (!z && q.capabilities?.item_artwork_proxy === !0 || Q && Q !== q.version) && this._clearEngineArtworkDependentCaches(), q;
+      const ie = L.raw?.music_assistant || L.raw?.required_connections?.realtime_events || null;
+      return ie && (this._state.maServerVersion = String(ie.server_version || "").trim(), this._state.maSchemaVersion = String(ie.schema_version ?? "").trim()), this._subscribeHomeiiEngineMusicAssistantEvents(), (!q && L.capabilities?.item_artwork_proxy === !0 || Q && Q !== L.version) && this._clearEngineArtworkDependentCaches(), L;
     })().catch((T) => {
       throw D() && (this._state.engineLastChecked = 0), T;
     }).finally(() => {
@@ -66391,7 +66416,7 @@ class ya extends So {
       const E = this._currentMediaFavoriteState();
       D.classList.toggle("active", E), this._setButtonIcon(D, E ? "heart_filled" : "heart_outline");
     }
-    const T = A || this._i18n("ui.nothing_playing"), z = this._mobileUpNextItem(), Q = z ? this._queueItemPrimaryTitle(z) : "", q = z ? this._queueItemPrimaryArtist(z) : "", N = z ? this._queueItemImageUrl(z, 96) : "", j = this._screensaverMessage();
+    const T = A || this._i18n("ui.nothing_playing"), q = this._mobileUpNextItem(), Q = q ? this._queueItemPrimaryTitle(q) : "", L = q ? this._queueItemPrimaryArtist(q) : "", N = q ? this._queueItemImageUrl(q, 96) : "", j = this._screensaverMessage();
     e.classList.toggle("analog-mode", t === "analog"), e.classList.toggle("digital-mode", t !== "analog"), e.classList.toggle("empty-mode", !x), this._setScreensaverBackgroundArt(e, h), this._syncScreensaverLyricsUi(s);
     const O = this.$("screensaverLyricsBtn"), V = e.classList.contains("lyrics-mode");
     O && (O.classList.toggle("active", V), O.setAttribute("aria-pressed", V ? "true" : "false")), ["screensaverLyricsSyncBtn", "screensaverLyricsFontMinusBtn", "screensaverLyricsFontPlusBtn"].forEach((E) => {
@@ -66411,7 +66436,7 @@ class ya extends So {
     const o = this.$("screensaverMessage");
     o && (o.hidden = !j, o.textContent = j);
     const _ = this.$("screensaverNext");
-    _ && (_.hidden = !Q, Q && (this._setScreensaverImageHost(this.$("screensaverNextArt"), N, this._iconSvg("tracks")), this.$("screensaverNextLabel") && (this.$("screensaverNextLabel").textContent = this._i18n("ui.up_next_2")), this.$("screensaverNextTitle") && (this.$("screensaverNextTitle").textContent = Q), this.$("screensaverNextArtist") && (this.$("screensaverNextArtist").textContent = q)));
+    _ && (_.hidden = !Q, Q && (this._setScreensaverImageHost(this.$("screensaverNextArt"), N, this._iconSvg("tracks")), this.$("screensaverNextLabel") && (this.$("screensaverNextLabel").textContent = this._i18n("ui.up_next_2")), this.$("screensaverNextTitle") && (this.$("screensaverNextTitle").textContent = Q), this.$("screensaverNextArtist") && (this.$("screensaverNextArtist").textContent = L)));
     const g = a.getSeconds(), y = a.getMinutes() + g / 60, k = a.getHours() % 12 + y / 60;
     this.$("screensaverHour")?.style?.setProperty("--hand-rotation", `${k * 30}deg`), this.$("screensaverMinute")?.style?.setProperty("--hand-rotation", `${y * 6}deg`), this.$("screensaverSecond")?.style?.setProperty("--hand-rotation", `${g * 6}deg`);
   }
@@ -67448,8 +67473,8 @@ class ya extends So {
     s?._loadPage && !s.dataset.manualRetry && a.scrollTop > 0 && a.scrollHeight - a.scrollTop - a.clientHeight < Math.max(360, a.clientHeight * 0.7) && s._loadPage();
     const c = a.matches?.("[data-homeii-virtual-total]") ? a : a.querySelector?.("[data-homeii-virtual-total]");
     if (c && (c._refreshWindow || !this._virtualExpandPending)) {
-      const h = Math.max(0, Number(c.dataset.homeiiVirtualTotal || 0)), A = Math.max(1, Number(c.dataset.virtualColumns || 1)), v = Math.max(48, Number(c.dataset.virtualRowHeight || 88)), x = c === a ? 0 : c.getBoundingClientRect().top - a.getBoundingClientRect().top + a.scrollTop, C = Math.max(0, Math.floor((Number(a.scrollTop || 0) - x) / v)), D = Math.max(0, Math.min(h, Math.max(0, C - 4) * A)), T = this._state.menuPage, z = Number(T === "queue" ? this._queueVirtualStart || 0 : this._mediaVirtualStarts.get(this._mediaVirtualPageKey()) || 0);
-      if (h > 0 && Math.abs(D - z) >= A * 2) {
+      const h = Math.max(0, Number(c.dataset.homeiiVirtualTotal || 0)), A = Math.max(1, Number(c.dataset.virtualColumns || 1)), v = Math.max(48, Number(c.dataset.virtualRowHeight || 88)), x = c === a ? 0 : c.getBoundingClientRect().top - a.getBoundingClientRect().top + a.scrollTop, C = Math.max(0, Math.floor((Number(a.scrollTop || 0) - x) / v)), D = Math.max(0, Math.min(h, Math.max(0, C - 4) * A)), T = this._state.menuPage, q = Number(T === "queue" ? this._queueVirtualStart || 0 : this._mediaVirtualStarts.get(this._mediaVirtualPageKey()) || 0);
+      if (h > 0 && Math.abs(D - q) >= A * 2) {
         if (T === "queue" ? this._queueVirtualStart = D : this._mediaVirtualStarts.set(this._mediaVirtualPageKey(), D), c._refreshWindow) {
           const Q = Number(c.dataset.virtualStart || 0);
           Math.abs(D - Q) > 4 * A ? (c._windowFrame && cancelAnimationFrame(c._windowFrame), c._windowFrame = null, c._refreshWindow()) : c._windowFrame || (c._windowFrame = requestAnimationFrame(() => {
@@ -67530,9 +67555,9 @@ class ya extends So {
         this._decodedArtworkUrls.add(t), this._decodedArtworkImages.set(t, x);
         const T = Ef(this._performanceProfile());
         for (; this._decodedArtworkUrls.size > T; ) {
-          const z = this._decodedArtworkUrls.values().next().value;
-          if (!z) break;
-          this._decodedArtworkUrls.delete(z), this._decodedArtworkImages.delete(z);
+          const q = this._decodedArtworkUrls.values().next().value;
+          if (!q) break;
+          this._decodedArtworkUrls.delete(q), this._decodedArtworkImages.delete(q);
         }
         this._artworkDecodePromises.delete(t), h(!0);
       }, D = (T) => {
@@ -67544,7 +67569,7 @@ class ya extends So {
           if (typeof x.decode == "function") {
             Promise.race([
               x.decode(),
-              new Promise((z) => setTimeout(z, 240))
+              new Promise((q) => setTimeout(q, 240))
             ]).catch(() => {
             }).finally(C);
             return;
@@ -68008,8 +68033,8 @@ class ya extends So {
       }), this._hapticTap([8]);
       return;
     }
-    const { queueItems: x, displayIndex: C } = this._mobileArtStackContext(), D = s < 0 ? C + 1 : C - 1, T = x[D] || null, z = T ? this._getQueueItemKey(T) : "", Q = T?.media_item?.uri || T?.uri || "", q = T?.media_item?.media_type || T?.media_type || "track", N = Number.isFinite(Number(T?.sort_index)) ? Number(T.sort_index) : "";
-    this._commitArtSwipe(s < 0 ? "next" : "prev", () => T ? this._playQueueItem(z, Q, q, N).then((j) => {
+    const { queueItems: x, displayIndex: C } = this._mobileArtStackContext(), D = s < 0 ? C + 1 : C - 1, T = x[D] || null, q = T ? this._getQueueItemKey(T) : "", Q = T?.media_item?.uri || T?.uri || "", L = T?.media_item?.media_type || T?.media_type || "track", N = Number.isFinite(Number(T?.sort_index)) ? Number(T.sort_index) : "";
+    this._commitArtSwipe(s < 0 ? "next" : "prev", () => T ? this._playQueueItem(q, Q, L, N).then((j) => {
       j || this._ensureQueueSnapshot(!0);
     }).catch(() => this._ensureQueueSnapshot(!0)) : this._playAdjacentRadioStation(s < 0 ? "next" : "previous").then((j) => {
       if (!j)
@@ -68030,8 +68055,8 @@ class ya extends So {
     })), t && this._hydrateDecodedArtworkImages(t);
     const v = this._state.maQueueState?.current_item || null, x = this._mobileNowPlayingDisplaySource(c, v, h), C = x.art || this._displayArtworkForQueueItem(c, x.queueItem || v, { pending: x.hasPendingPlay, size: 420 }), D = this._queueItemArtworkUrl(h.current, 420, c) || C, T = this._mobileBrowsePreviewActive(h) || x.hasPendingPlay ? C : D;
     if (this._setDecodedBackgroundImage(a, this._isHotelMode() ? "" : T), this._setDecodedBackgroundImage(s, this._isHotelMode() ? "" : T), this._mobileBrowsePreviewActive(h)) {
-      const z = h.current?.media_item?.name || h.current?.name || c?.attributes?.media_title || this._i18n("ui.nothing_playing"), Q = h.current?.media_item?.artists?.map((N) => N.name).join(", ") || h.current?.artist_str || c?.attributes?.media_artist || "", q = h.current?.media_item?.album?.name || c?.attributes?.media_album_name || "";
-      this.$("npTitle") && (this.$("npTitle").textContent = z), this._setNowPlayingSubtitle([Q, q].filter(Boolean).join(" · ") || "—");
+      const q = h.current?.media_item?.name || h.current?.name || c?.attributes?.media_title || this._i18n("ui.nothing_playing"), Q = h.current?.media_item?.artists?.map((N) => N.name).join(", ") || h.current?.artist_str || c?.attributes?.media_artist || "", L = h.current?.media_item?.album?.name || c?.attributes?.media_album_name || "";
+      this.$("npTitle") && (this.$("npTitle").textContent = q), this._setNowPlayingSubtitle([Q, L].filter(Boolean).join(" · ") || "—");
     } else
       this.$("npTitle") && (this.$("npTitle").textContent = x.title || this._i18n("ui.nothing_playing")), this._setNowPlayingSubtitle([x.artist, x.album].filter(Boolean).join(" · ") || "—"), clearTimeout(this._mobileArtBrowseResetTimer), this._mobileArtBrowseResetTimer = null;
   }
@@ -68041,8 +68066,8 @@ class ya extends So {
     if (!t) return;
     const a = t.dataset.artPosition || "center";
     if (this._mobileCoverFlowEnabled()) {
-      const D = Number(t.dataset.coverFlowOffset || 0), T = this._mobileArtStackContext(), z = Math.max(0, Math.min((T.queueItems?.length || 1) - 1, Number(T.displayIndex || 0) + (Number.isFinite(D) ? D : 0))), Q = T.queueItems?.[z] || null, q = Q ? this._getQueueItemStableId(Q) || this._getQueueItemKey(Q) : t.dataset.queueItemId || "", N = Q ? this._getQueueItemUri(Q) : t.dataset.uri || "", j = Q?.media_item?.media_type || Q?.media_type || t.dataset.type || "track", O = Q && Number.isFinite(Number(Q?.sort_index)) ? Number(Q.sort_index) : t.dataset.sortIndex || "";
-      if (!q && !N || (ii(this) && js(this.$("npArt")), !await this._playQueueItem(q, N, j, O))) return;
+      const D = Number(t.dataset.coverFlowOffset || 0), T = this._mobileArtStackContext(), q = Math.max(0, Math.min((T.queueItems?.length || 1) - 1, Number(T.displayIndex || 0) + (Number.isFinite(D) ? D : 0))), Q = T.queueItems?.[q] || null, L = Q ? this._getQueueItemStableId(Q) || this._getQueueItemKey(Q) : t.dataset.queueItemId || "", N = Q ? this._getQueueItemUri(Q) : t.dataset.uri || "", j = Q?.media_item?.media_type || Q?.media_type || t.dataset.type || "track", O = Q && Number.isFinite(Number(Q?.sort_index)) ? Number(Q.sort_index) : t.dataset.sortIndex || "";
+      if (!L && !N || (ii(this) && js(this.$("npArt")), !await this._playQueueItem(L, N, j, O))) return;
       this._state.mobileArtBrowseOffset = 0, clearTimeout(this._mobileArtBrowseResetTimer), this._mobileArtBrowseResetTimer = null, this._refreshMobileArtStack(!0);
       return;
     }
@@ -68053,8 +68078,8 @@ class ya extends So {
     if (a === "prev" || a === "next") {
       const { queueItems: D, displayIndex: T } = this._mobileArtStackContext();
       if (!D.length) return;
-      const z = a === "prev" ? T - 1 : T + 1;
-      if (z < 0 || z >= D.length) return;
+      const q = a === "prev" ? T - 1 : T + 1;
+      if (q < 0 || q >= D.length) return;
       this._state.mobileArtBrowseOffset += a === "prev" ? -1 : 1, this._refreshMobileArtStack(!0), this._scheduleMobileArtBrowseReset(), this._hapticTap([8]);
       return;
     }
@@ -68081,14 +68106,14 @@ class ya extends So {
     this.$("npArt")?._cancelCoverTransition?.(), this.classList.toggle("action-labels", this._mobileFooterMode() !== "icon");
     const a = this._isHebrew(), s = this._visualTheme(), c = this._mobileLayoutMode(), h = this._mobileCompactModeEnabled(), A = this._isCompactTileMode(), v = ii(this) && !A;
     (!v || !Oi(this) || this._isVisualEditorContext()) && (this._panoramaFocus = !1);
-    const x = this._mobileCoverFlowEnabled(), C = h && !A, D = C && (this._panoramaFocus || this._compactEdgeToEdgeAllowed()), T = C && !D, z = D || T, Q = this._getCardWidth(this._lastCardWidth || (typeof window < "u" ? Number(window.innerWidth || 0) : 0) || 390), q = A && this._compactMiniWidgetMode({ width: Q }), N = this._compactTileReservedHeight();
+    const x = this._mobileCoverFlowEnabled(), C = h && !A, D = C && (this._panoramaFocus || this._compactEdgeToEdgeAllowed()), T = C && !D, q = D || T, Q = this._getCardWidth(this._lastCardWidth || (typeof window < "u" ? Number(window.innerWidth || 0) : 0) || 390), L = A && this._compactMiniWidgetMode({ width: Q }), N = this._compactTileReservedHeight();
     this.style?.setProperty("--homeii-compact-tile-height", `${N}px`);
     const j = typeof window < "u" ? Number(window.innerWidth || 0) : 0, O = this._configuredCardHeightFallback(760) || 760, V = this._getViewportHeight(O), X = j > 0 && j < 760 ? 156 : 112, ie = T ? Math.max(320, Math.min(720, Math.max(0, j || Q || 390) - 32)) : 0, o = T ? Math.max(340, Math.min(860, Math.max(0, V - X), O)) : 0;
     T ? (this.style?.setProperty("--homeii-compact-window-width", `${Math.round(ie)}px`), this.style?.setProperty("--homeii-compact-window-height", `${Math.round(o)}px`)) : (this.style?.removeProperty("--homeii-compact-window-width"), this.style?.removeProperty("--homeii-compact-window-height"));
-    const _ = this._layoutModeConfig({ compactPopup: z, width: T ? ie : 0 }), g = this._isVisualEditorContext(), y = !g && !z && !A && (this._panoramaFocus || this._mobileEdgeToEdgeEnabled()), k = this._mobileIconScale(), E = D ? V : T ? o : y ? V : A ? N : this._getAllocatedCardHeight(O), P = this._layoutProfileConfig(_, {
+    const _ = this._layoutModeConfig({ compactPopup: q, width: T ? ie : 0 }), g = this._isVisualEditorContext(), y = !g && !q && !A && (this._panoramaFocus || this._mobileEdgeToEdgeEnabled()), k = this._mobileIconScale(), E = D ? V : T ? o : y ? V : A ? N : this._getAllocatedCardHeight(O), P = this._layoutProfileConfig(_, {
       width: D || y ? this._getCardWidth(j) : T ? ie : 0,
       height: E,
-      compactPopup: z
+      compactPopup: q
     }), I = this._layoutProfileClassNames(P), F = this._layoutProfileStyleVars(P), Y = this._performanceProfile(), K = this._performanceModeEnabled(), $ = this._performanceUltraLiteEnabled();
     this.classList.toggle("compact-popup-open", D), this.classList.toggle("compact-window-popup-open", T), this.classList.toggle("mobile-edge-to-edge-open", y), this.classList.remove("compact-inline-popup-open"), this.classList.toggle("compact-tile-open", h && A), this.classList.toggle("compact-menu-open", this._compactMenuOverlayOpen());
     const ue = this._mobileNightMode(), _e = this._isNightModeActive(), re = this._sleepTimerRemainingMs() > 0, se = this._mobileShowUpNextEnabled(), ee = !!this._mobileUpNextItem(), oe = se && ee, me = ue !== "off", be = this._tabletAutoFitEnabled(), fe = this._tabletAutoFitDense(me, oe) || _ === "tablet" && P.heightSize === "short", we = this._mobileContentDense(_, P, {
@@ -68144,7 +68169,7 @@ class ya extends So {
         ${Ni}
         <button class="volume-btn group-volume-btn" id="mobileGroupVolumeBtn" hidden title="${this._esc(this._i18n("ui.group_volume", {}, "Group volume"))}" aria-label="${this._esc(this._i18n("ui.group_volume", {}, "Group volume"))}">${this._iconSvg("speaker_group")}</button>
         <button class="volume-btn" id="btnMute" title="${this._i18n("ui.mute")}" aria-label="${this._i18n("ui.mute")}">${this._iconSvg("volume_high")}</button>
-      </div>`, Te = C ? `<button class="compact-collapse-fab ${a ? "rtl" : "ltr"}" id="compactCollapseBtn" title="${this._i18n("ui.collapse_compact_player")}" aria-label="${this._i18n("ui.collapse_compact_player")}">${ht(this, "minimize")}</button>` : "", We = a ? "rtl" : "ltr", ut = !!(this._state.menuOpen || this._state.controlRoomOpen || this._state.screensaverOpen || this._state.mobileQueueActionEntry || this._state.mobileSmartVoice), vt = y && !ut ? `<button class="mobile-edge-corner-btn mobile-edge-exit ${We}" id="mobileEdgeExitBtn" title="${this._esc(this._m("Exit edge-to-edge", "יציאה מקצה לקצה"))}" aria-label="${this._esc(this._m("Exit edge-to-edge", "יציאה מקצה לקצה"))}">${ht(this, "minimize")}</button>` : "", He = !ut && !g && !z && !A && !y && this._mobileLayoutMode() === "full" && (this._state.mobileEdgeReturnAvailable === !0 || _ === "tablet") ? `<button class="mobile-edge-corner-btn mobile-edge-return ${We}" id="mobileEdgeEnterBtn" title="${this._esc(this._m("Back to edge-to-edge", "חזרה לקצה לקצה"))}" aria-label="${this._esc(this._m("Back to edge-to-edge", "חזרה לקצה לקצה"))}">${ht(this, "maximize")}</button>` : "", bt = "", It = a ? "left-edge" : "right-edge", Ke = [...xt, vt || He].filter(Boolean), oi = Ke.length ? `<div class="footer-nav count-${Ke.length}">${Ke.join("")}</div>` : "", gi = A ? "" : `<button class="history-toggle-fab ${_ === "tablet" ? "tablet-history-fab history-drawer-fab" : ""} ${It}" id="historyToggleFab" title="${this._i18n("ui.recently_played_2")}" aria-expanded="false" hidden>${this._iconSvg(_ === "tablet" ? "drawer_handle" : "history")}</button>`, Hi = _ === "tablet" && Ut.includes("history") ? gi : "", bi = _ !== "tablet" && Ut.includes("history") ? gi : "", Ki = A ? "" : `
+      </div>`, Te = C ? `<button class="compact-collapse-fab ${a ? "rtl" : "ltr"}" id="compactCollapseBtn" title="${this._i18n("ui.collapse_compact_player")}" aria-label="${this._i18n("ui.collapse_compact_player")}">${ht(this, "minimize")}</button>` : "", We = a ? "rtl" : "ltr", ut = !!(this._state.menuOpen || this._state.controlRoomOpen || this._state.screensaverOpen || this._state.mobileQueueActionEntry || this._state.mobileSmartVoice), vt = y && !ut ? `<button class="mobile-edge-corner-btn mobile-edge-exit ${We}" id="mobileEdgeExitBtn" title="${this._esc(this._m("Exit edge-to-edge", "יציאה מקצה לקצה"))}" aria-label="${this._esc(this._m("Exit edge-to-edge", "יציאה מקצה לקצה"))}">${ht(this, "minimize")}</button>` : "", He = !ut && !g && !q && !A && !y && this._mobileLayoutMode() === "full" && (this._state.mobileEdgeReturnAvailable === !0 || _ === "tablet") ? `<button class="mobile-edge-corner-btn mobile-edge-return ${We}" id="mobileEdgeEnterBtn" title="${this._esc(this._m("Back to edge-to-edge", "חזרה לקצה לקצה"))}" aria-label="${this._esc(this._m("Back to edge-to-edge", "חזרה לקצה לקצה"))}">${ht(this, "maximize")}</button>` : "", bt = "", It = a ? "left-edge" : "right-edge", Ke = [...xt, vt || He].filter(Boolean), oi = Ke.length ? `<div class="footer-nav count-${Ke.length}">${Ke.join("")}</div>` : "", gi = A ? "" : `<button class="history-toggle-fab ${_ === "tablet" ? "tablet-history-fab history-drawer-fab" : ""} ${It}" id="historyToggleFab" title="${this._i18n("ui.recently_played_2")}" aria-expanded="false" hidden>${this._iconSvg(_ === "tablet" ? "drawer_handle" : "history")}</button>`, Hi = _ === "tablet" && Ut.includes("history") ? gi : "", bi = _ !== "tablet" && Ut.includes("history") ? gi : "", Ki = A ? "" : `
       <div class="sleep-timer-corner ${a ? "left" : "right"}" id="sleepTimerCorner" hidden></div>
     `, Bt = _ === "tablet" && (Ut.includes("timer") || re) ? Ki : "", Jt = _ === "tablet" && !A ? `<div class="tablet-brand-watermark" aria-hidden="true">${this._tabletBrandSignatureHtml()}</div>` : "", Ji = _ !== "tablet" && !A ? `<div class="mobile-brand-signature" aria-hidden="true">${this._tabletBrandSignatureHtml("mobile-brand-logo")}</div>` : "", Ei = _ === "tablet" ? Ut.filter((te) => te !== "history" && te !== "timer") : Ut, li = this._mobileQuickActionButtonsHtml(bi, Ei), ci = !gt && ft ? `
       <div class="control-room-backdrop" id="controlRoomBackdrop">
@@ -68256,7 +68281,7 @@ class ya extends So {
       </div>`, it = `<aside class="tablet-rail">${rt}${oi}</aside>`, Me = a ? `<div class="tablet-shell"><div class="tablet-main">${Mt}${lt}</div>${it}</div>` : `<div class="tablet-shell">${it}<div class="tablet-main">${Mt}${lt}</div></div>`;
     this.shadowRoot.innerHTML = `
       <style>${ab({ hostMinWidth: Be, height: Se, minCardHeight: De, fontScale: this._state.mobileFontScale || 1, iconScale: k.toFixed(2), customRgb: this._customRgb(), customText: this._customTextColor(), customColor: this._state.mobileCustomColor || "#e0a11b", fullInlineTargetHeight: ke })}</style>
-      <div lang="${this._esc(this._language() || "en")}" class="card ${a ? "rtl" : ""} theme-${s} layout-${_}${I ? ` ${I}` : ""} mobile-layout-${c}${c === "full" ? " mobile-layout-forced-full" : ""}${c === "compact" ? " mobile-layout-forced-compact" : ""}${y ? " mobile-edge-to-edge" : ""} performance-profile-${Y}${K ? " performance-lite" : ""}${$ ? " performance-ultra-lite" : ""}${gt ? " hotel-mode" : ""}${A ? " compact-mode compact-collapsed" : h ? " compact-expanded" : ""}${q ? " compact-mini-widget" : ""}${this._compactMenuOverlayOpen() ? " compact-menu-open" : ""}${At}${_e ? " night-mode" : ""}${me ? " night-mode-enabled" : ""}${be ? " tablet-auto-fit" : ""}${fe ? " tablet-fit-dense" : ""}${me ? " tablet-fit-night" : ""}${oe ? " tablet-fit-up-next" : ""}${we ? " mobile-content-dense" : ""}${this._tabletStabilityModeEnabled() ? " tablet-stable" : ""}${!gt && this._state.controlRoomOpen ? " control-room-open" : ""}${this._state.screensaverOpen ? " screensaver-active" : ""}" style="${F}--screensaver-clock-scale:${this._esc(Ee.toFixed(2))};--screensaver-clock-x:${this._esc(Ne.toFixed(1))}%;--screensaver-clock-y:${this._esc(Je.toFixed(1))}%;">
+      <div lang="${this._esc(this._language() || "en")}" class="card ${a ? "rtl" : ""} theme-${s} layout-${_}${I ? ` ${I}` : ""} mobile-layout-${c}${c === "full" ? " mobile-layout-forced-full" : ""}${c === "compact" ? " mobile-layout-forced-compact" : ""}${y ? " mobile-edge-to-edge" : ""} performance-profile-${Y}${K ? " performance-lite" : ""}${$ ? " performance-ultra-lite" : ""}${gt ? " hotel-mode" : ""}${A ? " compact-mode compact-collapsed" : h ? " compact-expanded" : ""}${L ? " compact-mini-widget" : ""}${this._compactMenuOverlayOpen() ? " compact-menu-open" : ""}${At}${_e ? " night-mode" : ""}${me ? " night-mode-enabled" : ""}${be ? " tablet-auto-fit" : ""}${fe ? " tablet-fit-dense" : ""}${me ? " tablet-fit-night" : ""}${oe ? " tablet-fit-up-next" : ""}${we ? " mobile-content-dense" : ""}${this._tabletStabilityModeEnabled() ? " tablet-stable" : ""}${!gt && this._state.controlRoomOpen ? " control-room-open" : ""}${this._state.screensaverOpen ? " screensaver-active" : ""}" style="${F}--screensaver-clock-scale:${this._esc(Ee.toFixed(2))};--screensaver-clock-x:${this._esc(Ne.toFixed(1))}%;--screensaver-clock-y:${this._esc(Je.toFixed(1))}%;">
         <div class="bg" id="mobileBg"></div><div class="shade"></div><div class="glow"></div>
         ${Te}
         ${bt}
@@ -69220,13 +69245,13 @@ class ya extends So {
       if (this._emptyQuickShelfToken !== s || !this.shadowRoot.querySelector(".card")?.classList.contains("empty-media")) return;
       const [h, A, v, x] = c.map(
         (V) => V.status === "fulfilled" && Array.isArray(V.value) ? V.value : []
-      ), C = h.map((V) => this._normalizeMediaItem(V)), D = A.map((V) => this._normalizeMediaItem(V)), T = v.map((V) => this._normalizeMediaItem(V)), z = x.map((V) => this._normalizeMediaItem(V)), Q = [], q = /* @__PURE__ */ new Set(), N = (V = []) => {
+      ), C = h.map((V) => this._normalizeMediaItem(V)), D = A.map((V) => this._normalizeMediaItem(V)), T = v.map((V) => this._normalizeMediaItem(V)), q = x.map((V) => this._normalizeMediaItem(V)), Q = [], L = /* @__PURE__ */ new Set(), N = (V = []) => {
         (Array.isArray(V) ? V : []).forEach((X) => {
           const ie = String(X?.uri || "").trim();
-          !ie || q.has(ie) || (q.add(ie), Q.push(X));
+          !ie || L.has(ie) || (L.add(ie), Q.push(X));
         });
       }, j = this._layoutModeConfig() === "tablet" ? 10 : 7;
-      t === "radio" ? (N(this._pickRandomItems(C.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, j))), N(this._pickRandomItems(D.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, Math.max(1, j - Q.length)))), N(this._pickRandomItems(T.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, Math.max(1, j - Q.length)))), N(this._pickRandomItems(z.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, Math.max(1, j - Q.length)))), Q.length < j && N(this._pickRandomItems([...C, ...D, ...T, ...z].filter((V) => (V?.media_type || "") === "radio"), j - Q.length))) : (N(this._pickRandomItems(C, Math.min(3, j))), N(this._pickRandomItems(D.filter((V) => (V?.media_type || "") === "playlist"), Math.min(3, Math.max(1, j - Q.length)))), N(this._pickRandomItems(T, Math.min(2, Math.max(1, j - Q.length)))), N(this._pickRandomItems(z, Math.min(2, Math.max(0, j - Q.length)))), Q.length < j && N(this._pickRandomItems([...D, ...T, ...z], j - Q.length)));
+      t === "radio" ? (N(this._pickRandomItems(C.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, j))), N(this._pickRandomItems(D.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, Math.max(1, j - Q.length)))), N(this._pickRandomItems(T.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, Math.max(1, j - Q.length)))), N(this._pickRandomItems(q.filter((V) => (V?.media_type || "") === "radio"), Math.min(4, Math.max(1, j - Q.length)))), Q.length < j && N(this._pickRandomItems([...C, ...D, ...T, ...q].filter((V) => (V?.media_type || "") === "radio"), j - Q.length))) : (N(this._pickRandomItems(C, Math.min(3, j))), N(this._pickRandomItems(D.filter((V) => (V?.media_type || "") === "playlist"), Math.min(3, Math.max(1, j - Q.length)))), N(this._pickRandomItems(T, Math.min(2, Math.max(1, j - Q.length)))), N(this._pickRandomItems(q, Math.min(2, Math.max(0, j - Q.length)))), Q.length < j && N(this._pickRandomItems([...D, ...T, ...q], j - Q.length)));
       const O = Q.slice(0, j);
       if (!O.length) {
         this._state.emptyQuickShelfItems = [], e.hidden = !0, e.innerHTML = "";
@@ -69261,26 +69286,26 @@ class ya extends So {
       cacheKey: t.artCacheKey || `empty:${v}:${e}`
     });
     (!c || this._state.emptyQuickShelfMode !== v) && (this._state.emptyQuickShelfMode = v, this._state.emptyQuickShelfItems = []);
-    const C = this.$("mobileArtActions"), z = this._mobileEmptyVisibleQuickActions(this._mobileQuickActions()), Q = this._mobileActionsWithAuxiliary(z).filter((q) => this._layoutModeConfig() !== "tablet" || q !== "history");
+    const C = this.$("mobileArtActions"), q = this._mobileEmptyVisibleQuickActions(this._mobileQuickActions()), Q = this._mobileActionsWithAuxiliary(q).filter((L) => this._layoutModeConfig() !== "tablet" || L !== "history");
     if (C && Q.length) {
-      const q = `mobile-art-actions empty-quick-actions count-${Math.max(1, Q.length)}${Q.length === 1 && Q[0] === "home" ? " empty-home-actions" : ""}`, N = [
+      const L = `mobile-art-actions empty-quick-actions count-${Math.max(1, Q.length)}${Q.length === 1 && Q[0] === "home" ? " empty-home-actions" : ""}`, N = [
         this._layoutModeConfig(),
         Q.join(","),
         this._enabledAuxiliaryButtons().map((j) => `${j.index}:${j.icon}:${j.name}`).join("|"),
         this._voiceAssistantEnabled() ? "voice-on" : "voice-off"
       ].join(";");
-      C.className !== q && (C.className = q), C.dataset.homeiiEmptyActionSignature !== N && (C.dataset.homeiiEmptyActionSignature = N, C.innerHTML = this._mobileQuickActionButtonsHtml("", Q), this._bindMobileQuickActionButtons()), C.removeAttribute("hidden");
+      C.className !== L && (C.className = L), C.dataset.homeiiEmptyActionSignature !== N && (C.dataset.homeiiEmptyActionSignature = N, C.innerHTML = this._mobileQuickActionButtonsHtml("", Q), this._bindMobileQuickActionButtons()), C.removeAttribute("hidden");
     } else C && (C.classList.remove("empty-quick-actions"), C.classList.remove("empty-home-actions"), delete C.dataset.homeiiEmptyActionSignature, C.setAttribute("hidden", ""));
     if (this.$("npTitle") && (this.$("npTitle").textContent = e), this._setNowPlayingSubtitle(t.subtitle || this._i18n("ui.choose_something_from_the_quick_shelf_or_tap_the_wand_for_a_random_playl"), { scrollWhenOverflow: !0 }), this.$("bigCurTime") && (this.$("bigCurTime").textContent = "0:00"), this.$("bigTotalTime") && (this.$("bigTotalTime").textContent = "0:00"), this.$("progressFill") && (this.$("progressFill").style.width = "0%"), !c || !this.$("surpriseMeBtn") || x || h) {
-      const q = !h && this._voiceAssistantEnabled() ? `<button class="empty-voice-btn ${this._state.voiceAssistantListening ? "listening" : ""}" id="emptyVoiceAssistantBtn" title="${this._esc(this._flowAssistantLabel())}" aria-label="${this._esc(this._flowAssistantLabel())}">${this._iconSvg("mic")}</button>` : "", N = h ? `<div class="surprise-me-card compact magic-empty disabled ${x ? "has-art" : ""}" id="surpriseMeBtn" aria-hidden="true">
+      const L = !h && this._voiceAssistantEnabled() ? `<button class="empty-voice-btn ${this._state.voiceAssistantListening ? "listening" : ""}" id="emptyVoiceAssistantBtn" title="${this._esc(this._flowAssistantLabel())}" aria-label="${this._esc(this._flowAssistantLabel())}">${this._iconSvg("mic")}</button>` : "", N = h ? `<div class="surprise-me-card compact magic-empty disabled ${x ? "has-art" : ""}" id="surpriseMeBtn" aria-hidden="true">
             ${x ? `${this._imgHtml(x, e, { loading: "eager", fetchpriority: "high", fallbackIcon: t.artIcon || "radio" })}<span class="surprise-me-wand art-overlay">${this._iconSvg(t.artIcon || "radio")}</span>` : `<span class="surprise-me-glow"></span><span class="surprise-me-wand">${this._iconSvg(t.artIcon || "speaker")}</span>`}
           </div>` : `<button class="surprise-me-card compact magic-empty ${x ? "has-art" : ""}" id="surpriseMeBtn" aria-label="${this._esc(t.artLabel || this._i18n("ui.surprise_me"))}">
             ${x ? `${this._imgHtml(x, e, { loading: "eager", fetchpriority: "high", fallbackIcon: t.artIcon || "radio" })}<span class="surprise-me-wand art-overlay">${this._iconSvg(t.artIcon || "radio")}</span>` : `<span class="surprise-me-glow"></span><span class="surprise-me-wand">${this._iconSvg(t.artIcon || "wand")}</span>`}
           </button>`;
       this.$("npArt") && (this.$("npArt").innerHTML = `
-        <div class="empty-magic-stack ${q ? "has-voice" : ""}">
+        <div class="empty-magic-stack ${L ? "has-voice" : ""}">
           ${N}
-          ${q}
+          ${L}
         </div>
       `), h || this.$("surpriseMeBtn")?.addEventListener("click", async (j) => {
         j.preventDefault(), j.stopPropagation(), this._showEmptyMagicRipple(j.currentTarget), await this._runLockedUiAction(j.currentTarget, async () => {
@@ -69293,8 +69318,8 @@ class ya extends So {
     if (C?.classList.contains("empty-quick-actions") || this._setMobileRandomFabVisible(!1), this._setMobileRandomFabDisabled(!1), this._destroyMobileEmbla(), this._state.mobileArtRenderKey = "", x ? this._syncDynamicThemeArtwork(x).catch(() => {
     }) : (this._mobileDynamicThemeToken += 1, this._state.mobileDynamicThemeArtwork = "", this._state.mobileDynamicThemeArtworkUrl = "", this._state.mobileDynamicThemePalette = null, this._applyDynamicThemeStyles()), this._syncSourceBadgesUi(null, null), this._syncRecentHistoryUi(), this._setDecodedBackgroundImage(this.$("mobileArtAura"), this._isHotelMode() ? "" : x), this._setDecodedBackgroundImage(this.$("mobileHeroAura"), this._isHotelMode() ? "" : x), this._setDecodedBackgroundCrossfade(this.$("compactBackdropArt"), this._isHotelMode() ? "" : x), this._setDecodedBackgroundImage(this.$("compactCoverAura"), this._isHotelMode() ? "" : x), A || !this._emptyQuickShelfEnabled()) {
       this._state.emptyQuickShelfItems = [];
-      const q = this.$("emptyQuickShelf");
-      q && (q.hidden = !0, q.innerHTML = "");
+      const L = this.$("emptyQuickShelf");
+      L && (L.hidden = !0, L.innerHTML = "");
     } else (!c || !this.$("emptyQuickShelf")?.children?.length) && this._renderEmptyQuickShelf().catch(() => {
     });
     this._updateActivePlayersBubble();
@@ -69446,9 +69471,9 @@ class ya extends So {
     this._setButtonIcon(this.$("mobileRepeatBtn"), v === "one" ? "repeat_one" : "repeat"), this.$("mobileShuffleBtn")?.classList.toggle("active", !!e.attributes.shuffle), this.$("mobileShuffleBtn")?.setAttribute("aria-pressed", String(!!e.attributes.shuffle));
     const C = this.$("mobileRepeatBtn");
     C && (C.classList.toggle("active", v !== "off"), C.dataset.repeatMode = v, C.setAttribute("aria-pressed", String(v !== "off")), C.title = x, C.setAttribute("aria-label", x));
-    const D = this.$("tabletPopupVolSlider"), T = this.$("tabletPopupMuteBtn"), z = this.$("tabletPopupVolPct"), Q = $a(this, e);
-    D && (D.value = Q, D.style.setProperty("--vol-pct", `${Q}%`)), z && (z.textContent = `${Q}%`), T && this._setButtonIcon(T, vr(this, e));
-    const q = this._state.maQueueState?.current_item || null, N = this._getQueueItemStableId(q) || this._getQueueItemUri(q) || `${e.entity_id}:${e.attributes.media_content_id || e.attributes.media_title || ""}`;
+    const D = this.$("tabletPopupVolSlider"), T = this.$("tabletPopupMuteBtn"), q = this.$("tabletPopupVolPct"), Q = $a(this, e);
+    D && (D.value = Q, D.style.setProperty("--vol-pct", `${Q}%`)), q && (q.textContent = `${Q}%`), T && this._setButtonIcon(T, vr(this, e));
+    const L = this._state.maQueueState?.current_item || null, N = this._getQueueItemStableId(L) || this._getQueueItemUri(L) || `${e.entity_id}:${e.attributes.media_content_id || e.attributes.media_title || ""}`;
     this._state.mobileArtAnchorKey !== N && (this._state.mobileArtAnchorKey = N, this._state.mobileArtBrowseOffset = 0);
     const j = this._mobileArtStackItems(), O = this._mobileNowPlayingDisplaySource(e, t, j), V = O.queueItem || t, X = O.media || {}, ie = O.hasPendingPlay, o = String(e.attributes.media_content_id || "").trim(), _ = String(O.uri || this._getQueueItemUri(V) || "").trim(), g = O.title, y = O.artist, k = O.album, E = O.mediaType, P = this._mobileUpNextItem(), I = !!this._state.forceRadioHero, F = this._isLikelyRadioPlayback(e, V, X), Y = !!(e.attributes.media_title || e.attributes.media_content_id || V?.name || X?.name), K = Number(this._state.quickMixPendingUntil || 0) > Date.now() ? this._state.quickMixPendingEntry : null;
     if (Y && this._state.quickMixPendingUntil && (this._state.quickMixPendingUntil = 0, this._state.quickMixPendingEntry = null), !Y && K) {
@@ -69557,13 +69582,13 @@ class ya extends So {
       A && this._mobileMenuScrollTargets(A).forEach(([v, x]) => {
         const C = s[v];
         if (!C) return;
-        const D = Math.max(0, x.scrollHeight - x.clientHeight), T = Math.max(0, x.scrollWidth - x.clientWidth), z = Math.min(Math.max(0, Number(C.top || 0) || 0), D), Q = Math.min(Math.max(-T, Number(C.left || 0) || 0), T);
+        const D = Math.max(0, x.scrollHeight - x.clientHeight), T = Math.max(0, x.scrollWidth - x.clientWidth), q = Math.min(Math.max(0, Number(C.top || 0) || 0), D), Q = Math.min(Math.max(-T, Number(C.left || 0) || 0), T);
         try {
-          x.scrollTo({ top: z, left: Q, behavior: "auto" });
+          x.scrollTo({ top: q, left: Q, behavior: "auto" });
         } catch {
-          x.scrollTop = z, x.scrollLeft = Q;
+          x.scrollTop = q, x.scrollLeft = Q;
         }
-        x.scrollTop = z, x.scrollLeft = Q;
+        x.scrollTop = q, x.scrollLeft = Q;
       });
     };
     h(), !(a.startsWith("library_") || a === "queue") && (requestAnimationFrame(() => {
@@ -69638,23 +69663,23 @@ class ya extends So {
     const T = t.panoramaVisit || !s && a.startsWith("library_") && !!this._state.mobileMenuScrollPositions?.[a];
     if (!s || c !== a) {
       if (a === "queue") {
-        const q = this._getNowPlayingQueueItems(), N = q.findIndex((j) => this._isQueueItemCurrent(j));
-        this._queueVirtualStart = N >= 0 ? Math.max(0, Math.min(Math.max(0, q.length - 72), N - 12)) : 0, this._queueVirtualStart > 0 && t?.queueFlow !== !0 && (D = this._queueVirtualStart * 104);
+        const L = this._getNowPlayingQueueItems(), N = L.findIndex((j) => this._isQueueItemCurrent(j));
+        this._queueVirtualStart = N >= 0 ? Math.max(0, Math.min(Math.max(0, L.length - 72), N - 12)) : 0, this._queueVirtualStart > 0 && t?.queueFlow !== !0 && (D = this._queueVirtualStart * 104);
       }
       T || this._mediaVirtualStarts.set(this._mediaVirtualPageKey(a), 0);
     }
     this._state.mobileQueueFlowQuickOpen = a === "queue" && t?.queueFlow === !0, !String(a || "").startsWith("library_") && a !== "media_detail" && (this._state.mobileMediaLayoutManual = !1, this._state.mobileLibraryFlowPage = ""), this._applyLibraryDefaultLayoutForPage(this._state.menuPage), (a === "main" || a === "settings" || String(a).startsWith("library_")) && (this._state.menuStack = []), this._isManualFrontContentSelectionPage(a) && this._refreshManualFrontPlayerHold(this._manualFrontContentHoldMs()), this.$("mobileMenu")?.classList.add("open"), this._syncCompactMenuOverlayState();
-    const z = Promise.resolve(this._renderMobileMenu()).catch((q) => {
-      this._debugLog?.("warn", "[Homeii Menu] failed to render mobile menu", q), tr(this.$("mobileMenuBody")?.parentElement), this._state.menuOpen = !1, this._state.menuPage = "main", this.$("mobileMenu")?.classList.remove("open", "search-open", "discovery-open", "action-fullscreen-open", "library-fullscreen-open"), this._syncCompactMenuOverlayState(), this._toastError(q?.message || this._i18n("ui.try_again"));
+    const q = Promise.resolve(this._renderMobileMenu()).catch((L) => {
+      this._debugLog?.("warn", "[Homeii Menu] failed to render mobile menu", L), tr(this.$("mobileMenuBody")?.parentElement), this._state.menuOpen = !1, this._state.menuPage = "main", this.$("mobileMenu")?.classList.remove("open", "search-open", "discovery-open", "action-fullscreen-open", "library-fullscreen-open"), this._syncCompactMenuOverlayState(), this._toastError(L?.message || this._i18n("ui.try_again"));
     });
     if (T && !h) {
-      z.finally(() => {
+      q.finally(() => {
         this._state.menuOpen && this._state.menuPage === a && (!t.panoramaVisit?.detail || t.panoramaVisit.detail === this._state.mobileLibraryDetail) && this._restoreMobileMenuScrollSnapshot({ positions: t.panoramaVisit?.scroll }, a);
       });
       return;
     }
     const Q = C !== null ? C : D;
-    Q !== null && z.finally(() => {
+    Q !== null && q.finally(() => {
       this._restoreMobileMenuScroll(Q, a);
     });
   }
@@ -70427,7 +70452,7 @@ class ya extends So {
       volume: this._state.mobileStartTimerVolume ?? c?.volume ?? 35,
       days: this._state.mobileStartTimerDays || c?.days,
       afterRun: this._state.mobileStartTimerAfterRun || c?.afterRun || "keep"
-    } : c, v = this._normalizeClockTime(A?.time || "07:00", "07:00"), x = this._scheduledStartPlayerId(A), C = Math.max(0, Math.min(100, Number(A?.volume ?? 35))), D = new Set(this._normalizeNightModeDays(A?.days || this._state.mobileStartTimerDays)), T = String(A?.afterRun || "keep") === "disable" ? "disable" : "keep", z = this._mobileNightMode(), Q = this._nightModeWindow(), q = new Set(this._nightModeDays()), N = ["timers", "wake", "night"].includes(this._state.mobileSchedulesTab) ? this._state.mobileSchedulesTab : "timers", O = this._strictSchedulePlayers().map((g) => {
+    } : c, v = this._normalizeClockTime(A?.time || "07:00", "07:00"), x = this._scheduledStartPlayerId(A), C = Math.max(0, Math.min(100, Number(A?.volume ?? 35))), D = new Set(this._normalizeNightModeDays(A?.days || this._state.mobileStartTimerDays)), T = String(A?.afterRun || "keep") === "disable" ? "disable" : "keep", q = this._mobileNightMode(), Q = this._nightModeWindow(), L = new Set(this._nightModeDays()), N = ["timers", "wake", "night"].includes(this._state.mobileSchedulesTab) ? this._state.mobileSchedulesTab : "timers", O = this._strictSchedulePlayers().map((g) => {
       const y = g.attributes?.friendly_name || g.entity_id;
       return `<option value="${this._esc(g.entity_id)}" ${g.entity_id === x ? "selected" : ""}>${this._esc(y)}</option>`;
     }).join(""), V = s.length ? `
@@ -70519,7 +70544,7 @@ class ya extends So {
           </div>
         </div>` : ""}
       </div>
-    `, o = z === "auto" ? `
+    `, o = q === "auto" ? `
         <div class="scheduled-start-grid two-col">
           <label class="night-time-card" for="mobileNightStartInput">
             <span class="night-time-label">${this._esc(this._i18n("ui.start_time_2"))}</span>
@@ -70534,20 +70559,20 @@ class ya extends So {
         <div class="settings-check-grid">
           ${this._nightModeDayOptions().map(([g, y]) => `
             <label class="settings-check-pill">
-              <input type="checkbox" data-schedule-form-control data-setting-night-day="${this._esc(String(g))}" ${q.has(g) ? "checked" : ""}>
+              <input type="checkbox" data-schedule-form-control data-setting-night-day="${this._esc(String(g))}" ${L.has(g) ? "checked" : ""}>
               <span>${this._esc(y)}</span>
             </label>`).join("")}
         </div>
         <div class="settings-actions">
           <button class="settings-pill active" data-setting-night-window-save>${this._esc(this._i18n("ui.apply_schedule"))}</button>
         </div>
-      ` : `<div class="notice open">${this._esc(z === "on" ? this._i18n("ui.night_mode_stays_on_until_you_choose_another_mode") : this._i18n("ui.night_mode_is_off_until_you_choose_another_mode"))}</div>`, _ = `
+      ` : `<div class="notice open">${this._esc(q === "on" ? this._i18n("ui.night_mode_stays_on_until_you_choose_another_mode") : this._i18n("ui.night_mode_is_off_until_you_choose_another_mode"))}</div>`, _ = `
       <div class="settings-group scheduled-start-card schedule-panel-card schedule-night-card">
         <div class="settings-label">${this._esc(this._i18n("ui.night_mode"))}</div>
         <div class="settings-pills">
-          ${this._settingsPill(this._i18n("ui.off"), "off", z, "data-setting-night-mode")}
-          ${this._settingsPill("Auto", "auto", z, "data-setting-night-mode")}
-          ${this._settingsPill(this._i18n("ui.on"), "on", z, "data-setting-night-mode")}
+          ${this._settingsPill(this._i18n("ui.off"), "off", q, "data-setting-night-mode")}
+          ${this._settingsPill("Auto", "auto", q, "data-setting-night-mode")}
+          ${this._settingsPill(this._i18n("ui.on"), "on", q, "data-setting-night-mode")}
         </div>
         ${o}
       </div>
@@ -70872,8 +70897,8 @@ class ya extends So {
     ], h = /* @__PURE__ */ new Set(), A = [];
     return c.forEach((v) => {
       (Array.isArray(v.items) ? v.items : []).forEach((x) => {
-        const C = this._normalizeMediaItem({ ...x, media_type: x?.media_type || v.type }), D = String(C?.uri || "").trim(), T = String(C?.name || C?.title || "").trim().toLowerCase(), z = D || `${v.type}:${T}`;
-        !z || h.has(z) || (h.add(z), A.push({ ...C, media_type: C?.media_type || v.type, _homeiiDiscoveryLabel: v.label }));
+        const C = this._normalizeMediaItem({ ...x, media_type: x?.media_type || v.type }), D = String(C?.uri || "").trim(), T = String(C?.name || C?.title || "").trim().toLowerCase(), q = D || `${v.type}:${T}`;
+        !q || h.has(q) || (h.add(q), A.push({ ...C, media_type: C?.media_type || v.type, _homeiiDiscoveryLabel: v.label }));
       });
     }), this._shuffleDiscoveryItems(A, (this._state.discoverySessionSeed || Date.now()) + 53).slice(0, 58);
   }
@@ -70908,11 +70933,11 @@ class ya extends So {
         </div>
         <div class="discovery-orb-field ${A ? "has-active" : ""}">
           ${s.map((v, x) => {
-      const C = v?.media_type || "album", D = v?.name || v?.title || this._i18n("ui.discover"), T = this._artistName(v) || v?.artist || v?.album?.name || v?._homeiiDiscoveryLabel || this._emptyQuickSuggestionLabel(C), z = this._artUrl(v) || v?.image || v?.image_url || v?.album?.image || "", Q = String(this._state.discoveryExpandedUri || "") === String(v.uri || "");
+      const C = v?.media_type || "album", D = v?.name || v?.title || this._i18n("ui.discover"), T = this._artistName(v) || v?.artist || v?.album?.name || v?._homeiiDiscoveryLabel || this._emptyQuickSuggestionLabel(C), q = this._artUrl(v) || v?.image || v?.image_url || v?.album?.image || "", Q = String(this._state.discoveryExpandedUri || "") === String(v.uri || "");
       return `
               <button class="discovery-orb orb-${x % 7} ${Q ? "is-active" : ""}" style="${this._esc(this._discoveryOrbStyle(v, x))}" data-media-uri="${this._esc(v.uri)}" data-media-type="${this._esc(C)}" aria-pressed="${Q ? "true" : "false"}" title="${this._esc(D)}">
                 <span class="discovery-orb-art">
-                  ${z ? this._imgHtml(z, "", { fallbackIcon: C === "radio" ? "radio" : "album" }) : this._iconSvg(C === "radio" ? "radio" : "album")}
+                  ${q ? this._imgHtml(q, "", { fallbackIcon: C === "radio" ? "radio" : "album" }) : this._iconSvg(C === "radio" ? "radio" : "album")}
                   <span class="discovery-orb-play" aria-hidden="true">${this._iconSvg("play")}</span>
                 </span>
                 <span class="discovery-orb-copy">
@@ -70956,10 +70981,10 @@ class ya extends So {
   }
   _playerRowHtml(e, t = "", a = !1, s = {}) {
     if (!jt.isPlayerAvailable(e)) return "";
-    const c = this._playerArtworkUrl(e, 180), h = e?.state === "playing", A = !!s.controls, v = s.pin !== !1, x = this._frontPinnedPlayerEntity() === e?.entity_id, C = this._playerDisplayName(e), D = jt.isPlayerAvailable(e), T = D ? e.attributes?.media_title || e.attributes?.media_artist || "" : this._i18n("ui.disconnected"), z = `<span class="player-premium-bars eq-icon ${h ? "is-active" : "is-static"}" aria-label="${this._esc(this._playerStateLabel(e))}"><span></span><span></span><span></span></span>`, Q = v ? `<button type="button" class="player-premium-side player-front-pin ${x ? "active" : ""}" data-front-pin-player="${this._esc(e.entity_id)}" title="${this._esc(x ? this._m("Clear front pin", "בטל נעיצה בחזית") : this._m("Pin player to front", "נעץ נגן בחזית"))}" aria-pressed="${x ? "true" : "false"}">${this._iconSvg("pin")}</button>` : "";
+    const c = this._playerArtworkUrl(e, 180), h = e?.state === "playing", A = !!s.controls, v = s.pin !== !1, x = this._frontPinnedPlayerEntity() === e?.entity_id, C = this._playerDisplayName(e), D = jt.isPlayerAvailable(e), T = D ? e.attributes?.media_title || e.attributes?.media_artist || "" : this._i18n("ui.disconnected"), q = `<span class="player-premium-bars eq-icon ${h ? "is-active" : "is-static"}" aria-label="${this._esc(this._playerStateLabel(e))}"><span></span><span></span><span></span></span>`, Q = v ? `<button type="button" class="player-premium-side player-front-pin ${x ? "active" : ""}" data-front-pin-player="${this._esc(e.entity_id)}" title="${this._esc(x ? this._m("Clear front pin", "בטל נעיצה בחזית") : this._m("Pin player to front", "נעץ נגן בחזית"))}" aria-pressed="${x ? "true" : "false"}">${this._iconSvg("pin")}</button>` : "";
     if (ii(this) && t.includes("data-menu-player="))
       return tg(this, e, { attrs: t, active: a, available: D, name: C, track: T, art: c, pinHtml: Q });
-    const q = `
+    const L = `
       <button class="player-premium-head ${a ? "active" : ""} ${h ? "is-playing" : ""}" ${t}>
         <span class="player-premium-art">
           ${c ? this._imgHtml(c, "", { fallbackIcon: "speaker" }) : this._iconSvg("speaker")}
@@ -70967,7 +70992,7 @@ class ya extends So {
         <span class="player-premium-copy">
           <span class="player-premium-title-row">
             <span class="player-premium-name">${this._esc(C)}</span>
-            ${z}
+            ${q}
           </span>
           ${T ? `<span class="player-premium-track">${this._esc(T)}</span>` : ""}
         </span>
@@ -70975,20 +71000,20 @@ class ya extends So {
     `;
     return A ? `
       <div class="player-menu-card ${a ? "active" : ""}">
-        ${q}
+        ${L}
         ${Q}
         ${co(this, e)}
       </div>
     ` : `
         <div class="player-menu-card ${a ? "active" : ""}">
-          ${q}
+          ${L}
           ${Q}
         </div>
       `;
   }
   _playersMenuHtml(e = {}) {
     this._loadPlayers();
-    const t = this._isHotelMode(), a = this._state.selectedPlayer, s = (this._state.players || []).filter(jt.isPlayerAvailable), c = new Set(this._resolvedPinnedPlayerEntities(s)), h = this._getBrowserPlayers(s), A = this._getThisDevicePlayer(s), v = !!this._localSendspinConnecting, x = !!this._state.awaitingThisDevicePlayer, C = String(this._state.localSendspinStatus || "").toLowerCase(), D = !!this._state.localSendspinDisconnecting || C === "disconnecting", T = !!this._localSendspinConnected || C === "connected" && !!A, z = C !== "error" && !T && !D && (v || x || ["connecting", "reconnecting", "suspended"].includes(C)), Q = T || z ? "disconnect_this_device" : "connect_this_device", q = D ? this._i18n("ui.disconnecting") : z ? this._m("Connecting · Cancel", "מתחבר · ביטול") : T ? this._m("Disconnect this device", "ניתוק המכשיר הזה") : C === "error" ? this._m("Retry this device", "חיבור מחדש במכשיר הזה") : this._m("Play on this device", "ניגון במכשיר הזה"), N = A && T ? `
+    const t = this._isHotelMode(), a = this._state.selectedPlayer, s = (this._state.players || []).filter(jt.isPlayerAvailable), c = new Set(this._resolvedPinnedPlayerEntities(s)), h = this._getBrowserPlayers(s), A = this._getThisDevicePlayer(s), v = !!this._localSendspinConnecting, x = !!this._state.awaitingThisDevicePlayer, C = String(this._state.localSendspinStatus || "").toLowerCase(), D = !!this._state.localSendspinDisconnecting || C === "disconnecting", T = !!this._localSendspinConnected || C === "connected" && !!A, q = C !== "error" && !T && !D && (v || x || ["connecting", "reconnecting", "suspended"].includes(C)), Q = T || q ? "disconnect_this_device" : "connect_this_device", L = D ? this._i18n("ui.disconnecting") : q ? this._m("Connecting · Cancel", "מתחבר · ביטול") : T ? this._m("Disconnect this device", "ניתוק המכשיר הזה") : C === "error" ? this._m("Retry this device", "חיבור מחדש במכשיר הזה") : this._m("Play on this device", "ניגון במכשיר הזה"), N = A && T ? `
         <div class="players-premium-grid">
           ${this._playerRowHtml(A, `data-menu-player="${this._esc(A.entity_id)}"`, A.entity_id === a, { controls: !t, pin: !0 })}
         </div>
@@ -70998,7 +71023,7 @@ class ya extends So {
     return `
       ${e.activeOnly || t ? "" : this._playersActionHubHtml({
       thisDeviceActionName: Q,
-      thisDeviceTitle: q,
+      thisDeviceTitle: L,
       availablePlayers: s,
       localStatus: C
     })}
@@ -71090,7 +71115,7 @@ class ya extends So {
         </div>`;
   }
   _settingsSectionDisplay() {
-    const e = this._performanceProfile(), t = this._mobileDynamicThemeMode(), a = this._mobileBackgroundMotionMode(), s = Number(this._state.mobileFontScale || 1).toFixed(2), c = this._mobileIconScale().toFixed(2), h = this._mobileLayoutMode(), A = !!this._state.mobileCompactMode, v = this._mobileCompactWidgetMode(), x = this._mobileShowUpNextEnabled(), C = this._mobileCoverFlowEnabled(), D = this._mobileFooterMode(), T = this._mobileMicMode(), z = this._mobileHomeShortcutEnabled();
+    const e = this._performanceProfile(), t = this._mobileDynamicThemeMode(), a = this._mobileBackgroundMotionMode(), s = Number(this._state.mobileFontScale || 1).toFixed(2), c = this._mobileIconScale().toFixed(2), h = this._mobileLayoutMode(), A = !!this._state.mobileCompactMode, v = this._mobileCompactWidgetMode(), x = this._mobileShowUpNextEnabled(), C = this._mobileCoverFlowEnabled(), D = this._mobileFooterMode(), T = this._mobileMicMode(), q = this._mobileHomeShortcutEnabled();
     return `
         ${Oi(this) ? "" : this._settingsCommonDisplay()}
         <div class="settings-group">
@@ -71189,8 +71214,8 @@ class ya extends So {
           </div>
           <div class="settings-label">${this._i18n("ui.home_shortcut")}</div>
           <div class="settings-pills">
-            ${this._settingsPill(this._i18n("ui.enabled"), "on", z ? "on" : "off", "data-setting-home-shortcut")}
-            ${this._settingsPill(this._i18n("ui.disabled"), "off", z ? "on" : "off", "data-setting-home-shortcut")}
+            ${this._settingsPill(this._i18n("ui.enabled"), "on", q ? "on" : "off", "data-setting-home-shortcut")}
+            ${this._settingsPill(this._i18n("ui.disabled"), "off", q ? "on" : "off", "data-setting-home-shortcut")}
           </div>
           <div class="settings-label">${this._i18n("ui.home_path")}</div>
           <input class="media-sort-select settings-select" id="mobileHomeShortcutPathInput" type="text" value="${this._esc(this._mobileHomeShortcutPath())}" placeholder="/lovelace/home" aria-label="${this._esc(this._i18n("ui.home_path"))}">
@@ -71198,7 +71223,7 @@ class ya extends So {
         </div>`;
   }
   _settingsSectionPlayersLibrary() {
-    const e = new Set(this._pinnedPlayerPreferences()), t = new Set(this._excludedPlayerPreferences()), a = this._playerSortMode(), s = this._playerOrderPreferences(), c = this._pinnedPlayerOptionPlayers([], { includeExcluded: !0 }), h = c.map((z) => [z.entity_id, this._playerDisplayName(z, c)]), A = [
+    const e = new Set(this._pinnedPlayerPreferences()), t = new Set(this._excludedPlayerPreferences()), a = this._playerSortMode(), s = this._playerOrderPreferences(), c = this._pinnedPlayerOptionPlayers([], { includeExcluded: !0 }), h = c.map((q) => [q.entity_id, this._playerDisplayName(q, c)]), A = [
       ["library_playlists", this._i18n("ui.playlists")],
       ["library_artists", this._i18n("ui.artists")],
       ["library_albums", this._i18n("ui.albums")],
@@ -71212,18 +71237,18 @@ class ya extends So {
         <div class="settings-group">
           <div class="settings-label">${this._i18n("ui.pinned_players")}</div>
           <div class="settings-check-grid">
-            ${h.length ? h.map(([z, Q]) => `
+            ${h.length ? h.map(([q, Q]) => `
               <label class="settings-check-pill">
-                <input type="checkbox" data-setting-pinned-player="${this._esc(z)}" ${e.has(z) ? "checked" : ""}>
+                <input type="checkbox" data-setting-pinned-player="${this._esc(q)}" ${e.has(q) ? "checked" : ""}>
                 <span>${this._esc(Q)}</span>
               </label>`).join("") : `<div class="settings-hint">${this._i18n("ui.no_music_assistant_players_were_found_for_pinning")}</div>`}
           </div>
           <div class="settings-hint">${this._i18n("ui.only_music_assistant_players_are_shown_here_browser_and_local_sendspin_p")}</div>
           <div class="settings-label">${this._i18n("ui.excluded_players")}</div>
           <div class="settings-check-grid">
-            ${h.length ? h.map(([z, Q]) => `
+            ${h.length ? h.map(([q, Q]) => `
               <label class="settings-check-pill">
-                <input type="checkbox" data-setting-excluded-player="${this._esc(z)}" ${t.has(z) ? "checked" : ""}>
+                <input type="checkbox" data-setting-excluded-player="${this._esc(q)}" ${t.has(q) ? "checked" : ""}>
                 <span>${this._esc(Q)}</span>
               </label>`).join("") : `<div class="settings-hint">${this._i18n("ui.no_music_assistant_players_were_found_for_pinning")}</div>`}
           </div>
@@ -71236,14 +71261,14 @@ class ya extends So {
           </select>
           ${a === "custom" ? `
             <div class="settings-check-grid quick-actions-grid">
-              ${h.map(([z, Q]) => {
-      const q = s.includes(z) ? s.indexOf(z) : s.length + h.findIndex(([N]) => N === z);
+              ${h.map(([q, Q]) => {
+      const L = s.includes(q) ? s.indexOf(q) : s.length + h.findIndex(([N]) => N === q);
       return `
                   <div class="settings-check-pill quick-action-pill">
                     <span>${this._esc(Q)}</span>
                     <span class="quick-action-order-controls">
-                      <button type="button" class="quick-action-order-btn" data-setting-player-order-move="${this._esc(z)}" data-direction="-1" title="${this._esc(this._i18n("ui.move_up"))}" ${q <= 0 ? "disabled" : ""}>${this._iconSvg("up")}</button>
-                      <button type="button" class="quick-action-order-btn" data-setting-player-order-move="${this._esc(z)}" data-direction="1" title="${this._esc(this._i18n("ui.move_down"))}" ${q >= h.length - 1 ? "disabled" : ""}>${this._iconSvg("down")}</button>
+                      <button type="button" class="quick-action-order-btn" data-setting-player-order-move="${this._esc(q)}" data-direction="-1" title="${this._esc(this._i18n("ui.move_up"))}" ${L <= 0 ? "disabled" : ""}>${this._iconSvg("up")}</button>
+                      <button type="button" class="quick-action-order-btn" data-setting-player-order-move="${this._esc(q)}" data-direction="1" title="${this._esc(this._i18n("ui.move_down"))}" ${L >= h.length - 1 ? "disabled" : ""}>${this._iconSvg("down")}</button>
                     </span>
                   </div>`;
     }).join("")}
@@ -71258,9 +71283,9 @@ class ya extends So {
           </div>
           <div class="settings-hint">${this._i18n("ui.choose_how_library_pages_open_grid_or_list_can_still_be_changed_manually", {}, this._m("Choose how library pages open. You can still switch Grid/List inside the library.", "בחר איך דפי הספרייה נפתחים. עדיין אפשר להחליף Grid/List בתוך הספרייה."))}</div>
           <div class="settings-check-grid">
-            ${A.map(([z, Q]) => `
+            ${A.map(([q, Q]) => `
               <label class="settings-check-pill">
-                <input type="checkbox" data-setting-library-tab="${this._esc(z)}" ${v.has(z) ? "checked" : ""}>
+                <input type="checkbox" data-setting-library-tab="${this._esc(q)}" ${v.has(q) ? "checked" : ""}>
                 <span>${this._esc(Q)}</span>
               </label>`).join("")}
           </div>
@@ -71274,7 +71299,7 @@ class ya extends So {
           <div class="settings-hint">${this._esc(this._m("Controls whether the Radio library page uses Music Assistant stations, RadioBrowser stations, or both.", "קובע אם דף הרדיו משתמש בתחנות Music Assistant, בתחנות RadioBrowser, או בשניהם."))}</div>
           <div class="settings-label">Radio Browser</div>
           <select class="media-sort-select settings-select" id="mobileRadioCountrySelect" aria-label="${this._esc(this._i18n("ui.radio_browser_country"))}">
-            ${T.map(([z, Q]) => `<option value="${this._esc(z)}" ${z === D ? "selected" : ""}>${this._esc(Q)}</option>`).join("")}
+            ${T.map(([q, Q]) => `<option value="${this._esc(q)}" ${q === D ? "selected" : ""}>${this._esc(Q)}</option>`).join("")}
           </select>
           <div class="settings-hint">${this._i18n("ui.choose_a_country_or_all_countries_to_browse_every_country_inside_the_rad")}</div>
         </div>`;
@@ -71288,18 +71313,18 @@ class ya extends So {
       ["actions", this._i18n("ui.actions_2")],
       ["settings", this._i18n("ui.settings")],
       ["theme", this._i18n("ui.theme_toggle")]
-    ], h = new Set(this._mobileMainBarItems()), A = this._controlRoomEnabled(), v = this._mobileStudioShortcutEnabled(), x = !this._usesVisualSettings(), C = this._mobileVolumeMode(), D = this._mobileVolumeStepButtonsEnabled(), T = this._mobileVolumeStepPercent(), z = this._useMaLikedMode() ? "ma" : "local";
+    ], h = new Set(this._mobileMainBarItems()), A = this._controlRoomEnabled(), v = this._mobileStudioShortcutEnabled(), x = !this._usesVisualSettings(), C = this._mobileVolumeMode(), D = this._mobileVolumeStepButtonsEnabled(), T = this._mobileVolumeStepPercent(), q = this._useMaLikedMode() ? "ma" : "local";
     return `
         <div class="settings-group quick-actions-settings-card">
           <div class="settings-label">${this._i18n("ui.quick_actions")}</div>
           <div class="settings-check-grid quick-actions-grid">
-            ${e.map(({ value: Q, label: q, icon: N, tone: j }) => {
+            ${e.map(({ value: Q, label: L, icon: N, tone: j }) => {
       const O = t.indexOf(Q), V = O >= 0;
       return `
               <div class="settings-check-pill quick-action-pill ${j === "danger" ? "danger" : ""}">
                 <input type="checkbox" data-setting-quick-action="${this._esc(Q)}" ${a.has(Q) ? "checked" : ""}>
                 <span class="quick-action-setting-icon">${this._iconSvg(N)}</span>
-                <span class="quick-action-pill-label">${this._esc(q)}</span>
+                <span class="quick-action-pill-label">${this._esc(L)}</span>
                 ${V ? `
                   <span class="quick-action-order-controls">
                     <button type="button" class="quick-action-order-btn" data-setting-quick-action-move="${this._esc(Q)}" data-direction="-1" title="${this._esc(this._i18n("ui.move_up"))}" ${O <= 0 ? "disabled" : ""}>${this._iconSvg("up")}</button>
@@ -71320,12 +71345,12 @@ class ya extends So {
                 <span>${this._esc(this._controlRoomLabel())}</span>
               </label>
             ` : ""}
-            ${c.map(([Q, q]) => {
+            ${c.map(([Q, L]) => {
       const N = x && Q === "settings";
       return `
               <div class="settings-check-pill quick-action-pill ${N ? "is-locked" : ""}">
                 <input type="checkbox" data-setting-main-bar-item="${this._esc(Q)}" ${h.has(Q) || N ? "checked" : ""} ${N ? "disabled" : ""}>
-                <span>${this._esc(q)}</span>
+                <span>${this._esc(L)}</span>
                 ${N ? `<span class="settings-fixed-badge">${this._esc(this._i18n("ui.fixed"))}</span>` : ""}
                 ${h.has(Q) ? `
                   <span class="quick-action-order-controls">
@@ -71358,7 +71383,7 @@ class ya extends So {
           </div>
           <div class="settings-label">${this._i18n("ui.liked_sync")}</div>
           <div class="settings-pills">
-            ${this._settingsPill("Music Assistant", "ma", z, "data-setting-liked-mode")}
+            ${this._settingsPill("Music Assistant", "ma", q, "data-setting-liked-mode")}
           </div>
         </div>`;
   }
@@ -71480,7 +71505,7 @@ class ya extends So {
               </div>
               <input class="settings-text-input" id="auxButtonNameInput${x}" data-aux-button-name="${x}" type="text" value="${this._esc(A.name || "")}" placeholder="${this._esc(this._i18n("ui.auxiliary_button"))}">
               <select class="media-sort-select settings-select" id="auxButtonIconSelect${x}" data-aux-button-icon="${x}" aria-label="${this._esc(this._i18n("ui.auxiliary_button_icon"))}">
-                ${h.map(([T, z]) => `<option value="${this._esc(T)}" ${T === D ? "selected" : ""}>${this._esc(z)}</option>`).join("")}
+                ${h.map(([T, q]) => `<option value="${this._esc(T)}" ${T === D ? "selected" : ""}>${this._esc(q)}</option>`).join("")}
               </select>
               <select class="media-sort-select settings-select" id="auxButtonActionSelect${x}" data-aux-button-action="${x}" aria-label="${this._esc(this._i18n("ui.auxiliary_button_action"))}">
                 <option value="stop_player" ${C === "stop_player" ? "selected" : ""}>${this._esc(this._i18n("ui.stop_player"))}</option>
@@ -71570,11 +71595,11 @@ class ya extends So {
       return { ok: !1, skipped: !0, reason: "The browser Image API is not available in this context." };
     const s = (A) => new Promise((v) => {
       let x = !1, C = null;
-      const D = (T, z = "", Q = null) => {
+      const D = (T, q = "", Q = null) => {
         x || (x = !0, clearTimeout(C), Q && (Q.onload = null, Q.onerror = null), v({
           ok: T,
           skipped: !1,
-          reason: z,
+          reason: q,
           width: Number(Q?.naturalWidth || 0) || 0,
           height: Number(Q?.naturalHeight || 0) || 0
         }));
@@ -71624,8 +71649,8 @@ class ya extends So {
       const D = String(C?.currentSrc || C?.getAttribute?.("src") || "").trim(), T = C?.dataset || {};
       return D.includes("/imageproxy") || D.includes("/api/media_player_proxy/") || T.homeiiArtSrc || T.homeiiAppliedArtSrc || T.img ? !0 : !!C?.closest?.(".media-items-list,.queue-list,.queue-panel,.now-art,.np-art,.menu-thumb,.queue-thumb,.art-stack-card,.compact-cover-image");
     }, s = Array.from(t.querySelectorAll("img")).filter(a), c = s.filter((C) => {
-      const D = C.complete === !0, T = Number(C.naturalWidth || 0), z = C.dataset?.homeiiArtReady === "0";
-      return D && T <= 0 || z;
+      const D = C.complete === !0, T = Number(C.naturalWidth || 0), q = C.dataset?.homeiiArtReady === "0";
+      return D && T <= 0 || q;
     }), h = Array.from(t.querySelectorAll("[data-img]")), A = Array.from(t.querySelectorAll(".media-placeholder,.homeii-art-fallback,.art-stack-fallback,.static-fallback")), v = this._state?.menuOpen ? `menu=${this._state.menuPage || "unknown"}` : "menu=closed", x = `Rendered ${s.length} artwork image(s), ${c.length} broken/pending image(s), ${h.length} lazy placeholder(s), ${A.length} fallback placeholder(s). Run diagnostics while the affected Library/Queue screen is open for the strongest signal.`;
     e(c.length ? "warn" : "ok", "Rendered artwork DOM", x, v);
   }
@@ -71763,9 +71788,9 @@ class ya extends So {
       e("fail", "Configured entity", "The configured entity was not found in Home Assistant states. Check the entity id in YAML or the visual editor.", c);
       return;
     }
-    const x = (Array.isArray(this._state?.players) ? this._state.players : []).some((V) => V?.entity_id === c), C = t?.entity_id === c, D = this._diagnosticIsStrictMusicAssistantPlayer(A, s), T = !D && this._isGenericMusicAssistantFallbackPlayer?.(A), z = this._isPlayerExcluded?.(A), Q = t && t.entity_id !== c && this._isPlayerActive?.(t), q = A.attributes?.friendly_name || c, N = t?.attributes?.friendly_name || t?.entity_id || "(none)";
+    const x = (Array.isArray(this._state?.players) ? this._state.players : []).some((V) => V?.entity_id === c), C = t?.entity_id === c, D = this._diagnosticIsStrictMusicAssistantPlayer(A, s), T = !D && this._isGenericMusicAssistantFallbackPlayer?.(A), q = this._isPlayerExcluded?.(A), Q = t && t.entity_id !== c && this._isPlayerActive?.(t), L = A.attributes?.friendly_name || c, N = t?.attributes?.friendly_name || t?.entity_id || "(none)";
     let j = "ok", O = "Configured entity exists and is available as the card default player.";
-    z ? (j = "warn", O = "Configured entity exists, but it is excluded in HOMEii settings.") : !D && !T ? (j = "warn", O = "Configured entity exists, but it does not look like a Music Assistant player.") : x ? h ? (j = C ? "ok" : "info", O = C ? "Configured entity is selected even with a query-string override present." : "A query-string player override is active, so it can intentionally win over the configured entity.") : C ? O = "Configured entity is the currently selected player." : Q ? (j = "info", O = "Another player is currently active, so HOMEii is showing the active player and keeping the configured entity as the fallback default.") : (j = "warn", O = "Configured entity exists, but HOMEii selected a different player. This usually means manual/front selection, pinned order, or remembered state is taking priority.") : (j = "warn", O = "Configured entity exists, but it is not in the current visible player list. Check pinned/excluded player filters."), e(j, "Configured entity", `${O} Selected now: ${N}.`, `${q} | ${c} | ${this._diagnosticPlayerMarkerSummary(A, s)}`);
+    q ? (j = "warn", O = "Configured entity exists, but it is excluded in HOMEii settings.") : !D && !T ? (j = "warn", O = "Configured entity exists, but it does not look like a Music Assistant player.") : x ? h ? (j = C ? "ok" : "info", O = C ? "Configured entity is selected even with a query-string override present." : "A query-string player override is active, so it can intentionally win over the configured entity.") : C ? O = "Configured entity is the currently selected player." : Q ? (j = "info", O = "Another player is currently active, so HOMEii is showing the active player and keeping the configured entity as the fallback default.") : (j = "warn", O = "Configured entity exists, but HOMEii selected a different player. This usually means manual/front selection, pinned order, or remembered state is taking priority.") : (j = "warn", O = "Configured entity exists, but it is not in the current visible player list. Check pinned/excluded player filters."), e(j, "Configured entity", `${O} Selected now: ${N}.`, `${L} | ${c} | ${this._diagnosticPlayerMarkerSummary(A, s)}`);
   }
   async _diagnosticSearchRows(e, t = []) {
     const a = this._diagnosticSearchQuery(), s = this._hasService?.("music_assistant", "search") || Array.isArray(t) && t.includes("search"), c = Number(this._cache?.library?.size || 0);
@@ -71862,34 +71887,34 @@ class ya extends So {
         C.push(`${ie}: ${_?.message || "failed"}`);
       }
     })("HOMEii Flow Engine queue", () => this._fetchMusicAssistantQueueSnapshot(t));
-    const z = D.sort((ie, o) => o.count - ie.count)[0], Q = C.join("; ") || "No queue providers were available.";
-    if (z?.count > 0) {
-      const ie = z.snapshot?.state || null, o = Array.isArray(z.snapshot?.items) ? z.snapshot.items : [];
+    const q = D.sort((ie, o) => o.count - ie.count)[0], Q = C.join("; ") || "No queue providers were available.";
+    if (q?.count > 0) {
+      const ie = q.snapshot?.state || null, o = Array.isArray(q.snapshot?.items) ? q.snapshot.items : [];
       ie && o.length && typeof this._applyQueueSnapshot == "function" && this._applyQueueSnapshot(ie, o, !0);
-      const _ = Array.isArray(this._state.queueItems) ? this._state.queueItems.length : 0, g = A === 0 && z.count > 0, y = g && _ > 0;
+      const _ = Array.isArray(this._state.queueItems) ? this._state.queueItems.length : 0, g = A === 0 && q.count > 0, y = g && _ > 0;
       e(
-        z.partial ? "warn" : y ? "ok" : g ? "warn" : "ok",
+        q.partial ? "warn" : y ? "ok" : g ? "warn" : "ok",
         "Queue snapshot",
-        z.partial ? `${Q}. The Engine returned a partial queue window; the card will keep the best Engine state it has and refresh the queue from Engine again after mutations.` : y ? `${Q}. Diagnostics applied the queue snapshot to the card UI state. Reopen the Queue screen if it was already open.` : g ? `${Q}. API returned queue items while the UI currently has no rendered queue items; refresh/reopen the queue panel and send this report if it remains empty.` : Q,
-        `${z.label}: ${z.partial && z.expected > z.count ? `${z.count}/${z.expected}` : z.count}`
+        q.partial ? `${Q}. The Engine returned a partial queue window; the card will keep the best Engine state it has and refresh the queue from Engine again after mutations.` : y ? `${Q}. Diagnostics applied the queue snapshot to the card UI state. Reopen the Queue screen if it was already open.` : g ? `${Q}. API returned queue items while the UI currently has no rendered queue items; refresh/reopen the queue panel and send this report if it remains empty.` : Q,
+        `${q.label}: ${q.partial && q.expected > q.count ? `${q.count}/${q.expected}` : q.count}`
       );
-    } else if (z)
+    } else if (q)
       e("warn", "Queue snapshot", `${Q}. Queue API is reachable but returned no items; this can be normal for an idle/empty queue.`);
     else {
       const ie = this._diagnosticIsStrictMusicAssistantPlayer(t);
       e(ie && !h ? "warn" : "fail", "Queue snapshot", ie && !h ? `${Q}. The selected Engine player has no active_queue/queue_id, so the Engine may not be able to resolve its Music Assistant queue.` : Q);
     }
-    const q = Array.isArray(z?.snapshot?.items) ? z.snapshot.items : [];
-    if (!q.length) {
+    const L = Array.isArray(q?.snapshot?.items) ? q.snapshot.items : [];
+    if (!L.length) {
       e("info", "Queue artwork sample", "Skipped because the selected player's queue returned no items.");
       return;
     }
-    const N = q.map((ie) => ({
+    const N = L.map((ie) => ({
       item: ie,
       art: this._queueItemImageUrl?.(ie, 300) || this._artUrl(ie, { size: 300 }) || this._artUrl(ie?.media_item || ie, { size: 300 })
     })).find((ie) => ie.art);
     if (!N) {
-      e("warn", "Queue artwork sample", "Queue items were returned, but HOMEii could not infer artwork from the sample window.", `${z.label}: ${q.length} item(s)`);
+      e("warn", "Queue artwork sample", "Queue items were returned, but HOMEii could not infer artwork from the sample window.", `${q.label}: ${L.length} item(s)`);
       return;
     }
     const O = (N.item?.media_item || N.item)?.name || N.item?.name || N.item?.media_title || "queue item", V = this._diagnosticUrlHasMixedContentRisk(N.art);
@@ -71910,15 +71935,15 @@ class ya extends So {
     e("info", "Library providers", `Engine library yes; HA get_library ${t.includes("get_library") ? "available to Engine" : "not exposed"}; Direct browser library disabled for HOMEii Flow 6.`);
     const a = ["playlist", "artist", "album", "track", "radio"], s = await Promise.all(a.map(async (Q) => {
       try {
-        const q = await this._fetchLibrary(Q, "sort_name", 3, !1);
-        return { type: Q, items: Array.isArray(q) ? q : [], error: "" };
-      } catch (q) {
-        return { type: Q, items: [], error: q?.message || "failed" };
+        const L = await this._fetchLibrary(Q, "sort_name", 3, !1);
+        return { type: Q, items: Array.isArray(L) ? L : [], error: "" };
+      } catch (L) {
+        return { type: Q, items: [], error: L?.message || "failed" };
       }
     })), c = s.map((Q) => {
-      const q = Q.items.filter((N) => this._artUrl(N, { size: 160 })).length;
-      return `${Q.type}:${Q.error ? `error(${Q.error})` : `${Q.items.length} item(s), ${q} art`}`;
-    }), h = s.reduce((Q, q) => Q + q.items.length, 0), A = s.filter((Q) => Q.error).length;
+      const L = Q.items.filter((N) => this._artUrl(N, { size: 160 })).length;
+      return `${Q.type}:${Q.error ? `error(${Q.error})` : `${Q.items.length} item(s), ${L} art`}`;
+    }), h = s.reduce((Q, L) => Q + L.items.length, 0), A = s.filter((Q) => Q.error).length;
     e(h ? "ok" : A === s.length ? "fail" : "warn", "Library coverage", c.join("; "));
     const v = s.find((Q) => Q.items.length), x = v?.items?.[0] || null;
     if (!x) {
@@ -71932,12 +71957,12 @@ class ya extends So {
     }
     const T = this._diagnosticUrlHasMixedContentRisk(C);
     e(T ? "warn" : "ok", "Library artwork sample", T ? "Artwork resolves to HTTP while the dashboard is HTTPS, so the browser may block it." : "Artwork URL was inferred for a sample library item.", `${v.type}: ${D} -> ${this._sanitizeDiagnosticUrl(C)}`);
-    const z = await this._diagnosticProbeArtworkLoad(C);
-    z.skipped ? e("info", "Library artwork browser load", z.reason, `${v.type}: ${D} -> ${this._sanitizeDiagnosticUrl(C)}`) : e(
-      z.ok ? "ok" : "warn",
+    const q = await this._diagnosticProbeArtworkLoad(C);
+    q.skipped ? e("info", "Library artwork browser load", q.reason, `${v.type}: ${D} -> ${this._sanitizeDiagnosticUrl(C)}`) : e(
+      q.ok ? "ok" : "warn",
       "Library artwork browser load",
-      z.ok ? "This browser loaded the library artwork sample as an image." : `${z.reason} The artwork URL was inferred, but this browser could not display it from the current access path.`,
-      `${v.type}: ${D} -> ${this._sanitizeDiagnosticUrl(C)}${z.ok && z.width && z.height ? ` (${z.width}x${z.height})` : ""}`
+      q.ok ? "This browser loaded the library artwork sample as an image." : `${q.reason} The artwork URL was inferred, but this browser could not display it from the current access path.`,
+      `${v.type}: ${D} -> ${this._sanitizeDiagnosticUrl(C)}${q.ok && q.width && q.height ? ` (${q.width}x${q.height})` : ""}`
     );
   }
   _diagnosticsSummary(e = this._state.diagnosticsItems || []) {
@@ -72021,7 +72046,7 @@ class ya extends So {
         `Last menu render ${Number(C.lastMenuRenderMs || 0)}ms on ${C.lastMenuPage || "none"} with ${Number(C.lastMenuDomNodes || 0)} DOM node(s).`,
         `renders=${Number(C.menuRenders || 0)}; slowest=${Number(C.slowestMenuRenderMs || 0)}ms`
       ), a.capabilities?.schedule_calendar && e("ok", "Engine schedule calendar", "HOMEii Flow Engine reports a Home Assistant calendar entity for stored schedules.");
-      const [D, T, z, Q, q, N, j, O, V, X] = await Promise.allSettled([
+      const [D, T, q, Q, L, N, j, O, V, X] = await Promise.allSettled([
         this._homeiiEngineGetPlayers(),
         this._homeiiEngineGetStats(),
         this._homeiiEngineGetSchedules(),
@@ -72049,16 +72074,16 @@ class ya extends So {
         const P = X.value || {}, I = P.config || {}, F = I.frontend_url || a.raw?.frontend?.system_screensaver_url || "/homeii_flow/homeii-flow-system-screensaver.js";
         e(P.enabled ? "ok" : "info", "Engine system screensaver", `System-wide screensaver is ${P.enabled ? "enabled" : "disabled"}; effective mode ${P.effective_mode || "clock"} after ${P.timeout_seconds || I.timeout_seconds || 90}s.`, `Resource: ${F}`);
       }
-      const o = Array.isArray(z.value?.schedules) ? z.value.schedules : [], _ = Array.isArray(Q.value?.timers) ? Q.value.timers : [], g = Array.isArray(q.value?.volume_rules) ? q.value.volume_rules : [], y = Array.isArray(q.value?.active) ? q.value.active : [], k = Array.isArray(N.value?.announcements) ? N.value.announcements : [], E = Array.isArray(j.value?.activity) ? j.value.activity : [];
-      if (z.status === "fulfilled" || Q.status === "fulfilled" || q.status === "fulfilled" || N.status === "fulfilled" || j.status === "fulfilled") {
+      const o = Array.isArray(q.value?.schedules) ? q.value.schedules : [], _ = Array.isArray(Q.value?.timers) ? Q.value.timers : [], g = Array.isArray(L.value?.volume_rules) ? L.value.volume_rules : [], y = Array.isArray(L.value?.active) ? L.value.active : [], k = Array.isArray(N.value?.announcements) ? N.value.announcements : [], E = Array.isArray(j.value?.activity) ? j.value.activity : [];
+      if (q.status === "fulfilled" || Q.status === "fulfilled" || L.status === "fulfilled" || N.status === "fulfilled" || j.status === "fulfilled") {
         const P = this._scheduledStartSchedules(), I = this._sleepTimerRemainingMs() > 0;
         e("info", "Engine orchestration store", `${o.length} schedule(s), ${_.length} timer(s), ${g.length} volume rule(s), ${k.length} announcement record(s), ${E.length} activity event(s) stored in HOMEii Flow Engine. Card state has ${P.length} schedule(s) and ${I ? 1 : 0} active sleep timer(s).`), o.length && e("info", "Engine schedule controls", `${o.length} per-schedule Run now button(s) should be available on the HOMEii Flow Engine device page after HA reloads the integration.`);
         const F = j.value?.last_activity || E[0] || {};
-        if (F?.message && e("info", "Engine last activity", `${F.message}`, `${F.kind || "event"} · ${F.created_at || ""}`), q.status === "fulfilled") {
+        if (F?.message && e("info", "Engine last activity", `${F.message}`, `${F.kind || "event"} · ${F.created_at || ""}`), L.status === "fulfilled") {
           const $ = y.slice(0, 4).map((ue) => `${ue.player || "(no player)"} <= ${ue.max_volume ?? "?"}%`).join("; ");
           e(g.length ? "ok" : "info", "Engine volume policies", `${y.length}/${g.length} volume rule(s) active now.`, $);
         }
-        const Y = z.value?.next_schedule || {};
+        const Y = q.value?.next_schedule || {};
         if (Y?.next_run) {
           const $ = [Y.name, Y.player, Y.media_name || Y.playlist_name].filter(Boolean).join(" · ");
           e("info", "Engine next schedule", `${Y.next_run}${$ ? ` · ${$}` : ""}`);
@@ -72088,29 +72113,29 @@ class ya extends So {
   async _runDiagnostics() {
     if (this._state.diagnosticsStatus === "running") return;
     this._state.diagnosticsStatus = "running", this._state.diagnosticsItems = [], this._state.menuOpen && this._state.menuPage === "diagnostics" && await this._renderMobileMenu();
-    const e = [], t = (Q, q, N = "", j = "") => e.push(this._diagnosticItem(Q, q, N, j)), a = !!(this._hass && this._hass.states && this._hass.services), s = Object.keys(this._hass?.services?.music_assistant || {}), c = s.length > 0, h = this._hass?.states || {}, A = this._hass?.entities || {}, v = Object.values(h).filter((Q) => jt.isMusicAssistantPlayer(Q, A?.[Q.entity_id])), x = Object.values(h).filter((Q) => Q?.entity_id?.startsWith?.("media_player."));
-    let C = Array.isArray(this._state.enginePlayers) ? this._state.enginePlayers : [], D = this._getSelectedPlayer(), T = "", z = !1;
+    const e = [], t = (Q, L, N = "", j = "") => e.push(this._diagnosticItem(Q, L, N, j)), a = !!(this._hass && this._hass.states && this._hass.services), s = Object.keys(this._hass?.services?.music_assistant || {}), c = s.length > 0, h = this._hass?.states || {}, A = this._hass?.entities || {}, v = Object.values(h).filter((Q) => jt.isMusicAssistantPlayer(Q, A?.[Q.entity_id])), x = Object.values(h).filter((Q) => Q?.entity_id?.startsWith?.("media_player."));
+    let C = Array.isArray(this._state.enginePlayers) ? this._state.enginePlayers : [], D = this._getSelectedPlayer(), T = "", q = !1;
     if (t("ok", "Card version", "HOMEii Flow runtime is loaded.", ba), t("ok", "Diagnostics version", "Diagnostic v7 is active.", "v7"), t("info", "Browser", this._diagnosticBrowserSummary()), t("info", "Viewport", this._diagnosticViewportSummary()), t("info", "Diagnostic privacy", "External/private hostnames are redacted in visible and copied diagnostic output."), t(this._diagnosticCurrentOrigin() ? "ok" : "warn", "Home Assistant URL", this._diagnosticCurrentOrigin() ? this._diagnosticUrlDescription(this._diagnosticCurrentOrigin()) : "Could not read current Home Assistant origin.", this._diagnosticCurrentOrigin() ? this._sanitizeDiagnosticUrl(this._diagnosticCurrentOrigin()) : ""), t(a ? "ok" : "fail", "Home Assistant frontend", a ? "The card can read Home Assistant state and services." : "The card does not have a usable Home Assistant frontend object."), t(s.length ? "ok" : "fail", "Music Assistant services", s.length ? `${s.length} service(s) are exposed by Home Assistant.` : "No music_assistant services are exposed by Home Assistant."), t(c ? "ok" : "warn", "Music Assistant dependency", c ? "Home Assistant exposes Music Assistant services for the Engine to use." : "Home Assistant does not expose music_assistant services. HOMEii Flow Engine will not be able to provide full playback, queue, search and library data."), await this._diagnosticEngineRows(t), this._homeiiEngineRequired?.() && typeof this._refreshEnginePlayers == "function" && (await this._refreshEnginePlayers({ force: !0 }).catch(() => []), C = Array.isArray(this._state.enginePlayers) ? this._state.enginePlayers : [], D = this._getSelectedPlayer()), t("info", "Engine source of truth", "HOMEii Flow 6 uses HOMEii Flow Engine exclusively for players, queue, library, search, artwork and playback. Music Assistant credentials are not stored in the card."), this._hass?.connection?.sendMessagePromise)
       try {
         const Q = await this._withTimeout(this._hass.connection.sendMessagePromise({
           type: "config_entries/get",
           domain: "music_assistant"
-        }), this._musicAssistantTimeoutMs(), this._timeoutMessage("Music Assistant config lookup")), q = Array.isArray(Q) ? Q : [], N = q.find((j) => j?.state === "loaded") || q.find((j) => j?.state === "setup_retry") || q.find((j) => j?.state === "not_loaded") || q[0];
-        N?.entry_id ? (this._resolvedConfigEntryId = N.entry_id, this._resolvedConfigEntryState = String(N.state || "").trim(), T = this._resolvedConfigEntryState, z = !0, t(N.state === "loaded" ? "ok" : "warn", "Music Assistant config entry", N.state === "loaded" ? "Home Assistant reports the Music Assistant entry as loaded." : "Home Assistant reports the Music Assistant entry as not fully loaded.", String(N.state || "unknown"))) : (T = "none", t("fail", "Music Assistant config entry", "No Music Assistant config entry was returned by Home Assistant."));
+        }), this._musicAssistantTimeoutMs(), this._timeoutMessage("Music Assistant config lookup")), L = Array.isArray(Q) ? Q : [], N = L.find((j) => j?.state === "loaded") || L.find((j) => j?.state === "setup_retry") || L.find((j) => j?.state === "not_loaded") || L[0];
+        N?.entry_id ? (this._resolvedConfigEntryId = N.entry_id, this._resolvedConfigEntryState = String(N.state || "").trim(), T = this._resolvedConfigEntryState, q = !0, t(N.state === "loaded" ? "ok" : "warn", "Music Assistant config entry", N.state === "loaded" ? "Home Assistant reports the Music Assistant entry as loaded." : "Home Assistant reports the Music Assistant entry as not fully loaded.", String(N.state || "unknown"))) : (T = "none", t("fail", "Music Assistant config entry", "No Music Assistant config entry was returned by Home Assistant."));
       } catch (Q) {
         T = "unreadable", t("warn", "Music Assistant config entry", Q?.message || "Could not read Home Assistant config entries.");
       }
     else
       T = "unavailable", t("warn", "Music Assistant config entry", "Home Assistant connection API is not available in this frontend context.");
-    if (t(c || z ? "ok" : "fail", "Integration signal", `services ${c ? "yes" : "no"}, config entry ${T || "unknown"}, engine ${this._state.engineAvailable ? "yes" : "no"}`), t(
+    if (t(c || q ? "ok" : "fail", "Integration signal", `services ${c ? "yes" : "no"}, config entry ${T || "unknown"}, engine ${this._state.engineAvailable ? "yes" : "no"}`), t(
       C.length ? "ok" : "fail",
       "Music Assistant players",
       C.length ? `${C.length} Engine Music Assistant player(s). HA sees ${v.length} strict MA player(s), ${x.length} generic media_player(s).` : `Engine returned no Music Assistant players. HA sees ${v.length} strict MA player(s), ${x.length} generic media_player(s).`
     ), !D)
       t("fail", "Selected player", "No selected player is available.");
     else {
-      const Q = D.attributes?.friendly_name || D.entity_id || "", q = this._isPlayerExcluded?.(D), N = C.some((k) => k?.entity_id === D.entity_id);
-      t(N && !q ? "ok" : "warn", "Selected player", q ? "The selected player is currently excluded in HOMEii settings." : N ? "Selected player was provided by HOMEii Flow Engine." : "Selected player was not found in the Engine player list.", `${Q} | ${this._diagnosticPlayerMarkerSummary(D, A)}`);
+      const Q = D.attributes?.friendly_name || D.entity_id || "", L = this._isPlayerExcluded?.(D), N = C.some((k) => k?.entity_id === D.entity_id);
+      t(N && !L ? "ok" : "warn", "Selected player", L ? "The selected player is currently excluded in HOMEii settings." : N ? "Selected player was provided by HOMEii Flow Engine." : "Selected player was not found in the Engine player list.", `${Q} | ${this._diagnosticPlayerMarkerSummary(D, A)}`);
       const j = this._playerOverrideParamValue?.() || "", O = String(this._config?.entity || this.config?.entity || "").trim(), V = j ? `query string (${j})` : O ? `card entity (${O})` : "automatic / remembered";
       t("info", "Player selection source", "Query-string player overrides win first, then card entity, then automatic/remembered selection.", V), this._diagnosticConfiguredEntityRows(t, D, h, A);
       const X = this._currentSpeakerGroupMemberIds?.(D.entity_id) || [], ie = X.map((k) => this._playerByEntityId?.(k)?.attributes?.friendly_name || k).filter(Boolean);
@@ -72281,7 +72306,7 @@ class ya extends So {
   _libraryMediaDetailHtml(e = {}) {
     const t = String(e.media_type || e.type || "album").toLowerCase();
     if (t === "artist") return this._libraryArtistDetailHtml(e);
-    const a = t === "podcast", s = t === "track", c = s || t === "album", h = s ? this._i18n("ui.track") : a ? this._i18n("ui.podcasts") : t === "playlist" ? this._i18n("ui.playlist") : this._i18n("ui.album"), A = e.name || h, v = [e.artist, typeof e.album == "string" ? e.album : e.album?.name].filter(Boolean).join(" · ") || h, x = this._libraryDetailArtworkUrl(e, this._performanceModeEnabled() ? 384 : 768) || e.image || e.image_url, C = s ? "tracks" : a ? "podcast" : t === "playlist" ? "playlist" : "album", D = Array.isArray(e.tracks) ? e.tracks : [], T = !!e.loading, z = a ? this._m("Episodes", "פרקים") : this._i18n("ui.tracks"), Q = D.length ? `${D.length} ${z.toLowerCase()}` : "", q = e.error || (a ? this._m("No episodes were returned by the provider.", "הספק לא החזיר פרקים לפודקאסט הזה.") : this._m("No tracks were returned. You can still play it.", "לא חזרו רצועות. עדיין אפשר להפעיל.")), N = this._mediaDetailEntryData({ ...e, image: x, image_url: x }, t, e), j = this._mediaDetailDataAttrs(N), O = this._isEntryLiked(N), V = t === "album" ? this._albumBrowseState(e) : null, X = t === "album" ? this._albumKindLabel(e) : "", ie = x ? this._imgHtml(x, "", { fallbackIcon: C }) : this._iconSvg(C);
+    const a = t === "podcast", s = t === "track", c = s || t === "album", h = s ? this._i18n("ui.track") : a ? this._i18n("ui.podcasts") : t === "playlist" ? this._i18n("ui.playlist") : this._i18n("ui.album"), A = e.name || h, v = [e.artist, typeof e.album == "string" ? e.album : e.album?.name].filter(Boolean).join(" · ") || h, x = this._libraryDetailArtworkUrl(e, this._performanceModeEnabled() ? 384 : 768) || e.image || e.image_url, C = s ? "tracks" : a ? "podcast" : t === "playlist" ? "playlist" : "album", D = Array.isArray(e.tracks) ? e.tracks : [], T = !!e.loading, q = a ? this._m("Episodes", "פרקים") : this._i18n("ui.tracks"), Q = D.length ? `${D.length} ${q.toLowerCase()}` : "", L = e.error || (a ? this._m("No episodes were returned by the provider.", "הספק לא החזיר פרקים לפודקאסט הזה.") : this._m("No tracks were returned. You can still play it.", "לא חזרו רצועות. עדיין אפשר להפעיל.")), N = this._mediaDetailEntryData({ ...e, image: x, image_url: x }, t, e), j = this._mediaDetailDataAttrs(N), O = this._isEntryLiked(N), V = t === "album" ? this._albumBrowseState(e) : null, X = t === "album" ? this._albumKindLabel(e) : "", ie = x ? this._imgHtml(x, "", { fallbackIcon: C }) : this._iconSvg(C);
     return `
       <div class="media-detail-shell album-detail-shell ${c ? "catalog-detail" : ""}">
         <div class="menu-list-item media-detail-hero album-detail-player${x ? " has-album-art" : ""}">
@@ -72306,11 +72331,11 @@ class ya extends So {
         </div>
         ${s ? '<div class="catalog-tools" data-catalog-tools></div>' : `
         <div class="media-detail-toolbar">
-          <div class="media-section-title">${this._esc(z)}</div>
+          <div class="media-section-title">${this._esc(q)}</div>
           ${Q ? `<div class="media-detail-count-badge">${this._esc(Q)}</div>` : ""}
         </div>
         ${e.libraryPreview ? `<div class="media-detail-sub" role="status">${this._esc(e.previewTimestamp ? this._i18n("ui.last_update") + " " + new Date(e.previewTimestamp).toLocaleTimeString() : this._i18n("ui.in_library"))} · ${this._esc(T ? this._i18n("ui.loading_library") : e.error)}</div>` : ""}
-        ${T && !D.length ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: !0 }) : D.length ? this._mediaDetailTrackRowsHtml(D, e) : `<div class="notice open media-detail-empty">${this._esc(q)}</div>`}`}
+        ${T && !D.length ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: !0 }) : D.length ? this._mediaDetailTrackRowsHtml(D, e) : `<div class="notice open media-detail-empty">${this._esc(L)}</div>`}`}
       </div>
     `;
   }
@@ -72339,12 +72364,12 @@ class ya extends So {
     `;
   }
   _libraryArtistDetailHtml(e = {}) {
-    const t = e.artistInfo || e, a = t.name || e.name || this._i18n("ui.artist"), s = this._libraryDetailArtworkUrl(e, this._performanceModeEnabled() ? 512 : 1200) || e.image || e.image_url, c = this._artistDescriptionText(t), h = Array.isArray(e.albums) ? e.albums : [], A = Array.isArray(e.playlists) ? e.playlists : [], v = !!e.loading, x = e.error || this._m("No albums were returned for this artist.", "לא חזרו אלבומים עבור האמן הזה."), C = e.artistSearchQuery || "", D = !!e.artistSearchOpen, T = [], z = [];
+    const t = e.artistInfo || e, a = t.name || e.name || this._i18n("ui.artist"), s = this._libraryDetailArtworkUrl(e, this._performanceModeEnabled() ? 512 : 1200) || e.image || e.image_url, c = this._artistDescriptionText(t), h = Array.isArray(e.albums) ? e.albums : [], A = Array.isArray(e.playlists) ? e.playlists : [], v = !!e.loading, x = e.error || this._m("No albums were returned for this artist.", "לא חזרו אלבומים עבור האמן הזה."), C = e.artistSearchQuery || "", D = !!e.artistSearchOpen, T = [], q = [];
     for (const j of h) {
       const O = String(j.album_type || j.release_type || j.metadata?.album_type || "").toLowerCase();
-      (["single", "ep"].includes(O) ? z : T).push(j);
+      (["single", "ep"].includes(O) ? q : T).push(j);
     }
-    const Q = this._artistAlbumYearGroups(T), q = ii(this) && (this._state.mobileMediaLayout || this._defaultMobileMediaLayout()) === "grid", N = this._m("Start artist radio", "הפעל רדיו אמן");
+    const Q = this._artistAlbumYearGroups(T), L = ii(this) && (this._state.mobileMediaLayout || this._defaultMobileMediaLayout()) === "grid", N = this._m("Start artist radio", "הפעל רדיו אמן");
     return `
       <div class="media-detail-shell artist-detail-shell">
         <div class="artist-detail-hero artist-panorama">
@@ -72373,22 +72398,22 @@ class ya extends So {
         <div data-artist-highlights></div>
         ${e.libraryPreview ? `<div class="media-detail-sub" role="status">${this._esc(this._i18n("ui.in_library"))}${v ? " · " + this._esc(this._i18n("ui.loading_library")) : ""}</div>` : ""}
         ${v && !h.length ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: !0 }) : `
-            ${$s(this, this._m("Singles and EPs", "סינגלים ומיני־אלבומים"), z, "album")}
+            ${$s(this, this._m("Singles and EPs", "סינגלים ומיני־אלבומים"), q, "album")}
             <div class="artist-detail-section">
               <div class="artist-section-head">
                 <div class="media-section-title">${this._esc(this._i18n("ui.albums"))}</div>
                 <div class="artist-section-actions">
-                  ${T.length && ii(this) ? `<button type="button" class="media-layout-btn" data-media-layout="${q ? "list" : "grid"}" aria-label="${this._esc(this._i18n(q ? "ui.list" : "ui.grid"))}" title="${this._esc(this._i18n(q ? "ui.list" : "ui.grid"))}">${this._iconSvg(q ? "list" : "grid")}</button>` : ""}
+                  ${T.length && ii(this) ? `<button type="button" class="media-layout-btn" data-media-layout="${L ? "list" : "grid"}" aria-label="${this._esc(this._i18n(L ? "ui.list" : "ui.grid"))}" title="${this._esc(this._i18n(L ? "ui.list" : "ui.grid"))}">${this._iconSvg(L ? "list" : "grid")}</button>` : ""}
                   ${h.length ? `<button class="media-layout-btn library-flow-toggle artist-album-flow-toggle" data-artist-album-flow-open="1" title="${this._esc(this._artistAlbumFlowLabel())}" aria-label="${this._esc(this._artistAlbumFlowLabel())}">${this._iconSvg("queue_flow")}<span>${this._esc(this._artistAlbumFlowLabel(!0))}</span></button>` : ""}
                   ${T.length ? `<div class="media-detail-count-badge">${this._esc(`${T.length} ${this._i18n("ui.albums").toLowerCase()}`)}</div>` : ""}
                 </div>
               </div>
-              ${q && Q.length ? this._mediaItemsListHtml(Q.flatMap(([, j]) => j), "album", { layout: "grid", discography: !0 }) : Q.length ? Q.map(([j, O]) => `
+              ${L && Q.length ? this._mediaItemsListHtml(Q.flatMap(([, j]) => j), "album", { layout: "grid", discography: !0 }) : Q.length ? Q.map(([j, O]) => `
                     <div class="artist-year-group">
                       <div class="artist-year-title">${this._esc(j)}</div>
                       ${this._mediaItemsListHtml(O, "album", { albumBadges: !0, layout: ii(this) ? "list" : void 0 })}
                     </div>
-                  `).join("") : z.length ? "" : `<div class="notice open media-detail-empty">${this._esc(x)}</div>`}
+                  `).join("") : q.length ? "" : `<div class="notice open media-detail-empty">${this._esc(x)}</div>`}
             </div>
             ${$s(this, this._m("Artist playlist recommendations", "המלצות פלייליסטים לאמן"), A, "playlist")}
           `}
@@ -73044,10 +73069,10 @@ class ya extends So {
         </div>
       </div>
     `;
-      const z = e.querySelector(".voice-assistant-panel"), Q = (q) => {
-        this._state.screensaverOpen && this._state.voiceAssistantKeepScreensaver === !0 && q.stopPropagation();
+      const q = e.querySelector(".voice-assistant-panel"), Q = (L) => {
+        this._state.screensaverOpen && this._state.voiceAssistantKeepScreensaver === !0 && L.stopPropagation();
       };
-      z?.addEventListener("pointerdown", Q), z?.addEventListener("click", Q), z?.addEventListener("keydown", Q), e.querySelector("#voiceAssistantDialogClose")?.addEventListener("click", () => this._closeVoiceAssistantDialog()), e.querySelector("#voiceAssistantDialogCloseSecondary")?.addEventListener("click", () => this._closeVoiceAssistantDialog()), e.querySelector("#voiceAssistantDialogRetry")?.addEventListener("click", () => {
+      q?.addEventListener("pointerdown", Q), q?.addEventListener("click", Q), q?.addEventListener("keydown", Q), e.querySelector("#voiceAssistantDialogClose")?.addEventListener("click", () => this._closeVoiceAssistantDialog()), e.querySelector("#voiceAssistantDialogCloseSecondary")?.addEventListener("click", () => this._closeVoiceAssistantDialog()), e.querySelector("#voiceAssistantDialogRetry")?.addEventListener("click", () => {
         this._startVoiceAssistantCommand({ keepScreensaver: this._state.voiceAssistantKeepScreensaver === !0 });
       });
     }
@@ -73079,18 +73104,18 @@ class ya extends So {
       }
   }
   _startVoiceAssistantCommand(e = {}) {
-    const t = e?.keepScreensaver === !0, a = e?.ignoreWhenListening === !0, s = (z = "error", Q = null) => {
-      const q = Number(Q), N = Number.isFinite(q) && q > 0 ? q : this._flowAssistantAutoCloseMs(z);
+    const t = e?.keepScreensaver === !0, a = e?.ignoreWhenListening === !0, s = (q = "error", Q = null) => {
+      const L = Number(Q), N = Number.isFinite(L) && L > 0 ? L : this._flowAssistantAutoCloseMs(q);
       N > 0 && this._scheduleVoiceAssistantDialogClose(N);
     };
     if (t && this._resetScreensaverTimer({ hide: !1, activity: !0 }), !this._voiceAssistantEnabled()) {
-      const z = this._i18n("ui.voice_assistant_disabled");
-      this._toastError(z), this._openVoiceAssistantDialog("error", { response: z, keepScreensaver: t }), s("error");
+      const q = this._i18n("ui.voice_assistant_disabled");
+      this._toastError(q), this._openVoiceAssistantDialog("error", { response: q, keepScreensaver: t }), s("error");
       return;
     }
     if (this._mobileMicMode() === "off") {
-      const z = this._i18n("ui.microphone_is_disabled");
-      this._toastError(z), this._openVoiceAssistantDialog("error", { response: z, keepScreensaver: t }), s("error");
+      const q = this._i18n("ui.microphone_is_disabled");
+      this._toastError(q), this._openVoiceAssistantDialog("error", { response: q, keepScreensaver: t }), s("error");
       return;
     }
     if (this._state.voiceAssistantListening) {
@@ -73108,8 +73133,8 @@ class ya extends So {
     t || this._resetScreensaverTimer({ hide: !0, activity: !0 }), this._openVoiceAssistantDialog("listening", { transcript: "", response: "", keepScreensaver: t });
     const c = this._speechRecognitionCtor(), h = Array.from(this.shadowRoot?.querySelectorAll("#mobileVoiceAssistantBtn, #emptyVoiceAssistantBtn, #screensaverVoiceBtn") || []);
     if (!c) {
-      const z = this._i18n("ui.voice_input_is_not_supported_on_this_device");
-      this._toastError(z), this._updateVoiceAssistantDialog({ status: "error", response: z, keepScreensaver: t }), s("error");
+      const q = this._i18n("ui.voice_input_is_not_supported_on_this_device");
+      this._toastError(q), this._updateVoiceAssistantDialog({ status: "error", response: q, keepScreensaver: t }), s("error");
       return;
     }
     clearTimeout(this._voiceAssistantRecognitionTimer), this._voiceAssistantRecognitionTimer = null;
@@ -73121,60 +73146,60 @@ class ya extends So {
     this._voiceAssistantRecognition = A, A.lang = this._voiceAssistantRecognitionLanguage(), A.interimResults = !0, A.continuous = !1, A.maxAlternatives = 1;
     let v = "", x = !1, C = !1;
     const D = () => {
-      clearTimeout(this._voiceAssistantRecognitionTimer), this._voiceAssistantRecognitionTimer = null, this._state.voiceAssistantListening = !1, h.forEach((z) => z.classList.remove("listening"));
-    }, T = (z) => {
+      clearTimeout(this._voiceAssistantRecognitionTimer), this._voiceAssistantRecognitionTimer = null, this._state.voiceAssistantListening = !1, h.forEach((q) => q.classList.remove("listening"));
+    }, T = (q) => {
       if (!x) {
         x = !0, D(), this._voiceAssistantRecognition === A && (this._voiceAssistantRecognition = null);
         try {
           A.abort?.();
         } catch {
         }
-        this._updateVoiceAssistantDialog({ status: "processing", transcript: z, response: this._i18n("ui.voice_processing_status") }), this._withTimeout(
-          this._handleVoiceAssistantTranscript(z),
+        this._updateVoiceAssistantDialog({ status: "processing", transcript: q, response: this._i18n("ui.voice_processing_status") }), this._withTimeout(
+          this._handleVoiceAssistantTranscript(q),
           this._flowAssistantResponseTimeoutMs(),
           this._timeoutMessage(this._flowAssistantLabel())
         ).then((Q) => {
-          const q = Q?.message || (Q?.ok === !1 ? this._i18n("ui.voice_command_failed") : this._i18n("ui.voice_command_executed")), N = Q?.ok === !1 ? "error" : "success";
-          this._updateVoiceAssistantDialog({ status: N, transcript: z, response: q }), Q?.ok !== !1 && this._speakVoiceAssistantFeedback(q), s(N, Q?.autoCloseMs);
+          const L = Q?.message || (Q?.ok === !1 ? this._i18n("ui.voice_command_failed") : this._i18n("ui.voice_command_executed")), N = Q?.ok === !1 ? "error" : "success";
+          this._updateVoiceAssistantDialog({ status: N, transcript: q, response: L }), Q?.ok !== !1 && this._speakVoiceAssistantFeedback(L), s(N, Q?.autoCloseMs);
         }).catch((Q) => {
-          const q = Q?.message || this._i18n("ui.voice_command_failed");
-          this._toastError(q), this._updateVoiceAssistantDialog({ status: "error", transcript: z, response: q }), s("error");
+          const L = Q?.message || this._i18n("ui.voice_command_failed");
+          this._toastError(L), this._updateVoiceAssistantDialog({ status: "error", transcript: q, response: L }), s("error");
         });
       }
     };
-    A.onresult = (z) => {
-      const Q = Array.from(z.results || []).map((N) => N?.[0]?.transcript || "").join(" ").trim();
-      Q && (v = Q), v && this._updateVoiceAssistantDialog({ status: "listening", transcript: v }), Array.from(z.results || []).some((N) => N?.isFinal) && v && T(v);
-    }, A.onerror = (z) => {
+    A.onresult = (q) => {
+      const Q = Array.from(q.results || []).map((N) => N?.[0]?.transcript || "").join(" ").trim();
+      Q && (v = Q), v && this._updateVoiceAssistantDialog({ status: "listening", transcript: v }), Array.from(q.results || []).some((N) => N?.isFinal) && v && T(v);
+    }, A.onerror = (q) => {
       if (x || A.__homeiiCancelled) return;
       C = !0, D(), this._voiceAssistantRecognition === A && (this._voiceAssistantRecognition = null);
-      const Q = this._voiceAssistantRecognitionErrorMessage(z?.error);
+      const Q = this._voiceAssistantRecognitionErrorMessage(q?.error);
       this._toastError(Q), this._updateVoiceAssistantDialog({ status: "error", response: Q }), s("error");
     }, A.onend = () => {
       if (D(), this._voiceAssistantRecognition === A && (this._voiceAssistantRecognition = null), !A.__homeiiCancelled) {
         if (!x && v)
           T(v);
         else if (!x && !C) {
-          const z = this._i18n("ui.no_speech_was_captured");
-          this._toastError(z), this._updateVoiceAssistantDialog({ status: "error", response: z }), s("error");
+          const q = this._i18n("ui.no_speech_was_captured");
+          this._toastError(q), this._updateVoiceAssistantDialog({ status: "error", response: q }), s("error");
         }
       }
     };
     try {
-      this._state.voiceAssistantListening = !0, h.forEach((z) => z.classList.add("listening")), this._hapticTap([8, 18, 8]), this._toast(this._i18n("ui.voice_assistant_listening")), A.start(), this._voiceAssistantRecognitionTimer = setTimeout(() => {
+      this._state.voiceAssistantListening = !0, h.forEach((q) => q.classList.add("listening")), this._hapticTap([8, 18, 8]), this._toast(this._i18n("ui.voice_assistant_listening")), A.start(), this._voiceAssistantRecognitionTimer = setTimeout(() => {
         if (x) return;
         x = !0, C = !0, D(), this._voiceAssistantRecognition === A && (this._voiceAssistantRecognition = null);
         try {
           A.__homeiiCancelled = !0, A.abort?.();
         } catch {
         }
-        const z = this._timeoutMessage(this._flowAssistantLabel());
-        this._toastError(z), this._updateVoiceAssistantDialog({ status: "error", transcript: v, response: z }), s("error");
+        const q = this._timeoutMessage(this._flowAssistantLabel());
+        this._toastError(q), this._updateVoiceAssistantDialog({ status: "error", transcript: v, response: q }), s("error");
       }, this._flowAssistantListenTimeoutMs());
     } catch {
       D(), this._voiceAssistantRecognition === A && (this._voiceAssistantRecognition = null);
-      const z = this._i18n("ui.voice_command_failed");
-      this._toastError(z), this._updateVoiceAssistantDialog({ status: "error", response: z }), s("error");
+      const q = this._i18n("ui.voice_command_failed");
+      this._toastError(q), this._updateVoiceAssistantDialog({ status: "error", response: q }), s("error");
     }
   }
   async _handleSmartVoiceTranscript(e = "") {
@@ -73443,32 +73468,32 @@ class ya extends So {
     if (!h || h === "liked" || h === "search") return [];
     const A = String(s || "").trim(), v = c === !0;
     if (h === "artist" && this._state.albumArtistsOnly === !0) {
-      const Q = `album-artists:${t}:${a}:${v}:${A.toLowerCase()}`, q = this._cache.library.get(Q);
-      if (q && Date.now() - q.ts < Number(this._config.cache_ttl || 3e5)) return q.items;
+      const Q = `album-artists:${t}:${a}:${v}:${A.toLowerCase()}`, L = this._cache.library.get(Q);
+      if (L && Date.now() - L.ts < Number(this._config.cache_ttl || 3e5)) return L.items;
       const N = await this._fetchLibrary(h, t, a, v, A, { albumArtistsOnly: !0 });
       return this._cache.library.set(Q, { ts: Date.now(), items: N }), N;
     }
     if (!A) return this._getLibrary(h, t, a, v);
     const C = `tab-search:${h}:${t}:${a}:${v}:${A.toLowerCase()}`, D = Number(this._config.cache_ttl || 3e5), T = this._cache.library.get(C);
     if (T && Date.now() - T.ts < D) return T.items;
-    let z = [];
+    let q = [];
     try {
-      z = await this._fetchLibrary(h, t, a, v, A);
+      q = await this._fetchLibrary(h, t, a, v, A);
     } catch (Q) {
       if (this._isMusicAssistantAvailabilityError(Q))
         throw this._handleMusicAssistantIssue(Q), Q;
       if (t !== "sort_name")
-        z = await this._fetchLibrary(h, "sort_name", a, v, A);
+        q = await this._fetchLibrary(h, "sort_name", a, v, A);
       else
         throw Q;
     }
-    if (!z.length)
+    if (!q.length)
       try {
         const Q = await this._getLibrary(h, t, a, v);
-        z = this._filterLibraryItemsByQuery(Q, A);
+        q = this._filterLibraryItemsByQuery(Q, A);
       } catch {
       }
-    return z = this._dedupeLibraryItems(z), (z.length || !this._state.musicAssistantIssueMessage) && this._cache.library.set(C, { ts: Date.now(), items: z }), z;
+    return q = this._dedupeLibraryItems(q), (q.length || !this._state.musicAssistantIssueMessage) && this._cache.library.set(C, { ts: Date.now(), items: q }), q;
   }
   _libraryTabSearchResultGroup(e = "") {
     const t = String(e || "").toLowerCase();
@@ -73591,8 +73616,8 @@ class ya extends So {
   }
   _mediaItemsListHtml(e = [], t, a = {}) {
     if (e = e.filter((N) => !Bi(N)), !e.length) return `<div class="notice open">${this._i18n("ui.no_results_found")}</div>`;
-    const s = a.layout || this._state.mobileMediaLayout || this._defaultMobileMediaLayout(), c = { track: "tracks", radio: "radio", album: "album", artist: "artist", podcast: "podcast", playlist: "playlist" }, h = a.virtual !== !1 && e.length > 72, A = this._mediaVirtualPageKey(), v = this._mediaVirtualMetrics(s), x = h ? Math.max(0, Number(this._mediaVirtualStarts.get(A) || 0)) : 0, C = Math.floor(Math.min(x, Math.max(0, e.length - 1)) / v.columns) * v.columns, D = h ? Math.min(e.length, C + v.windowSize) : e.length, T = e.slice(C, D), z = Math.floor(C / v.columns), Q = Math.ceil(Math.max(0, e.length - D) / v.columns), q = "grid-column:1/-1;pointer-events:none;";
-    return `<div class="media-items-list layout-${this._esc(s)}" data-homeii-virtual-total="${h ? this._esc(String(e.length)) : "0"}" data-virtual-start="${C}" data-virtual-columns="${this._esc(String(v.columns))}" data-virtual-row-height="${this._esc(String(v.rowHeight))}">${z ? `<div class="virtual-list-spacer top" style="${q}height:${this._esc(String(z * v.rowHeight))}px" aria-hidden="true"></div>` : ""}${T.map((N) => {
+    const s = a.layout || this._state.mobileMediaLayout || this._defaultMobileMediaLayout(), c = { track: "tracks", radio: "radio", album: "album", artist: "artist", podcast: "podcast", playlist: "playlist" }, h = a.virtual !== !1 && e.length > 72, A = this._mediaVirtualPageKey(), v = this._mediaVirtualMetrics(s), x = h ? Math.max(0, Number(this._mediaVirtualStarts.get(A) || 0)) : 0, C = Math.floor(Math.min(x, Math.max(0, e.length - 1)) / v.columns) * v.columns, D = h ? Math.min(e.length, C + v.windowSize) : e.length, T = e.slice(C, D), q = Math.floor(C / v.columns), Q = Math.ceil(Math.max(0, e.length - D) / v.columns), L = "grid-column:1/-1;pointer-events:none;";
+    return `<div class="media-items-list layout-${this._esc(s)}" data-homeii-virtual-total="${h ? this._esc(String(e.length)) : "0"}" data-virtual-start="${C}" data-virtual-columns="${this._esc(String(v.columns))}" data-virtual-row-height="${this._esc(String(v.rowHeight))}">${q ? `<div class="virtual-list-spacer top" style="${L}height:${this._esc(String(q * v.rowHeight))}px" aria-hidden="true"></div>` : ""}${T.map((N) => {
       const j = String(N?.media_type || N?.type || t || "album").toLowerCase(), O = a.openDetails !== !1 && this._mediaTypeCanOpenDetails(j), V = this._artUrl(N, { size: s === "grid" ? 300 : 128 }), X = c[j] || c[t] || "repeat", ie = V ? `<span class="menu-thumb" data-img="${this._esc(V)}" data-placeholder="${this._esc(X)}">${this._iconSvg(X)}</span>` : `<span class="menu-thumb">${this._iconSvg(X)}</span>`, o = this._artistName(N) || "", _ = a.discography ? [this._mediaYearValue(N), this._albumKindLabel(N), this._albumTrackCount(N) && `${this._albumTrackCount(N)} ${this._i18n("ui.tracks").toLowerCase()}`].filter(Boolean).join(" · ") : a.versions ? fh(this, N) : j === "artist" ? this._i18n("ui.artist") : j === "radio" ? N.metadata?.description || "" : o || N.album?.name || N.publisher || "", g = N?.radio_browser || N?.radio_browser_id ? "radio_browser" : N?.favorite_scope || a.favorite_scope || "library", y = `data-media-type="${this._esc(j)}" data-media-name="${this._esc(N.name || "")}" data-media-artist="${this._esc(o)}" data-media-album="${this._esc(N.album?.name || "")}" data-media-image="${this._esc(V || "")}" data-media-favorite-scope="${this._esc(g)}"`;
       return `
         <div class="menu-list-item media-entry ${this._esc(s)} media-type-${this._esc(j)}">
@@ -73608,7 +73633,7 @@ class ya extends So {
           <button class="chip-btn queue-more-btn media-more-btn" data-media-more="${this._esc(N.uri || "")}" ${y} title="${this._esc(this._i18n("ui.actions_2"))}">${this._iconSvg("more")}</button>
         </div>
       `;
-    }).join("")}${Q ? `<div class="virtual-list-spacer bottom" style="${q}height:${this._esc(String(Q * v.rowHeight))}px" aria-hidden="true"></div>` : ""}</div>`;
+    }).join("")}${Q ? `<div class="virtual-list-spacer bottom" style="${L}height:${this._esc(String(Q * v.rowHeight))}px" aria-hidden="true"></div>` : ""}</div>`;
   }
   _countryFlagEmoji(e = "") {
     return Pm(e);
@@ -73716,11 +73741,11 @@ class ya extends So {
       return;
     }
     const C = x?.identity === v && Date.now() - x.ts < 45e3 ? x.search : null, D = this._cachedLibrarySearchResults(s, 10), T = { source: "all", library: D, providers: this._emptySearchResults(), all: D };
-    let z = C?.all || D, Q = this._hasSearchResults(z);
-    t.innerHTML = Q ? this._mediaSearchSectionsHtml(z, A) : this._loadingStateHtml(this._i18n("ui.searching"), { notice: !0 }), Q && this._hydrateImages(e);
-    let q = null, N = null, j = !1, O = null;
+    let q = C?.all || D, Q = this._hasSearchResults(q);
+    t.innerHTML = Q ? this._mediaSearchSectionsHtml(q, A) : this._loadingStateHtml(this._i18n("ui.searching"), { notice: !0 }), Q && this._hydrateImages(e);
+    let L = null, N = null, j = !1, O = null;
     try {
-      q = (async () => {
+      L = (async () => {
         if (await new Promise((o) => setTimeout(o, Q ? 500 : 280)), !h()) return this._emptySearchResults();
         const X = [["track", "artist", "album", "radio", "podcast", "genre"], ["playlist"]], ie = async (o, _ = 10) => {
           try {
@@ -73730,7 +73755,7 @@ class ya extends So {
               this._timeoutMessage("Music Assistant provider search")
             );
             if (!h()) return;
-            T.providers = this._mergeSearchResults(T.providers, g), z = this._mergeSearchResults(z, g), this._hasSearchResults(z) && (Q = !0, en(this, t, Object.assign(T, { all: z }), A));
+            T.providers = this._mergeSearchResults(T.providers, g), q = this._mergeSearchResults(q, g), this._hasSearchResults(q) && (Q = !0, en(this, t, Object.assign(T, { all: q }), A));
           } catch (g) {
             o.includes("track") && g?.code === "provider_search_delayed" && (j = !0), N?.code !== "ma_rate_limited" && (N = g), this._debugLog("warn", "[HOMEii Flow] provider search batch failed", g);
           }
@@ -73738,16 +73763,16 @@ class ya extends So {
         return await Promise.all(X.map((o) => ie(o))), j && h() && !Q && N?.code !== "ma_rate_limited" && O?.code !== "ma_rate_limited" && await ie(["artist", "track"], 5), this._emptySearchResults();
       })().catch((X) => (N = X, this._debugLog("warn", "[HOMEii Flow] provider search failed", X), this._emptySearchResults()));
       const V = await this._search(s, { fastOnly: !0, limit: 25, strict: !0 });
-      T.library = this._mergeSearchResults(T.library, V), z = this._mergeSearchResults(z, V);
+      T.library = this._mergeSearchResults(T.library, V), q = this._mergeSearchResults(q, V);
     } catch (V) {
       O = V;
     }
-    if (h() && (this._hasSearchResults(z) ? (Q = !0, en(this, t, Object.assign(T, { all: z }), A)) : Q || (t.innerHTML = this._loadingStateHtml(this._i18n("ui.searching"), { notice: !0 })), q && await q, !!h())) {
+    if (h() && (this._hasSearchResults(q) ? (Q = !0, en(this, t, Object.assign(T, { all: q }), A)) : Q || (t.innerHTML = this._loadingStateHtml(this._i18n("ui.searching"), { notice: !0 })), L && await L, !!h())) {
       if (!N && !O && Q && this._cache?.library?.set("catalog-search", { ts: Date.now(), identity: v, search: T }), N || O) {
         const V = ["provider_search_delayed", "ma_rate_limited"].includes(N?.code), X = V ? this._m("The music provider is taking longer to respond. Try again shortly for more results.", "ספק המוזיקה מתעכב בתגובה. אפשר לנסות שוב בעוד מעט לקבלת תוצאות נוספות.") : this._m(Q ? "Some search sources could not be loaded. Try again." : "Search could not be completed. Try again.", Q ? "חלק ממקורות החיפוש לא נטענו. נסה שוב." : "לא ניתן להשלים את החיפוש. נסה שוב."), ie = `<div class="search-recovery"><div class="notice open" role="${V ? "status" : "alert"}">${this._esc(X)}</div><button class="chip-btn" data-menu-action="retry_library">${this._esc(this._m("Retry", "נסה שוב"))}</button></div>`;
         Q ? t.insertAdjacentHTML("beforeend", ie) : t.innerHTML = ie;
       } else if (!Q) {
-        const V = this._mergeSearchResults(z, this._emptySearchResults());
+        const V = this._mergeSearchResults(q, this._emptySearchResults());
         t.innerHTML = this._mediaSearchSectionsHtml(V, A), this._hydrateImages(e);
       }
     }
@@ -73936,7 +73961,7 @@ class ya extends So {
       }
       const C = await Promise.all([...x].map(async ([D, T]) => {
         try {
-          const z = await this._homeiiEngineAnnounce({
+          const q = await this._homeiiEngineAnnounce({
             message: e,
             player: T.length === 1 ? T[0] : "",
             players: T,
@@ -73945,9 +73970,9 @@ class ya extends So {
             tts_entity: v,
             target: t
           });
-          return vc(s.filter((Q) => T.includes(Q.entity_id)), z);
-        } catch (z) {
-          return vc(s.filter((Q) => T.includes(Q.entity_id)), null, z);
+          return vc(s.filter((Q) => T.includes(Q.entity_id)), q);
+        } catch (q) {
+          return vc(s.filter((Q) => T.includes(Q.entity_id)), null, q);
         }
       }));
       LA(this, s, C.flat());
@@ -74023,11 +74048,10 @@ class ya extends So {
     this._refreshGroupingState();
     const e = this._getAvailableGroupPlayers();
     if (!e.length) return `<div class="notice open">${this._i18n("ui.no_extra_ma_players_2")}</div>`;
-    const t = this._getSelectedPlayer(), a = this._groupSelectionDelta(t?.entity_id, this._state.pendingGroupSelections || []), s = new Set(a.currentAll || a.current), c = new Set(a.desiredAll || a.desired), h = a.owner || "", A = this._playerGroupMemberNames(t), v = Math.max(this._playerGroupCount(t), a.current.length ? a.current.length + 1 : 0), x = this._groupAverageVolume(t), C = x !== null && this._playerGroupMemberIds(t).every((Q) => jt.playerCanSetVolume(this._playerByEntityId(Q))), D = this._groupChangeSummaryText(a), T = !!(a.ownerRemoved || a.added.length || a.removed.length), z = A.length > 1 ? `<p class="group-members-summary">${this._esc(A.join(" · "))}</p>` : "";
+    const t = this._getSelectedPlayer(), a = this._groupSelectionDelta(t?.entity_id, this._state.pendingGroupSelections || []), s = new Set(a.currentAll || a.current), c = new Set(a.desiredAll || a.desired), h = a.owner || "", A = this._playerGroupMemberNames(t), v = Math.max(this._playerGroupCount(t), a.current.length ? a.current.length + 1 : 0), x = this._groupAverageVolume(t), C = x !== null && this._playerGroupMemberIds(t).every((Q) => jt.playerCanSetVolume(this._playerByEntityId(Q))), D = this._groupChangeSummaryText(a), T = !!(a.ownerRemoved || a.added.length || a.removed.length), q = A.length > 1 ? `<p class="group-members-summary">${this._esc(A.join(" · "))}</p>` : "";
     return `
       <div class="group-setup-intro"><h3>${this._esc(this._m("Listen together", "להאזין יחד"))}</h3><p>${this._esc(this._m("Select the speakers, then apply. Playback follows the group leader.", "בחר את הרמקולים ואז אשר. הניגון ימשיך לפי הנגן המוביל."))}</p></div>
-      ${oh(this, h, [...s])}
-      ${z}
+      ${oh(this, h, [...s], q)}
       <div class="group-change-row" data-group-change-summary ${D ? "" : "hidden"}>${this._esc(D)}</div>
       ${v > 1 ? `
         <details class="group-volume-card" data-group-volume-panel><summary>${this._esc(this._i18n("ui.group_volume"))}</summary>
@@ -74043,11 +74067,11 @@ class ya extends So {
       ` : ""}
       <div class="players-premium-grid">
       ${e.map((Q) => {
-      const q = c.has(Q.entity_id), N = s.has(Q.entity_id), j = Q.entity_id === h, O = jt.isPlayerAvailable(Q), V = this._groupPlayerStatusClass(q, N, j), X = O ? this._groupPlayerStatusText(q, N, j) : this._i18n("ui.disconnected"), ie = this._playerGroupCount(Q), o = this._playerArtworkUrl(Q, 180), _ = O && (Q?.state === "playing" || N && this._playerByEntityId(h)?.state === "playing"), g = Q.attributes?.media_title || Q.attributes?.media_artist || "";
+      const L = c.has(Q.entity_id), N = s.has(Q.entity_id), j = Q.entity_id === h, O = jt.isPlayerAvailable(Q), V = this._groupPlayerStatusClass(L, N, j), X = O ? this._groupPlayerStatusText(L, N, j) : this._i18n("ui.disconnected"), ie = this._playerGroupCount(Q), o = this._playerArtworkUrl(Q, 180), _ = O && (Q?.state === "playing" || N && this._playerByEntityId(h)?.state === "playing"), g = Q.attributes?.media_title || Q.attributes?.media_artist || "";
       return `
-          <div data-group-player="${this._esc(Q.entity_id)}" class="group-player-card ${q ? "checked" : ""} ${V}" data-group-connected="${N ? "true" : "false"}" data-group-owner="${j ? "true" : "false"}">
-            <label class="group-player-row player-premium-head ${q ? "checked" : ""}">
-              <span class="group-player-toggle ${q ? "checked" : ""}" aria-hidden="true">${this._iconSvg(this._groupPlayerStatusIcon(q, N, j))}</span>
+          <div data-group-player="${this._esc(Q.entity_id)}" class="group-player-card ${L ? "checked" : ""} ${V}" data-group-connected="${N ? "true" : "false"}" data-group-owner="${j ? "true" : "false"}">
+            <label class="group-player-row player-premium-head ${L ? "checked" : ""}">
+              <span class="group-player-toggle ${L ? "checked" : ""}" aria-hidden="true">${this._iconSvg(this._groupPlayerStatusIcon(L, N, j))}</span>
               <span class="player-premium-art" ${O ? 'data-group-drag-art draggable="true"' : ""} title="${this._esc(this._m("Drag onto another player to connect", "גרור לנגן אחר לחיבור"))}">
                 ${o ? this._imgHtml(o, "", { loading: "lazy", fetchpriority: "low" }) : this._iconSvg("speaker")}
                 ${ie ? `<span class="player-group-badge">${this._esc(ie)}</span>` : ""}
@@ -74060,7 +74084,7 @@ class ya extends So {
                 <span class="group-player-status ${V}">${this._esc(X)}</span>
                 ${g ? `<span class="player-premium-track">${this._esc(g)}</span>` : ""}
               </span>
-              <input class="group-player-check" type="checkbox" data-menu-group-player="${this._esc(Q.entity_id)}" data-group-owner="${j ? "true" : "false"}" ${q ? "checked" : ""} ${!O && !N ? "disabled" : ""}>
+              <input class="group-player-check" type="checkbox" data-menu-group-player="${this._esc(Q.entity_id)}" data-group-owner="${j ? "true" : "false"}" ${L ? "checked" : ""} ${!O && !N ? "disabled" : ""}>
             </label>
             ${O && !j ? `<button type="button" class="group-quick-connect" data-group-quick="${this._esc(Q.entity_id)}">${ht(this, N ? "group_remove" : "group_add")}<span>${this._esc(N ? this._m("Disconnect", "ניתוק") : this._m("Connect", "חיבור"))}</span></button>` : ""}
             ${O ? co(this, Q, { inline: !0 }) : ""}
@@ -74125,10 +74149,10 @@ class ya extends So {
         <div class="queue-flow-stage library-flow-stage ${this._esc(x)} ${C ? "library-flow-full-stage" : ""}" data-queue-flow-stage data-queue-flow-total="${this._esc(String(s.totalCount))}" data-queue-flow-start="${this._esc(String(s.startIndex))}">
           <div class="queue-flow-picker" data-queue-flow-picker>
             <div class="queue-flow-track">
-              ${c.map((T, z) => {
-      const Q = String(T?.media_type || T?.type || t || "album").toLowerCase(), q = a.openDetails !== !1 && this._mediaTypeCanOpenDetails(Q), N = String(T?.uri || T?.media_item?.uri || "").trim(), j = this._artUrl(T, { size: 220 }) || T?.image || T?.image_url || "", O = this._artistName(T) || T?.artist || "", V = typeof T?.album == "string" ? T.album : T?.album?.name || "", X = A[Q] || A[t] || "album", ie = this._libraryFlowCaptionForItem(T, t, a), o = N ? q ? `data-media-open="${this._esc(N)}"` : `data-media-uri="${this._esc(N)}"` : "", _ = T?.radio_browser || T?.radio_browser_id ? "radio_browser" : T?.favorite_scope || a.favorite_scope || "library";
+              ${c.map((T, q) => {
+      const Q = String(T?.media_type || T?.type || t || "album").toLowerCase(), L = a.openDetails !== !1 && this._mediaTypeCanOpenDetails(Q), N = String(T?.uri || T?.media_item?.uri || "").trim(), j = this._artUrl(T, { size: 220 }) || T?.image || T?.image_url || "", O = this._artistName(T) || T?.artist || "", V = typeof T?.album == "string" ? T.album : T?.album?.name || "", X = A[Q] || A[t] || "album", ie = this._libraryFlowCaptionForItem(T, t, a), o = N ? L ? `data-media-open="${this._esc(N)}"` : `data-media-uri="${this._esc(N)}"` : "", _ = T?.radio_browser || T?.radio_browser_id ? "radio_browser" : T?.favorite_scope || a.favorite_scope || "library";
       return `
-                  <button class="queue-flow-item library-flow-item ${z === h ? "active centered" : ""}" data-library-flow-item="1" ${o} data-flow-caption-title="${this._esc(ie.title)}" data-flow-caption-artist="${this._esc(ie.artist)}" data-media-type="${this._esc(Q)}" data-media-name="${this._esc(T?.name || T?.title || "")}" data-media-artist="${this._esc(O)}" data-media-album="${this._esc(V)}" data-media-image="${this._esc(j || "")}" data-media-favorite-scope="${this._esc(_)}" ${N ? "" : "disabled"}>
+                  <button class="queue-flow-item library-flow-item ${q === h ? "active centered" : ""}" data-library-flow-item="1" ${o} data-flow-caption-title="${this._esc(ie.title)}" data-flow-caption-artist="${this._esc(ie.artist)}" data-media-type="${this._esc(Q)}" data-media-name="${this._esc(T?.name || T?.title || "")}" data-media-artist="${this._esc(O)}" data-media-album="${this._esc(V)}" data-media-image="${this._esc(j || "")}" data-media-favorite-scope="${this._esc(_)}" ${N ? "" : "disabled"}>
                     <span class="queue-flow-art" ${j ? `data-img="${this._esc(j)}" data-placeholder="${this._esc(X)}"` : ""}>
                       ${this._iconSvg(X)}
                     </span>
@@ -74205,15 +74229,15 @@ class ya extends So {
     if (!t) return;
     const a = Array.from(t.querySelectorAll?.(".queue-flow-item") || []);
     if (!a.length) return;
-    const s = a[0], c = a[1] || null, h = Number(s.offsetTop || 0) + Number(s.offsetHeight || 0) / 2, A = c ? Number(c.offsetTop || 0) - Number(s.offsetTop || 0) : 0, v = Math.max(1, A || Number(s.offsetHeight || 0) + 22), x = Number(t.scrollTop || 0) + Number(t.clientHeight || 0) / 2, C = (z, Q, q) => Math.max(Q, Math.min(q, z)), D = C(Math.round((x - h) / v), 0, a.length - 1);
-    a.forEach((z, Q) => {
-      const q = h + Q * v, N = C((q - x) / v, -3, 3), j = Math.abs(N), O = D >= 0 ? Q - D : 0, V = Math.min(3, Math.floor(j + 0.62)), X = C(1.06 - j * 0.15, 0.58, 1.06), ie = C(1 - j * 0.26, 0.18, 1), o = C(j * 0.48, 0, 1.25), _ = C(30 - j * 38, -86, 30), g = C(N * -5.5, -16, 16), y = C(1 - j * 0.13, 0.62, 1), k = C(1 - j * 0.09, 0.7, 1);
-      z.classList.toggle("centered", Q === D), z.classList.toggle("is-before", O < 0), z.classList.toggle("is-after", O > 0), z.classList.toggle("depth-1", V === 1), z.classList.toggle("depth-2", V === 2), z.classList.toggle("depth-3", V >= 3), z.style.setProperty("--queue-flow-scale", X.toFixed(3)), z.style.setProperty("--queue-flow-opacity", ie.toFixed(3)), z.style.setProperty("--queue-flow-blur", `${o.toFixed(2)}px`), z.style.setProperty("--queue-flow-z", `${_.toFixed(1)}px`), z.style.setProperty("--queue-flow-rotate", `${g.toFixed(2)}deg`), z.style.setProperty("--queue-flow-saturate", y.toFixed(3)), z.style.setProperty("--queue-flow-brightness", k.toFixed(3)), z.style.setProperty("--queue-flow-y", `${(N * -2).toFixed(1)}px`);
+    const s = a[0], c = a[1] || null, h = Number(s.offsetTop || 0) + Number(s.offsetHeight || 0) / 2, A = c ? Number(c.offsetTop || 0) - Number(s.offsetTop || 0) : 0, v = Math.max(1, A || Number(s.offsetHeight || 0) + 22), x = Number(t.scrollTop || 0) + Number(t.clientHeight || 0) / 2, C = (q, Q, L) => Math.max(Q, Math.min(L, q)), D = C(Math.round((x - h) / v), 0, a.length - 1);
+    a.forEach((q, Q) => {
+      const L = h + Q * v, N = C((L - x) / v, -3, 3), j = Math.abs(N), O = D >= 0 ? Q - D : 0, V = Math.min(3, Math.floor(j + 0.62)), X = C(1.06 - j * 0.15, 0.58, 1.06), ie = C(1 - j * 0.26, 0.18, 1), o = C(j * 0.48, 0, 1.25), _ = C(30 - j * 38, -86, 30), g = C(N * -5.5, -16, 16), y = C(1 - j * 0.13, 0.62, 1), k = C(1 - j * 0.09, 0.7, 1);
+      q.classList.toggle("centered", Q === D), q.classList.toggle("is-before", O < 0), q.classList.toggle("is-after", O > 0), q.classList.toggle("depth-1", V === 1), q.classList.toggle("depth-2", V === 2), q.classList.toggle("depth-3", V >= 3), q.style.setProperty("--queue-flow-scale", X.toFixed(3)), q.style.setProperty("--queue-flow-opacity", ie.toFixed(3)), q.style.setProperty("--queue-flow-blur", `${o.toFixed(2)}px`), q.style.setProperty("--queue-flow-z", `${_.toFixed(1)}px`), q.style.setProperty("--queue-flow-rotate", `${g.toFixed(2)}deg`), q.style.setProperty("--queue-flow-saturate", y.toFixed(3)), q.style.setProperty("--queue-flow-brightness", k.toFixed(3)), q.style.setProperty("--queue-flow-y", `${(N * -2).toFixed(1)}px`);
     });
     const T = t.closest?.("[data-queue-flow-stage]")?.querySelector?.("[data-queue-flow-caption]");
     if (T) {
-      const z = a[D] || null, Q = z?.dataset?.flowCaptionTitle !== void 0 || z?.dataset?.flowCaptionArtist !== void 0 ? { title: z?.dataset?.flowCaptionTitle || "", artist: z?.dataset?.flowCaptionArtist || "" } : this._queueFlowCaptionForIndex(D), q = T.querySelector?.("[data-queue-flow-caption-title]"), N = T.querySelector?.("[data-queue-flow-caption-artist]");
-      q && (q.textContent = Q.title || ""), N && (N.textContent = Q.artist || ""), T.hidden = !(Q.title || Q.artist);
+      const q = a[D] || null, Q = q?.dataset?.flowCaptionTitle !== void 0 || q?.dataset?.flowCaptionArtist !== void 0 ? { title: q?.dataset?.flowCaptionTitle || "", artist: q?.dataset?.flowCaptionArtist || "" } : this._queueFlowCaptionForIndex(D), L = T.querySelector?.("[data-queue-flow-caption-title]"), N = T.querySelector?.("[data-queue-flow-caption-artist]");
+      L && (L.textContent = Q.title || ""), N && (N.textContent = Q.artist || ""), T.hidden = !(Q.title || Q.artist);
     }
   }
   _bindQueueFlowPicker(e = this.$("mobileMenuBody")) {
@@ -74260,17 +74284,17 @@ class ya extends So {
     this._prefetchQueueArtworkWindow(t.length ? t : a, { immediate: !0, before: 2, after: 18, visibleStartIndex: h, visibleCount: v.length });
     const x = 104;
     return `${c}${this._queueFlowPickerHtml(t)}<div class="queue-list" data-homeii-virtual-total="${this._esc(String(a.length))}" data-virtual-columns="1" data-virtual-row-height="${x}">${h ? `<div class="virtual-list-spacer top" style="height:${this._esc(String(h * x))}px;pointer-events:none" aria-hidden="true"></div>` : ""}${v.map((C, D) => {
-      const T = this._getQueueItemKey(C), z = this._queueItemImageUrl(C, 120), Q = C.media_item?.artists?.map((o) => o.name).join(", ") || "", q = this._isQueueItemCurrent(C), N = C.media_item || {}, j = String(this._state.expandedQueueItemId || "") === String(T || ""), O = h + D + 1, V = this._esc(String(O)), X = a[O - 2], ie = q ? this._m("Now playing", "מתנגן עכשיו") : C.added_by_autoplay === !0 ? this._m("Autoplay", "המשך אוטומטי") : X && this._isQueueItemCurrent(X) ? this._m("Up next", "הבא בתור") : "";
+      const T = this._getQueueItemKey(C), q = this._queueItemImageUrl(C, 120), Q = C.media_item?.artists?.map((o) => o.name).join(", ") || "", L = this._isQueueItemCurrent(C), N = C.media_item || {}, j = String(this._state.expandedQueueItemId || "") === String(T || ""), O = h + D + 1, V = this._esc(String(O)), X = a[O - 2], ie = L ? this._m("Now playing", "מתנגן עכשיו") : C.added_by_autoplay === !0 ? this._m("Autoplay", "המשך אוטומטי") : X && this._isQueueItemCurrent(X) ? this._m("Up next", "הבא בתור") : "";
       return `
-        <div class="queue-row ${q ? "active" : ""} ${j ? "expanded" : ""}" data-queue-item-id="${this._esc(T)}" data-uri="${this._esc(C.media_item?.uri || "")}" data-type="track" data-sort-index="${this._esc(C.sort_index ?? "")}" data-queue-position="${this._esc(String(O))}">
+        <div class="queue-row ${L ? "active" : ""} ${j ? "expanded" : ""}" data-queue-item-id="${this._esc(T)}" data-uri="${this._esc(C.media_item?.uri || "")}" data-type="track" data-sort-index="${this._esc(C.sort_index ?? "")}" data-queue-position="${this._esc(String(O))}">
           <button class="queue-index queue-drag-handle" data-queue-drag title="${this._esc(this._m("Drag to reorder; use Actions to choose a position", "גרור לשינוי סדר; בתפריט הפעולות ניתן לבחור מיקום"))}" aria-label="${this._esc(this._m("Reorder", "שינוי סדר"))} ${V}">${this._iconSvg("grip")}</button>
-          <div class="menu-thumb" ${z ? `data-img="${this._esc(z)}" data-placeholder="album"` : ""}>${this._iconSvg("album")}</div>
+          <div class="menu-thumb" ${q ? `data-img="${this._esc(q)}" data-placeholder="album"` : ""}>${this._iconSvg("album")}</div>
           <div class="queue-meta">
             <div class="queue-title" dir="auto">${this._esc(C.media_item?.name || C.name || "")}</div>
             <div class="queue-sub">${ie ? `<span class="queue-origin">${this._esc(ie)}</span>${Q ? " · " : ""}` : ""}<bdi>${this._esc(Q)}</bdi></div>
           </div>
           <div class="queue-actions">
-            <button class="chip-btn queue-more-btn" data-queue-menu="${this._esc(T)}" data-queue-uri="${this._esc(N.uri || "")}" data-queue-sort-index="${this._esc(C.sort_index ?? "")}" data-queue-position="${this._esc(String(O))}" data-queue-name="${this._esc(N.name || C.name || "")}" data-queue-artist="${this._esc(Q)}" data-queue-album="${this._esc(N.album?.name || "")}" data-queue-image="${this._esc(z || N.image || N.album?.image || "")}" title="${this._esc(this._i18n("ui.actions_2"))}" aria-expanded="${j ? "true" : "false"}">${this._iconSvg("more")}</button>
+            <button class="chip-btn queue-more-btn" data-queue-menu="${this._esc(T)}" data-queue-uri="${this._esc(N.uri || "")}" data-queue-sort-index="${this._esc(C.sort_index ?? "")}" data-queue-position="${this._esc(String(O))}" data-queue-name="${this._esc(N.name || C.name || "")}" data-queue-artist="${this._esc(Q)}" data-queue-album="${this._esc(N.album?.name || "")}" data-queue-image="${this._esc(q || N.image || N.album?.image || "")}" title="${this._esc(this._i18n("ui.actions_2"))}" aria-expanded="${j ? "true" : "false"}">${this._iconSvg("more")}</button>
           </div>
           ${j ? this._renderQueueInlineActions(C, O, a.length) : ""}
         </div>
@@ -74340,18 +74364,18 @@ class ya extends So {
     if (A !== this._state.menuPage && (this._state.menuPage = A), A === "sleep_timer" && this._isScheduleFormEditing()) return;
     const v = typeof performance < "u" && typeof performance.now == "function" ? performance.now() : Date.now(), x = this._mobileMenuRenderToken = (this._mobileMenuRenderToken || 0) + 1, C = () => x === this._mobileMenuRenderToken && this._state.menuOpen && this._state.menuPage === A, D = t.dataset.menuPage || "";
     D === "media_detail" && Mr(t);
-    const T = A !== "media_detail" || t.dataset.detailUri === this._state.mobileLibraryDetail?.uri, z = D === A && T ? this._captureMobileMenuScroll(A) : e?.page === A ? e : null, Q = () => {
+    const T = A !== "media_detail" || t.dataset.detailUri === this._state.mobileLibraryDetail?.uri, q = D === A && T ? this._captureMobileMenuScroll(A) : e?.page === A ? e : null, Q = () => {
       if (!C()) return !1;
       t.dataset.menuPage = A, ["players", "players_active", "group", "group_volume"].includes(A) && ig(this, t), ca(this, t.parentElement, A);
       const K = t.querySelector('.media-items-list[data-homeii-virtual-total]:not([data-homeii-virtual-total="0"])');
-      K && Ru(this, K), A === "queue" && (t.dataset.queueSignature = this._queueRenderSignature()), z && this._restoreMobileMenuScrollSnapshot(z, A), this._hydrateImages(t), this._bindQueueFlowPicker(t);
+      K && Ru(this, K), A === "queue" && (t.dataset.queueSignature = this._queueRenderSignature()), q && this._restoreMobileMenuScrollSnapshot(q, A), this._hydrateImages(t), this._bindQueueFlowPicker(t);
       const $ = typeof performance < "u" && typeof performance.now == "function" ? performance.now() : Date.now(), ue = Math.max(0, $ - v);
       return this._performanceMetrics.menuRenders += 1, this._performanceMetrics.lastMenuRenderMs = Number(ue.toFixed(2)), this._performanceMetrics.slowestMenuRenderMs = Math.max(
         Number(this._performanceMetrics.slowestMenuRenderMs || 0),
         Number(ue.toFixed(2))
       ), this._performanceMetrics.lastMenuPage = A, this._performanceMetrics.lastMenuDomNodes = t.querySelectorAll?.("*")?.length || 0, !0;
-    }, q = Array.isArray(this._state.menuStack) && this._state.menuStack.length > 0, N = A === "media_detail" ? this._libraryDetailMediaType(this._state.mobileLibraryDetail || {}) : "", j = A === "media_detail" && N === "artist", O = A === "media_detail", V = this._isMobileSearchPage(A), X = A.startsWith("library_") || O, ie = (A.startsWith("library_") || j) && this._layoutModeConfig() === "tablet", o = this._isPhoneActionFullscreenMenuPage(A) || j;
-    s.hidden = !(q || A === "media_detail" && Array.isArray(this._state.mobileLibraryDetailStack) && this._state.mobileLibraryDetailStack.length), c.hidden = !0, h.hidden = !1, t.classList.toggle("library-mode", X), t.classList.toggle("library-flow-mode", this._libraryFlowPageActive(A) || A === "artist_album_flow"), t.classList.toggle("search-mode", V), this.$("mobileMenu")?.classList.toggle("search-open", V), this.$("mobileMenu")?.classList.toggle("discovery-open", A === "discovery"), this.$("mobileMenu")?.classList.toggle("action-fullscreen-open", o), this.$("mobileMenu")?.classList.toggle("library-fullscreen-open", ie), this.$("homeShortcutFab")?.toggleAttribute("hidden", A === "discovery" || ie), this._syncCompactMenuOverlayState();
+    }, L = Array.isArray(this._state.menuStack) && this._state.menuStack.length > 0, N = A === "media_detail" ? this._libraryDetailMediaType(this._state.mobileLibraryDetail || {}) : "", j = A === "media_detail" && N === "artist", O = A === "media_detail", V = this._isMobileSearchPage(A), X = A.startsWith("library_") || O, ie = (A.startsWith("library_") || j) && this._layoutModeConfig() === "tablet", o = this._isPhoneActionFullscreenMenuPage(A) || j;
+    s.hidden = !(L || A === "media_detail" && Array.isArray(this._state.mobileLibraryDetailStack) && this._state.mobileLibraryDetailStack.length), c.hidden = !0, h.hidden = !1, t.classList.toggle("library-mode", X), t.classList.toggle("library-flow-mode", this._libraryFlowPageActive(A) || A === "artist_album_flow"), t.classList.toggle("search-mode", V), this.$("mobileMenu")?.classList.toggle("search-open", V), this.$("mobileMenu")?.classList.toggle("discovery-open", A === "discovery"), this.$("mobileMenu")?.classList.toggle("action-fullscreen-open", o), this.$("mobileMenu")?.classList.toggle("library-fullscreen-open", ie), this.$("homeShortcutFab")?.toggleAttribute("hidden", A === "discovery" || ie), this._syncCompactMenuOverlayState();
     const _ = this.$("mobileMenu"), g = _?.querySelector(".menu-sheet"), y = A === "media_detail" ? this._state.mobileLibraryDetail || {} : null, k = y ? this._libraryDetailArtworkUrl(y, 960) : "", E = k || this._currentArtworkUrl(this._getSelectedPlayer(), this._state.maQueueState?.current_item || null, 720);
     _ && (E ? (_.style.setProperty("--menu-dynamic-art", `url(${JSON.stringify(E)})`), _.classList.add("has-menu-art")) : (_.style.removeProperty("--menu-dynamic-art"), _.classList.remove("has-menu-art")), y ? this._applyMenuDetailTheme(_, k, y) : this._clearMenuDetailTheme(_));
     const P = [
@@ -74776,12 +74800,12 @@ class ya extends So {
       [M[st], M[Ue]] = [M[Ue], M[st]], this._flashInteraction(T), this._state.mobileQuickActions = M, this._persistMobileAppearance(), this._refreshAfterSettingsChange({ quickActionsChanged: !0 });
       return;
     }
-    const z = t.closest("button[data-setting-main-bar-move]");
-    if (z) {
-      if (e.preventDefault(), e.stopPropagation(), z.disabled) return;
-      const ge = String(z.dataset.settingMainBarMove || "").trim(), R = Number(z.dataset.direction || 0), M = this._mobileMainBarItems().slice(), st = M.indexOf(ge), Ue = st + (R < 0 ? -1 : 1);
+    const q = t.closest("button[data-setting-main-bar-move]");
+    if (q) {
+      if (e.preventDefault(), e.stopPropagation(), q.disabled) return;
+      const ge = String(q.dataset.settingMainBarMove || "").trim(), R = Number(q.dataset.direction || 0), M = this._mobileMainBarItems().slice(), st = M.indexOf(ge), Ue = st + (R < 0 ? -1 : 1);
       if (st < 0 || Ue < 0 || Ue >= M.length) return;
-      [M[st], M[Ue]] = [M[Ue], M[st]], this._flashInteraction(z), this._state.mobileMainBarItems = M, this._persistMobileAppearance(), this._refreshAfterSettingsChange({ mainBarChanged: !0 });
+      [M[st], M[Ue]] = [M[Ue], M[st]], this._flashInteraction(q), this._state.mobileMainBarItems = M, this._persistMobileAppearance(), this._refreshAfterSettingsChange({ mainBarChanged: !0 });
       return;
     }
     const Q = t.closest("[data-setting-player-order-move]");
@@ -74795,13 +74819,13 @@ class ya extends So {
       [Ue[Qt], Ue[zt]] = [Ue[zt], Ue[Qt]], this._flashInteraction(Q), this._state.playerOrderEntities = Ue, this._state.playerSortMode = "custom", this._persistMobileAppearance(), this._refreshAfterSettingsChange({ playerListChanged: !0 });
       return;
     }
-    const q = t.closest("[data-announcement-preset-fill]");
-    if (q) {
+    const L = t.closest("[data-announcement-preset-fill]");
+    if (L) {
       e.preventDefault(), e.stopPropagation();
-      const ge = Number(q.dataset.announcementPresetFill), R = (this._state.mobileAnnouncementPresets || [])[ge] || "";
+      const ge = Number(L.dataset.announcementPresetFill), R = (this._state.mobileAnnouncementPresets || [])[ge] || "";
       this._state.mobileAnnouncementText = R;
       const M = this.$("mobileAnnouncementText");
-      M && (M.value = R), this._flashInteraction(q), this._hapticTap([8]);
+      M && (M.value = R), this._flashInteraction(L), this._hapticTap([8]);
       return;
     }
     const N = t.closest("[data-announcement-voice]");
@@ -75838,10 +75862,10 @@ class ya extends So {
       T.checked ? V.add(O) : V.delete(O), this._state.excludedPlayerEntities = Array.from(V), this._persistMobileAppearance(), this._loadPlayers(), this._state.selectedPlayer && this._isPlayerExcluded(this._state.selectedPlayer) && (this._state.selectedPlayer = this._resolvedPinnedPlayerEntity() || this._state.players?.[0]?.entity_id || null), this._refreshAfterSettingsChange({ playerListChanged: !0 });
       return;
     }
-    const z = e.target?.closest?.("input[data-setting-library-tab]");
-    if (z) {
-      const O = z.dataset.settingLibraryTab, V = new Set(this._mobileLibraryTabs());
-      z.checked ? V.add(O) : V.delete(O);
+    const q = e.target?.closest?.("input[data-setting-library-tab]");
+    if (q) {
+      const O = q.dataset.settingLibraryTab, V = new Set(this._mobileLibraryTabs());
+      q.checked ? V.add(O) : V.delete(O);
       const X = Array.from(V);
       this._state.mobileLibraryTabs = X.length ? X : this._defaultMobileLibraryTabs(), this._persistMobileAppearance(), this._refreshAfterSettingsChange({ libraryTabsChanged: !0 });
       return;
@@ -75859,12 +75883,12 @@ class ya extends So {
       this._state.mobileMainBarItems = X.length ? X : this._defaultMobileMainBarItems(), this._persistMobileAppearance(), this._refreshAfterSettingsChange({ mainBarChanged: !0 });
       return;
     }
-    const q = e.target?.closest?.("input[data-setting-quick-action]");
-    if (q) {
-      const O = String(q.dataset.settingQuickAction || "").trim(), V = new Set(this._mobileQuickActions());
-      q.checked ? V.add(O) : V.delete(O);
+    const L = e.target?.closest?.("input[data-setting-quick-action]");
+    if (L) {
+      const O = String(L.dataset.settingQuickAction || "").trim(), V = new Set(this._mobileQuickActions());
+      L.checked ? V.add(O) : V.delete(O);
       const X = Array.from(V);
-      this._state.mobileQuickActions = X, O === "home" && (this._state.mobileHomeShortcutEnabled = !!q.checked), this._persistMobileAppearance(), this._refreshAfterSettingsChange({ quickActionsChanged: !0 });
+      this._state.mobileQuickActions = X, O === "home" && (this._state.mobileHomeShortcutEnabled = !!L.checked), this._persistMobileAppearance(), this._refreshAfterSettingsChange({ quickActionsChanged: !0 });
       return;
     }
     const N = e.target?.closest?.("input[data-setting-screensaver-control]");
@@ -75978,11 +76002,11 @@ function ov() {
       function D(Qe) {
         return a.locateFile ? a.locateFile(Qe, C) : C + Qe;
       }
-      var T, z, Q, q;
+      var T, q, Q, L;
       v ? (A ? C = t("path").dirname(C) + "/" : C = __dirname + "/", T = function(Te, We) {
         var ut = xt(Te);
-        return ut ? We ? ut : ut.toString() : (Q || (Q = t("fs")), q || (q = t("path")), Te = q.normalize(Te), Q.readFileSync(Te, We ? null : "utf8"));
-      }, z = function(Te) {
+        return ut ? We ? ut : ut.toString() : (Q || (Q = t("fs")), L || (L = t("path")), Te = L.normalize(Te), Q.readFileSync(Te, We ? null : "utf8"));
+      }, q = function(Te) {
         var We = T(Te, !0);
         return We.buffer || (We = new Uint8Array(We)), y(We.buffer), We;
       }, process.argv.length > 1 && process.argv[1].replace(/\\/g, "/"), process.argv.slice(2), i.exports = a, process.on("uncaughtException", function(Qe) {
@@ -75993,7 +76017,7 @@ function ov() {
       }) : x ? (typeof read < "u" && (T = function(Te) {
         var We = xt(Te);
         return We ? Ut(We) : read(Te);
-      }), z = function(Te) {
+      }), q = function(Te) {
         var We;
         return We = xt(Te), We || (typeof readbuffer == "function" ? new Uint8Array(readbuffer(Te)) : (We = read(Te, "binary"), y(typeof We == "object"), We));
       }, typeof scriptArgs < "u" && scriptArgs, typeof print < "u" && (typeof console > "u" && (console = /** @type{!Console} */
@@ -76009,7 +76033,7 @@ function ov() {
             return Ut(We);
           throw ut;
         }
-      }, A && (z = function(Qe) {
+      }, A && (q = function(Qe) {
         try {
           var Te = new XMLHttpRequest();
           return Te.open("GET", Qe, !1), Te.responseType = "arraybuffer", Te.send(null), new Uint8Array(
@@ -76088,7 +76112,7 @@ function ov() {
               var lt = Mt.memory, it = lt.buffer, Me = new Int8Array(it), J = new Int16Array(it), r = new Int32Array(it), te = new Uint8Array(it), Pe = new Uint16Array(it), et = new Uint32Array(it), H = new Float32Array(it), ge = new Float64Array(it), R = Math.imul, M = Math.fround, st = Math.abs, Ue = Math.clz32, Qt = Math.min, zt = Math.max, si = Math.floor, Zt = Math.sqrt, ze = Mt.abort, Ui = Mt.emscripten_resize_heap, dr = Mt.emscripten_memcpy_big, Fr = Mt.fd_close, mr = Mt.fd_write, ze = Mt.abort, pr = Mt.setTempRet0, Nr = Mt.fd_seek, ve = 5282864, Nt = 0;
               function ma(n) {
                 n = n | 0;
-                var l = 0, d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0;
+                var l = 0, d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0;
                 G = ve - 16 | 0, ve = G;
                 e: {
                   t: {
@@ -76153,7 +76177,7 @@ function ov() {
                                           }
                                           if (B = u + p | 0, B >>> 0 <= u >>> 0)
                                             break h;
-                                          if (L = r[u + 24 >> 2], m = r[u + 12 >> 2], (m | 0) != (u | 0)) {
+                                          if (z = r[u + 24 >> 2], m = r[u + 12 >> 2], (m | 0) != (u | 0)) {
                                             n = r[u + 8 >> 2], r[n + 12 >> 2] = m, r[m + 8 >> 2] = n;
                                             break t;
                                           }
@@ -76528,7 +76552,7 @@ function ov() {
                     break e;
                   }
                   t: {
-                    if (!L)
+                    if (!z)
                       break t;
                     l = r[u + 28 >> 2], n = (l << 2) + 39712 | 0;
                     i: {
@@ -76538,10 +76562,10 @@ function ov() {
                         r[9853] = Ii(-2, l) & w;
                         break t;
                       }
-                      if (r[(r[L + 16 >> 2] == (u | 0) ? 16 : 20) + L >> 2] = m, !m)
+                      if (r[(r[z + 16 >> 2] == (u | 0) ? 16 : 20) + z >> 2] = m, !m)
                         break t;
                     }
-                    if (r[m + 24 >> 2] = L, n = r[u + 16 >> 2], n && (r[m + 16 >> 2] = n, r[n + 24 >> 2] = m), n = r[u + 20 >> 2], !n)
+                    if (r[m + 24 >> 2] = z, n = r[u + 16 >> 2], n && (r[m + 16 >> 2] = n, r[n + 24 >> 2] = m), n = r[u + 20 >> 2], !n)
                       break t;
                     r[m + 20 >> 2] = n, r[n + 24 >> 2] = m;
                   }
@@ -76568,7 +76592,7 @@ function ov() {
                 return ve = G + 16 | 0, n | 0;
               }
               function $i(n, l, d, u, p, m) {
-                var b = 0, f = 0, w = 0, S = 0, B = M(0), L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0;
+                var b = 0, f = 0, w = 0, S = 0, B = M(0), z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0;
                 f = ve - 192 | 0, ve = f, w = f, r[w + 136 >> 2] = 0, b = -2;
                 e: {
                   t: {
@@ -76581,9 +76605,9 @@ function ov() {
                                 u: {
                                   l: {
                                     h: {
-                                      ye = r[n + 12 >> 2], Z = (ye | 0) / 50 | 0, L = Z >> 3;
+                                      ye = r[n + 12 >> 2], Z = (ye | 0) / 50 | 0, z = Z >> 3;
                                       d: {
-                                        if ((L | 0) > (p | 0))
+                                        if ((z | 0) > (p | 0))
                                           break d;
                                         Fe = r[n >> 2], W = r[n + 4 >> 2], ce = Z >> 2, S = Z >> 1, b = R((ye | 0) / 25 | 0, 3), b = (p | 0) < (b | 0) ? p : b;
                                         m: {
@@ -76609,11 +76633,11 @@ function ov() {
                                                       }
                                                       if ((b | 0) > (Z | 0)) {
                                                         for (p = b; ; ) {
-                                                          if (L = $i(n, 0, 0, u, (p | 0) < (Z | 0) ? p : Z, 0), (L | 0) < 0) {
-                                                            b = L;
+                                                          if (z = $i(n, 0, 0, u, (p | 0) < (Z | 0) ? p : Z, 0), (z | 0) < 0) {
+                                                            b = z;
                                                             break d;
                                                           }
-                                                          if (u = (R(r[n + 8 >> 2], L) << 2) + u | 0, p = p - L | 0, !((p | 0) > 0))
+                                                          if (u = (R(r[n + 8 >> 2], z) << 2) + u | 0, p = p - z | 0, !((p | 0) > 0))
                                                             break;
                                                         }
                                                         break d;
@@ -76793,7 +76817,7 @@ function ov() {
                                             if (J[w + 132 >> 1] = 65535, p = R(r[n + 8 >> 2], G), (p | 0) >= 1 && Ot(u, 0, p << 2), !(r[n + 60 >> 2] != 1001 | (r[n + 68 >> 2] ? de : 0))) {
                                               if (r[w + 48 >> 2] = 0, Si(f, 10010, w + 48 | 0))
                                                 break c;
-                                              pa(f, w + 132 | 0, 2, u, L, 0, 0);
+                                              pa(f, w + 132 | 0, 2, u, z, 0, 0);
                                             }
                                             pe = 0;
                                           }
@@ -76817,9 +76841,9 @@ function ov() {
                                               break t;
                                             if (U = 48e3 / r[n + 12 >> 2] | 0, l = r[n + 8 >> 2], (l | 0) < 1)
                                               break s;
-                                            for (Ae = (R(l, L) << 2) + W | 0, m = (R(G - L | 0, l) << 2) + u | 0, S = 0, Fe = (ye | 0) < 400; ; ) {
+                                            for (Ae = (R(l, z) << 2) + W | 0, m = (R(G - z | 0, l) << 2) + u | 0, S = 0, Fe = (ye | 0) < 400; ; ) {
                                               if (p = 0, !Fe)
-                                                for (; b = R(l, p) + S << 2, f = b + m | 0, B = H[(R(p, U) << 2) + Z >> 2], B = M(B * B), H[f >> 2] = M(B * H[b + Ae >> 2]) + M(M(M(1) - B) * H[f >> 2]), p = p + 1 | 0, (L | 0) != (p | 0); )
+                                                for (; b = R(l, p) + S << 2, f = b + m | 0, B = H[(R(p, U) << 2) + Z >> 2], B = M(B * B), H[f >> 2] = M(B * H[b + Ae >> 2]) + M(M(M(1) - B) * H[f >> 2]), p = p + 1 | 0, (z | 0) != (p | 0); )
                                                   ;
                                               if (S = S + 1 | 0, (S | 0) == (l | 0))
                                                 break;
@@ -76828,7 +76852,7 @@ function ov() {
                                           s: {
                                             if (!de || (f = r[n + 8 >> 2], (f | 0) < 1))
                                               break s;
-                                            for (l = (L | 0) > 1 ? L : 1, S = 0, U = (ye | 0) < 400; ; ) {
+                                            for (l = (z | 0) > 1 ? z : 1, S = 0, U = (ye | 0) < 400; ; ) {
                                               if (p = 0, !U)
                                                 for (; b = R(p, f) + S << 2, r[b + u >> 2] = r[b + W >> 2], p = p + 1 | 0, (p | 0) != (l | 0); )
                                                   ;
@@ -76837,9 +76861,9 @@ function ov() {
                                             }
                                             if (U = 48e3 / r[n + 12 >> 2] | 0, (f | 0) < 1)
                                               break s;
-                                            for (p = R(f, L) << 2, Ae = p + u | 0, W = p + W | 0, l = 0, m = (ye | 0) < 400; ; ) {
+                                            for (p = R(f, z) << 2, Ae = p + u | 0, W = p + W | 0, l = 0, m = (ye | 0) < 400; ; ) {
                                               if (p = 0, !m)
-                                                for (; b = R(p, f) + l << 2, S = Ae + b | 0, B = H[(R(p, U) << 2) + Z >> 2], B = M(B * B), H[S >> 2] = M(B * H[S >> 2]) + M(M(M(1) - B) * H[b + W >> 2]), p = p + 1 | 0, (L | 0) != (p | 0); )
+                                                for (; b = R(p, f) + l << 2, S = Ae + b | 0, B = H[(R(p, U) << 2) + Z >> 2], B = M(B * B), H[S >> 2] = M(B * H[S >> 2]) + M(M(M(1) - B) * H[b + W >> 2]), p = p + 1 | 0, (z | 0) != (p | 0); )
                                                   ;
                                               if (l = l + 1 | 0, (f | 0) == (l | 0))
                                                 break;
@@ -76849,14 +76873,14 @@ function ov() {
                                             if (!Le)
                                               break s;
                                             if (b = r[n + 8 >> 2], (G | 0) >= (ce | 0)) {
-                                              if (S = R(b, L), (S | 0) >= 1)
+                                              if (S = R(b, z), (S | 0) >= 1)
                                                 for (p = 0; f = p << 2, r[f + u >> 2] = r[f + xe >> 2], p = p + 1 | 0, (S | 0) != (p | 0); )
                                                   ;
                                               if (W = 48e3 / r[n + 12 >> 2] | 0, (b | 0) < 1)
                                                 break s;
                                               for (p = S << 2, U = p + u | 0, Ae = p + xe | 0, l = 0, m = (ye | 0) < 400; ; ) {
                                                 if (p = 0, !m)
-                                                  for (; f = R(p, b) + l << 2, S = U + f | 0, B = H[(R(p, W) << 2) + Z >> 2], B = M(B * B), H[S >> 2] = M(B * H[S >> 2]) + M(M(M(1) - B) * H[f + Ae >> 2]), p = p + 1 | 0, (L | 0) != (p | 0); )
+                                                  for (; f = R(p, b) + l << 2, S = U + f | 0, B = H[(R(p, W) << 2) + Z >> 2], B = M(B * B), H[S >> 2] = M(B * H[S >> 2]) + M(M(M(1) - B) * H[f + Ae >> 2]), p = p + 1 | 0, (z | 0) != (p | 0); )
                                                     ;
                                                 if (l = l + 1 | 0, (b | 0) == (l | 0))
                                                   break;
@@ -76867,7 +76891,7 @@ function ov() {
                                               break s;
                                             for (l = 0, U = (ye | 0) < 400; ; ) {
                                               if (p = 0, !U)
-                                                for (; f = R(p, b) + l << 2, S = f + u | 0, B = H[(R(p, W) << 2) + Z >> 2], B = M(B * B), H[S >> 2] = M(B * H[S >> 2]) + M(M(M(1) - B) * H[f + xe >> 2]), p = p + 1 | 0, (L | 0) != (p | 0); )
+                                                for (; f = R(p, b) + l << 2, S = f + u | 0, B = H[(R(p, W) << 2) + Z >> 2], B = M(B * B), H[S >> 2] = M(B * H[S >> 2]) + M(M(M(1) - B) * H[f + xe >> 2]), p = p + 1 | 0, (z | 0) != (p | 0); )
                                                   ;
                                               if (l = l + 1 | 0, (b | 0) == (l | 0))
                                                 break;
@@ -76875,12 +76899,12 @@ function ov() {
                                           }
                                           p = r[n + 40 >> 2];
                                           s: {
-                                            if (!p || (L = r[n + 8 >> 2], Ye = jr(+M(M(p | 0) * M(6488140788860619e-19)) * 0.6931471805599453), Z = R(G, L), (Z | 0) < 1))
+                                            if (!p || (z = r[n + 8 >> 2], Ye = jr(+M(M(p | 0) * M(6488140788860619e-19)) * 0.6931471805599453), Z = R(G, z), (Z | 0) < 1))
                                               break s;
-                                            for (B = M(Ye), p = 0; L = (p << 2) + u | 0, H[L >> 2] = H[L >> 2] * B, p = p + 1 | 0, (Z | 0) != (p | 0); )
+                                            for (B = M(Ye), p = 0; z = (p << 2) + u | 0, H[z >> 2] = H[z >> 2] * B, p = p + 1 | 0, (Z | 0) != (p | 0); )
                                               ;
                                           }
-                                          p = r[w + 136 >> 2], L = r[w + 172 >> 2], r[n + 60 >> 2] = ae, r[n + 68 >> 2] = (ne ^ 1) & he, r[n + 84 >> 2] = (d | 0) < 2 ? 0 : p ^ L, b = (pe | 0) < 0 ? pe : G;
+                                          p = r[w + 136 >> 2], z = r[w + 172 >> 2], r[n + 60 >> 2] = ae, r[n + 68 >> 2] = (ne ^ 1) & he, r[n + 84 >> 2] = (d | 0) < 2 ? 0 : p ^ z, b = (pe | 0) < 0 ? pe : G;
                                         }
                                       }
                                       return ve = w + 192 | 0, b;
@@ -76907,9 +76931,9 @@ function ov() {
                 }
                 Re(36419, 35333, 488), ze();
               }
-              function yi(n, l, d, u, p, m, b, f, w, S, B, L, G, W, Z, U, ae, ce, Ae, ne, pe, ye, xe) {
+              function yi(n, l, d, u, p, m, b, f, w, S, B, z, G, W, Z, U, ae, ce, Ae, ne, pe, ye, xe) {
                 var de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = M(0), mt = M(0), St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = M(0), qi = 0, ji = 0, ea = 0, xa = 0, ka = 0, Ma = 0, Sa = 0, Ca = 0, Ba = 0, Ea = 0, za = 0, qa = 0, Ra = 0, Kr = 0, ts = 0, is = 0, as = 0, rs = 0, ns = 0, ss = 0, os = 0, ls = 0, cs = 0, us = 0, ds = 0, ms = 0, ps = 0, _s = 0, hs = 0, As = 0, gs = 0, bs = 0, ys = 0, fs = 0, vs = 0, ws = 0, xs = 0, ks = M(0), Ms = 0, Ss = 0, Cs = 0, Bs = 0, Es = 0, Ps = 0, Is = 0, Qs = 0, Ds = 0, Ts = 0, Ls = 0, zs = 0, qs = 0, Rs = 0, Ol = 0, Yl = 0, Vl = 0, Wl = 0, Kl = 0, Jl = 0, Zl = 0, Xl = M(0);
-                Le = ve - 1568 | 0, Ce = Le, ve = Ce, Fe = 1, qt = r[l + 32 >> 2], ts = qt + (d << 1) | 0, ui = J[ts >> 1] << ce, qi = m ? 2 : 1, tt = Ce - ((R(qi, (J[((r[l + 8 >> 2] << 1) + qt | 0) - 2 >> 1] << ce) - ui | 0) << 2) + 15 & -16) | 0, Ie = tt, ve = Ie, Le = r[l + 8 >> 2], Ye = J[((Le << 1) + qt | 0) - 2 >> 1], Vt = Ye << ce << 2, ji = !L & ((n | 0) != 0 & (m | 0) != 0) & (pe | 0) > 7, za = ji | !n, ei = S ? 1 << ce : 1;
+                Le = ve - 1568 | 0, Ce = Le, ve = Ce, Fe = 1, qt = r[l + 32 >> 2], ts = qt + (d << 1) | 0, ui = J[ts >> 1] << ce, qi = m ? 2 : 1, tt = Ce - ((R(qi, (J[((r[l + 8 >> 2] << 1) + qt | 0) - 2 >> 1] << ce) - ui | 0) << 2) + 15 & -16) | 0, Ie = tt, ve = Ie, Le = r[l + 8 >> 2], Ye = J[((Le << 1) + qt | 0) - 2 >> 1], Vt = Ye << ce << 2, ji = !z & ((n | 0) != 0 & (m | 0) != 0) & (pe | 0) > 7, za = ji | !n, ei = S ? 1 << ce : 1;
                 e: {
                   if (ji) {
                     Fe = J[(Le << 1) + qt >> 1] - Ye << ce, ot = Ie - ((Fe << 2) + 15 & -16) | 0, Ie = ot, ve = Ie;
@@ -76931,7 +76955,7 @@ function ov() {
                           }
                           U = n << 2, ti = !za | (((J[St >> 1] << ce) - Le | 0) < J[ts >> 1] << ce ? (xe | 0) != (ea | 0) : 0) ? ti : B ? xe : ti || xe, n = m + U | 0, us = (xe | 0) != (ea | 0);
                           i: {
-                            if (us || (Ie = r[l + 32 >> 2], Fe = J[Ie + (ea << 1) >> 1], B = Fe - J[(d << 1) + Ie >> 1] << ce, S = B << 2, Ie = J[(ss << 1) + Ie >> 1] - Fe << ce, Fe = (B << 1) - Ie << 2, Ie = Ie - B << 2, kt(tt + S | 0, tt + Fe | 0, Ie), !L))
+                            if (us || (Ie = r[l + 32 >> 2], Fe = J[Ie + (ea << 1) >> 1], B = Fe - J[(d << 1) + Ie >> 1] << ce, S = B << 2, Ie = J[(ss << 1) + Ie >> 1] - Fe << ce, Fe = (B << 1) - Ie << 2, Ie = Ie - B << 2, kt(tt + S | 0, tt + Fe | 0, Ie), !z))
                               break i;
                             kt(S + Vt | 0, Fe + Vt | 0, Ie);
                           }
@@ -76959,7 +76983,7 @@ function ov() {
                             for (Fe = (n | 0) < (Ie | 0) ? U : n, n = 0, Ie = 0; B = R(U, qi), n = te[B + b | 0] | n, Ie = te[(B + ye | 0) + b | 0] | Ie, B = (U | 0) != (Fe | 0), U = U + 1 | 0, !!B; )
                               ;
                           }
-                          if (ot = ji ? ot : Ti, pe = Ye ? pe : tt, S = Ye ? fi : Ol, !L)
+                          if (ot = ji ? ot : Ti, pe = Ye ? pe : tt, S = Ye ? fi : Ol, !z)
                             break t;
                           if (!((G | 0) != (xe | 0) | Vl)) {
                             if (U = J[St >> 1] << ce, (ui | 0) >= (U | 0))
@@ -76986,21 +77010,21 @@ function ov() {
                       t: {
                         if (S) {
                           if (!(ji ^ 1 | (G | 0) <= (xe | 0))) {
-                            for (ct = H[f + Kr >> 2], mt = H[(r[l + 8 >> 2] + xe << 2) + f >> 2], ds = r[ae + 4 >> 2], ms = r[ae >> 2], he = Di, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, ps = Ce + 1496 | 0, de = ps, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1488 >> 2] = B, r[U + 1492 >> 2] = de, Ti = r[ae + 24 >> 2], _s = U + 1480 | 0, r[_s >> 2] = r[Qi + 16 >> 2], hs = U + 1472 | 0, he = Qi, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, de = hs, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1464 >> 2] = B, r[U + 1468 >> 2] = de, As = U + 1408 | 0, ka = U + 1560 | 0, r[As >> 2] = r[ka >> 2], gs = U + 1400 | 0, fi = U + 1552 | 0, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], B = de, de = gs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ma = Ce + 1544 | 0, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], B = U, bs = Ce + 1392 | 0, U = bs, r[U >> 2] = B, r[U + 4 >> 2] = de, Sa = Ce + 1536 | 0, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], B = de, ys = Ce + 1384 | 0, de = ys, r[de >> 2] = B, r[de + 4 >> 2] = U, Ca = Ce + 1528 | 0, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], B = U, fs = Ce + 1376 | 0, U = fs, r[U >> 2] = B, r[U + 4 >> 2] = de, Ba = Ce + 1520 | 0, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], B = de, vs = Ce + 1368 | 0, de = vs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ea = Ce + 1512 | 0, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], B = U, ws = Ce + 1360 | 0, U = ws, r[U >> 2] = B, r[U + 4 >> 2] = de, he = Ce, de = r[he + 1504 >> 2], U = r[he + 1508 >> 2], B = de, de = he, r[de + 1352 >> 2] = B, r[de + 1356 >> 2] = U, L = Le << 2, B = kt(is, pe, L), Fe = kt(as, S, L), r[fi >> 2] = -1, U = 0, xs = n | Ie, n = 0, Li = M((ct < mt ? ct : mt) / M(3)), ks = M(mt + Li), Li = M(ct + Li), ct = M(0), Ze = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, Kl = Un(de + 1504 | 0, pe, S, Le, Lt, ei, Ze, ce, n, ot, xs), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + pe >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
+                            for (ct = H[f + Kr >> 2], mt = H[(r[l + 8 >> 2] + xe << 2) + f >> 2], ds = r[ae + 4 >> 2], ms = r[ae >> 2], he = Di, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, ps = Ce + 1496 | 0, de = ps, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1488 >> 2] = B, r[U + 1492 >> 2] = de, Ti = r[ae + 24 >> 2], _s = U + 1480 | 0, r[_s >> 2] = r[Qi + 16 >> 2], hs = U + 1472 | 0, he = Qi, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, de = hs, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1464 >> 2] = B, r[U + 1468 >> 2] = de, As = U + 1408 | 0, ka = U + 1560 | 0, r[As >> 2] = r[ka >> 2], gs = U + 1400 | 0, fi = U + 1552 | 0, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], B = de, de = gs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ma = Ce + 1544 | 0, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], B = U, bs = Ce + 1392 | 0, U = bs, r[U >> 2] = B, r[U + 4 >> 2] = de, Sa = Ce + 1536 | 0, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], B = de, ys = Ce + 1384 | 0, de = ys, r[de >> 2] = B, r[de + 4 >> 2] = U, Ca = Ce + 1528 | 0, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], B = U, fs = Ce + 1376 | 0, U = fs, r[U >> 2] = B, r[U + 4 >> 2] = de, Ba = Ce + 1520 | 0, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], B = de, vs = Ce + 1368 | 0, de = vs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ea = Ce + 1512 | 0, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], B = U, ws = Ce + 1360 | 0, U = ws, r[U >> 2] = B, r[U + 4 >> 2] = de, he = Ce, de = r[he + 1504 >> 2], U = r[he + 1508 >> 2], B = de, de = he, r[de + 1352 >> 2] = B, r[de + 1356 >> 2] = U, z = Le << 2, B = kt(is, pe, z), Fe = kt(as, S, z), r[fi >> 2] = -1, U = 0, xs = n | Ie, n = 0, Li = M((ct < mt ? ct : mt) / M(3)), ks = M(mt + Li), Li = M(ct + Li), ct = M(0), Ze = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, Kl = Un(de + 1504 | 0, pe, S, Le, Lt, ei, Ze, ce, n, ot, xs), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + pe >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
                             for (U = 0; n = U << 2, ct = M(ct + M(H[Fe + n >> 2] * H[n + S >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
-                            for (he = ae, U = r[he + 40 >> 2], de = r[he + 44 >> 2], n = U, Ms = Ce + 1456 | 0, U = Ms, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 36 >> 2], de = r[he + 32 >> 2], n = de, Ss = Ce + 1448 | 0, de = Ss, r[de >> 2] = n, r[de + 4 >> 2] = U, de = r[he + 28 >> 2], U = r[he + 24 >> 2], n = U, Cs = Ce + 1440 | 0, U = Cs, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 20 >> 2], de = r[he + 16 >> 2], n = de, Bs = Ce + 1432 | 0, de = Bs, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Di, U = r[he >> 2], de = r[he + 4 >> 2], n = U, Es = Ce + 1424 | 0, U = Es, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ae, de = r[he >> 2], Ie = de, U = r[he + 4 >> 2], n = U, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Ps = Ce + 1296 | 0, U = Ps, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Is = Ce + 1304 | 0, de = Is, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Qs = Ce + 1312 | 0, U = Qs, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ds = Ce + 1320 | 0, de = Ds, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Ts = Ce + 1328 | 0, U = Ts, r[U >> 2] = he, r[U + 4 >> 2] = de, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ls = Ce + 1336 | 0, de = Ls, r[de >> 2] = he, r[de + 4 >> 2] = U, zs = Ce + 1344 | 0, r[zs >> 2] = r[ka >> 2], de = Ce, r[de + 1416 >> 2] = Ie, U = n, r[de + 1420 >> 2] = U, he = de, U = r[de + 1504 >> 2], de = r[de + 1508 >> 2], n = U, U = he, r[U + 1288 >> 2] = n, r[U + 1292 >> 2] = de, Jl = kt(rs, pe, L), Zl = kt(ns, S, L), Mi || kt(qa, (J[St >> 1] << ce << 2) + mi | 0, L), qs = Ti + ms | 0, Rs = ds - Ti | 0, Ye = kt(Ce, qs, Rs), r[ae + 4 >> 2] = ds, r[ae >> 2] = ms, he = ps, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1488 >> 2], de = r[he + 1492 >> 2], n = U, U = Di, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ae + 24 >> 2] = Ti, r[Qi + 16 >> 2] = r[_s >> 2], he = hs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Qi, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1464 >> 2], de = r[he + 1468 >> 2], n = U, U = Qi, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ws, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ea, r[de >> 2] = n, r[de + 4 >> 2] = U, he = vs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ba, r[U >> 2] = n, r[U + 4 >> 2] = de, he = fs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ca, r[de >> 2] = n, r[de + 4 >> 2] = U, he = ys, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Sa, r[U >> 2] = n, r[U + 4 >> 2] = de, he = bs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ma, r[de >> 2] = n, r[de + 4 >> 2] = U, he = gs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = fi, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ka >> 2] = r[As >> 2], he = Ye, de = r[he + 1352 >> 2], U = r[he + 1356 >> 2], n = de, de = he, r[de + 1504 >> 2] = n, r[de + 1508 >> 2] = U, Ie = kt(pe, B, L), S = kt(S, Fe, L), us || (U = r[l + 32 >> 2], pe = J[U + (ea << 1) >> 1], n = pe - J[(d << 1) + U >> 1] << ce, U = J[(ss << 1) + U >> 1] - pe << ce, kt((n << 2) + tt | 0, ((n << 1) - U << 2) + tt | 0, U - n << 2)), r[Ye + 1552 >> 2] = 1, U = 0, n = 0, mt = M(Li * mt), ct = M(ks * ct), Xl = M(mt + ct), ct = M(0), n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, pe = Un(Ye + 1504 | 0, Ie, S, Le, Lt, ei, Ze, ce, n, ot, xs), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + Ie >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
+                            for (he = ae, U = r[he + 40 >> 2], de = r[he + 44 >> 2], n = U, Ms = Ce + 1456 | 0, U = Ms, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 36 >> 2], de = r[he + 32 >> 2], n = de, Ss = Ce + 1448 | 0, de = Ss, r[de >> 2] = n, r[de + 4 >> 2] = U, de = r[he + 28 >> 2], U = r[he + 24 >> 2], n = U, Cs = Ce + 1440 | 0, U = Cs, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 20 >> 2], de = r[he + 16 >> 2], n = de, Bs = Ce + 1432 | 0, de = Bs, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Di, U = r[he >> 2], de = r[he + 4 >> 2], n = U, Es = Ce + 1424 | 0, U = Es, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ae, de = r[he >> 2], Ie = de, U = r[he + 4 >> 2], n = U, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Ps = Ce + 1296 | 0, U = Ps, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Is = Ce + 1304 | 0, de = Is, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Qs = Ce + 1312 | 0, U = Qs, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ds = Ce + 1320 | 0, de = Ds, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Ts = Ce + 1328 | 0, U = Ts, r[U >> 2] = he, r[U + 4 >> 2] = de, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ls = Ce + 1336 | 0, de = Ls, r[de >> 2] = he, r[de + 4 >> 2] = U, zs = Ce + 1344 | 0, r[zs >> 2] = r[ka >> 2], de = Ce, r[de + 1416 >> 2] = Ie, U = n, r[de + 1420 >> 2] = U, he = de, U = r[de + 1504 >> 2], de = r[de + 1508 >> 2], n = U, U = he, r[U + 1288 >> 2] = n, r[U + 1292 >> 2] = de, Jl = kt(rs, pe, z), Zl = kt(ns, S, z), Mi || kt(qa, (J[St >> 1] << ce << 2) + mi | 0, z), qs = Ti + ms | 0, Rs = ds - Ti | 0, Ye = kt(Ce, qs, Rs), r[ae + 4 >> 2] = ds, r[ae >> 2] = ms, he = ps, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1488 >> 2], de = r[he + 1492 >> 2], n = U, U = Di, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ae + 24 >> 2] = Ti, r[Qi + 16 >> 2] = r[_s >> 2], he = hs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Qi, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1464 >> 2], de = r[he + 1468 >> 2], n = U, U = Qi, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ws, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ea, r[de >> 2] = n, r[de + 4 >> 2] = U, he = vs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ba, r[U >> 2] = n, r[U + 4 >> 2] = de, he = fs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ca, r[de >> 2] = n, r[de + 4 >> 2] = U, he = ys, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Sa, r[U >> 2] = n, r[U + 4 >> 2] = de, he = bs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ma, r[de >> 2] = n, r[de + 4 >> 2] = U, he = gs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = fi, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ka >> 2] = r[As >> 2], he = Ye, de = r[he + 1352 >> 2], U = r[he + 1356 >> 2], n = de, de = he, r[de + 1504 >> 2] = n, r[de + 1508 >> 2] = U, Ie = kt(pe, B, z), S = kt(S, Fe, z), us || (U = r[l + 32 >> 2], pe = J[U + (ea << 1) >> 1], n = pe - J[(d << 1) + U >> 1] << ce, U = J[(ss << 1) + U >> 1] - pe << ce, kt((n << 2) + tt | 0, ((n << 1) - U << 2) + tt | 0, U - n << 2)), r[Ye + 1552 >> 2] = 1, U = 0, n = 0, mt = M(Li * mt), ct = M(ks * ct), Xl = M(mt + ct), ct = M(0), n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, pe = Un(Ye + 1504 | 0, Ie, S, Le, Lt, ei, Ze, ce, n, ot, xs), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + Ie >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
                             for (U = 0; n = U << 2, ct = M(ct + M(H[Fe + n >> 2] * H[n + S >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
-                            M(M(Li * mt) + M(ks * ct)) <= Xl ^ 1 || (U = r[Ye + 1416 >> 2], de = r[he + 1420 >> 2], n = U, U = ae, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ms, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 40 >> 2] = n, r[de + 44 >> 2] = U, he = Ss, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 32 >> 2] = n, r[U + 36 >> 2] = de, he = Cs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 24 >> 2] = n, r[de + 28 >> 2] = U, he = Bs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 16 >> 2] = n, r[U + 20 >> 2] = de, he = Es, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Ps, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ea, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Is, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ba, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Qs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ca, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ds, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Sa, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Ts, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ma, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ls, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = fi, r[de >> 2] = n, r[de + 4 >> 2] = U, r[ka >> 2] = r[zs >> 2], he = Ye, U = r[he + 1288 >> 2], de = r[he + 1292 >> 2], n = U, U = he, r[U + 1504 >> 2] = n, r[U + 1508 >> 2] = de, kt(Ie, Jl, L), kt(S, Zl, L), Mi || kt((J[St >> 1] << ce << 2) + mi | 0, qa, L), kt(qs, Ye, Rs), pe = Kl), L = 0;
+                            M(M(Li * mt) + M(ks * ct)) <= Xl ^ 1 || (U = r[Ye + 1416 >> 2], de = r[he + 1420 >> 2], n = U, U = ae, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ms, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 40 >> 2] = n, r[de + 44 >> 2] = U, he = Ss, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 32 >> 2] = n, r[U + 36 >> 2] = de, he = Cs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 24 >> 2] = n, r[de + 28 >> 2] = U, he = Bs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 16 >> 2] = n, r[U + 20 >> 2] = de, he = Es, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Ps, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ea, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Is, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ba, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Qs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ca, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ds, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Sa, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Ts, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ma, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ls, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = fi, r[de >> 2] = n, r[de + 4 >> 2] = U, r[ka >> 2] = r[zs >> 2], he = Ye, U = r[he + 1288 >> 2], de = r[he + 1292 >> 2], n = U, U = he, r[U + 1504 >> 2] = n, r[U + 1508 >> 2] = de, kt(Ie, Jl, z), kt(S, Zl, z), Mi || kt((J[St >> 1] << ce << 2) + mi | 0, qa, z), kt(qs, Ye, Rs), pe = Kl), z = 0;
                             break t;
                           }
-                          L = 0, r[Ce + 1552 >> 2] = 0, U = 0, B = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, U = Mi ? U : (J[St >> 1] << ce << 2) + mi | 0, pe = Un(Ce + 1504 | 0, pe, S, Le, Lt, ei, B, ce, U, ot, n | Ie);
+                          z = 0, r[Ce + 1552 >> 2] = 0, U = 0, B = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, U = Mi ? U : (J[St >> 1] << ce << 2) + mi | 0, pe = Un(Ce + 1504 | 0, pe, S, Le, Lt, ei, B, ce, U, ot, n | Ie);
                           break t;
                         }
-                        L = 0, U = 0, B = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, U = Mi ? U : (J[St >> 1] << ce << 2) + mi | 0, pe = _a(Ce + 1504 | 0, pe, Le, Lt, ei, B, ce, U, M(1), ot, n | Ie);
+                        z = 0, U = 0, B = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, U = Mi ? U : (J[St >> 1] << ce << 2) + mi | 0, pe = _a(Ce + 1504 | 0, pe, Le, Lt, ei, B, ce, U, M(1), ot, n | Ie);
                       }
                       U = pe;
                     }
@@ -77012,7 +77036,7 @@ function ov() {
                 r[ne >> 2] = Le, ve = Ce + 1568 | 0;
               }
               function Oe(n, l, d, u, p, m, b) {
-                var f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0;
+                var f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0;
                 f = ve - 80 | 0, ve = f, r[f + 76 >> 2] = l, xe = f + 55 | 0, pe = f + 56 | 0, l = 0;
                 e: {
                   t: for (; ; ) {
@@ -77094,7 +77118,7 @@ function ov() {
                                     break r;
                                   l = r[f + 76 >> 2];
                                 }
-                                L = -1;
+                                z = -1;
                                 n: {
                                   if (te[l | 0] != 46)
                                     break n;
@@ -77102,15 +77126,15 @@ function ov() {
                                     o: {
                                       if (!yr(Me[l + 2 | 0]) || (l = r[f + 76 >> 2], te[l + 3 | 0] != 36))
                                         break o;
-                                      r[((Me[l + 2 | 0] << 2) + p | 0) - 192 >> 2] = 10, L = r[((Me[l + 2 | 0] << 3) + u | 0) - 384 >> 2], l = l + 4 | 0, r[f + 76 >> 2] = l;
+                                      r[((Me[l + 2 | 0] << 2) + p | 0) - 192 >> 2] = 10, z = r[((Me[l + 2 | 0] << 3) + u | 0) - 384 >> 2], l = l + 4 | 0, r[f + 76 >> 2] = l;
                                       break n;
                                     }
                                     if (ye)
                                       break r;
-                                    n ? (l = r[d >> 2], r[d >> 2] = l + 4, L = r[l >> 2]) : L = 0, l = r[f + 76 >> 2] + 2 | 0, r[f + 76 >> 2] = l;
+                                    n ? (l = r[d >> 2], r[d >> 2] = l + 4, z = r[l >> 2]) : z = 0, l = r[f + 76 >> 2] + 2 | 0, r[f + 76 >> 2] = l;
                                     break n;
                                   }
-                                  r[f + 76 >> 2] = l + 1, L = Rl(f + 76 | 0), l = r[f + 76 >> 2];
+                                  r[f + 76 >> 2] = l + 1, z = Rl(f + 76 | 0), l = r[f + 76 >> 2];
                                 }
                                 for (w = 0; ; ) {
                                   if (S = w, ae = -1, Me[l | 0] - 65 >>> 0 > 57)
@@ -77253,7 +77277,7 @@ function ov() {
                                                           B = ce, Z = B >> 31, B = r[f + 64 >> 2], r[B >> 2] = ce, r[B + 4 >> 2] = Z;
                                                           continue t;
                                                         }
-                                                        L = L >>> 0 > 8 ? L : 8, w = w | 8, l = 120;
+                                                        z = z >>> 0 > 8 ? z : 8, w = w | 8, l = 120;
                                                       }
                                                       if (Z = r[f + 64 >> 2], B = r[f + 68 >> 2], W = $p(Z, B, pe, l & 32), !(w & 8) || (B = r[f + 64 >> 2], Z = r[f + 68 >> 2], !(B | Z)))
                                                         break s;
@@ -77262,7 +77286,7 @@ function ov() {
                                                     }
                                                     if (Z = r[f + 64 >> 2], B = r[f + 68 >> 2], W = i_(Z, B, pe), !(w & 8))
                                                       break s;
-                                                    l = pe - W | 0, L = (l | 0) < (L | 0) ? L : l + 1 | 0;
+                                                    l = pe - W | 0, z = (l | 0) < (z | 0) ? z : l + 1 | 0;
                                                     break s;
                                                   }
                                                   if (Z = r[f + 68 >> 2], l = Z, B = r[f + 64 >> 2], S = B, (Z | 0) < -1 || (Z | 0) <= -1) {
@@ -77277,30 +77301,30 @@ function ov() {
                                                 }
                                                 B = l, W = Up(S, B, pe);
                                               }
-                                              if (w = (L | 0) > -1 ? w & -65537 : w, B = r[f + 64 >> 2], S = B, l = r[f + 68 >> 2], !(!!(B | l) | L)) {
-                                                L = 0, W = pe;
+                                              if (w = (z | 0) > -1 ? w & -65537 : w, B = r[f + 64 >> 2], S = B, l = r[f + 68 >> 2], !(!!(B | l) | z)) {
+                                                z = 0, W = pe;
                                                 break a;
                                               }
-                                              l = !(S | l) + (pe - W | 0) | 0, L = (l | 0) < (L | 0) ? L : l;
+                                              l = !(S | l) + (pe - W | 0) | 0, z = (l | 0) < (z | 0) ? z : l;
                                               break a;
                                             }
-                                            l = r[f + 64 >> 2], W = l || 1038, l = Ip(W, 0, L), Ae = l || L + W | 0, w = Z, L = l ? l - W | 0 : L;
+                                            l = r[f + 64 >> 2], W = l || 1038, l = Ip(W, 0, z), Ae = l || z + W | 0, w = Z, z = l ? l - W | 0 : z;
                                             break a;
                                           }
-                                          if (S = r[f + 64 >> 2], L)
+                                          if (S = r[f + 64 >> 2], z)
                                             break l;
                                           l = 0, Da(n, 32, U, 0, w);
                                           break u;
                                         }
-                                        r[f + 12 >> 2] = 0, r[f + 8 >> 2] = r[f + 64 >> 2], r[f + 64 >> 2] = f + 8, L = -1, S = f + 8 | 0;
+                                        r[f + 12 >> 2] = 0, r[f + 8 >> 2] = r[f + 64 >> 2], r[f + 64 >> 2] = f + 8, z = -1, S = f + 8 | 0;
                                       }
                                       l = 0;
                                       l: {
                                         for (; ; ) {
                                           if (G = r[S >> 2], !G)
                                             break l;
-                                          if (G = Gl(f + 4 | 0, G), W = (G | 0) < 0, !(W | L - l >>> 0 < G >>> 0)) {
-                                            if (S = S + 4 | 0, l = l + G | 0, L >>> 0 > l >>> 0)
+                                          if (G = Gl(f + 4 | 0, G), W = (G | 0) < 0, !(W | z - l >>> 0 < G >>> 0)) {
+                                            if (S = S + 4 | 0, l = l + G | 0, z >>> 0 > l >>> 0)
                                               continue;
                                             break l;
                                           }
@@ -77323,10 +77347,10 @@ function ov() {
                                     Da(n, 32, U, l, w ^ 8192), l = (l | 0) < (U | 0) ? U : l;
                                     continue t;
                                   }
-                                  l = ha[m | 0](n, ge[f + 64 >> 3], U, L, w, l) | 0;
+                                  l = ha[m | 0](n, ge[f + 64 >> 3], U, z, w, l) | 0;
                                   continue t;
                                 }
-                                B = r[f + 64 >> 2], Me[f + 55 | 0] = B, L = 1, W = xe, w = Z;
+                                B = r[f + 64 >> 2], Me[f + 55 | 0] = B, z = 1, W = xe, w = Z;
                                 break a;
                               }
                               S = l + 1 | 0, r[f + 76 >> 2] = S, w = te[l + 1 | 0], l = S;
@@ -77356,7 +77380,7 @@ function ov() {
                         ae = -1;
                         break e;
                       }
-                      G = Ae - W | 0, Ae = (L | 0) < (G | 0) ? G : L, S = Ae + ae | 0, l = (S | 0) > (U | 0) ? S : U, Da(n, 32, l, S, w), Ka(n, ne, ae), Da(n, 48, l, S, w ^ 65536), Da(n, 48, Ae, G, 0), Ka(n, W, G), Da(n, 32, l, S, w ^ 8192);
+                      G = Ae - W | 0, Ae = (z | 0) < (G | 0) ? G : z, S = Ae + ae | 0, l = (S | 0) > (U | 0) ? S : U, Da(n, 32, l, S, w), Ka(n, ne, ae), Da(n, 48, l, S, w ^ 65536), Da(n, 48, Ae, G, 0), Ka(n, W, G), Da(n, 32, l, S, w ^ 8192);
                       continue;
                     }
                     break;
@@ -77366,7 +77390,7 @@ function ov() {
                 return ve = f + 80 | 0, ae;
               }
               function Ct(n, l, d, u, p) {
-                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0;
+                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0;
                 if (G = ve - 32 | 0, Le = G, ve = G, de = G - ((r[n + 2336 >> 2] << 1) + 15 & -16) | 0, G = de, ve = G, f = r[n + 2328 >> 2], ye = G - ((f + r[n + 2336 >> 2] << 2) + 15 & -16) | 0, G = ye, ve = G, S = r[n + 2332 >> 2] << 2, he = G - (S + 15 & -16) | 0, G = he, ve = G, U = G - (S + 79 & -16) | 0, ve = U, W = Me[n + 2767 | 0], (f | 0) >= 1)
                   for (ae = J[((Me[n + 2765 | 0] << 1 & -4) + (Me[n + 2766 | 0] << 1) | 0) + 6720 >> 1] << 4, w = Me[n + 2770 | 0], f = 0; ; ) {
                     m = (f << 2) + n | 0, pe = m + 4 | 0, S = J[(f << 1) + u >> 1], G = S << 14, r[pe >> 2] = G, w = R(w, 196314165) + 907633515 | 0, b = m;
@@ -77387,7 +77411,7 @@ function ov() {
                 e: {
                   if (r[n + 2324 >> 2] >= 1)
                     for (xe = n + 4 | 0, pe = r[n + 2336 >> 2], Ye = (W | 0) < 4, Ce = d; ; ) {
-                      Fe = ((Ae << 4 & -32) + l | 0) + 32 | 0, G = kt(Le, Fe, r[n + 2340 >> 2] << 1), Ie = (Ae << 2) + l | 0, ne = r[Ie + 16 >> 2], f = ne >> 31, u = f ^ f + ne, w = Ue(u), ae = ne << w - 1, S = ae >> 16, f = 536870911 / (S | 0) | 0, m = (f >> 15) + 1 >> 1, W = f << 16, f = W >> 16, S = 0 - ((R(f, ae & 65535) >> 16) + R(f, S) << 3) | 0, S = ((R(S, m) + W | 0) + R(S >> 16, f) | 0) + (R(S & 65528, f) >> 16) | 0, W = 15 - w | 0, ce = R(Ae, 10), L = te[n + 2765 | 0];
+                      Fe = ((Ae << 4 & -32) + l | 0) + 32 | 0, G = kt(Le, Fe, r[n + 2340 >> 2] << 1), Ie = (Ae << 2) + l | 0, ne = r[Ie + 16 >> 2], f = ne >> 31, u = f ^ f + ne, w = Ue(u), ae = ne << w - 1, S = ae >> 16, f = 536870911 / (S | 0) | 0, m = (f >> 15) + 1 >> 1, W = f << 16, f = W >> 16, S = 0 - ((R(f, ae & 65535) >> 16) + R(f, S) << 3) | 0, S = ((R(S, m) + W | 0) + R(S >> 16, f) | 0) + (R(S & 65528, f) >> 16) | 0, W = 15 - w | 0, ce = R(Ae, 10), z = te[n + 2765 | 0];
                       t: {
                         if (u >>> 0 <= 131071) {
                           u = 0 - W | 0, W = 2147483647 >>> u | 0, b = -2147483648 >> u, Z = ((S | 0) > (W | 0) ? W : (S | 0) < (b | 0) ? b : S) << u;
@@ -77411,11 +77435,11 @@ function ov() {
                       t: {
                         i: {
                           a: {
-                            if (!(!r[n + 4160 >> 2] | r[n + 4164 >> 2] != 2 | ((L & 255) == 2 | Ae >>> 0 > 1))) {
+                            if (!(!r[n + 4160 >> 2] | r[n + 4164 >> 2] != 2 | ((z & 255) == 2 | Ae >>> 0 > 1))) {
                               b = ce, J[b + 96 >> 1] = 0, J[b + 98 >> 1] = 0, J[b + 100 >> 1] = 0, J[b + 102 >> 1] = 0, J[b + 104 >> 1] = 0, J[b + 100 >> 1] = 4096, b = r[n + 2308 >> 2], r[Ie >> 2] = b;
                               break a;
                             }
-                            if ((L & 255) != 2) {
+                            if ((z & 255) != 2) {
                               w = r[n + 2332 >> 2], u = xe;
                               break i;
                             }
@@ -77433,12 +77457,12 @@ function ov() {
                             }
                             if ((u | 0) == 65536 | (b | 0) < -1)
                               break a;
-                            for (ae = b + 1 | 0, W = u & 65535, L = u >> 16, f = 0; S = ((f ^ -1) + pe << 2) + ye | 0, m = S, S = r[S >> 2], w = S << 16 >> 16, r[m >> 2] = ((R(W, w) >> 16) + R(w, L) | 0) + R((S >> 15) + 1 >> 1, u), S = (f | 0) != (ae | 0), f = f + 1 | 0, !!S; )
+                            for (ae = b + 1 | 0, W = u & 65535, z = u >> 16, f = 0; S = ((f ^ -1) + pe << 2) + ye | 0, m = S, S = r[S >> 2], w = S << 16 >> 16, r[m >> 2] = ((R(W, w) >> 16) + R(w, z) | 0) + R((S >> 15) + 1 >> 1, u), S = (f | 0) != (ae | 0), f = f + 1 | 0, !!S; )
                               ;
                           }
                           if (w = r[n + 2332 >> 2], (w | 0) < 1)
                             break t;
-                          for (f = ((pe - b << 2) + ye | 0) + 8 | 0, u = J[ce + 104 >> 1], ae = J[ce + 102 >> 1], W = J[ce + 100 >> 1], L = J[ce + 98 >> 1], ce = J[ce + 96 >> 1], S = 0; b = S << 2, m = he + b | 0, Z = r[f >> 2], B = R(Z >> 16, ce) + (R(Z & 65535, ce) >> 16) | 0, Z = r[f - 4 >> 2], B = (B + R(Z >> 16, L) | 0) + (R(Z & 65535, L) >> 16) | 0, Z = r[f - 8 >> 2], B = (B + R(Z >> 16, W) | 0) + (R(Z & 65535, W) >> 16) | 0, Z = r[f - 12 >> 2], B = (B + R(Z >> 16, ae) | 0) + (R(Z & 65535, ae) >> 16) | 0, Z = r[f - 16 >> 2], b = (r[b + xe >> 2] + ((B + R(Z >> 16, u) | 0) + (R(Z & 65535, u) >> 16) << 1) | 0) + 4 | 0, r[m >> 2] = b, r[(pe << 2) + ye >> 2] = b << 1, pe = pe + 1 | 0, f = f + 4 | 0, S = S + 1 | 0, (S | 0) != (w | 0); )
+                          for (f = ((pe - b << 2) + ye | 0) + 8 | 0, u = J[ce + 104 >> 1], ae = J[ce + 102 >> 1], W = J[ce + 100 >> 1], z = J[ce + 98 >> 1], ce = J[ce + 96 >> 1], S = 0; b = S << 2, m = he + b | 0, Z = r[f >> 2], B = R(Z >> 16, ce) + (R(Z & 65535, ce) >> 16) | 0, Z = r[f - 4 >> 2], B = (B + R(Z >> 16, z) | 0) + (R(Z & 65535, z) >> 16) | 0, Z = r[f - 8 >> 2], B = (B + R(Z >> 16, W) | 0) + (R(Z & 65535, W) >> 16) | 0, Z = r[f - 12 >> 2], B = (B + R(Z >> 16, ae) | 0) + (R(Z & 65535, ae) >> 16) | 0, Z = r[f - 16 >> 2], b = (r[b + xe >> 2] + ((B + R(Z >> 16, u) | 0) + (R(Z & 65535, u) >> 16) << 1) | 0) + 4 | 0, r[m >> 2] = b, r[(pe << 2) + ye >> 2] = b << 1, pe = pe + 1 | 0, f = f + 4 | 0, S = S + 1 | 0, (S | 0) != (w | 0); )
                             ;
                           u = he;
                         }
@@ -77453,7 +77477,7 @@ function ov() {
                               case 6:
                                 break i;
                             }
-                          L = J[G >> 1], W = S << 2, f = W + U | 0, w = r[f + 60 >> 2], m = (R(L, w >> 16) + b | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 2 >> 1], w = r[f + 56 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 4 >> 1], w = r[f + 52 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 6 >> 1], w = r[f + 48 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 8 >> 1], w = r[f + 44 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 10 >> 1], w = r[f + 40 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 12 >> 1], w = r[f + 36 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 14 >> 1], w = r[f + 32 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 16 >> 1], w = r[f + 28 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 18 >> 1], w = r[f + 24 >> 2], w = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, (ae | 0) == 16 && (ne = J[G + 20 >> 1], L = r[f + 20 >> 2], m = (R(ne, L >> 16) + w | 0) + (R(L & 65535, ne) >> 16) | 0, L = J[G + 22 >> 1], w = r[f + 16 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 24 >> 1], w = r[f + 12 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 26 >> 1], w = r[f + 8 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, L = J[G + 28 >> 1], w = r[f + 4 >> 2], m = (m + R(L, w >> 16) | 0) + (R(w & 65535, L) >> 16) | 0, w = J[G + 30 >> 1], f = r[f >> 2], w = (m + R(w, f >> 16) | 0) + (R(f & 65535, w) >> 16) | 0), L = S + 16 | 0, m = (L << 2) + U | 0, f = (w | 0) > -134217728 ? w : -134217728, f = ((f | 0) < 134217727 ? f : 134217727) << 4, w = r[W + ce >> 2], W = f + w | 0;
+                          z = J[G >> 1], W = S << 2, f = W + U | 0, w = r[f + 60 >> 2], m = (R(z, w >> 16) + b | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 2 >> 1], w = r[f + 56 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 4 >> 1], w = r[f + 52 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 6 >> 1], w = r[f + 48 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 8 >> 1], w = r[f + 44 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 10 >> 1], w = r[f + 40 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 12 >> 1], w = r[f + 36 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 14 >> 1], w = r[f + 32 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 16 >> 1], w = r[f + 28 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 18 >> 1], w = r[f + 24 >> 2], w = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, (ae | 0) == 16 && (ne = J[G + 20 >> 1], z = r[f + 20 >> 2], m = (R(ne, z >> 16) + w | 0) + (R(z & 65535, ne) >> 16) | 0, z = J[G + 22 >> 1], w = r[f + 16 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 24 >> 1], w = r[f + 12 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 26 >> 1], w = r[f + 8 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, z = J[G + 28 >> 1], w = r[f + 4 >> 2], m = (m + R(z, w >> 16) | 0) + (R(w & 65535, z) >> 16) | 0, w = J[G + 30 >> 1], f = r[f >> 2], w = (m + R(w, f >> 16) | 0) + (R(f & 65535, w) >> 16) | 0), z = S + 16 | 0, m = (z << 2) + U | 0, f = (w | 0) > -134217728 ? w : -134217728, f = ((f | 0) < 134217727 ? f : 134217727) << 4, w = r[W + ce >> 2], W = f + w | 0;
                           i: {
                             if ((W | 0) >= 0) {
                               f = (f & w) > -1 ? W : -2147483648;
@@ -77474,7 +77498,7 @@ function ov() {
                 Re(8959, 8991, 144), ze();
               }
               function Tt(n, l, d, u, p, m, b, f) {
-                var w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0;
+                var w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0;
                 Z = ve - 656 | 0, ve = Z, B = Z, r[B + 652 >> 2] = 0, r[B + 640 >> 2] = 0, r[B + 644 >> 2] = 0;
                 e: {
                   t: {
@@ -77489,7 +77513,7 @@ function ov() {
                             c: {
                               if (!(r[n + 2388 >> 2] | (w | 0) < 1))
                                 for (S = 0; ; ) {
-                                  u = 2, L = 1;
+                                  u = 2, z = 1;
                                   n: {
                                     o: {
                                       u: {
@@ -77527,7 +77551,7 @@ function ov() {
                                             break o;
                                           if ((w | 0) != 60)
                                             break l;
-                                          u = 4, L = 3;
+                                          u = 4, z = 3;
                                           break n;
                                         }
                                         Re(9390, 9375, 146), ze();
@@ -77535,9 +77559,9 @@ function ov() {
                                       u = 4;
                                       break n;
                                     }
-                                    u = 4, L = 2;
+                                    u = 4, z = 2;
                                   }
-                                  if (w = R(S, 4264) + n | 0, r[w + 2324 >> 2] = u, r[w + 2392 >> 2] = L, u = r[l + 12 >> 2] >> 10, u >>> 0 > 15 | !(1 << u & 34944))
+                                  if (w = R(S, 4264) + n | 0, r[w + 2324 >> 2] = u, r[w + 2392 >> 2] = z, u = r[l + 12 >> 2] >> 10, u >>> 0 > 15 | !(1 << u & 34944))
                                     break c;
                                   if (U = _p(w, u + 1 | 0, r[l + 8 >> 2]) + U | 0, w = r[l + 4 >> 2], S = S + 1 | 0, !((w | 0) > (S | 0)))
                                     break;
@@ -77561,10 +77585,10 @@ function ov() {
                                   if ((w | 0) < 1)
                                     break o;
                                   for (; ; ) {
-                                    if (L = R(W, 4264) + n | 0, u = r[L + 2392 >> 2], w = 0, S = Ci(p, 1), (u | 0) > 0)
-                                      for (G = L + 2392 | 0; r[((w << 2) + L | 0) + 2404 >> 2] = S, u = r[G >> 2], S = Ci(p, 1), w = w + 1 | 0, (w | 0) < (u | 0); )
+                                    if (z = R(W, 4264) + n | 0, u = r[z + 2392 >> 2], w = 0, S = Ci(p, 1), (u | 0) > 0)
+                                      for (G = z + 2392 | 0; r[((w << 2) + z | 0) + 2404 >> 2] = S, u = r[G >> 2], S = Ci(p, 1), w = w + 1 | 0, (w | 0) < (u | 0); )
                                         ;
-                                    if (r[L + 2416 >> 2] = S, w = r[l + 4 >> 2], W = W + 1 | 0, !((w | 0) > (W | 0)))
+                                    if (r[z + 2416 >> 2] = S, w = r[l + 4 >> 2], W = W + 1 | 0, !((w | 0) > (W | 0)))
                                       break;
                                   }
                                   if (G = 0, (w | 0) <= 0)
@@ -77580,7 +77604,7 @@ function ov() {
                                       }
                                       if (w = yt(p, r[(w << 2) + 6688 >> 2], 8), u = r[S + 2392 >> 2], (u | 0) < 1)
                                         break u;
-                                      for (L = w + 1 | 0, w = 0; r[((w << 2) + S | 0) + 2420 >> 2] = L >>> w & 1, w = w + 1 | 0, (w | 0) != (u | 0); )
+                                      for (z = w + 1 | 0, w = 0; r[((w << 2) + S | 0) + 2420 >> 2] = z >>> w & 1, w = w + 1 | 0, (w | 0) != (u | 0); )
                                         ;
                                     }
                                     if (w = r[l + 4 >> 2], G = G + 1 | 0, !((w | 0) > (G | 0)))
@@ -77589,18 +77613,18 @@ function ov() {
                                 }
                                 if (r[n + 2392 >> 2] < 1 | d)
                                   break n;
-                                for (ce = n + 6684 | 0, L = 0; ; ) {
+                                for (ce = n + 6684 | 0, z = 0; ; ) {
                                   if ((w | 0) >= 1)
-                                    for (W = L - 1 | 0, G = L << 2, ae = ce + G | 0, u = 0; ; ) {
+                                    for (W = z - 1 | 0, G = z << 2, ae = ce + G | 0, u = 0; ; ) {
                                       if (S = R(u, 4264) + n | 0, r[(G + S | 0) + 2420 >> 2]) {
                                         o: {
                                           if ((w | 0) != 2 | u || (Vn(p, B + 640 | 0), r[ae >> 2]))
                                             break o;
                                           jl(p, B + 652 | 0);
                                         }
-                                        Ae = S, ne = p, pe = L;
+                                        Ae = S, ne = p, pe = z;
                                         o: {
-                                          if (L && (w = 2, r[((W << 2) + S | 0) + 2420 >> 2]))
+                                          if (z && (w = 2, r[((W << 2) + S | 0) + 2420 >> 2]))
                                             break o;
                                           w = 0;
                                         }
@@ -77609,7 +77633,7 @@ function ov() {
                                       if (u = u + 1 | 0, !((w | 0) > (u | 0)))
                                         break;
                                     }
-                                  if (L = L + 1 | 0, !((L | 0) < r[n + 2392 >> 2]))
+                                  if (z = z + 1 | 0, !((z | 0) < r[n + 2392 >> 2]))
                                     break;
                                 }
                               }
@@ -77649,7 +77673,7 @@ function ov() {
                       break t;
                     Ot(n + 5548 | 0, 0, 1024), r[n + 8428 >> 2] = 0, Me[n + 6576 | 0] = 10, r[n + 6572 >> 2] = 100, r[n + 6640 >> 2] = 1, w = r[l + 4 >> 2];
                   }
-                  L = 1, u = B, W = (R(r[l + 12 >> 2], w) | 0) >= (R(r[l >> 2], r[l + 8 >> 2]) | 0);
+                  z = 1, u = B, W = (R(r[l + 12 >> 2], w) | 0) >= (R(r[l >> 2], r[l + 8 >> 2]) | 0);
                   t: {
                     if (!W) {
                       r[B >> 2] = m, S = m, w = n + 2328 | 0;
@@ -77661,14 +77685,14 @@ function ov() {
                   t: {
                     i: {
                       if (!d) {
-                        L = !r[B + 652 >> 2];
+                        z = !r[B + 652 >> 2];
                         break i;
                       }
                       if (!r[n + 8548 >> 2])
                         break i;
-                      if (L = 0, w = r[l + 4 >> 2], (d | 0) != 2 | (w | 0) != 2)
+                      if (z = 0, w = r[l + 4 >> 2], (d | 0) != 2 | (w | 0) != 2)
                         break t;
-                      L = r[((r[n + 6652 >> 2] << 2) + n | 0) + 6684 >> 2] == 1;
+                      z = r[((r[n + 6652 >> 2] << 2) + n | 0) + 6684 >> 2] == 1;
                     }
                     w = r[l + 4 >> 2];
                   }
@@ -77679,7 +77703,7 @@ function ov() {
                       if (w = r[n + 2388 >> 2], u = ((w | 0) > 0) << 1, u = (d | 0) != 2 | (w | 0) < 1 ? u : (r[((w << 2) + n | 0) + 2416 >> 2] != 0) << 1, u = vl(n, p, r[B >> 2] + 4 | 0, B + 648 | 0, d, u, f), w = 1, r[n + 2388 >> 2] = r[n + 2388 >> 2] + 1, U = u + U | 0, u = r[l + 4 >> 2], (u | 0) >= 2)
                         for (; ; ) {
                           a: {
-                            if (L) {
+                            if (z) {
                               pe = R(w, 4264) + n | 0, Ae = p, ce = r[(w << 2) + B >> 2] + 4 | 0, xe = B + 648 | 0, ne = d, u = r[n + 2388 >> 2] - w | 0, ae = 0;
                               r: {
                                 if ((u | 0) < 1 || (ae = (r[((R(w, 4264) + n | 0) + (u << 2) | 0) + 2416 >> 2] != 0) << 1, (d | 0) == 2))
@@ -77696,26 +77720,26 @@ function ov() {
                         }
                       if ((u | 0) != 2 | r[l >> 2] != 2)
                         break i;
-                      S = r[B >> 2], rp(n + 8528 | 0, S, G, B + 640 | 0, r[n + 2316 >> 2], r[B + 648 >> 2]), L = r[B + 648 >> 2];
+                      S = r[B >> 2], rp(n + 8528 | 0, S, G, B + 640 | 0, r[n + 2316 >> 2], r[B + 648 >> 2]), z = r[B + 648 >> 2];
                       break t;
                     }
-                    u = r[n + 8532 >> 2], J[S >> 1] = u, J[S + 2 >> 1] = u >>> 16, L = r[B + 648 >> 2], u = (L << 1) + S | 0, r[n + 8532 >> 2] = Pe[u >> 1] | Pe[u + 2 >> 1] << 16;
+                    u = r[n + 8532 >> 2], J[S >> 1] = u, J[S + 2 >> 1] = u >>> 16, z = r[B + 648 >> 2], u = (z << 1) + S | 0, r[n + 8532 >> 2] = Pe[u >> 1] | Pe[u + 2 >> 1] << 16;
                   }
-                  w = (R(r[l + 8 >> 2], L) | 0) / (R(J[n + 2316 >> 1], 1e3) | 0) | 0, r[b >> 2] = w, G = r[l >> 2], u = (G | 0) == 2, p = Z - (((u ? w : 1) << 1) + 15 & -16) | 0, f = p, ve = p, w = r[l + 4 >> 2], W || (W = r[n + 2328 >> 2], Z = R(W + 2 | 0, w) << 1, S = f - (Z + 15 & -16) | 0, ve = S, f = kt(S, m, Z), r[B + 4 >> 2] = (f + (W << 1) | 0) + 4, r[B >> 2] = f), p = u ? p : m;
+                  w = (R(r[l + 8 >> 2], z) | 0) / (R(J[n + 2316 >> 1], 1e3) | 0) | 0, r[b >> 2] = w, G = r[l >> 2], u = (G | 0) == 2, p = Z - (((u ? w : 1) << 1) + 15 & -16) | 0, f = p, ve = p, w = r[l + 4 >> 2], W || (W = r[n + 2328 >> 2], Z = R(W + 2 | 0, w) << 1, S = f - (Z + 15 & -16) | 0, ve = S, f = kt(S, m, Z), r[B + 4 >> 2] = (f + (W << 1) | 0) + 4, r[B >> 2] = f), p = u ? p : m;
                   t: {
                     if ((((w | 0) > (G | 0) ? G : w) | 0) < 1)
                       break t;
                     for (u = 0; ; ) {
-                      W = Cl((R(u, 4264) + n | 0) + 2432 | 0, p, S + 2 | 0, L), G = r[l >> 2];
+                      W = Cl((R(u, 4264) + n | 0) + 2432 | 0, p, S + 2 | 0, z), G = r[l >> 2];
                       i: {
-                        if ((G | 0) != 2 || (w = 0, L = r[b >> 2], (L | 0) < 1))
+                        if ((G | 0) != 2 || (w = 0, z = r[b >> 2], (z | 0) < 1))
                           break i;
-                        for (; S = w << 1, J[(S + u << 1) + m >> 1] = Pe[p + S >> 1], w = w + 1 | 0, (L | 0) != (w | 0); )
+                        for (; S = w << 1, J[(S + u << 1) + m >> 1] = Pe[p + S >> 1], w = w + 1 | 0, (z | 0) != (w | 0); )
                           ;
                       }
                       if (U = U + W | 0, u = u + 1 | 0, w = r[l + 4 >> 2], (u | 0) >= (((w | 0) > (G | 0) ? G : w) | 0))
                         break t;
-                      S = r[(u << 2) + B >> 2], L = r[B + 648 >> 2];
+                      S = r[(u << 2) + B >> 2], z = r[B + 648 >> 2];
                     }
                   }
                   t: {
@@ -77753,7 +77777,7 @@ function ov() {
                 return ve = B + 656 | 0, u;
               }
               function Yt(n, l) {
-                var d = 0, u = M(0), p = 0, m = M(0), b = M(0), f = 0, w = M(0), S = 0, B = 0, L = M(0), G = 0, W = M(0), Z = 0, U = M(0), ae = M(0), ce = M(0), Ae = 0, ne = M(0), pe = M(0), ye = 0, xe = M(0), de = M(0), he = M(0), Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = M(0), ot = M(0), ct = M(0), mt = 0, St = 0, Lt = 0, qt = M(0), Vt = 0, ei = 0, ti = M(0), ui = M(0), mi = M(0), fi = M(0), Mi = M(0), Qi = M(0), Di = M(0), Ti = M(0), Li = M(0), qi = M(0), ji = 0;
+                var d = 0, u = M(0), p = 0, m = M(0), b = M(0), f = 0, w = M(0), S = 0, B = 0, z = M(0), G = 0, W = M(0), Z = 0, U = M(0), ae = M(0), ce = M(0), Ae = 0, ne = M(0), pe = M(0), ye = 0, xe = M(0), de = M(0), he = M(0), Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = M(0), ot = M(0), ct = M(0), mt = 0, St = 0, Lt = 0, qt = M(0), Vt = 0, ei = 0, ti = M(0), ui = M(0), mi = M(0), fi = M(0), Mi = M(0), Qi = M(0), Di = M(0), Ti = M(0), Li = M(0), qi = M(0), ji = 0;
                 for (Ye = ve - 32 | 0, ve = Ye, Z = r[n + 8 >> 2], r[Ye >> 2] = 1, f = n + 12 | 0, S = 1; d = p, B = d << 2, Ae = Pe[(B | 2) + f >> 1], p = d + 1 | 0, S = R(J[f + B >> 1], S), r[(p << 2) + Ye >> 2] = S, (Ae | 0) != 1; )
                   ;
                 Vt = (Z | 0) > 0 ? Z : 0, St = J[((p << 2) + n | 0) + 10 >> 1];
@@ -77768,14 +77792,14 @@ function ov() {
                               break e;
                             if (p = 0, d = l, B = r[(Ze << 2) + Ye >> 2], (B | 0) <= 0)
                               break t;
-                            for (; b = H[d >> 2], u = H[d + 32 >> 2], H[d + 32 >> 2] = b - u, H[d >> 2] = u + b, f = d + 36 | 0, b = H[f >> 2], u = H[d + 4 >> 2], H[d + 4 >> 2] = b + u, H[d + 36 >> 2] = u - b, b = H[d + 8 >> 2], u = H[d + 40 >> 2], f = d + 44 | 0, m = H[f >> 2], w = M(M(u + m) * M(0.7071067690849304)), H[d + 40 >> 2] = b - w, S = d + 12 | 0, L = H[S >> 2], u = M(M(m - u) * M(0.7071067690849304)), H[d + 44 >> 2] = L - u, H[d + 8 >> 2] = b + w, H[d + 12 >> 2] = u + L, b = H[d + 48 >> 2], u = H[d + 16 >> 2], f = d + 52 | 0, m = H[f >> 2], H[d + 48 >> 2] = u - m, S = d + 20 | 0, w = H[S >> 2], H[d + 52 >> 2] = b + w, H[d + 20 >> 2] = w - b, H[d + 16 >> 2] = m + u, b = H[d + 24 >> 2], f = d + 60 | 0, u = H[f >> 2], m = H[d + 56 >> 2], w = M(M(u - m) * M(0.7071067690849304)), H[d + 56 >> 2] = b - w, S = d + 28 | 0, L = H[S >> 2], u = M(M(u + m) * M(-0.7071067690849304)), H[d + 60 >> 2] = L - u, H[d + 28 >> 2] = u + L, H[d + 24 >> 2] = b + w, d = d - -64 | 0, p = p + 1 | 0, (B | 0) != (p | 0); )
+                            for (; b = H[d >> 2], u = H[d + 32 >> 2], H[d + 32 >> 2] = b - u, H[d >> 2] = u + b, f = d + 36 | 0, b = H[f >> 2], u = H[d + 4 >> 2], H[d + 4 >> 2] = b + u, H[d + 36 >> 2] = u - b, b = H[d + 8 >> 2], u = H[d + 40 >> 2], f = d + 44 | 0, m = H[f >> 2], w = M(M(u + m) * M(0.7071067690849304)), H[d + 40 >> 2] = b - w, S = d + 12 | 0, z = H[S >> 2], u = M(M(m - u) * M(0.7071067690849304)), H[d + 44 >> 2] = z - u, H[d + 8 >> 2] = b + w, H[d + 12 >> 2] = u + z, b = H[d + 48 >> 2], u = H[d + 16 >> 2], f = d + 52 | 0, m = H[f >> 2], H[d + 48 >> 2] = u - m, S = d + 20 | 0, w = H[S >> 2], H[d + 52 >> 2] = b + w, H[d + 20 >> 2] = w - b, H[d + 16 >> 2] = m + u, b = H[d + 24 >> 2], f = d + 60 | 0, u = H[f >> 2], m = H[d + 56 >> 2], w = M(M(u - m) * M(0.7071067690849304)), H[d + 56 >> 2] = b - w, S = d + 28 | 0, z = H[S >> 2], u = M(M(u + m) * M(-0.7071067690849304)), H[d + 60 >> 2] = z - u, H[d + 28 >> 2] = u + z, H[d + 24 >> 2] = b + w, d = d - -64 | 0, p = p + 1 | 0, (B | 0) != (p | 0); )
                               ;
                             break t;
                           case 2:
                             if (mt = r[(Ze << 2) + Ye >> 2], (G | 0) == 1) {
                               if (p = 0, d = l, (mt | 0) < 1)
                                 break t;
-                              for (; b = H[d >> 2], u = H[d + 16 >> 2], m = M(b + u), w = H[d + 8 >> 2], L = H[d + 24 >> 2], U = M(w + L), H[d + 16 >> 2] = m - U, H[d >> 2] = m + U, f = d + 20 | 0, G = f, m = H[d + 4 >> 2], U = H[d + 20 >> 2], pe = M(m + U), f = d + 12 | 0, xe = H[f >> 2], S = d + 28 | 0, ae = H[S >> 2], ce = M(xe + ae), H[G >> 2] = pe - ce, m = M(m - U), w = M(w - L), H[d + 28 >> 2] = m + w, b = M(b - u), u = M(xe - ae), H[d + 24 >> 2] = b - u, H[d + 12 >> 2] = m - w, H[d + 8 >> 2] = b + u, H[d + 4 >> 2] = pe + ce, d = d + 32 | 0, p = p + 1 | 0, (mt | 0) != (p | 0); )
+                              for (; b = H[d >> 2], u = H[d + 16 >> 2], m = M(b + u), w = H[d + 8 >> 2], z = H[d + 24 >> 2], U = M(w + z), H[d + 16 >> 2] = m - U, H[d >> 2] = m + U, f = d + 20 | 0, G = f, m = H[d + 4 >> 2], U = H[d + 20 >> 2], pe = M(m + U), f = d + 12 | 0, xe = H[f >> 2], S = d + 28 | 0, ae = H[S >> 2], ce = M(xe + ae), H[G >> 2] = pe - ce, m = M(m - U), w = M(w - z), H[d + 28 >> 2] = m + w, b = M(b - u), u = M(xe - ae), H[d + 24 >> 2] = b - u, H[d + 12 >> 2] = m - w, H[d + 8 >> 2] = b + u, H[d + 4 >> 2] = pe + ce, d = d + 32 | 0, p = p + 1 | 0, (mt | 0) != (p | 0); )
                                 ;
                               break t;
                             }
@@ -77783,7 +77807,7 @@ function ov() {
                               break t;
                             for (Ie = R(G, 3), Le = G << 1, ye = mt << Vt, Fe = R(ye, 3), ei = ye << 1, ji = r[n + 48 >> 2], Lt = 0; ; ) {
                               if ((G | 0) >= 1)
-                                for (d = (R(St, Lt) << 3) + l | 0, Ce = 0, p = ji, f = p, S = p; B = (G << 3) + d | 0, b = H[B + 4 >> 2], u = H[B >> 2], Ae = (Ie << 3) + d | 0, m = H[Ae + 4 >> 2], w = H[Ae >> 2], L = H[S >> 2], U = H[S + 4 >> 2], pe = H[p >> 2], xe = H[p + 4 >> 2], ae = H[f >> 2], Z = (Le << 3) + d | 0, ce = H[Z + 4 >> 2], W = H[Z >> 2], ne = H[f + 4 >> 2], tt = M(M(ae * ce) + M(W * ne)), de = H[d + 4 >> 2], he = M(tt + de), H[d + 4 >> 2] = he, ae = M(M(W * ae) - M(ce * ne)), ce = H[d >> 2], W = M(ae + ce), H[d >> 2] = W, ne = M(M(L * b) + M(u * U)), ot = M(M(pe * m) + M(w * xe)), ct = M(ne + ot), H[Z + 4 >> 2] = he - ct, b = M(M(u * L) - M(b * U)), u = M(M(w * pe) - M(m * xe)), m = M(b + u), H[Z >> 2] = W - m, H[d >> 2] = m + H[d >> 2], H[d + 4 >> 2] = ct + H[d + 4 >> 2], m = M(de - tt), b = M(b - u), H[B + 4 >> 2] = m - b, u = M(ce - ae), w = M(ne - ot), H[B >> 2] = u + w, H[Ae + 4 >> 2] = m + b, H[Ae >> 2] = u - w, d = d + 8 | 0, p = (Fe << 3) + p | 0, f = (ei << 3) + f | 0, S = (ye << 3) + S | 0, Ce = Ce + 1 | 0, (Ce | 0) != (G | 0); )
+                                for (d = (R(St, Lt) << 3) + l | 0, Ce = 0, p = ji, f = p, S = p; B = (G << 3) + d | 0, b = H[B + 4 >> 2], u = H[B >> 2], Ae = (Ie << 3) + d | 0, m = H[Ae + 4 >> 2], w = H[Ae >> 2], z = H[S >> 2], U = H[S + 4 >> 2], pe = H[p >> 2], xe = H[p + 4 >> 2], ae = H[f >> 2], Z = (Le << 3) + d | 0, ce = H[Z + 4 >> 2], W = H[Z >> 2], ne = H[f + 4 >> 2], tt = M(M(ae * ce) + M(W * ne)), de = H[d + 4 >> 2], he = M(tt + de), H[d + 4 >> 2] = he, ae = M(M(W * ae) - M(ce * ne)), ce = H[d >> 2], W = M(ae + ce), H[d >> 2] = W, ne = M(M(z * b) + M(u * U)), ot = M(M(pe * m) + M(w * xe)), ct = M(ne + ot), H[Z + 4 >> 2] = he - ct, b = M(M(u * z) - M(b * U)), u = M(M(w * pe) - M(m * xe)), m = M(b + u), H[Z >> 2] = W - m, H[d >> 2] = m + H[d >> 2], H[d + 4 >> 2] = ct + H[d + 4 >> 2], m = M(de - tt), b = M(b - u), H[B + 4 >> 2] = m - b, u = M(ce - ae), w = M(ne - ot), H[B >> 2] = u + w, H[Ae + 4 >> 2] = m + b, H[Ae >> 2] = u - w, d = d + 8 | 0, p = (Fe << 3) + p | 0, f = (ei << 3) + f | 0, S = (ye << 3) + S | 0, Ce = Ce + 1 | 0, (Ce | 0) != (G | 0); )
                                   ;
                               if (Lt = Lt + 1 | 0, (Lt | 0) == (mt | 0))
                                 break;
@@ -77793,7 +77817,7 @@ function ov() {
                             if (Fe = r[(Ze << 2) + Ye >> 2], (Fe | 0) < 1)
                               break t;
                             for (Ce = G << 1, Le = r[n + 48 >> 2], Z = Fe << Vt, b = H[(Le + (R(Z, G) << 3) | 0) + 4 >> 2], ye = Z << 1, Ie = 0; ; ) {
-                              for (d = (R(Ie, St) << 3) + l | 0, f = Le, S = f, Ae = G; p = (G << 3) + d | 0, u = H[p >> 2], m = H[S >> 2], w = H[p + 4 >> 2], L = H[S + 4 >> 2], U = M(M(u * m) - M(w * L)), B = (Ce << 3) + d | 0, pe = H[B >> 2], xe = H[f >> 2], ae = H[B + 4 >> 2], ce = H[f + 4 >> 2], W = M(M(pe * xe) - M(ae * ce)), ne = M(U + W), H[p >> 2] = H[d >> 2] - M(ne * M(0.5)), u = M(M(m * w) + M(u * L)), m = M(M(xe * ae) + M(pe * ce)), w = M(u + m), H[p + 4 >> 2] = H[d + 4 >> 2] - M(w * M(0.5)), H[d >> 2] = ne + H[d >> 2], H[d + 4 >> 2] = w + H[d + 4 >> 2], u = M(b * M(u - m)), H[B >> 2] = u + H[p >> 2], m = M(b * M(U - W)), H[B + 4 >> 2] = H[p + 4 >> 2] - m, H[p >> 2] = H[p >> 2] - u, H[p + 4 >> 2] = m + H[p + 4 >> 2], d = d + 8 | 0, f = (ye << 3) + f | 0, S = (Z << 3) + S | 0, Ae = Ae - 1 | 0, !!Ae; )
+                              for (d = (R(Ie, St) << 3) + l | 0, f = Le, S = f, Ae = G; p = (G << 3) + d | 0, u = H[p >> 2], m = H[S >> 2], w = H[p + 4 >> 2], z = H[S + 4 >> 2], U = M(M(u * m) - M(w * z)), B = (Ce << 3) + d | 0, pe = H[B >> 2], xe = H[f >> 2], ae = H[B + 4 >> 2], ce = H[f + 4 >> 2], W = M(M(pe * xe) - M(ae * ce)), ne = M(U + W), H[p >> 2] = H[d >> 2] - M(ne * M(0.5)), u = M(M(m * w) + M(u * z)), m = M(M(xe * ae) + M(pe * ce)), w = M(u + m), H[p + 4 >> 2] = H[d + 4 >> 2] - M(w * M(0.5)), H[d >> 2] = ne + H[d >> 2], H[d + 4 >> 2] = w + H[d + 4 >> 2], u = M(b * M(u - m)), H[B >> 2] = u + H[p >> 2], m = M(b * M(U - W)), H[B + 4 >> 2] = H[p + 4 >> 2] - m, H[p >> 2] = H[p >> 2] - u, H[p + 4 >> 2] = m + H[p + 4 >> 2], d = d + 8 | 0, f = (ye << 3) + f | 0, S = (Z << 3) + S | 0, Ae = Ae - 1 | 0, !!Ae; )
                                 ;
                               if (Ie = Ie + 1 | 0, (Fe | 0) == (Ie | 0))
                                 break;
@@ -77808,7 +77832,7 @@ function ov() {
                         break t;
                       for (Ae = r[n + 48 >> 2], Ie = Fe << Vt, d = R(Ie, G), p = Ae + (d << 4) | 0, b = H[p + 4 >> 2], u = H[p >> 2], d = (d << 3) + Ae | 0, m = H[d + 4 >> 2], w = H[d >> 2], ei = G << 2, Lt = R(G, 3), mt = G << 1, Le = 0; ; ) {
                         if ((G | 0) >= 1)
-                          for (d = (R(Le, St) << 3) + l | 0, p = d + (G << 3) | 0, f = (mt << 3) + d | 0, S = (Lt << 3) + d | 0, B = (ei << 3) + d | 0, Ce = 0; L = H[d >> 2], U = H[d + 4 >> 2], Z = R(Ce, Ie), ye = (Z << 4) + Ae | 0, ae = H[ye >> 2], ce = H[f + 4 >> 2], W = H[f >> 2], ne = H[ye + 4 >> 2], tt = M(M(ae * ce) + M(W * ne)), ye = R(Z, 24) + Ae | 0, de = H[ye >> 2], he = H[S + 4 >> 2], ot = H[S >> 2], ct = H[ye + 4 >> 2], qt = M(M(de * he) + M(ot * ct)), pe = M(tt + qt), ye = (Z << 3) + Ae | 0, ti = H[ye >> 2], ui = H[p + 4 >> 2], mi = H[p >> 2], fi = H[ye + 4 >> 2], Mi = M(M(ti * ui) + M(mi * fi)), Z = (Z << 5) + Ae | 0, Qi = H[Z >> 2], Di = H[B + 4 >> 2], Ti = H[B >> 2], Li = H[Z + 4 >> 2], qi = M(M(Qi * Di) + M(Ti * Li)), xe = M(Mi + qi), H[d + 4 >> 2] = U + M(pe + xe), W = M(M(W * ae) - M(ce * ne)), ne = M(M(ot * de) - M(he * ct)), ae = M(W + ne), de = M(M(mi * ti) - M(ui * fi)), he = M(M(Ti * Qi) - M(Di * Li)), ce = M(de + he), H[d >> 2] = L + M(ae + ce), W = M(W - ne), ne = M(de - he), de = M(M(b * W) + M(m * ne)), he = M(U + M(M(u * pe) + M(w * xe))), H[p + 4 >> 2] = de + he, ot = M(L + M(M(u * ae) + M(w * ce))), tt = M(tt - qt), ct = M(Mi - qi), qt = M(M(b * tt) + M(m * ct)), H[p >> 2] = ot - qt, H[B + 4 >> 2] = he - de, H[B >> 2] = qt + ot, W = M(M(b * ne) - M(m * W)), U = M(U + M(M(w * pe) + M(u * xe))), H[f + 4 >> 2] = W + U, pe = M(M(m * tt) - M(b * ct)), L = M(L + M(M(w * ae) + M(u * ce))), H[f >> 2] = pe + L, H[S + 4 >> 2] = U - W, H[S >> 2] = L - pe, B = B + 8 | 0, S = S + 8 | 0, f = f + 8 | 0, p = p + 8 | 0, d = d + 8 | 0, Ce = Ce + 1 | 0, (Ce | 0) != (G | 0); )
+                          for (d = (R(Le, St) << 3) + l | 0, p = d + (G << 3) | 0, f = (mt << 3) + d | 0, S = (Lt << 3) + d | 0, B = (ei << 3) + d | 0, Ce = 0; z = H[d >> 2], U = H[d + 4 >> 2], Z = R(Ce, Ie), ye = (Z << 4) + Ae | 0, ae = H[ye >> 2], ce = H[f + 4 >> 2], W = H[f >> 2], ne = H[ye + 4 >> 2], tt = M(M(ae * ce) + M(W * ne)), ye = R(Z, 24) + Ae | 0, de = H[ye >> 2], he = H[S + 4 >> 2], ot = H[S >> 2], ct = H[ye + 4 >> 2], qt = M(M(de * he) + M(ot * ct)), pe = M(tt + qt), ye = (Z << 3) + Ae | 0, ti = H[ye >> 2], ui = H[p + 4 >> 2], mi = H[p >> 2], fi = H[ye + 4 >> 2], Mi = M(M(ti * ui) + M(mi * fi)), Z = (Z << 5) + Ae | 0, Qi = H[Z >> 2], Di = H[B + 4 >> 2], Ti = H[B >> 2], Li = H[Z + 4 >> 2], qi = M(M(Qi * Di) + M(Ti * Li)), xe = M(Mi + qi), H[d + 4 >> 2] = U + M(pe + xe), W = M(M(W * ae) - M(ce * ne)), ne = M(M(ot * de) - M(he * ct)), ae = M(W + ne), de = M(M(mi * ti) - M(ui * fi)), he = M(M(Ti * Qi) - M(Di * Li)), ce = M(de + he), H[d >> 2] = z + M(ae + ce), W = M(W - ne), ne = M(de - he), de = M(M(b * W) + M(m * ne)), he = M(U + M(M(u * pe) + M(w * xe))), H[p + 4 >> 2] = de + he, ot = M(z + M(M(u * ae) + M(w * ce))), tt = M(tt - qt), ct = M(Mi - qi), qt = M(M(b * tt) + M(m * ct)), H[p >> 2] = ot - qt, H[B + 4 >> 2] = he - de, H[B >> 2] = qt + ot, W = M(M(b * ne) - M(m * W)), U = M(U + M(M(w * pe) + M(u * xe))), H[f + 4 >> 2] = W + U, pe = M(M(m * tt) - M(b * ct)), z = M(z + M(M(w * ae) + M(u * ce))), H[f >> 2] = pe + z, H[S + 4 >> 2] = U - W, H[S >> 2] = z - pe, B = B + 8 | 0, S = S + 8 | 0, f = f + 8 | 0, p = p + 8 | 0, d = d + 8 | 0, Ce = Ce + 1 | 0, (Ce | 0) != (G | 0); )
                             ;
                         if (Le = Le + 1 | 0, (Fe | 0) == (Le | 0))
                           break;
@@ -77823,12 +77847,12 @@ function ov() {
                 Re(34088, 34072, 76), ze();
               }
               function pa(n, l, d, u, p, m, b) {
-                var f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = M(0), ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = M(0), Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0, St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ea = M(0);
+                var f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = M(0), ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = M(0), Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0, St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ea = M(0);
                 ne = ve - 80 | 0, ve = ne, Ye = r[n + 8 >> 2], ce = ne, r[ce + 12 >> 2] = 0, r[ce + 8 >> 2] = 0, ye = r[n + 12 >> 2], Ym(n), B = -1, G = r[n >> 2], xe = r[G + 36 >> 2];
                 e: {
                   if ((xe | 0) < 0)
                     break e;
-                  for (Z = r[G + 8 >> 2], f = Z << 3, ct = r[G + 4 >> 2], L = ct + 2048 | 0, ae = (((R(Ye, L) << 2) + n | 0) + R(Ye, 96) | 0) + 92 | 0, Ie = f + ae | 0, Ze = f + Ie | 0, Mi = Ze + f | 0, p = R(r[n + 16 >> 2], p), W = r[n + 24 >> 2], mt = r[G + 32 >> 2], w = r[G + 44 >> 2]; ; ) {
+                  for (Z = r[G + 8 >> 2], f = Z << 3, ct = r[G + 4 >> 2], z = ct + 2048 | 0, ae = (((R(Ye, z) << 2) + n | 0) + R(Ye, 96) | 0) + 92 | 0, Ie = f + ae | 0, Ze = f + Ie | 0, Mi = Ze + f | 0, p = R(r[n + 16 >> 2], p), W = r[n + 24 >> 2], mt = r[G + 32 >> 2], w = r[G + 44 >> 2]; ; ) {
                     if (w << S != (p | 0)) {
                       if (f = (S | 0) < (xe | 0), S = S + 1 | 0, f)
                         continue;
@@ -77838,7 +77862,7 @@ function ov() {
                   }
                   if (!u | d >>> 0 > 1275)
                     break e;
-                  for (Ae = r[n + 20 >> 2], St = Z << 1, mi = 1 << S, xe = (Ye | 0) > 1 ? Ye : 1, f = 0, U = 0 - p << 2; w = f << 2, B = ((R(f, L) << 2) + n | 0) + 92 | 0, r[w + (ce + 24 | 0) >> 2] = B, r[(ce + 16 | 0) + w >> 2] = (B + U | 0) - -8192, f = f + 1 | 0, (xe | 0) != (f | 0); )
+                  for (Ae = r[n + 20 >> 2], St = Z << 1, mi = 1 << S, xe = (Ye | 0) > 1 ? Ye : 1, f = 0, U = 0 - p << 2; w = f << 2, B = ((R(f, z) << 2) + n | 0) + 92 | 0, r[w + (ce + 24 | 0) >> 2] = B, r[(ce + 16 | 0) + w >> 2] = (B + U | 0) - -8192, f = f + 1 | 0, (xe | 0) != (f | 0); )
                     ;
                   if (!((d | 0) > 1 && l)) {
                     Um(n, p, S), bl(ce + 16 | 0, u, p, Ye, r[n + 16 >> 2], G + 16 | 0, n + 84 | 0, b), B = (p | 0) / r[n + 16 >> 2] | 0;
@@ -77869,11 +77893,11 @@ function ov() {
                     }
                     f = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 32 | 0;
                   }
-                  f = f + 3 | 0, !S | (he | 0) < (f | 0) || (Fe = Ci(m, 3), f = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 29 | 0), w = 0, l = G, L = Ae, B = W, Ce = ae, (f | 0) <= (he | 0) && (w = Ci(m, 3)), pp(l, L, B, Ce, w, m, ye, S), ot = ne - ((Z << 2) + 15 & -16) | 0, Ce = ot, ve = Ce, w = r[m + 4 >> 2] << 3, B = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 32 | 0, f = Fe ? 2 : 4, l = (S | 0) != 0 & w >>> 0 >= B + (f | 1) >>> 0, U = 0, de = (W | 0) <= (Ae | 0);
+                  f = f + 3 | 0, !S | (he | 0) < (f | 0) || (Fe = Ci(m, 3), f = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 29 | 0), w = 0, l = G, z = Ae, B = W, Ce = ae, (f | 0) <= (he | 0) && (w = Ci(m, 3)), pp(l, z, B, Ce, w, m, ye, S), ot = ne - ((Z << 2) + 15 & -16) | 0, Ce = ot, ve = Ce, w = r[m + 4 >> 2] << 3, B = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 32 | 0, f = Fe ? 2 : 4, l = (S | 0) != 0 & w >>> 0 >= B + (f | 1) >>> 0, U = 0, de = (W | 0) <= (Ae | 0);
                   t: {
                     if (de || (ne = w - l | 0, ne >>> 0 >= f + B >>> 0 && (U = Ci(m, f), B = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 32 | 0), r[(Ae << 2) + ot >> 2] = U, f = Ae + 1 | 0, (W | 0) == (f | 0)))
                       break t;
-                    for (L = Fe ? 4 : 5, w = U; B + L >>> 0 <= ne >>> 0 && (w = Ci(m, L) ^ w, U = U | w, B = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 32 | 0), r[(f << 2) + ot >> 2] = w, f = f + 1 | 0, (W | 0) != (f | 0); )
+                    for (z = Fe ? 4 : 5, w = U; B + z >>> 0 <= ne >>> 0 && (w = Ci(m, z) ^ w, U = U | w, B = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 32 | 0), r[(f << 2) + ot >> 2] = w, f = f + 1 | 0, (W | 0) != (f | 0); )
                       ;
                   }
                   f = 0;
@@ -77883,7 +77907,7 @@ function ov() {
                     f = Ci(m, 1) << 1;
                   }
                   if (!de)
-                    for (B = (Fe << 2) + f | 0, L = S << 3, f = Ae; w = (f << 2) + ot | 0, r[w >> 2] = Me[((r[w >> 2] + B | 0) + L | 0) + 1664 | 0], f = f + 1 | 0, (W | 0) != (f | 0); )
+                    for (B = (Fe << 2) + f | 0, z = S << 3, f = Ae; w = (f << 2) + ot | 0, r[w >> 2] = Me[((r[w >> 2] + B | 0) + z | 0) + 1664 | 0], f = f + 1 | 0, (W | 0) != (f | 0); )
                       ;
                   fi = 2, ((r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 28 | 0) <= (he | 0) && (fi = yt(m, 35249, 5)), f = (Z << 2) + 15 & -16, ti = Ce - f | 0, w = ti, ve = w, Gp(G, w, S, ye), l = 6, qt = d << 6, Ce = w - f | 0, ui = Ce, ve = Ce, w = wa(m);
                   t: {
@@ -77891,34 +77915,34 @@ function ov() {
                       B = qt;
                       break t;
                     }
-                    for (L = Ae, B = qt; ; ) {
-                      d = L + 1 | 0, de = L << 2;
+                    for (z = Ae, B = qt; ; ) {
+                      d = z + 1 | 0, de = z << 2;
                       i: {
                         a: {
                           r: {
                             if (((l << 3) + w | 0) < (B | 0)) {
                               if (f = 0, ne = de + ti | 0, r[ne >> 2] <= 0)
                                 break a;
-                              w = R(J[(d << 1) + mt >> 1] - J[(L << 1) + mt >> 1] | 0, ye) << S, L = w << 3, w = (w | 0) > 48 ? w : 48, U = (w | 0) > (L | 0) ? L : w, L = l;
+                              w = R(J[(d << 1) + mt >> 1] - J[(z << 1) + mt >> 1] | 0, ye) << S, z = w << 3, w = (w | 0) > 48 ? w : 48, U = (w | 0) > (z | 0) ? z : w, z = l;
                               break r;
                             }
                             r[de + Ce >> 2] = 0;
                             break i;
                           }
                           for (; ; ) {
-                            if (L = Ci(m, L), w = wa(m), !L || (f = f + U | 0, B = B - U | 0, (B | 0) <= (w + 8 | 0)))
+                            if (z = Ci(m, z), w = wa(m), !z || (f = f + U | 0, B = B - U | 0, (B | 0) <= (w + 8 | 0)))
                               break a;
-                            if (L = 1, !(r[ne >> 2] > (f | 0)))
+                            if (z = 1, !(r[ne >> 2] > (f | 0)))
                               break;
                           }
                         }
                         r[de + Ce >> 2] = f, l = (f | 0) > 0 ? (l | 0) > 2 ? l - 1 | 0 : 2 : l;
                       }
-                      if (L = d, (W | 0) == (L | 0))
+                      if (z = d, (W | 0) == (z | 0))
                         break;
                     }
                   }
-                  L = ui - ((Z << 2) + 15 & -16) | 0, ne = L, ve = L, d = 5, (w + 48 | 0) <= (B | 0) && (d = yt(m, 35253, 7)), B = (W | 0) > (Lt | 0), w = (wa(m) ^ -1) + qt | 0, f = 0, mt = B ? Lt : W, Lt = Fe ? mi : 0, B = (Z << 2) + 15 & -16, ne = ne - B | 0, l = ne, ve = l, l = l - B | 0, ui = l, ve = l, B = G, Di = Ae, Ti = W, Li = ce + 12 | 0, qi = ce + 8 | 0, ji = w;
+                  z = ui - ((Z << 2) + 15 & -16) | 0, ne = z, ve = z, d = 5, (w + 48 | 0) <= (B | 0) && (d = yt(m, 35253, 7)), B = (W | 0) > (Lt | 0), w = (wa(m) ^ -1) + qt | 0, f = 0, mt = B ? Lt : W, Lt = Fe ? mi : 0, B = (Z << 2) + 15 & -16, ne = ne - B | 0, l = ne, ve = l, l = l - B | 0, ui = l, ve = l, B = G, Di = Ae, Ti = W, Li = ce + 12 | 0, qi = ce + 8 | 0, ji = w;
                   t: {
                     if (S >>> 0 < 2) {
                       de = 0, U = 0;
@@ -77928,22 +77952,22 @@ function ov() {
                       break t;
                     de = ((S << 3) + 16 | 0) <= (w | 0), U = de << 3;
                   }
-                  for (d = Hr(B, Di, Ti, Ce, ti, d, Li, qi, ji - U | 0, ce + 4 | 0, ne, L, l, ye, S, m, 0, 0), Fp(G, Ae, W, ae, L, m, ye), B = (((ct | 0) / 2 | 0) - p << 2) - -8192 | 0; w = r[(ce + 24 | 0) + (f << 2) >> 2], Qa(w, (p << 2) + w | 0, B), f = f + 1 | 0, (xe | 0) != (f | 0); )
+                  for (d = Hr(B, Di, Ti, Ce, ti, d, Li, qi, ji - U | 0, ce + 4 | 0, ne, z, l, ye, S, m, 0, 0), Fp(G, Ae, W, ae, z, m, ye), B = (((ct | 0) / 2 | 0) - p << 2) - -8192 | 0; w = r[(ce + 24 | 0) + (f << 2) >> 2], Qa(w, (p << 2) + w | 0, B), f = f + 1 | 0, (xe | 0) != (f | 0); )
                     ;
                   w = R(Z, ye), f = ui - (w + 15 & -16) | 0, ve = f, B = f - ((R(p, ye) << 2) + 15 & -16) | 0, ve = B, yi(0, G, Ae, W, B, (ye | 0) == 2 ? (p << 2) + B | 0 : 0, f, 0, ne, Lt, fi, r[ce + 8 >> 2], r[ce + 12 >> 2], ot, qt - U | 0, r[ce + 4 >> 2], m, S, d, n + 40 | 0, 0, r[n + 36 >> 2], r[n + 32 >> 2]);
                   t: {
                     if (de) {
-                      if (U = la(m, 1), xl(G, Ae, W, ae, L, l, ((he - r[m + 20 >> 2] | 0) - Ue(r[m + 28 >> 2]) | 0) + 32 | 0, m, ye), !U)
+                      if (U = la(m, 1), xl(G, Ae, W, ae, z, l, ((he - r[m + 20 >> 2] | 0) - Ue(r[m + 28 >> 2]) | 0) + 32 | 0, m, ye), !U)
                         break t;
                       np(G, B, f, S, ye, p, Ae, W, ae, Ie, Ze, ne, r[n + 40 >> 2], r[n + 36 >> 2]);
                       break t;
                     }
-                    xl(G, Ae, W, ae, L, l, ((he - r[m + 20 >> 2] | 0) - Ue(r[m + 28 >> 2]) | 0) + 32 | 0, m, ye);
+                    xl(G, Ae, W, ae, z, l, ((he - r[m + 20 >> 2] | 0) - Ue(r[m + 28 >> 2]) | 0) + 32 | 0, m, ye);
                   }
                   if (!(Qi ^ 1 | (w | 0) < 1))
                     for (f = 0; r[(f << 2) + ae >> 2] = -1042284544, f = f + 1 | 0, (w | 0) != (f | 0); )
                       ;
-                  for (gl(G, B, ce + 16 | 0, ae, Ae, mt, ye, Ye, Fe, S, r[n + 16 >> 2], tt, r[n + 36 >> 2]), f = 0; w = r[n + 60 >> 2], B = (w | 0) > 15 ? w : 15, r[n + 60 >> 2] = B, w = r[n + 64 >> 2], L = (w | 0) > 15 ? w : 15, r[n + 64 >> 2] = L, w = r[(ce + 16 | 0) + (f << 2) >> 2], On(w, w, L, B, r[G + 44 >> 2], H[n + 72 >> 2], H[n + 68 >> 2], r[n + 80 >> 2], r[n + 76 >> 2], r[G + 60 >> 2], ct, r[n + 36 >> 2]), S && (B = r[G + 44 >> 2], w = (B << 2) + w | 0, On(w, w, r[n + 60 >> 2], ei, p - B | 0, H[n + 68 >> 2], pe, r[n + 76 >> 2], Vt, r[G + 60 >> 2], ct, r[n + 36 >> 2])), f = f + 1 | 0, (xe | 0) != (f | 0); )
+                  for (gl(G, B, ce + 16 | 0, ae, Ae, mt, ye, Ye, Fe, S, r[n + 16 >> 2], tt, r[n + 36 >> 2]), f = 0; w = r[n + 60 >> 2], B = (w | 0) > 15 ? w : 15, r[n + 60 >> 2] = B, w = r[n + 64 >> 2], z = (w | 0) > 15 ? w : 15, r[n + 64 >> 2] = z, w = r[(ce + 16 | 0) + (f << 2) >> 2], On(w, w, z, B, r[G + 44 >> 2], H[n + 72 >> 2], H[n + 68 >> 2], r[n + 80 >> 2], r[n + 76 >> 2], r[G + 60 >> 2], ct, r[n + 36 >> 2]), S && (B = r[G + 44 >> 2], w = (B << 2) + w | 0, On(w, w, r[n + 60 >> 2], ei, p - B | 0, H[n + 68 >> 2], pe, r[n + 76 >> 2], Vt, r[G + 60 >> 2], ct, r[n + 36 >> 2])), f = f + 1 | 0, (xe | 0) != (f | 0); )
                     ;
                   r[n + 64 >> 2] = r[n + 60 >> 2], f = r[n + 68 >> 2], H[n + 68 >> 2] = pe, r[n + 72 >> 2] = f, f = r[n + 76 >> 2], r[n + 76 >> 2] = Vt, r[n + 80 >> 2] = f, r[n + 60 >> 2] = ei, S && (r[n + 80 >> 2] = Vt, H[n + 72 >> 2] = pe, r[n + 64 >> 2] = ei), (ye | 0) == 1 && (S = Z << 2, kt(ae + S | 0, ae, S));
                   t: {
@@ -77975,7 +77999,7 @@ function ov() {
                 }
                 return ve = ce + 80 | 0, B;
               }
-              function Hr(n, l, d, u, p, m, b, f, w, S, B, L, G, W, Z, U, ae, ce, Ae) {
+              function Hr(n, l, d, u, p, m, b, f, w, S, B, z, G, W, Z, U, ae, ce, Ae) {
                 var ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0, St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0;
                 ne = ve, ui = ne, w = (w | 0) > 0 ? w : 0, ei = ((w | 0) > 7) << 3, ct = w - ei | 0, qt = r[n + 8 >> 2];
                 e: {
@@ -78118,21 +78142,21 @@ function ov() {
                                     break c;
                                   l = (de >> 3) + l | 0;
                                 }
-                                de = w + L | 0, he = ((ye << 2) + he | 0) + l | 0, ye = (((he | 0) > 0 ? he : 0) >>> 0) / (ye >>> 0) >>> 3 | 0, r[de >> 2] = ye, he = r[ne >> 2], (R(W, ye) | 0) > he >> 3 && (ye = he >> u >> 3, r[de >> 2] = ye), ye = (ye | 0) < 8 ? ye : 8, r[de >> 2] = ye, r[w + G >> 2] = (r[ne >> 2] + l | 0) <= (R(ye, Ie) | 0), r[ne >> 2] = r[ne >> 2] - R(r[de >> 2], Fe);
+                                de = w + z | 0, he = ((ye << 2) + he | 0) + l | 0, ye = (((he | 0) > 0 ? he : 0) >>> 0) / (ye >>> 0) >>> 3 | 0, r[de >> 2] = ye, he = r[ne >> 2], (R(W, ye) | 0) > he >> 3 && (ye = he >> u >> 3, r[de >> 2] = ye), ye = (ye | 0) < 8 ? ye : 8, r[de >> 2] = ye, r[w + G >> 2] = (r[ne >> 2] + l | 0) <= (R(ye, Ie) | 0), r[ne >> 2] = r[ne >> 2] - R(r[de >> 2], Fe);
                                 break r;
                               }
-                              l = ye - Fe | 0, pe = (l | 0) > 0 ? l : 0, r[ne >> 2] = ye - pe, r[w + L >> 2] = 0, r[w + G >> 2] = 1;
+                              l = ye - Fe | 0, pe = (l | 0) > 0 ? l : 0, r[ne >> 2] = ye - pe, r[w + z >> 2] = 0, r[w + G >> 2] = 1;
                             }
-                            if (pe ? (l = w + L | 0, U = l, ye = pe >>> Ye | 0, l = r[l >> 2], de = 8 - l | 0, ye = (ye | 0) < (de | 0) ? ye : de, r[U >> 2] = l + ye, l = R(ye, Fe), r[w + G >> 2] = (l | 0) >= (pe - Le | 0), Le = pe - l | 0) : Le = 0, r[ne >> 2] <= -1)
+                            if (pe ? (l = w + z | 0, U = l, ye = pe >>> Ye | 0, l = r[l >> 2], de = 8 - l | 0, ye = (ye | 0) < (de | 0) ? ye : de, r[U >> 2] = l + ye, l = R(ye, Fe), r[w + G >> 2] = (l | 0) >= (pe - Le | 0), Le = pe - l | 0) : Le = 0, r[ne >> 2] <= -1)
                               break t;
-                            if (l = Ce, !(r[w + L >> 2] > -1))
+                            if (l = Ce, !(r[w + z >> 2] > -1))
                               break;
                           }
                           Re(24984, 24941, 514), ze();
                         }
                         if (r[S >> 2] = Le, (d | 0) > (m | 0))
                           for (w = m; ; ) {
-                            if (ne = w << 2, pe = ne + L | 0, l = B + ne | 0, ye = r[l >> 2] >> u >> 3, r[pe >> 2] = ye, r[l >> 2] != (R(ye, Fe) | 0))
+                            if (ne = w << 2, pe = ne + z | 0, l = B + ne | 0, ye = r[l >> 2] >> u >> 3, r[pe >> 2] = ye, r[l >> 2] != (R(ye, Fe) | 0))
                               break e;
                             if (r[l >> 2] = 0, r[G + ne >> 2] = r[pe >> 2] < 1, w = w + 1 | 0, (w | 0) == (d | 0))
                               break;
@@ -78148,8 +78172,8 @@ function ov() {
                 Re(25016, 24941, 524), ze();
               }
               function ol(n, l, d, u, p, m, b, f, w, S, B) {
-                var L = 0, G = 0, W = 0, Z = 0, U = M(0), ae = M(0), ce = 0, Ae = 0, ne = 0, pe = 0, ye = M(0), xe = 0, de = 0, he = 0, Ce = 0;
-                xe = r[n + 36 >> 2], Z = r[n + 28 >> 2], G = r[n + 16 >> 2], de = r[n >> 2], L = 1, ne = r[m >> 2], he = r[n + 8 >> 2], pe = r[n + 12 >> 2], w = J[r[he + 56 >> 2] + (pe << 1) >> 1] + (w << 3) | 0, W = (ne - w | 0) - 32 | 0, ce = w >> 1, w = (p | 0) == 2 & (S | 0) != 0;
+                var z = 0, G = 0, W = 0, Z = 0, U = M(0), ae = M(0), ce = 0, Ae = 0, ne = 0, pe = 0, ye = M(0), xe = 0, de = 0, he = 0, Ce = 0;
+                xe = r[n + 36 >> 2], Z = r[n + 28 >> 2], G = r[n + 16 >> 2], de = r[n >> 2], z = 1, ne = r[m >> 2], he = r[n + 8 >> 2], pe = r[n + 12 >> 2], w = J[r[he + 56 >> 2] + (pe << 1) >> 1] + (w << 3) | 0, W = (ne - w | 0) - 32 | 0, ce = w >> 1, w = (p | 0) == 2 & (S | 0) != 0;
                 e: {
                   t: {
                     i: {
@@ -78162,26 +78186,26 @@ function ov() {
                                   l: {
                                     h: {
                                       d: {
-                                        if (ce = ce + (w ? -16 : -4) | 0, w = (p << 1) + (w ? -2 : -1) | 0, w = (R(ce, w) + ne | 0) / (w | 0) | 0, w = (w | 0) > (W | 0) ? W : w, w = (w | 0) < 64 ? w : 64, (w | 0) >= 4 && (L = (J[((w & 7) << 1) + 33760 >> 1] >> 14 - (w >>> 3 | 0)) + 1 & -2, (L | 0) >= 257))
+                                        if (ce = ce + (w ? -16 : -4) | 0, w = (p << 1) + (w ? -2 : -1) | 0, w = (R(ce, w) + ne | 0) / (w | 0) | 0, w = (w | 0) > (W | 0) ? W : w, w = (w | 0) < 64 ? w : 64, (w | 0) >= 4 && (z = (J[((w & 7) << 1) + 33760 >> 1] >> 14 - (w >>> 3 | 0)) + 1 & -2, (z | 0) >= 257))
                                           break d;
-                                        L = (G | 0) > (pe | 0) ? L : S ? 1 : L;
+                                        z = (G | 0) > (pe | 0) ? z : S ? 1 : z;
                                         m: {
                                           s: {
                                             p: {
                                               if (de) {
-                                                if (w = op(d, u, S, p, r[n + 44 >> 2]), ne = wa(Z), (L | 0) == 1)
+                                                if (w = op(d, u, S, p, r[n + 44 >> 2]), ne = wa(Z), (z | 0) == 1)
                                                   break m;
                                                 _: {
                                                   g: {
                                                     if (S) {
                                                       if (n = r[n + 48 >> 2], n)
                                                         break g;
-                                                      n = R(w, L) - -8192 >> 14;
+                                                      n = R(w, z) - -8192 >> 14;
                                                       break _;
                                                     }
-                                                    w = R(w, L), W = w - -8192 | 0, G = W >> 14;
+                                                    w = R(w, z), W = w - -8192 | 0, G = W >> 14;
                                                     A: {
-                                                      if ((G | 0) >= (L | 0)) {
+                                                      if ((G | 0) >= (z | 0)) {
                                                         n = G;
                                                         break A;
                                                       }
@@ -78193,7 +78217,7 @@ function ov() {
                                                         n = G;
                                                         break A;
                                                       }
-                                                      if (n = L, W = ((W & -16384) >>> 0) / (n >>> 0) << 16, w = R(W >> 13, W >> 16) + 32768 >> 16, Ae = ((R(w, ((R((R(w, -626) + 16384 >> 15) + 8277 | 0, w) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - w << 16) - -2147483648 >> 16, ce = Ue(Ae), w = 1073741824 - W | 0, w = R(w >> 13, w >> 16) + 32768 >> 16, w = ((R(w, ((R((R(w, -626) + 16384 >> 15) + 8277 | 0, w) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - w << 16) - -2147483648 >> 16, W = Ue(w), Ae = Ae << ce - 17 << 16 >> 16, w = w << W - 17 << 16 >> 16, w = R((ce - W << 11) - (R(Ae, (R(Ae, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15 | 0) + (R(w, (R(w, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15) << 16 >> 16, (p << 23) - 8388608 >> 16) + 16384 >> 15, W = r[m >> 2], (w | 0) > (W | 0))
+                                                      if (n = z, W = ((W & -16384) >>> 0) / (n >>> 0) << 16, w = R(W >> 13, W >> 16) + 32768 >> 16, Ae = ((R(w, ((R((R(w, -626) + 16384 >> 15) + 8277 | 0, w) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - w << 16) - -2147483648 >> 16, ce = Ue(Ae), w = 1073741824 - W | 0, w = R(w >> 13, w >> 16) + 32768 >> 16, w = ((R(w, ((R((R(w, -626) + 16384 >> 15) + 8277 | 0, w) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - w << 16) - -2147483648 >> 16, W = Ue(w), Ae = Ae << ce - 17 << 16 >> 16, w = w << W - 17 << 16 >> 16, w = R((ce - W << 11) - (R(Ae, (R(Ae, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15 | 0) + (R(w, (R(w, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15) << 16 >> 16, (p << 23) - 8388608 >> 16) + 16384 >> 15, W = r[m >> 2], (w | 0) > (W | 0))
                                                         break A;
                                                       n = (0 - W | 0) > (w | 0) ? 0 : G;
                                                     }
@@ -78201,17 +78225,17 @@ function ov() {
                                                       break p;
                                                     break u;
                                                   }
-                                                  w = R(w, L) + ((((w | 0) > 8192 ? 32767 : -32767) | 0) / (L | 0) | 0) | 0, w = (w | 0) < 0 ? 0 : w >> 14, n = ((n ^ -1) >>> 31 | 0) + ((w | 0) < (L | 0) ? w : L - 1 | 0) | 0;
+                                                  w = R(w, z) + ((((w | 0) > 8192 ? 32767 : -32767) | 0) / (z | 0) | 0) | 0, w = (w | 0) < 0 ? 0 : w >> 14, n = ((n ^ -1) >>> 31 | 0) + ((w | 0) < (z | 0) ? w : z - 1 | 0) | 0;
                                                 }
                                                 if ((p | 0) <= 2)
                                                   break u;
-                                                w = (L | 0) / 2 | 0, G = R(w, 3) + 3 | 0, W = R(n, 3), f = (n | 0) > (w | 0), Gr(Z, f ? (G + (w ^ -1) | 0) + n | 0 : W, f ? (G - w | 0) + n | 0 : W + 3 | 0, w + G | 0);
+                                                w = (z | 0) / 2 | 0, G = R(w, 3) + 3 | 0, W = R(n, 3), f = (n | 0) > (w | 0), Gr(Z, f ? (G + (w ^ -1) | 0) + n | 0 : W, f ? (G - w | 0) + n | 0 : W + 3 | 0, w + G | 0);
                                                 break o;
                                               }
-                                              if (ne = wa(Z), (L | 0) == 1)
+                                              if (ne = wa(Z), (z | 0) == 1)
                                                 break h;
                                               if (!(!S | (p | 0) < 3)) {
-                                                ce = Z, w = (L | 0) / 2 | 0, f = w + 1 | 0, G = R(f, 3), W = w + G | 0, n = Fl(Z, W);
+                                                ce = Z, w = (z | 0) / 2 | 0, f = w + 1 | 0, G = R(f, 3), W = w + G | 0, n = Fl(Z, W);
                                                 _: {
                                                   if ((G | 0) > (n | 0)) {
                                                     n = (n | 0) / 3 | 0;
@@ -78224,35 +78248,35 @@ function ov() {
                                               }
                                               if (!S && (f | 0) <= 1)
                                                 break s;
-                                              n = hr(Z, L + 1 | 0);
+                                              n = hr(Z, z + 1 | 0);
                                               break o;
                                             }
-                                            Ae = L - n | 0, ce = Ae + 1 | 0, Ce = n + 1 | 0, w = L >> 1, W = (w | 0) < (n | 0), f = W ? ce : Ce, w = w + 1 | 0, G = R(w, w), w = W ? G - (R(Ae + 2 | 0, ce) >> 1) | 0 : R(n, Ce) >> 1, Gr(Z, w, f + w | 0, G);
+                                            Ae = z - n | 0, ce = Ae + 1 | 0, Ce = n + 1 | 0, w = z >> 1, W = (w | 0) < (n | 0), f = W ? ce : Ce, w = w + 1 | 0, G = R(w, w), w = W ? G - (R(Ae + 2 | 0, ce) >> 1) | 0 : R(n, Ce) >> 1, Gr(Z, w, f + w | 0, G);
                                             break o;
                                           }
-                                          f = Z, d = L >> 1, S = d + 1 | 0, u = R(S, S), n = Fl(Z, u);
+                                          f = Z, d = z >> 1, S = d + 1 | 0, u = R(S, S), n = Fl(Z, u);
                                           s: {
                                             if ((n | 0) < R(d, S) >> 1) {
                                               S = ql(n << 3 | 1) - 1 >>> 1 | 0, n = S + 1 | 0, d = R(n, S) >>> 1 | 0;
                                               break s;
                                             }
-                                            S = L + 1 | 0, d = S, S = (S << 1) - ql((n ^ -1) + u << 3 | 1) >>> 1 | 0, n = d - S | 0, d = u - (R(n, (L - S | 0) + 2 | 0) >> 1) | 0;
+                                            S = z + 1 | 0, d = S, S = (S << 1) - ql((n ^ -1) + u << 3 | 1) >>> 1 | 0, n = d - S | 0, d = u - (R(n, (z - S | 0) + 2 | 0) >> 1) | 0;
                                           }
-                                          Yn(f, d, n + d | 0, u), w = (S << 14 >>> 0) / (L >>> 0) | 0;
+                                          Yn(f, d, n + d | 0, u), w = (S << 14 >>> 0) / (z >>> 0) | 0;
                                           break r;
                                         }
                                         if (!S)
                                           break r;
                                         S = 0, G = 0;
                                         m: {
-                                          if ((w | 0) < 8193 || (L = r[n + 52 >> 2], L) || (G = 1, (p | 0) < 1))
+                                          if ((w | 0) < 8193 || (z = r[n + 52 >> 2], z) || (G = 1, (p | 0) < 1))
                                             break m;
-                                          for (G = !L, L = 0; w = (L << 2) + u | 0, H[w >> 2] = -H[w >> 2], L = L + 1 | 0, (L | 0) != (p | 0); )
+                                          for (G = !z, z = 0; w = (z << 2) + u | 0, H[w >> 2] = -H[w >> 2], z = z + 1 | 0, (z | 0) != (p | 0); )
                                             ;
                                         }
                                         if ((p | 0) < 1)
                                           break l;
-                                        for (U = H[(pe << 2) + xe >> 2], ae = H[(r[he + 8 >> 2] + pe << 2) + xe >> 2], ye = M(M(Zt(M(M(M(U * U) + M(10000000036274937e-31)) + M(ae * ae)))) + M(10000000036274937e-31)), ae = M(ae / ye), U = M(U / ye); L = S << 2, w = L + d | 0, H[w >> 2] = M(U * H[w >> 2]) + M(ae * H[u + L >> 2]), S = S + 1 | 0, (S | 0) != (p | 0); )
+                                        for (U = H[(pe << 2) + xe >> 2], ae = H[(r[he + 8 >> 2] + pe << 2) + xe >> 2], ye = M(M(Zt(M(M(M(U * U) + M(10000000036274937e-31)) + M(ae * ae)))) + M(10000000036274937e-31)), ae = M(ae / ye), U = M(U / ye); z = S << 2, w = z + d | 0, H[w >> 2] = M(U * H[w >> 2]) + M(ae * H[u + z >> 2]), S = S + 1 | 0, (S | 0) != (p | 0); )
                                           ;
                                         break l;
                                       }
@@ -78274,22 +78298,22 @@ function ov() {
                                   G = r[n + 52 >> 2] ? 0 : p;
                                   break n;
                                 }
-                                Pl(Z, n, L + 1 | 0);
+                                Pl(Z, n, z + 1 | 0);
                               }
                               if ((n | 0) <= -1)
                                 break c;
-                              if (n = n << 14, w = (n >>> 0) / (L >>> 0) | 0, !S | !de)
+                              if (n = n << 14, w = (n >>> 0) / (z >>> 0) | 0, !S | !de)
                                 break r;
-                              if (n >>> 0 < L >>> 0) {
+                              if (n >>> 0 < z >>> 0) {
                                 if (G = 0, (p | 0) < 1)
                                   break n;
-                                for (U = H[(pe << 2) + xe >> 2], ae = H[(r[he + 8 >> 2] + pe << 2) + xe >> 2], ye = M(M(Zt(M(M(M(U * U) + M(10000000036274937e-31)) + M(ae * ae)))) + M(10000000036274937e-31)), ae = M(ae / ye), U = M(U / ye), S = 0; n = S << 2, L = d + n | 0, H[L >> 2] = M(U * H[L >> 2]) + M(ae * H[n + u >> 2]), S = S + 1 | 0, (S | 0) != (p | 0); )
+                                for (U = H[(pe << 2) + xe >> 2], ae = H[(r[he + 8 >> 2] + pe << 2) + xe >> 2], ye = M(M(Zt(M(M(M(U * U) + M(10000000036274937e-31)) + M(ae * ae)))) + M(10000000036274937e-31)), ae = M(ae / ye), U = M(U / ye), S = 0; n = S << 2, z = d + n | 0, H[z >> 2] = M(U * H[z >> 2]) + M(ae * H[n + u >> 2]), S = S + 1 | 0, (S | 0) != (p | 0); )
                                   ;
                                 break n;
                               }
                               if ((p | 0) < 1)
                                 break r;
-                              for (S = 0; n = S << 2, L = d + n | 0, ae = M(H[L >> 2] * M(0.7071067690849304)), n = n + u | 0, U = M(H[n >> 2] * M(0.7071067690849304)), H[L >> 2] = ae + U, H[n >> 2] = U - ae, S = S + 1 | 0, (S | 0) != (p | 0); )
+                              for (S = 0; n = S << 2, z = d + n | 0, ae = M(H[z >> 2] * M(0.7071067690849304)), n = n + u | 0, U = M(H[n >> 2] * M(0.7071067690849304)), H[z >> 2] = ae + U, H[n >> 2] = U - ae, S = S + 1 | 0, (S | 0) != (p | 0); )
                                 ;
                               break r;
                             }
@@ -78310,13 +78334,13 @@ function ov() {
                     r[B >> 2] = r[B >> 2] & (-1 << b ^ -1) << b, d = 32767, G = 0, u = 0, p = 16384;
                     break e;
                   }
-                  d = w << 16, S = R(d >> 13, d >> 16) + 32768 >> 16, u = ((R(S, ((R((R(S, -626) + 16384 >> 15) + 8277 | 0, S) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - S << 16) - -2147483648 >> 16, L = Ue(u), S = 1073741824 - d | 0, S = R(S >> 13, S >> 16) + 32768 >> 16, d = ((R(S, ((R((R(S, -626) + 16384 >> 15) + 8277 | 0, S) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - S << 16) - -2147483648 >> 16, S = Ue(d), m = L - S << 11, L = u << L - 17 << 16 >> 16, S = d << S - 17 << 16 >> 16, p = R(m - (R(L, (R(L, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15 | 0) + (R(S, (R(S, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15) << 16 >> 16, (p << 23) - 8388608 >> 16) + 16384 >> 15, G = 0, S = w;
+                  d = w << 16, S = R(d >> 13, d >> 16) + 32768 >> 16, u = ((R(S, ((R((R(S, -626) + 16384 >> 15) + 8277 | 0, S) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - S << 16) - -2147483648 >> 16, z = Ue(u), S = 1073741824 - d | 0, S = R(S >> 13, S >> 16) + 32768 >> 16, d = ((R(S, ((R((R(S, -626) + 16384 >> 15) + 8277 | 0, S) << 1) + 32768 & -65536) - 501415936 >> 16) + 16384 >>> 15 | 0) - S << 16) - -2147483648 >> 16, S = Ue(d), m = z - S << 11, z = u << z - 17 << 16 >> 16, S = d << S - 17 << 16 >> 16, p = R(m - (R(z, (R(z, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15 | 0) + (R(S, (R(S, -2597) + 16384 >> 15) + 7932 | 0) + 16384 >>> 15) << 16 >> 16, (p << 23) - 8388608 >> 16) + 16384 >> 15, G = 0, S = w;
                 }
                 r[l + 20 >> 2] = n, r[l + 16 >> 2] = S, r[l + 12 >> 2] = p, r[l + 8 >> 2] = d, r[l + 4 >> 2] = u, r[l >> 2] = G;
               }
               function Nm(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0;
-                p = ve + -64 | 0, ve = p, ae = p - ((r[n + 2328 >> 2] + r[n + 2336 >> 2] << 2) + 15 & -16) | 0, m = ae, ve = m, L = m - ((r[n + 2336 >> 2] << 1) + 15 & -16) | 0, ve = L, S = p, r[p + 8 >> 2] = r[n + 4244 >> 2] >> 6, Ie = r[n + 4248 >> 2], Le = Ie >> 6, r[p + 12 >> 2] = Le, r[n + 2376 >> 2] && (m = n + 4210 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4202 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4194 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4186 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0), w = n + 4 | 0, wp(S + 52 | 0, S + 60 | 0, S + 48 | 0, S + 56 | 0, w, S + 8 | 0, r[n + 2332 >> 2], r[n + 2324 >> 2]), ne = Pe[n + 4228 >> 1], pe = r[n + 4260 >> 2], he = r[n + 4256 >> 2], m = r[n + 4160 >> 2], f = r[n + 4164 >> 2], U = r[S + 56 >> 2], ye = r[S + 52 >> 2], ce = r[S + 60 >> 2], Ce = r[S + 48 >> 2], b = n + 4186 | 0, Jn(b, r[n + 2340 >> 2], 64881), p = r[n + 2340 >> 2], kt(S + 16 | 0, b, p << 1), xe = ((m | 0) < 1 ? m : 1) << 1, B = J[xe + ((f | 0) == 2 ? 2234 : 2238) >> 1];
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0;
+                p = ve + -64 | 0, ve = p, ae = p - ((r[n + 2328 >> 2] + r[n + 2336 >> 2] << 2) + 15 & -16) | 0, m = ae, ve = m, z = m - ((r[n + 2336 >> 2] << 1) + 15 & -16) | 0, ve = z, S = p, r[p + 8 >> 2] = r[n + 4244 >> 2] >> 6, Ie = r[n + 4248 >> 2], Le = Ie >> 6, r[p + 12 >> 2] = Le, r[n + 2376 >> 2] && (m = n + 4210 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4202 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4194 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4186 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0), w = n + 4 | 0, wp(S + 52 | 0, S + 60 | 0, S + 48 | 0, S + 56 | 0, w, S + 8 | 0, r[n + 2332 >> 2], r[n + 2324 >> 2]), ne = Pe[n + 4228 >> 1], pe = r[n + 4260 >> 2], he = r[n + 4256 >> 2], m = r[n + 4160 >> 2], f = r[n + 4164 >> 2], U = r[S + 56 >> 2], ye = r[S + 52 >> 2], ce = r[S + 60 >> 2], Ce = r[S + 48 >> 2], b = n + 4186 | 0, Jn(b, r[n + 2340 >> 2], 64881), p = r[n + 2340 >> 2], kt(S + 16 | 0, b, p << 1), xe = ((m | 0) < 1 ? m : 1) << 1, B = J[xe + ((f | 0) == 2 ? 2234 : 2238) >> 1];
                 e: {
                   if (r[n + 4160 >> 2])
                     break e;
@@ -78327,7 +78351,7 @@ function ov() {
                   p = jn(b, p), p = (p | 0) < 134217728 ? p : 134217728, p = (p | 0) > 4194304 ? p : 4194304, B = (R(p << 3 & 65528, B) >> 16) + R(p >>> 13 & 65535, B) >> 14, p = r[n + 2340 >> 2], ne = 16384;
                 }
                 if (m = r[n + 2336 >> 2], W = (r[n + 4172 >> 2] >> 7) + 1 >> 1, b = (m - W | 0) - p | 0, (b | 0) > 2) {
-                  Ye = r[n + 4224 >> 2], b = b - 2 | 0, f = b << 1, Ml(L + f | 0, (n + f | 0) + 1348 | 0, S + 16 | 0, m - b | 0, p, u), p = r[n + 4248 >> 2], u = p >> 31, f = u ^ u + p, G = Ue(f), p = p << G - 1, u = p >> 16, Z = 536870911 / (u | 0) | 0, Ae = (Z >> 15) + 1 >> 1, de = p & 65535, Z = Z << 16, p = Z >> 16, u = 0 - ((R(de, p) >> 16) + R(u, p) << 3) | 0, p = ((R(u, Ae) + Z | 0) + R(u >> 16, p) | 0) + (R(u & 65528, p) >> 16) | 0, u = 16 - G | 0;
+                  Ye = r[n + 4224 >> 2], b = b - 2 | 0, f = b << 1, Ml(z + f | 0, (n + f | 0) + 1348 | 0, S + 16 | 0, m - b | 0, p, u), p = r[n + 4248 >> 2], u = p >> 31, f = u ^ u + p, G = Ue(f), p = p << G - 1, u = p >> 16, Z = 536870911 / (u | 0) | 0, Ae = (Z >> 15) + 1 >> 1, de = p & 65535, Z = Z << 16, p = Z >> 16, u = 0 - ((R(de, p) >> 16) + R(u, p) << 3) | 0, p = ((R(u, Ae) + Z | 0) + R(u >> 16, p) | 0) + (R(u & 65528, p) >> 16) | 0, u = 16 - G | 0;
                   e: {
                     if (f >>> 0 <= 65535) {
                       u = 0 - u | 0, f = 2147483647 >>> u | 0, G = -2147483648 >> u, u = ((p | 0) > (f | 0) ? f : (p | 0) < (G | 0) ? G : p) << u;
@@ -78336,38 +78360,38 @@ function ov() {
                     u = p >> u;
                   }
                   if (de = r[n + 2340 >> 2], p = de + b | 0, Ae = r[n + 2336 >> 2], (p | 0) < (Ae | 0))
-                    for (b = (u | 0) < 1073741823 ? u : 1073741823, u = b & 65535, f = b >> 16; b = J[(p << 1) + L >> 1], r[(p << 2) + ae >> 2] = (R(b, u) >> 16) + R(f, b), p = p + 1 | 0, (Ae | 0) > (p | 0); )
+                    for (b = (u | 0) < 1073741823 ? u : 1073741823, u = b & 65535, f = b >> 16; b = J[(p << 1) + z >> 1], r[(p << 2) + ae >> 2] = (R(b, u) >> 16) + R(f, b), p = p + 1 | 0, (Ae | 0) > (p | 0); )
                       ;
                   if (Fe = r[n + 2324 >> 2], (Fe | 0) >= 1) {
                     for (p = R(he - (ye >> U < Ce >> ce) | 0, pe), he = ((((p | 0) > 128 ? p : 128) << 2) + w | 0) - 512 | 0, U = J[xe + 2230 >> 1], ye = R(J[n + 2316 >> 1], 4608), Ce = B << 16 >> 16, p = Pe[n + 4184 >> 1], u = Pe[n + 4182 >> 1], f = Pe[n + 4180 >> 1], B = Pe[n + 4178 >> 1], G = Pe[n + 4176 >> 1], pe = r[n + 2332 >> 2], xe = te[n + 2765 | 0], ce = 0; ; ) {
                       e: {
                         if ((pe | 0) <= 0) {
-                          b = ne << 16 >> 16, L = p << 16 >> 16, u = u << 16 >> 16, f = f << 16 >> 16, B = B << 16 >> 16, G = G << 16 >> 16;
+                          b = ne << 16 >> 16, z = p << 16 >> 16, u = u << 16 >> 16, f = f << 16 >> 16, B = B << 16 >> 16, G = G << 16 >> 16;
                           break e;
                         }
-                        for (b = ne << 16 >> 16, L = p << 16 >> 16, u = u << 16 >> 16, f = f << 16 >> 16, B = B << 16 >> 16, G = G << 16 >> 16, p = ((m - W << 2) + ae | 0) + 8 | 0, Z = 0; w = r[p >> 2], W = R(w >> 16, G) + (R(w & 65535, G) >> 16) | 0, w = r[p - 4 >> 2], W = (W + R(w >> 16, B) | 0) + (R(w & 65535, B) >> 16) | 0, w = r[p - 8 >> 2], W = (W + R(w >> 16, f) | 0) + (R(w & 65535, f) >> 16) | 0, w = r[p - 12 >> 2], W = (W + R(w >> 16, u) | 0) + (R(w & 65535, u) >> 16) | 0, w = r[p - 16 >> 2], W = (W + R(w >> 16, L) | 0) + (R(w & 65535, L) >> 16) | 0, Ye = R(Ye, 196314165) + 907633515 | 0, w = r[(Ye >>> 23 & 508) + he >> 2], r[(m << 2) + ae >> 2] = ((W + R(w >> 16, b) | 0) + (R(w & 65535, b) >> 16) << 2) + 8, m = m + 1 | 0, p = p + 4 | 0, Z = Z + 1 | 0, (pe | 0) != (Z | 0); )
+                        for (b = ne << 16 >> 16, z = p << 16 >> 16, u = u << 16 >> 16, f = f << 16 >> 16, B = B << 16 >> 16, G = G << 16 >> 16, p = ((m - W << 2) + ae | 0) + 8 | 0, Z = 0; w = r[p >> 2], W = R(w >> 16, G) + (R(w & 65535, G) >> 16) | 0, w = r[p - 4 >> 2], W = (W + R(w >> 16, B) | 0) + (R(w & 65535, B) >> 16) | 0, w = r[p - 8 >> 2], W = (W + R(w >> 16, f) | 0) + (R(w & 65535, f) >> 16) | 0, w = r[p - 12 >> 2], W = (W + R(w >> 16, u) | 0) + (R(w & 65535, u) >> 16) | 0, w = r[p - 16 >> 2], W = (W + R(w >> 16, z) | 0) + (R(w & 65535, z) >> 16) | 0, Ye = R(Ye, 196314165) + 907633515 | 0, w = r[(Ye >>> 23 & 508) + he >> 2], r[(m << 2) + ae >> 2] = ((W + R(w >> 16, b) | 0) + (R(w & 65535, b) >> 16) << 2) + 8, m = m + 1 | 0, p = p + 4 | 0, Z = Z + 1 | 0, (pe | 0) != (Z | 0); )
                           ;
                       }
-                      if (p = r[n + 4172 >> 2], p = p + R(p >> 16, 655) + (R(p & 65535, 655) >>> 16) | 0, p = (p | 0) < (ye | 0) ? p : ye, r[n + 4172 >> 2] = p, W = (p >> 7) + 1 >> 1, ne = xe ? R(b, Ce) >>> 15 | 0 : ne, p = R(L, U) >>> 15 | 0, u = R(u, U) >>> 15 | 0, f = R(f, U) >>> 15 | 0, B = R(B, U) >>> 15 | 0, G = R(G, U) >>> 15 | 0, ce = ce + 1 | 0, (Fe | 0) == (ce | 0))
+                      if (p = r[n + 4172 >> 2], p = p + R(p >> 16, 655) + (R(p & 65535, 655) >>> 16) | 0, p = (p | 0) < (ye | 0) ? p : ye, r[n + 4172 >> 2] = p, W = (p >> 7) + 1 >> 1, ne = xe ? R(b, Ce) >>> 15 | 0 : ne, p = R(z, U) >>> 15 | 0, u = R(u, U) >>> 15 | 0, f = R(f, U) >>> 15 | 0, B = R(B, U) >>> 15 | 0, G = R(G, U) >>> 15 | 0, ce = ce + 1 | 0, (Fe | 0) == (ce | 0))
                         break;
                     }
                     J[n + 4184 >> 1] = p, J[n + 4182 >> 1] = u, J[n + 4180 >> 1] = f, J[n + 4178 >> 1] = B, J[n + 4176 >> 1] = G;
                   }
                   if (m = r[n + 1288 >> 2], b = r[n + 1284 >> 2], u = ((Ae << 2) + ae | 0) + -64 | 0, r[u >> 2] = b, r[u + 4 >> 2] = m, p = n + 1340 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[u + 56 >> 2] = m, r[u + 60 >> 2] = b, p = n + 1332 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[u + 48 >> 2] = b, r[u + 52 >> 2] = m, p = n + 1324 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[u + 40 >> 2] = m, r[u + 44 >> 2] = b, p = n + 1316 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[u + 32 >> 2] = b, r[u + 36 >> 2] = m, p = n + 1308 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[u + 24 >> 2] = m, r[u + 28 >> 2] = b, p = n + 1300 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[u + 16 >> 2] = b, r[u + 20 >> 2] = m, p = n + 1292 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[u + 8 >> 2] = m, r[u + 12 >> 2] = b, (de | 0) >= 10) {
                     if (Ze = r[n + 2328 >> 2], (Ze | 0) >= 1)
-                      for (tt = de >>> 1 | 0, pe = Le << 16 >> 16, ot = (Ie >> 21) + 1 >> 1, m = r[u + 28 >> 2], b = r[u + 36 >> 2], L = r[u + 44 >> 2], f = r[u + 52 >> 2], p = r[u + 60 >> 2], he = J[S + 34 >> 1], U = J[S + 32 >> 1], ye = J[S + 30 >> 1], ce = J[S + 28 >> 1], Fe = J[S + 26 >> 1], Ce = J[S + 24 >> 1], xe = J[S + 22 >> 1], Ae = J[S + 20 >> 1], Ie = J[S + 18 >> 1], Le = J[S + 16 >> 1], ct = (de | 0) < 11, B = 0; ; ) {
-                        if (mt = (R(p >> 16, Le) + tt | 0) + (R(p & 65535, Le) >> 16) | 0, p = (B << 2) + u | 0, G = r[p + 56 >> 2], Z = r[p + 48 >> 2], w = r[p + 40 >> 2], ae = r[p + 32 >> 2], p = r[p + 24 >> 2], m = (((((((((((((((((mt + R(G >> 16, Ie) | 0) + (R(G & 65535, Ie) >> 16) | 0) + R(f >> 16, Ae) | 0) + (R(f & 65535, Ae) >> 16) | 0) + R(Z >> 16, xe) | 0) + (R(Z & 65535, xe) >> 16) | 0) + R(L >> 16, Ce) | 0) + (R(L & 65535, Ce) >> 16) | 0) + R(w >> 16, Fe) | 0) + (R(w & 65535, Fe) >> 16) | 0) + R(b >> 16, ce) | 0) + (R(b & 65535, ce) >> 16) | 0) + R(ae >> 16, ye) | 0) + (R(ae & 65535, ye) >> 16) | 0) + R(m >> 16, U) | 0) + (R(m & 65535, U) >> 16) | 0) + R(p >> 16, he) | 0) + (R(p & 65535, he) >> 16) | 0, f = B + 16 | 0, p = 10, !ct)
-                          for (; L = J[(S + 16 | 0) + (p << 1) >> 1], b = r[((p ^ -1) + f << 2) + u >> 2], m = (R(L, b >> 16) + m | 0) + (R(b & 65535, L) >> 16) | 0, p = p + 1 | 0, (de | 0) != (p | 0); )
+                      for (tt = de >>> 1 | 0, pe = Le << 16 >> 16, ot = (Ie >> 21) + 1 >> 1, m = r[u + 28 >> 2], b = r[u + 36 >> 2], z = r[u + 44 >> 2], f = r[u + 52 >> 2], p = r[u + 60 >> 2], he = J[S + 34 >> 1], U = J[S + 32 >> 1], ye = J[S + 30 >> 1], ce = J[S + 28 >> 1], Fe = J[S + 26 >> 1], Ce = J[S + 24 >> 1], xe = J[S + 22 >> 1], Ae = J[S + 20 >> 1], Ie = J[S + 18 >> 1], Le = J[S + 16 >> 1], ct = (de | 0) < 11, B = 0; ; ) {
+                        if (mt = (R(p >> 16, Le) + tt | 0) + (R(p & 65535, Le) >> 16) | 0, p = (B << 2) + u | 0, G = r[p + 56 >> 2], Z = r[p + 48 >> 2], w = r[p + 40 >> 2], ae = r[p + 32 >> 2], p = r[p + 24 >> 2], m = (((((((((((((((((mt + R(G >> 16, Ie) | 0) + (R(G & 65535, Ie) >> 16) | 0) + R(f >> 16, Ae) | 0) + (R(f & 65535, Ae) >> 16) | 0) + R(Z >> 16, xe) | 0) + (R(Z & 65535, xe) >> 16) | 0) + R(z >> 16, Ce) | 0) + (R(z & 65535, Ce) >> 16) | 0) + R(w >> 16, Fe) | 0) + (R(w & 65535, Fe) >> 16) | 0) + R(b >> 16, ce) | 0) + (R(b & 65535, ce) >> 16) | 0) + R(ae >> 16, ye) | 0) + (R(ae & 65535, ye) >> 16) | 0) + R(m >> 16, U) | 0) + (R(m & 65535, U) >> 16) | 0) + R(p >> 16, he) | 0) + (R(p & 65535, he) >> 16) | 0, f = B + 16 | 0, p = 10, !ct)
+                          for (; z = J[(S + 16 | 0) + (p << 1) >> 1], b = r[((p ^ -1) + f << 2) + u >> 2], m = (R(z, b >> 16) + m | 0) + (R(b & 65535, z) >> 16) | 0, p = p + 1 | 0, (de | 0) != (p | 0); )
                             ;
-                        b = (f << 2) + u | 0, p = r[b >> 2], m = (m | 0) > -134217728 ? m : -134217728, m = ((m | 0) < 134217727 ? m : 134217727) << 4, L = p + m | 0;
+                        b = (f << 2) + u | 0, p = r[b >> 2], m = (m | 0) > -134217728 ? m : -134217728, m = ((m | 0) < 134217727 ? m : 134217727) << 4, z = p + m | 0;
                         e: {
-                          if ((L | 0) >= 0) {
-                            p = (p & m) > -1 ? L : -2147483648;
+                          if ((z | 0) >= 0) {
+                            p = (p & m) > -1 ? z : -2147483648;
                             break e;
                           }
-                          p = (p | m) > -1 ? 2147483647 : L;
+                          p = (p | m) > -1 ? 2147483647 : z;
                         }
-                        if (r[b >> 2] = p, m = (R(p >> 16, pe) + R(p, ot) | 0) + (R(p & 65535, pe) >> 16) | 0, J[(B << 1) + d >> 1] = (m | 0) > 8388479 ? 32767 : (m | 0) < -8388736 ? -32768 : (m >>> 7 | 0) + 1 >>> 1 | 0, m = ae, b = w, L = Z, f = G, B = B + 1 | 0, (Ze | 0) == (B | 0))
+                        if (r[b >> 2] = p, m = (R(p >> 16, pe) + R(p, ot) | 0) + (R(p & 65535, pe) >> 16) | 0, J[(B << 1) + d >> 1] = (m | 0) > 8388479 ? 32767 : (m | 0) < -8388736 ? -32768 : (m >>> 7 | 0) + 1 >>> 1 | 0, m = ae, b = w, z = Z, f = G, B = B + 1 | 0, (Ze | 0) == (B | 0))
                           break;
                       }
                     p = (Ze << 2) + u | 0, m = r[p + 4 >> 2], b = r[p >> 2], u = b, d = n + 1284 | 0, b = d, r[b >> 2] = u, r[b + 4 >> 2] = m, b = r[p + 60 >> 2], m = r[p + 56 >> 2], u = m, m = d, r[m + 56 >> 2] = u, r[m + 60 >> 2] = b, m = r[p + 52 >> 2], b = r[p + 48 >> 2], u = b, b = d, r[b + 48 >> 2] = u, r[b + 52 >> 2] = m, b = r[p + 44 >> 2], m = r[p + 40 >> 2], u = m, m = d, r[m + 40 >> 2] = u, r[m + 44 >> 2] = b, m = r[p + 36 >> 2], b = r[p + 32 >> 2], u = b, b = d, r[b + 32 >> 2] = u, r[b + 36 >> 2] = m, b = r[p + 28 >> 2], m = r[p + 24 >> 2], u = m, m = d, r[m + 24 >> 2] = u, r[m + 28 >> 2] = b, m = r[p + 20 >> 2], b = r[p + 16 >> 2], u = b, b = d, r[b + 16 >> 2] = u, r[b + 20 >> 2] = m, b = r[p + 12 >> 2], m = r[p + 8 >> 2], u = m, m = d, r[m + 8 >> 2] = u, r[m + 12 >> 2] = b, J[n + 4228 >> 1] = ne, r[n + 4224 >> 2] = Ye, r[l + 12 >> 2] = W, r[l + 8 >> 2] = W, r[l + 4 >> 2] = W, r[l >> 2] = W, ve = S - -64 | 0;
@@ -78378,7 +78402,7 @@ function ov() {
                 Re(2242, 2268, 294), ze();
               }
               function Hm(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0;
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0;
                 if (W = ve - 32 | 0, S = W, ve = S, w = r[n + 2316 >> 2], (w | 0) != r[n + 4156 >> 2]) {
                   if (m = r[n + 2340 >> 2], b = 32767 / (m + 1 | 0) | 0, (m | 0) >= 1)
                     for (; f = f + b | 0, J[((p << 1) + n | 0) + 4052 >> 1] = f, p = p + 1 | 0, (m | 0) != (p | 0); )
@@ -78462,13 +78486,13 @@ function ov() {
                     }
                     if ((u | 0) >= 1)
                       for (ot = U >>> 1 | 0, Z = l << 10 >> 16, ct = (l >> 21) + 1 >> 1, n = r[w + 28 >> 2], m = r[w + 36 >> 2], b = r[w + 44 >> 2], l = r[w + 52 >> 2], p = r[w + 60 >> 2], ae = J[S + 30 >> 1], ce = J[S + 28 >> 1], Ae = J[S + 26 >> 1], ne = J[S + 24 >> 1], pe = J[S + 22 >> 1], ye = J[S + 20 >> 1], xe = J[S + 18 >> 1], de = J[S + 16 >> 1], he = J[S + 14 >> 1], Ce = J[S + 12 >> 1], Ie = J[S + 10 >> 1], Le = J[S + 8 >> 1], Fe = J[S + 6 >> 1], Ye = J[S + 4 >> 1], Ze = J[S + 2 >> 1], tt = J[S >> 1], f = 0; ; ) {
-                        B = (R(p >> 16, tt) + ot | 0) + (R(p & 65535, tt) >> 16) | 0, p = (f << 2) + w | 0, W = r[p + 56 >> 2], B = (((B + R(W >> 16, Ze) | 0) + (R(W & 65535, Ze) >> 16) | 0) + R(l >> 16, Ye) | 0) + (R(l & 65535, Ye) >> 16) | 0, l = r[p + 48 >> 2], B = (((B + R(l >> 16, Fe) | 0) + (R(l & 65535, Fe) >> 16) | 0) + R(b >> 16, Le) | 0) + (R(b & 65535, Le) >> 16) | 0, b = r[p + 40 >> 2], B = (((B + R(b >> 16, Ie) | 0) + (R(b & 65535, Ie) >> 16) | 0) + R(m >> 16, Ce) | 0) + (R(m & 65535, Ce) >> 16) | 0, m = r[p + 32 >> 2], B = (((B + R(m >> 16, he) | 0) + (R(m & 65535, he) >> 16) | 0) + R(n >> 16, de) | 0) + (R(n & 65535, de) >> 16) | 0, n = r[p + 24 >> 2], n = (B + R(n >> 16, xe) | 0) + (R(n & 65535, xe) >> 16) | 0, B = f + 16 | 0, (U | 0) == 16 && (L = r[p + 20 >> 2], L = (R(L >> 16, ye) + n | 0) + (R(L & 65535, ye) >> 16) | 0, n = r[p + 16 >> 2], L = (L + R(n >> 16, pe) | 0) + (R(n & 65535, pe) >> 16) | 0, n = r[p + 12 >> 2], L = (L + R(n >> 16, ne) | 0) + (R(n & 65535, ne) >> 16) | 0, n = r[p + 8 >> 2], L = (L + R(n >> 16, Ae) | 0) + (R(n & 65535, Ae) >> 16) | 0, n = r[p + 4 >> 2], p = r[p >> 2], n = (((L + R(n >> 16, ce) | 0) + (R(n & 65535, ce) >> 16) | 0) + R(p >> 16, ae) | 0) + (R(p & 65535, ae) >> 16) | 0), p = (n | 0) > -134217728 ? n : -134217728, p = ((p | 0) < 134217727 ? p : 134217727) << 4, n = (B << 2) + w | 0, B = r[n >> 2], L = p + B | 0;
+                        B = (R(p >> 16, tt) + ot | 0) + (R(p & 65535, tt) >> 16) | 0, p = (f << 2) + w | 0, W = r[p + 56 >> 2], B = (((B + R(W >> 16, Ze) | 0) + (R(W & 65535, Ze) >> 16) | 0) + R(l >> 16, Ye) | 0) + (R(l & 65535, Ye) >> 16) | 0, l = r[p + 48 >> 2], B = (((B + R(l >> 16, Fe) | 0) + (R(l & 65535, Fe) >> 16) | 0) + R(b >> 16, Le) | 0) + (R(b & 65535, Le) >> 16) | 0, b = r[p + 40 >> 2], B = (((B + R(b >> 16, Ie) | 0) + (R(b & 65535, Ie) >> 16) | 0) + R(m >> 16, Ce) | 0) + (R(m & 65535, Ce) >> 16) | 0, m = r[p + 32 >> 2], B = (((B + R(m >> 16, he) | 0) + (R(m & 65535, he) >> 16) | 0) + R(n >> 16, de) | 0) + (R(n & 65535, de) >> 16) | 0, n = r[p + 24 >> 2], n = (B + R(n >> 16, xe) | 0) + (R(n & 65535, xe) >> 16) | 0, B = f + 16 | 0, (U | 0) == 16 && (z = r[p + 20 >> 2], z = (R(z >> 16, ye) + n | 0) + (R(z & 65535, ye) >> 16) | 0, n = r[p + 16 >> 2], z = (z + R(n >> 16, pe) | 0) + (R(n & 65535, pe) >> 16) | 0, n = r[p + 12 >> 2], z = (z + R(n >> 16, ne) | 0) + (R(n & 65535, ne) >> 16) | 0, n = r[p + 8 >> 2], z = (z + R(n >> 16, Ae) | 0) + (R(n & 65535, Ae) >> 16) | 0, n = r[p + 4 >> 2], p = r[p >> 2], n = (((z + R(n >> 16, ce) | 0) + (R(n & 65535, ce) >> 16) | 0) + R(p >> 16, ae) | 0) + (R(p & 65535, ae) >> 16) | 0), p = (n | 0) > -134217728 ? n : -134217728, p = ((p | 0) < 134217727 ? p : 134217727) << 4, n = (B << 2) + w | 0, B = r[n >> 2], z = p + B | 0;
                         i: {
-                          if ((L | 0) >= 0) {
-                            p = (p & B) > -1 ? L : -2147483648;
+                          if ((z | 0) >= 0) {
+                            p = (p & B) > -1 ? z : -2147483648;
                             break i;
                           }
-                          p = (p | B) > -1 ? 2147483647 : L;
+                          p = (p | B) > -1 ? 2147483647 : z;
                         }
                         if (r[n >> 2] = p, B = (f << 1) + d | 0, n = (R(p >> 16, Z) + R(p, ct) | 0) + (R(p & 65535, Z) >> 16) | 0, n = J[B >> 1] + ((n | 0) > 8388479 ? 32767 : (n | 0) < -8388736 ? -32768 : (n >> 7) + 1 >> 1) | 0, n = (n | 0) > -32768 ? n : -32768, J[B >> 1] = (n | 0) < 32767 ? n : 32767, n = m, m = b, b = l, l = W, f = f + 1 | 0, (f | 0) == (u | 0))
                           break;
@@ -78481,7 +78505,7 @@ function ov() {
                 ve = S + 32 | 0;
               }
               function ll(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0;
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0;
                 for (B = ve, pe = B, b = r[n + 268 >> 2], w = r[n + 276 >> 2], B = B - ((b + w << 2) + 15 & -16) | 0, ve = B, ce = n + 24 | 0, G = kt(B, ce, w << 2), B = r[n + 296 >> 2], Ae = B + 4 | 0, U = r[n + 272 >> 2], m = B; ; ) {
                   W = (u | 0) < (b | 0) ? u : b, jp(n, (w << 2) + G | 0, d, m, W), Z = W << 16;
                   e: {
@@ -78501,7 +78525,7 @@ function ov() {
                             }
                           if ((Z | 0) < 1)
                             break e;
-                          for (ne = r[n + 280 >> 2], ye = ne << 16 >> 16, m = 0; f = R(m & 65535, ye) >> 16, w = R(f, 18) + Ae | 0, S = J[w >> 1], b = (m >> 16 << 2) + G | 0, p = r[b >> 2], L = (R(S, p & 65535) >> 16) + R(p >> 16, S) | 0, S = J[w + 2 >> 1], p = r[b + 4 >> 2], L = (L + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 4 >> 1], p = r[b + 8 >> 2], L = (L + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 6 >> 1], p = r[b + 12 >> 2], L = (L + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 8 >> 1], p = r[b + 16 >> 2], L = (L + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 10 >> 1], p = r[b + 20 >> 2], L = (L + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 12 >> 1], p = r[b + 24 >> 2], L = (L + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 14 >> 1], p = r[b + 28 >> 2], S = (L + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, w = J[w + 16 >> 1], p = r[b + 32 >> 2], S = (S + R(w, p >> 16) | 0) + (R(p & 65535, w) >> 16) | 0, w = R((f ^ -1) + ne | 0, 18) + Ae | 0, f = J[w >> 1], p = r[b + 68 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 2 >> 1], p = r[b + 64 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 4 >> 1], p = r[b + 60 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 6 >> 1], p = r[b + 56 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 8 >> 1], p = r[b + 52 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 10 >> 1], p = r[b + 48 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 12 >> 1], p = r[b + 44 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 14 >> 1], p = r[b + 40 >> 2], w = J[w + 16 >> 1], b = r[b + 36 >> 2], b = (((S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0) + R(w, b >> 16) | 0) + (R(b & 65535, w) >> 16) | 0, w = (b >> 5) + 1 >> 1, J[l >> 1] = (b | 0) > 2097119 ? 32767 : (w | 0) > -32768 ? w : -32768, l = l + 2 | 0, m = m + U | 0, (Z | 0) > (m | 0); )
+                          for (ne = r[n + 280 >> 2], ye = ne << 16 >> 16, m = 0; f = R(m & 65535, ye) >> 16, w = R(f, 18) + Ae | 0, S = J[w >> 1], b = (m >> 16 << 2) + G | 0, p = r[b >> 2], z = (R(S, p & 65535) >> 16) + R(p >> 16, S) | 0, S = J[w + 2 >> 1], p = r[b + 4 >> 2], z = (z + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 4 >> 1], p = r[b + 8 >> 2], z = (z + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 6 >> 1], p = r[b + 12 >> 2], z = (z + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 8 >> 1], p = r[b + 16 >> 2], z = (z + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 10 >> 1], p = r[b + 20 >> 2], z = (z + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 12 >> 1], p = r[b + 24 >> 2], z = (z + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, S = J[w + 14 >> 1], p = r[b + 28 >> 2], S = (z + R(S, p >> 16) | 0) + (R(p & 65535, S) >> 16) | 0, w = J[w + 16 >> 1], p = r[b + 32 >> 2], S = (S + R(w, p >> 16) | 0) + (R(p & 65535, w) >> 16) | 0, w = R((f ^ -1) + ne | 0, 18) + Ae | 0, f = J[w >> 1], p = r[b + 68 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 2 >> 1], p = r[b + 64 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 4 >> 1], p = r[b + 60 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 6 >> 1], p = r[b + 56 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 8 >> 1], p = r[b + 52 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 10 >> 1], p = r[b + 48 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 12 >> 1], p = r[b + 44 >> 2], S = (S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0, f = J[w + 14 >> 1], p = r[b + 40 >> 2], w = J[w + 16 >> 1], b = r[b + 36 >> 2], b = (((S + R(f, p >> 16) | 0) + (R(p & 65535, f) >> 16) | 0) + R(w, b >> 16) | 0) + (R(b & 65535, w) >> 16) | 0, w = (b >> 5) + 1 >> 1, J[l >> 1] = (b | 0) > 2097119 ? 32767 : (w | 0) > -32768 ? w : -32768, l = l + 2 | 0, m = m + U | 0, (Z | 0) > (m | 0); )
                             ;
                           break e;
                         }
@@ -78527,8 +78551,8 @@ function ov() {
                 kt(ce, (W << 2) + G | 0, ae << 2), ve = pe;
               }
               function Um(n, l, d) {
-                var u = 0, p = 0, m = 0, b = 0, f = M(0), w = 0, S = M(0), B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = M(0), ne = 0, pe = 0, ye = 0, xe = M(0), de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = M(0), Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = M(0), St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ea = 0, xa = 0, ka = 0, Ma = 0, Sa = 0, Ca = 0, Ba = 0, Ea = 0, za = 0, qa = 0, Ra = 0;
-                for (B = ve - 4320 | 0, m = B, ve = m, Z = r[n + 8 >> 2], Ie = (Z | 0) > 1 ? Z : 1, ct = 0 - l | 0, W = r[n >> 2], U = r[W + 4 >> 2], w = U + 2048 | 0, L = r[W + 32 >> 2], ce = r[W + 8 >> 2]; p = u << 2, b = ((R(u, w) << 2) + n | 0) + 92 | 0, r[p + (m + 4312 | 0) >> 2] = b, r[(m + 4304 | 0) + p >> 2] = ((ct << 2) + b | 0) - -8192, u = u + 1 | 0, (Ie | 0) != (u | 0); )
+                var u = 0, p = 0, m = 0, b = 0, f = M(0), w = 0, S = M(0), B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = M(0), ne = 0, pe = 0, ye = 0, xe = M(0), de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = M(0), Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = M(0), St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ea = 0, xa = 0, ka = 0, Ma = 0, Sa = 0, Ca = 0, Ba = 0, Ea = 0, za = 0, qa = 0, Ra = 0;
+                for (B = ve - 4320 | 0, m = B, ve = m, Z = r[n + 8 >> 2], Ie = (Z | 0) > 1 ? Z : 1, ct = 0 - l | 0, W = r[n >> 2], U = r[W + 4 >> 2], w = U + 2048 | 0, z = r[W + 32 >> 2], ce = r[W + 8 >> 2]; p = u << 2, b = ((R(u, w) << 2) + n | 0) + 92 | 0, r[p + (m + 4312 | 0) >> 2] = b, r[(m + 4304 | 0) + p >> 2] = ((ct << 2) + b | 0) - -8192, u = u + 1 | 0, (Ie | 0) != (u | 0); )
                   ;
                 Ye = ((R(w, Z) << 2) + n | 0) + 92 | 0, ae = r[n + 20 >> 2], he = r[n + 52 >> 2];
                 e: {
@@ -78544,7 +78568,7 @@ function ov() {
                       for (ce = 0; ; ) {
                         if ((ae | 0) < (Ce | 0))
                           for (pe = R(l, ce), G = ae; ; ) {
-                            if (w = J[(G << 1) + L >> 1], b = (w << d) + pe | 0, u = 0, G = G + 1 | 0, w = J[(G << 1) + L >> 1] - w << d, (w | 0) >= 1)
+                            if (w = J[(G << 1) + z >> 1], b = (w << d) + pe | 0, u = 0, G = G + 1 | 0, w = J[(G << 1) + z >> 1] - w << d, (w | 0) >= 1)
                               for (; Ze = (u + b << 2) + B | 0, p = __(p), H[Ze >> 2] = p >> 20, u = u + 1 | 0, (w | 0) != (u | 0); )
                                 ;
                             if (Wn((b << 2) + B | 0, w, M(1), r[n + 36 >> 2]), (G | 0) == (ye | 0))
@@ -78581,9 +78605,9 @@ function ov() {
                       for (; S = H[(u + ae << 2) + w >> 2], f = M(f + M(S * S)), S = H[(u + ce << 2) + w >> 2], Ae = M(Ae + M(S * S)), u = u + 1 | 0, (ye | 0) != (u | 0); )
                         ;
                     if (u = Qa(b, (l << 2) + b | 0, Lt), xe = M(0), S = M(0), de = (G | 0) < 1, !de)
-                      for (Fe = M(Zt(M((f > Ae ? Ae : f) / f))), f = M(mt * Fe), p = 0, b = 0; L = (d | 0) > (b | 0), f = L ? f : M(Fe * f), b = b - (L ? 0 : d) | 0, L = Z + b | 0, H[(p + B << 2) + u >> 2] = f * H[(L << 2) + w >> 2], b = b + 1 | 0, Ae = H[((L - l << 2) + u | 0) + 4096 >> 2], S = M(S + M(Ae * Ae)), p = p + 1 | 0, (G | 0) != (p | 0); )
+                      for (Fe = M(Zt(M((f > Ae ? Ae : f) / f))), f = M(mt * Fe), p = 0, b = 0; z = (d | 0) > (b | 0), f = z ? f : M(Fe * f), b = b - (z ? 0 : d) | 0, z = Z + b | 0, H[(p + B << 2) + u >> 2] = f * H[(z << 2) + w >> 2], b = b + 1 | 0, Ae = H[((z - l << 2) + u | 0) + 4096 >> 2], S = M(S + M(Ae * Ae)), p = p + 1 | 0, (G | 0) != (p | 0); )
                         ;
-                    r[m >> 2] = r[u + ei >> 2], r[m + 4 >> 2] = r[u + ti >> 2], r[m + 8 >> 2] = r[u + ui >> 2], r[m + 12 >> 2] = r[u + mi >> 2], r[m + 16 >> 2] = r[u + fi >> 2], r[m + 20 >> 2] = r[u + Mi >> 2], r[m + 24 >> 2] = r[u + Qi >> 2], r[m + 28 >> 2] = r[u + Di >> 2], r[m + 32 >> 2] = r[u + Ti >> 2], r[m + 36 >> 2] = r[u + Li >> 2], r[m + 40 >> 2] = r[u + qi >> 2], r[m + 44 >> 2] = r[u + ji >> 2], r[m + 48 >> 2] = r[u + ea >> 2], r[m + 52 >> 2] = r[u + xa >> 2], r[m + 56 >> 2] = r[u + ka >> 2], r[m + 60 >> 2] = r[u + Ma >> 2], r[m + 64 >> 2] = r[u + Sa >> 2], r[m + 68 >> 2] = r[u + Ca >> 2], r[m + 72 >> 2] = r[u + Ba >> 2], r[m + 76 >> 2] = r[u + Ea >> 2], r[m + 80 >> 2] = r[u + za >> 2], r[m + 84 >> 2] = r[u + qa >> 2], r[m + 88 >> 2] = r[u + Ra >> 2], r[m + 92 >> 2] = r[u + Ze >> 2], L = u - -8192 | 0, p = L + (ct << 2) | 0, tp(p, qt, p, G, 24, m, r[n + 36 >> 2]), p = 0;
+                    r[m >> 2] = r[u + ei >> 2], r[m + 4 >> 2] = r[u + ti >> 2], r[m + 8 >> 2] = r[u + ui >> 2], r[m + 12 >> 2] = r[u + mi >> 2], r[m + 16 >> 2] = r[u + fi >> 2], r[m + 20 >> 2] = r[u + Mi >> 2], r[m + 24 >> 2] = r[u + Qi >> 2], r[m + 28 >> 2] = r[u + Di >> 2], r[m + 32 >> 2] = r[u + Ti >> 2], r[m + 36 >> 2] = r[u + Li >> 2], r[m + 40 >> 2] = r[u + qi >> 2], r[m + 44 >> 2] = r[u + ji >> 2], r[m + 48 >> 2] = r[u + ea >> 2], r[m + 52 >> 2] = r[u + xa >> 2], r[m + 56 >> 2] = r[u + ka >> 2], r[m + 60 >> 2] = r[u + Ma >> 2], r[m + 64 >> 2] = r[u + Sa >> 2], r[m + 68 >> 2] = r[u + Ca >> 2], r[m + 72 >> 2] = r[u + Ba >> 2], r[m + 76 >> 2] = r[u + Ea >> 2], r[m + 80 >> 2] = r[u + za >> 2], r[m + 84 >> 2] = r[u + qa >> 2], r[m + 88 >> 2] = r[u + Ra >> 2], r[m + 92 >> 2] = r[u + Ze >> 2], z = u - -8192 | 0, p = z + (ct << 2) | 0, tp(p, qt, p, G, 24, m, r[n + 36 >> 2]), p = 0;
                     t: {
                       i: {
                         if (!de) {
@@ -78609,8 +78633,8 @@ function ov() {
                       for (; b = (p + B << 2) + u | 0, H[b >> 2] = f * H[b >> 2], p = p + 1 | 0, (G | 0) > (p | 0); )
                         ;
                     }
-                    if (p = 0, b = r[n + 60 >> 2], f = M(-H[n + 68 >> 2]), de = r[n + 76 >> 2], On(pe, L, b, b, U, f, f, de, de, 0, 0, r[n + 36 >> 2]), (U | 0) >= 2)
-                      for (; b = p << 2, L = (p ^ -1) + U << 2, H[(b + u | 0) - -8192 >> 2] = M(H[b + ne >> 2] * H[pe + L >> 2]) + M(H[L + ne >> 2] * H[b + pe >> 2]), p = p + 1 | 0, (Ce | 0) != (p | 0); )
+                    if (p = 0, b = r[n + 60 >> 2], f = M(-H[n + 68 >> 2]), de = r[n + 76 >> 2], On(pe, z, b, b, U, f, f, de, de, 0, 0, r[n + 36 >> 2]), (U | 0) >= 2)
+                      for (; b = p << 2, z = (p ^ -1) + U << 2, H[(b + u | 0) - -8192 >> 2] = M(H[b + ne >> 2] * H[pe + z >> 2]) + M(H[z + ne >> 2] * H[b + pe >> 2]), p = p + 1 | 0, (Ce | 0) != (p | 0); )
                         ;
                     if (W = W + 1 | 0, (Ie | 0) == (W | 0))
                       break;
@@ -78619,13 +78643,13 @@ function ov() {
                 r[n + 52 >> 2] = he + 1, ve = m + 4320 | 0;
               }
               function jm(n, l, d, u, p) {
-                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0;
+                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0;
                 if (w = ve - 560 | 0, ve = w, f = (d - 3 | 0) / 24 | 0, ne = (f | 0) > 0 ? f : 0, W = R(ne, -24) + d | 0, G = r[(p << 2) + 25088 >> 2], U = u - 1 | 0, (G + U | 0) >= 0)
                   for (b = u + G | 0, d = ne - U | 0, f = 0; m = (d | 0) < 0 ? 0 : +r[(d << 2) + 25104 >> 2], ge[(w + 320 | 0) + (f << 3) >> 3] = m, d = d + 1 | 0, f = f + 1 | 0, (f | 0) != (b | 0); )
                     ;
-                for (Ae = W - 24 | 0, b = 0, B = (G | 0) > 0 ? G : 0, L = (u | 0) < 1; ; ) {
+                for (Ae = W - 24 | 0, b = 0, B = (G | 0) > 0 ? G : 0, z = (u | 0) < 1; ; ) {
                   e: {
-                    if (L) {
+                    if (z) {
                       m = 0;
                       break e;
                     }
@@ -78643,20 +78667,20 @@ function ov() {
                         B = d << 2, B = B + (w + 480 | 0) | 0, ae = m, S = m * 5960464477539063e-23;
                         t: {
                           if (st(S) < 2147483648) {
-                            L = ~~S;
+                            z = ~~S;
                             break t;
                           }
-                          L = -2147483648;
+                          z = -2147483648;
                         }
-                        S = +(L | 0), m = ae + S * -16777216;
+                        S = +(z | 0), m = ae + S * -16777216;
                         t: {
                           if (st(m) < 2147483648) {
-                            L = ~~m;
+                            z = ~~m;
                             break t;
                           }
-                          L = -2147483648;
+                          z = -2147483648;
                         }
-                        if (r[B >> 2] = L, f = f - 1 | 0, m = ge[(f << 3) + w >> 3] + S, d = d + 1 | 0, (b | 0) == (d | 0))
+                        if (r[B >> 2] = z, f = f - 1 | 0, m = ge[(f << 3) + w >> 3] + S, d = d + 1 | 0, (b | 0) == (d | 0))
                           break;
                       }
                     m = Ar(m, Ae), m = m + b_(m * 0.125) * -8;
@@ -78674,7 +78698,7 @@ function ov() {
                           xe = (Ae | 0) < 1;
                           r: {
                             if (!xe) {
-                              f = (b << 2) + w | 0, d = f + 476 | 0, L = d, d = r[f + 476 >> 2], f = d, d = d >> ye, f = f - (d << ye) | 0, r[L >> 2] = f, ce = d + ce | 0, Z = f >> de;
+                              f = (b << 2) + w | 0, d = f + 476 | 0, z = d, d = r[f + 476 >> 2], f = d, d = d >> ye, f = f - (d << ye) | 0, r[z >> 2] = f, ce = d + ce | 0, Z = f >> de;
                               break r;
                             }
                             if (Ae)
@@ -78690,17 +78714,17 @@ function ov() {
                         Z = 0;
                         break t;
                       }
-                      if (d = 0, L = 0, !U)
+                      if (d = 0, z = 0, !U)
                         for (; ; ) {
                           U = (w + 480 | 0) + (d << 2) | 0, f = r[U >> 2], B = 16777215;
                           i: {
                             a: {
-                              if (L || (B = 16777216, f))
+                              if (z || (B = 16777216, f))
                                 break a;
-                              L = 0;
+                              z = 0;
                               break i;
                             }
-                            r[U >> 2] = B - f, L = 1;
+                            r[U >> 2] = B - f, z = 1;
                           }
                           if (d = d + 1 | 0, (b | 0) == (d | 0))
                             break;
@@ -78720,7 +78744,7 @@ function ov() {
                           }
                         f = (b << 2) + w | 0, d = f + 476 | 0, r[d >> 2] = r[f + 476 >> 2] & 4194303;
                       }
-                      if (ce = ce + 1 | 0, (Z | 0) != 2 || (m = 1 - m, Z = 2, !L))
+                      if (ce = ce + 1 | 0, (Z | 0) != 2 || (m = 1 - m, Z = 2, !z))
                         break t;
                       m = m - Ar(1, Ae);
                     }
@@ -78786,9 +78810,9 @@ function ov() {
                   if (B = 0, (b | 0) < 0)
                     break e;
                   for (G = (G | 0) > 0 ? G : 0, f = b; ; ) {
-                    for (n = B >>> 0 > G >>> 0 ? G : B, L = b - f | 0, d = 0, m = 0; m = m + ge[(d << 3) + 27872 >> 3] * ge[(d + f << 3) + w >> 3], u = (n | 0) != (d | 0), d = d + 1 | 0, !!u; )
+                    for (n = B >>> 0 > G >>> 0 ? G : B, z = b - f | 0, d = 0, m = 0; m = m + ge[(d << 3) + 27872 >> 3] * ge[(d + f << 3) + w >> 3], u = (n | 0) != (d | 0), d = d + 1 | 0, !!u; )
                       ;
-                    if (ge[(w + 160 | 0) + (L << 3) >> 3] = m, f = f - 1 | 0, d = (b | 0) != (B | 0), B = B + 1 | 0, !d)
+                    if (ge[(w + 160 | 0) + (z << 3) >> 3] = m, f = f - 1 | 0, d = (b | 0) != (B | 0), B = B + 1 | 0, !d)
                       break;
                   }
                 }
@@ -78841,7 +78865,7 @@ function ov() {
                 return ve = w + 560 | 0, ce & 7;
               }
               function _a(n, l, d, u, p, m, b, f, w, S, B) {
-                var L = 0, G = 0, W = 0, Z = 0, U = 0, ae = M(0), ce = M(0), Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0;
+                var z = 0, G = 0, W = 0, Z = 0, U = 0, ae = M(0), ce = M(0), Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0;
                 xe = (d >>> 0) / (p >>> 0) | 0, he = r[n >> 2];
                 e: {
                   if ((d | 0) == 1) {
@@ -78860,7 +78884,7 @@ function ov() {
                       break e;
                     return r[f >> 2] = r[l >> 2], 1;
                   }
-                  ye = r[n + 24 >> 2], L = (ye | 0) > 0;
+                  ye = r[n + 24 >> 2], z = (ye | 0) > 0;
                   t: {
                     if (!m) {
                       S = m;
@@ -78876,27 +78900,27 @@ function ov() {
                     }
                     kt(S, m, d << 2);
                   }
-                  if (ne = L ? ye : 0, (ye | 0) >= 1)
+                  if (ne = z ? ye : 0, (ye | 0) >= 1)
                     for (; ; ) {
                       t: {
                         if (he) {
                           if ((G | 0) == 31)
                             break t;
-                          for (U = d >> G, m = U >> 1, pe = (m | 0) > 1 ? m : 1, Z = 1 << G, Ae = Z << 1, L = 0; ; ) {
+                          for (U = d >> G, m = U >> 1, pe = (m | 0) > 1 ? m : 1, Z = 1 << G, Ae = Z << 1, z = 0; ; ) {
                             if (m = 0, (U | 0) >= 2)
-                              for (; W = (R(m, Ae) + L << 2) + l | 0, de = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (((m << 1 | 1) << G) + L << 2) + l | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[de >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
+                              for (; W = (R(m, Ae) + z << 2) + l | 0, de = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (((m << 1 | 1) << G) + z << 2) + l | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[de >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
                                 ;
-                            if (L = L + 1 | 0, (Z | 0) == (L | 0))
+                            if (z = z + 1 | 0, (Z | 0) == (z | 0))
                               break;
                           }
                         }
                         if (!S | (G | 0) == 31)
                           break t;
-                        for (U = d >> G, m = U >> 1, pe = (m | 0) > 1 ? m : 1, Z = 1 << G, Ae = Z << 1, L = 0; ; ) {
+                        for (U = d >> G, m = U >> 1, pe = (m | 0) > 1 ? m : 1, Z = 1 << G, Ae = Z << 1, z = 0; ; ) {
                           if (m = 0, (U | 0) >= 2)
-                            for (; W = (R(m, Ae) + L << 2) + S | 0, de = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (((m << 1 | 1) << G) + L << 2) + S | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[de >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
+                            for (; W = (R(m, Ae) + z << 2) + S | 0, de = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (((m << 1 | 1) << G) + z << 2) + S | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[de >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
                               ;
-                          if (L = L + 1 | 0, (Z | 0) == (L | 0))
+                          if (z = z + 1 | 0, (Z | 0) == (z | 0))
                             break;
                         }
                       }
@@ -78908,39 +78932,39 @@ function ov() {
                     if (!(U & 1 | (ye | 0) > -1)) {
                       for (xe = ye; ; ) {
                         if (!(!he | (G | 0) < 1))
-                          for (m = U >> 1, pe = (m | 0) > 1 ? m : 1, Ae = G << 1, L = 0; ; ) {
+                          for (m = U >> 1, pe = (m | 0) > 1 ? m : 1, Ae = G << 1, z = 0; ; ) {
                             if (m = 0, (U | 0) >= 2)
-                              for (; W = (R(m, Ae) + L << 2) + l | 0, Z = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (R(m << 1 | 1, G) + L << 2) + l | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[Z >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
+                              for (; W = (R(m, Ae) + z << 2) + l | 0, Z = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (R(m << 1 | 1, G) + z << 2) + l | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[Z >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
                                 ;
-                            if (L = L + 1 | 0, (G | 0) == (L | 0))
+                            if (z = z + 1 | 0, (G | 0) == (z | 0))
                               break;
                           }
                         if (Z = U >> 1, !(!S | (G | 0) < 1))
-                          for (pe = (Z | 0) > 1 ? Z : 1, Ae = G << 1, L = 0; ; ) {
+                          for (pe = (Z | 0) > 1 ? Z : 1, Ae = G << 1, z = 0; ; ) {
                             if (m = 0, (U | 0) >= 2)
-                              for (; W = (R(m, Ae) + L << 2) + S | 0, de = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (R(m << 1 | 1, G) + L << 2) + S | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[de >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
+                              for (; W = (R(m, Ae) + z << 2) + S | 0, de = W, ae = M(H[W >> 2] * M(0.7071067690849304)), W = (R(m << 1 | 1, G) + z << 2) + S | 0, ce = M(H[W >> 2] * M(0.7071067690849304)), H[de >> 2] = ae + ce, H[W >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
                                 ;
-                            if (L = L + 1 | 0, (G | 0) == (L | 0))
+                            if (z = z + 1 | 0, (G | 0) == (z | 0))
                               break;
                           }
                         if (Ce = Ce + 1 | 0, m = G << 1, B = B << G | B, U & 2)
                           break t;
-                        if (L = (xe | 0) < -1, xe = xe + 1 | 0, G = m, U = Z, !L)
+                        if (z = (xe | 0) < -1, xe = xe + 1 | 0, G = m, U = Z, !z)
                           break;
                       }
                       break t;
                     }
                     Z = U, m = G;
                   }
-                  L = (p | 0) == 1;
+                  z = (p | 0) == 1;
                   t: {
-                    if ((m | 0) < 2 || (he && Il(l, Z >> ne, m << ne, L), !S))
+                    if ((m | 0) < 2 || (he && Il(l, Z >> ne, m << ne, z), !S))
                       break t;
-                    Il(S, Z >> ne, m << ne, L);
+                    Il(S, Z >> ne, m << ne, z);
                   }
                   if (B = _r(n, l, d, u, m, S, b, w, B), !r[n + 4 >> 2])
                     break e;
-                  (m | 0) >= 2 && Cp(l, Z >> ne, m << ne, L);
+                  (m | 0) >= 2 && Cp(l, Z >> ne, m << ne, z);
                   t: {
                     if (!Ce) {
                       W = m;
@@ -78950,7 +78974,7 @@ function ov() {
                       if (Z = Z << 1, W = m >> 1, U = B >>> W | 0, (m | 0) >= 2)
                         for (S = Z >> 1, G = (S | 0) > 1 ? S : 1, pe = m & -2, S = 0; ; ) {
                           if (m = 0, (Z | 0) >= 2)
-                            for (; L = (R(m, pe) + S << 2) + l | 0, n = L, ae = M(H[L >> 2] * M(0.7071067690849304)), L = (R(m << 1 | 1, W) + S << 2) + l | 0, ce = M(H[L >> 2] * M(0.7071067690849304)), H[n >> 2] = ae + ce, H[L >> 2] = ae - ce, m = m + 1 | 0, (G | 0) != (m | 0); )
+                            for (; z = (R(m, pe) + S << 2) + l | 0, n = z, ae = M(H[z >> 2] * M(0.7071067690849304)), z = (R(m << 1 | 1, W) + S << 2) + l | 0, ce = M(H[z >> 2] * M(0.7071067690849304)), H[n >> 2] = ae + ce, H[z >> 2] = ae - ce, m = m + 1 | 0, (G | 0) != (m | 0); )
                               ;
                           if (S = S + 1 | 0, (W | 0) == (S | 0))
                             break;
@@ -78964,7 +78988,7 @@ function ov() {
                       if (B = te[B + 33552 | 0], (G | 0) != 31)
                         for (U = d >> G, m = U >> 1, pe = (m | 0) > 1 ? m : 1, Z = 1 << G, Ae = Z << 1, S = 0; ; ) {
                           if (m = 0, (U | 0) >= 2)
-                            for (; L = (R(m, Ae) + S << 2) + l | 0, n = L, ae = M(H[L >> 2] * M(0.7071067690849304)), L = (((m << 1 | 1) << G) + S << 2) + l | 0, ce = M(H[L >> 2] * M(0.7071067690849304)), H[n >> 2] = ae + ce, H[L >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
+                            for (; z = (R(m, Ae) + S << 2) + l | 0, n = z, ae = M(H[z >> 2] * M(0.7071067690849304)), z = (((m << 1 | 1) << G) + S << 2) + l | 0, ce = M(H[z >> 2] * M(0.7071067690849304)), H[n >> 2] = ae + ce, H[z >> 2] = ae - ce, m = m + 1 | 0, (pe | 0) != (m | 0); )
                               ;
                           if (S = S + 1 | 0, (Z | 0) == (S | 0))
                             break;
@@ -78972,16 +78996,16 @@ function ov() {
                       if (G = G + 1 | 0, (ne | 0) == (G | 0))
                         break;
                     }
-                  if (L = W << ne, !(!f | (d | 0) < 1))
+                  if (z = W << ne, !(!f | (d | 0) < 1))
                     for (ae = M(Zt(+(d | 0))), m = 0; S = m << 2, H[S + f >> 2] = H[l + S >> 2] * ae, m = m + 1 | 0, (m | 0) != (d | 0); )
                       ;
-                  B = (-1 << L ^ -1) & B;
+                  B = (-1 << z ^ -1) & B;
                 }
                 return B;
               }
               function cl(n) {
-                var l = 0, d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = M(0), Z = M(0), U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
-                d = r[n + 8 >> 2], l = r[n + 12 >> 2], m = (d >>> 0) / (l >>> 0) | 0, r[n + 36 >> 2] = m, u = R(r[n + 16 >> 2], 20), b = r[u + 37364 >> 2], r[n + 48 >> 2] = b, L = r[n + 24 >> 2], p = r[u + 37360 >> 2], r[n + 24 >> 2] = p, r[n + 40 >> 2] = d - R(l, m), ce = r[n + 28 >> 2];
+                var l = 0, d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = M(0), Z = M(0), U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
+                d = r[n + 8 >> 2], l = r[n + 12 >> 2], m = (d >>> 0) / (l >>> 0) | 0, r[n + 36 >> 2] = m, u = R(r[n + 16 >> 2], 20), b = r[u + 37364 >> 2], r[n + 48 >> 2] = b, z = r[n + 24 >> 2], p = r[u + 37360 >> 2], r[n + 24 >> 2] = p, r[n + 40 >> 2] = d - R(l, m), ce = r[n + 28 >> 2];
                 e: {
                   t: {
                     i: {
@@ -79040,14 +79064,14 @@ function ov() {
                     }
                     if (!r[n + 56 >> 2])
                       return l = R(r[n + 20 >> 2], d), l && Ot(r[n + 72 >> 2], 0, l << 2), 0;
-                    if (d = r[n + 24 >> 2], L >>> 0 < d >>> 0) {
+                    if (d = r[n + 24 >> 2], z >>> 0 < d >>> 0) {
                       if (w = r[n + 20 >> 2], !w)
                         return 0;
-                      for (Ae = L - 1 | 0, ne = (w << 2) - 4 | 0, pe = r[n + 68 >> 2]; ; ) {
+                      for (Ae = z - 1 | 0, ne = (w << 2) - 4 | 0, pe = r[n + 68 >> 2]; ; ) {
                         if (f = G << 2, w = w - 1 | 0, U = w << 2, m = U + pe | 0, p = r[m >> 2], S = p << 1, l = p + Ae | 0, l)
                           for (u = R(w, ce), b = R(r[n + 28 >> 2], w), d = r[n + 72 >> 2]; l = l - 1 | 0, r[((p + l | 0) + b << 2) + d >> 2] = r[(l + u << 2) + d >> 2], !!l; )
                             ;
-                        ae = ne - f | 0, S = S + L | 0, p && Ot(r[n + 72 >> 2] + R(r[n + 28 >> 2], ae) | 0, 0, p << 2), r[m >> 2] = 0, B = r[n + 24 >> 2];
+                        ae = ne - f | 0, S = S + z | 0, p && Ot(r[n + 72 >> 2] + R(r[n + 28 >> 2], ae) | 0, 0, p << 2), r[m >> 2] = 0, B = r[n + 24 >> 2];
                         i: {
                           if (B >>> 0 > S >>> 0) {
                             if (b = S - 1 | 0, b)
@@ -79066,10 +79090,10 @@ function ov() {
                       }
                       return 0;
                     }
-                    if (l = 0, !r[n + 20 >> 2] | d >>> 0 >= L >>> 0)
+                    if (l = 0, !r[n + 20 >> 2] | d >>> 0 >= z >>> 0)
                       break e;
                     for (G = r[n + 68 >> 2], f = 0; ; ) {
-                      if (w = (f << 2) + G | 0, l = r[w >> 2], u = L - d >>> 1 | 0, r[w >> 2] = u, S = l + u | 0, l = S - 1 | 0, d = r[n + 24 >> 2], (l | 0) != (0 - d | 0))
+                      if (w = (f << 2) + G | 0, l = r[w >> 2], u = z - d >>> 1 | 0, r[w >> 2] = u, S = l + u | 0, l = S - 1 | 0, d = r[n + 24 >> 2], (l | 0) != (0 - d | 0))
                         for (l = l + d | 0, b = l >>> 0 > 1 ? l : 1, m = R(r[n + 28 >> 2], f), d = r[n + 72 >> 2], l = 0; p = l + m | 0, r[(p << 2) + d >> 2] = r[(u + p << 2) + d >> 2], l = l + 1 | 0, (b | 0) != (l | 0); )
                           ;
                       if (r[w >> 2] = S, f = f + 1 | 0, f >>> 0 >= et[n + 20 >> 2])
@@ -79077,7 +79101,7 @@ function ov() {
                       d = r[n + 24 >> 2];
                     }
                   }
-                  r[n + 24 >> 2] = L, r[n + 84 >> 2] = 8, l = 1;
+                  r[n + 24 >> 2] = z, r[n + 84 >> 2] = 8, l = 1;
                 }
                 return l;
               }
@@ -79247,7 +79271,7 @@ function ov() {
                 r[u + 4 >> 2] = n | 1, r[n + u >> 2] = n;
               }
               function Nn(n, l, d, u, p, m, b, f, w) {
-                var S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0;
+                var S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0;
                 G = ve - 112 | 0, ve = G;
                 e: {
                   t: {
@@ -79256,7 +79280,7 @@ function ov() {
                         r: {
                           c: {
                             n: {
-                              if (L = r[n + 8 >> 2], L - 1 >>> 0 < 2) {
+                              if (z = r[n + 8 >> 2], z - 1 >>> 0 < 2) {
                                 B = r[n + 12 >> 2];
                                 o: {
                                   if ((B | 0) <= 15999) {
@@ -79283,7 +79307,7 @@ function ov() {
                                   if ((S | 0) != 16e3)
                                     break t;
                                 }
-                                if (r[n + 16 >> 2] != (L | 0))
+                                if (r[n + 16 >> 2] != (z | 0))
                                   break c;
                                 if (et[n + 20 >> 2] >= 3)
                                   break r;
@@ -79346,8 +79370,8 @@ function ov() {
                                         break l;
                                       W = (S >>> 5 & 3) + 1101 | 0;
                                     }
-                                    if (B = Zp(l, B), S = te[l | 0], L = Gm(l, d, b, G + 107 | 0, 0, G, G + 108 | 0), (L | 0) < 0) {
-                                      S = L;
+                                    if (B = Zp(l, B), S = te[l | 0], z = Gm(l, d, b, G + 107 | 0, 0, G, G + 108 | 0), (z | 0) < 0) {
+                                      S = z;
                                       break i;
                                     }
                                     if (d = U ? 1002 : (Z | 0) == 96 ? 1001 : 1e3, b = S & 4 ? 2 : 1, l = r[G + 108 >> 2] + l | 0, m) {
@@ -79356,8 +79380,8 @@ function ov() {
                                         break i;
                                       }
                                       if (m = p - B | 0, m) {
-                                        if (L = r[n + 72 >> 2], S = Nn(n, 0, 0, u, m, 0, 0), (S | 0) <= -1) {
-                                          r[n + 72 >> 2] = L;
+                                        if (z = r[n + 72 >> 2], S = Nn(n, 0, 0, u, m, 0, 0), (S | 0) <= -1) {
+                                          r[n + 72 >> 2] = z;
                                           break i;
                                         }
                                         if ((m | 0) != (S | 0))
@@ -79367,11 +79391,11 @@ function ov() {
                                         break a;
                                       break i;
                                     }
-                                    if (S = -2, (R(B, L) | 0) > (p | 0))
+                                    if (S = -2, (R(B, z) | 0) > (p | 0))
                                       break i;
                                     r[n + 64 >> 2] = B, r[n + 52 >> 2] = W, r[n + 56 >> 2] = d, r[n + 48 >> 2] = b, m = 0;
                                     l: {
-                                      if ((L | 0) < 1) {
+                                      if ((z | 0) < 1) {
                                         S = 0;
                                         break l;
                                       }
@@ -79382,7 +79406,7 @@ function ov() {
                                         }
                                         if ((d | 0) != (B | 0))
                                           break r;
-                                        if (S = S + B | 0, l = J[b >> 1] + l | 0, m = m + 1 | 0, (L | 0) == (m | 0))
+                                        if (S = S + B | 0, l = J[b >> 1] + l | 0, m = m + 1 | 0, (z | 0) == (m | 0))
                                           break;
                                       }
                                     }
@@ -79564,7 +79588,7 @@ function ov() {
                 }
               }
               function Hn(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0;
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0;
                 b = ve - 320 | 0, ve = b;
                 e:
                   switch (d - 10 | 0) {
@@ -79581,11 +79605,11 @@ function ov() {
                   if (pe = (d | 0) < 4, pe)
                     break e;
                   for (; ; ) {
-                    ce = r[(b + 224 | 0) + (m << 3) >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 160 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, L = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((L & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 160 | 0) | 0;
+                    ce = r[(b + 224 | 0) + (m << 3) >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 160 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, z = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((z & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 160 | 0) | 0;
                     t: {
-                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 152 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), L = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | L >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
+                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 152 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), z = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | z >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
                         break t;
-                      for (; f = m - 1 | 0, l = (b + 160 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 148 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, L = p + 1 | 0, S = L >>> 0 < 1 ? u + 1 | 0 : u, u = L, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
+                      for (; f = m - 1 | 0, l = (b + 160 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 148 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, z = p + 1 | 0, S = z >>> 0 < 1 ? u + 1 | 0 : u, u = z, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
                         ;
                     }
                     if (r[b + 164 >> 2] = r[b + 164 >> 2] - ce, (W | 0) == (ne | 0))
@@ -79598,11 +79622,11 @@ function ov() {
                   if (pe)
                     break e;
                   for (pe = b + 224 | 4, m = 1; ; ) {
-                    ce = r[(m << 3) + pe >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 96 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, L = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((L & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 96 | 0) | 0;
+                    ce = r[(m << 3) + pe >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 96 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, z = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((z & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 96 | 0) | 0;
                     t: {
-                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 88 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), L = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | L >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
+                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 88 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), z = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | z >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
                         break t;
-                      for (; f = m - 1 | 0, l = (b + 96 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 84 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, L = p + 1 | 0, S = L >>> 0 < 1 ? u + 1 | 0 : u, u = L, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
+                      for (; f = m - 1 | 0, l = (b + 96 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 84 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, z = p + 1 | 0, S = z >>> 0 < 1 ? u + 1 | 0 : u, u = z, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
                         ;
                     }
                     if (r[b + 100 >> 2] = r[b + 100 >> 2] - ce, (W | 0) == (ne | 0))
@@ -79629,14 +79653,14 @@ function ov() {
                 ve = b + 320 | 0;
               }
               function dl(n, l, d, u, p, m) {
-                var b = M(0), f = 0, w = M(0), S = 0, B = 0, L = 0, G = M(0), W = 0, Z = 0, U = 0, ae = M(0), ce = 0, Ae = M(0), ne = 0, pe = M(0), ye = M(0), xe = M(0), de = M(0), he = M(0), Ce = M(0), Ie = M(0), Le = M(0), Fe = M(0), Ye = 0, Ze = 0, tt = M(0), ot = 0, ct = 0, mt = 0;
+                var b = M(0), f = 0, w = M(0), S = 0, B = 0, z = 0, G = M(0), W = 0, Z = 0, U = 0, ae = M(0), ce = 0, Ae = M(0), ne = 0, pe = M(0), ye = M(0), xe = M(0), de = M(0), he = M(0), Ce = M(0), Ie = M(0), Le = M(0), Fe = M(0), Ye = 0, Ze = 0, tt = M(0), ot = 0, ct = 0, mt = 0;
                 if ((p | 0) >= 1) {
                   e: {
                     if ((p | 0) < 4)
                       break e;
                     if ((u | 0) >= 3) {
                       for (ot = p - 3 | 0, ne = u - 3 | 0, ct = (u | 0) == 3, Ye = u & -4, Ze = Ye | 1, mt = (Ze + 1 | 0) >= (u | 0); ; ) {
-                        if (ce = L << 2, m = ce + l | 0, f = m + 12 | 0, w = H[m + 8 >> 2], Ae = H[m + 4 >> 2], ae = H[m >> 2], G = M(0), Ce = M(0), Ie = M(0), Le = M(0), m = n, B = 0, S = 0, W = 0, Z = 0, U = 0, !ct) {
+                        if (ce = z << 2, m = ce + l | 0, f = m + 12 | 0, w = H[m + 8 >> 2], Ae = H[m + 4 >> 2], ae = H[m >> 2], G = M(0), Ce = M(0), Ie = M(0), Le = M(0), m = n, B = 0, S = 0, W = 0, Z = 0, U = 0, !ct) {
                           for (; pe = H[m >> 2], b = H[f >> 2], ye = H[m + 4 >> 2], xe = H[f + 4 >> 2], de = H[m + 8 >> 2], Fe = H[f + 8 >> 2], he = H[m + 12 >> 2], tt = H[f + 12 >> 2], G = M(M(M(M(G + M(pe * b)) + M(ye * xe)) + M(de * Fe)) + M(he * tt)), Ce = M(M(M(M(Ce + M(w * pe)) + M(b * ye)) + M(xe * de)) + M(Fe * he)), Ie = M(M(M(M(Ie + M(Ae * pe)) + M(w * ye)) + M(b * de)) + M(xe * he)), Le = M(M(M(M(Le + M(ae * pe)) + M(Ae * ye)) + M(w * de)) + M(b * he)), f = f + 16 | 0, m = m + 16 | 0, ae = xe, w = tt, Ae = Fe, B = B + 4 | 0, (ne | 0) > (B | 0); )
                             ;
                           W = (li(Ie), Bt(2)), Z = (li(Ce), Bt(2)), U = (li(G), Bt(2)), G = b, S = (li(Le), Bt(2));
@@ -79654,19 +79678,19 @@ function ov() {
                           }
                           b = H[m >> 2], ae = H[B >> 2], U = (li(M(M(b * ae) + (Jt(2, U), ci()))), Bt(2)), Z = (li(M(M(G * b) + (Jt(2, Z), ci()))), Bt(2)), W = (li(M(M(w * b) + (Jt(2, W), ci()))), Bt(2)), S = (li(M(M(Ae * b) + (Jt(2, S), ci()))), Bt(2)), m = m + 4 | 0, f = B + 4 | 0;
                         }
-                        if (mt || (b = H[m >> 2], U = (li(M(M(b * H[f >> 2]) + (Jt(2, U), ci()))), Bt(2)), Z = (li(M(M(ae * b) + (Jt(2, Z), ci()))), Bt(2)), W = (li(M(M(G * b) + (Jt(2, W), ci()))), Bt(2)), S = (li(M(M(w * b) + (Jt(2, S), ci()))), Bt(2))), r[d + ce >> 2] = S, r[(ce | 4) + d >> 2] = W, r[(ce | 8) + d >> 2] = Z, r[(ce | 12) + d >> 2] = U, L = L + 4 | 0, !((ot | 0) > (L | 0)))
+                        if (mt || (b = H[m >> 2], U = (li(M(M(b * H[f >> 2]) + (Jt(2, U), ci()))), Bt(2)), Z = (li(M(M(ae * b) + (Jt(2, Z), ci()))), Bt(2)), W = (li(M(M(G * b) + (Jt(2, W), ci()))), Bt(2)), S = (li(M(M(w * b) + (Jt(2, S), ci()))), Bt(2))), r[d + ce >> 2] = S, r[(ce | 4) + d >> 2] = W, r[(ce | 8) + d >> 2] = Z, r[(ce | 12) + d >> 2] = U, z = z + 4 | 0, !((ot | 0) > (z | 0)))
                           break;
                       }
                       break e;
                     }
                     Re(34032, 34057, 69), ze();
                   }
-                  if ((p | 0) > (L | 0))
+                  if ((p | 0) > (z | 0))
                     for (S = (u | 0) < 1; ; ) {
-                      if (ne = L << 2, w = M(0), !S)
+                      if (ne = z << 2, w = M(0), !S)
                         for (B = l + ne | 0, f = 0; m = f << 2, w = M(w + M(H[m + n >> 2] * H[m + B >> 2])), f = f + 1 | 0, (f | 0) != (u | 0); )
                           ;
-                      if (H[d + ne >> 2] = w, L = L + 1 | 0, (L | 0) == (p | 0))
+                      if (H[d + ne >> 2] = w, z = z + 1 | 0, (z | 0) == (p | 0))
                         break;
                     }
                   return;
@@ -79674,7 +79698,7 @@ function ov() {
                 Re(33965, 33995, 251), ze();
               }
               function Un(n, l, d, u, p, m, b, f, w, S, B) {
-                var L = M(0), G = 0, W = 0, Z = 0, U = M(0), ae = 0, ce = 0, Ae = M(0), ne = M(0), pe = 0, ye = 0, xe = 0, de = M(0);
+                var z = M(0), G = 0, W = 0, Z = 0, U = M(0), ae = 0, ce = 0, Ae = M(0), ne = M(0), pe = 0, ye = 0, xe = 0, de = M(0);
                 G = ve - 32 | 0, ve = G, r[G + 24 >> 2] = B, r[G + 28 >> 2] = p, p = r[n + 28 >> 2], ae = r[n >> 2];
                 e: {
                   if ((u | 0) == 1) {
@@ -79708,7 +79732,7 @@ function ov() {
                     r[w >> 2] = r[l >> 2];
                     break e;
                   }
-                  ol(n, G, l, d, u, G + 28 | 0, m, m, f, 1, G + 24 | 0), L = M(M(r[G + 8 >> 2]) * M(30517578125e-15)), ne = M(M(r[G + 4 >> 2]) * M(30517578125e-15)), Z = r[G + 28 >> 2], ce = r[G + 20 >> 2], W = r[G + 16 >> 2], xe = r[G >> 2];
+                  ol(n, G, l, d, u, G + 28 | 0, m, m, f, 1, G + 24 | 0), z = M(M(r[G + 8 >> 2]) * M(30517578125e-15)), ne = M(M(r[G + 4 >> 2]) * M(30517578125e-15)), Z = r[G + 28 >> 2], ce = r[G + 20 >> 2], W = r[G + 16 >> 2], xe = r[G >> 2];
                   t: {
                     if ((u | 0) == 2) {
                       ye = W & -16385, pe = ((ye | 0) != 0) << 3, r[n + 32 >> 2] = r[n + 32 >> 2] - (pe + ce | 0), W = (W | 0) > 8192, ce = W ? l : d, W = W ? d : l, pe = Z - pe | 0, Z = 0;
@@ -79723,14 +79747,14 @@ function ov() {
                       }
                       if (f = _a(n, W, 2, pe, m, b, f, w, M(1), S, B), m = 1 - (Z << 1) | 0, H[ce >> 2] = H[W + 4 >> 2] * M(0 - m | 0), H[ce + 4 >> 2] = H[W >> 2] * M(m | 0), !r[n + 4 >> 2])
                         break t;
-                      H[l >> 2] = ne * H[l >> 2], H[l + 4 >> 2] = ne * H[l + 4 >> 2], U = M(L * H[d >> 2]), H[d >> 2] = U, H[d + 4 >> 2] = L * H[d + 4 >> 2], L = H[l >> 2], H[l >> 2] = L - U, H[d >> 2] = L + H[d >> 2], L = H[l + 4 >> 2], H[l + 4 >> 2] = L - H[d + 4 >> 2], H[d + 4 >> 2] = L + H[d + 4 >> 2];
+                      H[l >> 2] = ne * H[l >> 2], H[l + 4 >> 2] = ne * H[l + 4 >> 2], U = M(z * H[d >> 2]), H[d >> 2] = U, H[d + 4 >> 2] = z * H[d + 4 >> 2], z = H[l >> 2], H[l >> 2] = z - U, H[d >> 2] = z + H[d >> 2], z = H[l + 4 >> 2], H[l + 4 >> 2] = z - H[d + 4 >> 2], H[d + 4 >> 2] = z + H[d + 4 >> 2];
                       break t;
                     }
                     if (B = r[G + 12 >> 2], ce = r[n + 32 >> 2] - ce | 0, r[n + 32 >> 2] = ce, p = r[G + 24 >> 2], B = (Z - B | 0) / 2 | 0, B = (B | 0) > (Z | 0) ? Z : B, B = (B | 0) > 0 ? B : 0, ae = Z - B | 0, (B | 0) >= (ae | 0)) {
-                      b = _a(n, l, u, B, m, b, f, w, M(1), S, p), B = (r[n + 32 >> 2] - ce | 0) + B | 0, f = b | _a(n, d, u, (W && (B | 0) > 24 ? B - 24 | 0 : 0) + ae | 0, m, 0, f, 0, L, 0, p >> m);
+                      b = _a(n, l, u, B, m, b, f, w, M(1), S, p), B = (r[n + 32 >> 2] - ce | 0) + B | 0, f = b | _a(n, d, u, (W && (B | 0) > 24 ? B - 24 | 0 : 0) + ae | 0, m, 0, f, 0, z, 0, p >> m);
                       break t;
                     }
-                    Z = _a(n, d, u, ae, m, 0, f, 0, L, 0, p >> m), ae = (r[n + 32 >> 2] - ce | 0) + ae | 0, f = Z | _a(n, l, u, ((W | 0) != 16384 && (ae | 0) > 24 ? ae - 24 | 0 : 0) + B | 0, m, b, f, w, M(1), S, p);
+                    Z = _a(n, d, u, ae, m, 0, f, 0, z, 0, p >> m), ae = (r[n + 32 >> 2] - ce | 0) + ae | 0, f = Z | _a(n, l, u, ((W | 0) != 16384 && (ae | 0) > 24 ? ae - 24 | 0 : 0) + B | 0, m, b, f, w, M(1), S, p);
                   }
                   if (!r[n + 4 >> 2])
                     break e;
@@ -79738,17 +79762,17 @@ function ov() {
                     if ((u | 0) == 2)
                       break t;
                     if (U = M(0), (u | 0) >= 1)
-                      for (n = 0; m = n << 2, L = H[m + d >> 2], Ae = M(Ae + M(L * H[l + m >> 2])), U = M(U + M(L * L)), n = n + 1 | 0, (u | 0) != (n | 0); )
+                      for (n = 0; m = n << 2, z = H[m + d >> 2], Ae = M(Ae + M(z * H[l + m >> 2])), U = M(U + M(z * z)), n = n + 1 | 0, (u | 0) != (n | 0); )
                         ;
                     i: {
-                      if (U = M(M(ne * ne) + U), L = M(ne * Ae), L = M(L + L), Ae = M(U + L), !(Ae < M(6000000284984708e-19)) && (L = M(U - L), L < M(6000000284984708e-19) ^ 1))
+                      if (U = M(M(ne * ne) + U), z = M(ne * Ae), z = M(z + z), Ae = M(U + z), !(Ae < M(6000000284984708e-19)) && (z = M(U - z), z < M(6000000284984708e-19) ^ 1))
                         break i;
                       kt(d, l, u << 2);
                       break t;
                     }
                     if ((u | 0) < 1)
                       break e;
-                    for (Ae = M(M(1) / M(Zt(Ae))), de = M(M(1) / M(Zt(L))), n = 0; m = n << 2, B = m + l | 0, L = M(ne * H[B >> 2]), m = d + m | 0, U = H[m >> 2], H[B >> 2] = de * M(L - U), H[m >> 2] = Ae * M(L + U), n = n + 1 | 0, (u | 0) != (n | 0); )
+                    for (Ae = M(M(1) / M(Zt(Ae))), de = M(M(1) / M(Zt(z))), n = 0; m = n << 2, B = m + l | 0, z = M(ne * H[B >> 2]), m = d + m | 0, U = H[m >> 2], H[B >> 2] = de * M(z - U), H[m >> 2] = Ae * M(z + U), n = n + 1 | 0, (u | 0) != (n | 0); )
                       ;
                   }
                   if (!xe | (u | 0) < 1)
@@ -79759,7 +79783,7 @@ function ov() {
                 return ve = G + 32 | 0, f;
               }
               function jn(n, l) {
-                var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0;
+                var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0;
                 W = ve - 96 | 0;
                 e: {
                   if ((l | 0) >= 1) {
@@ -79772,31 +79796,31 @@ function ov() {
                     for (; ; ) {
                       if (b & 1)
                         return 0;
-                      if (f = 0 - (w << 7) | 0, u = f >> 31, G = f, ce = u, f = ki(G, u, G, u), u = Nt, b = 1073741824 - u | 0, d = b, f = d >> 31, d = f, f = L, d = ki(S, f, b, d), u = d, f = Nt, Ae = ((f & 1073741823) << 2 | u >>> 30) & -4, (Ae | 0) < 107374)
+                      if (f = 0 - (w << 7) | 0, u = f >> 31, G = f, ce = u, f = ki(G, u, G, u), u = Nt, b = 1073741824 - u | 0, d = b, f = d >> 31, d = f, f = z, d = ki(S, f, b, d), u = d, f = Nt, Ae = ((f & 1073741823) << 2 | u >>> 30) & -4, (Ae | 0) < 107374)
                         break e;
                       for (U = B, B = 0, w = b >> 31, ae = Ue(w ^ b + w), w = b << ae - 1, n = w >> 16, b = 536870911 / (n | 0) | 0, u = (b >> 15) + 1 >> 1, Z = b << 16, b = Z >> 16, w = 0 - ((R(b, w & 65535) >> 16) + R(n, b) << 3) | 0, u = ((R(w, u) + Z | 0) + R(w >> 16, b) | 0) + (R(w & 65528, b) >> 16) | 0, d = u >> 31, ne = u, pe = d, b = l >>> 1 | 0, de = b >>> 0 > 1 ? b : 1, ye = 31 - ae | 0; ; ) {
-                        Z = (B << 2) + W | 0, b = r[Z >> 2], xe = ((B ^ -1) + U << 2) + W | 0, w = r[xe >> 2], u = w, d = u >> 31, u = ce, u = ki(w, d, G, u), f = u, d = Nt, u = d >>> 30 | 0, d = (d & 1073741823) << 2 | f >>> 30, p = d + 1 | 0, l = p >>> 0 < 1 ? u + 1 | 0 : u, u = p, l = (l & 1) << 31 | u >>> 1, n = b - l | 0, u = n, n = (n | 0) > -1, u = (((n ? l : b) ^ -2147483648) & (n ? b : l)) > -1 ? u : n ? -2147483648 : 2147483647, d = u >> 31, n = u, u = pe, u = ki(n, d, ne, u), S = u, d = Nt, L = d, l = u, f = u & 1, u = 0, p = u, u = d, d = l, m = (u & 1) << 31 | d >>> 1, n = (ae | 0) != 31, l = u >> 1, d = l, l = p, p = d + l | 0, u = f, f = u + m | 0, p = f >>> 0 < m >>> 0 ? p + 1 | 0 : p, l = f;
+                        Z = (B << 2) + W | 0, b = r[Z >> 2], xe = ((B ^ -1) + U << 2) + W | 0, w = r[xe >> 2], u = w, d = u >> 31, u = ce, u = ki(w, d, G, u), f = u, d = Nt, u = d >>> 30 | 0, d = (d & 1073741823) << 2 | f >>> 30, p = d + 1 | 0, l = p >>> 0 < 1 ? u + 1 | 0 : u, u = p, l = (l & 1) << 31 | u >>> 1, n = b - l | 0, u = n, n = (n | 0) > -1, u = (((n ? l : b) ^ -2147483648) & (n ? b : l)) > -1 ? u : n ? -2147483648 : 2147483647, d = u >> 31, n = u, u = pe, u = ki(n, d, ne, u), S = u, d = Nt, z = d, l = u, f = u & 1, u = 0, p = u, u = d, d = l, m = (u & 1) << 31 | d >>> 1, n = (ae | 0) != 31, l = u >> 1, d = l, l = p, p = d + l | 0, u = f, f = u + m | 0, p = f >>> 0 < m >>> 0 ? p + 1 | 0 : p, l = f;
                         t: {
                           if (!n)
                             break t;
-                          p = L, l = S, m = ye, d = m & 31, (m & 63) >>> 0 >= 32 ? (u = p >> 31, p = p >> d) : (u = p >> d, p = ((1 << d) - 1 & p) << 32 - d | l >>> d), d = p + 1 | 0, f = d >>> 0 < 1 ? u + 1 | 0 : u, u = d, l = (f & 1) << 31 | u >>> 1, p = f >> 1;
+                          p = z, l = S, m = ye, d = m & 31, (m & 63) >>> 0 >= 32 ? (u = p >> 31, p = p >> d) : (u = p >> d, p = ((1 << d) - 1 & p) << 32 - d | l >>> d), d = p + 1 | 0, f = d >>> 0 < 1 ? u + 1 | 0 : u, u = d, l = (f & 1) << 31 | u >>> 1, p = f >> 1;
                         }
-                        if (d = p, S = l, f = S, l = f - -2147483648 | 0, d = l >>> 0 < 2147483648 ? d + 1 | 0 : d, d || (r[Z >> 2] = S, d = b, p = d >> 31, d = ce, d = ki(b, p, G, d), m = d, p = Nt, d = p >>> 30 | 0, p = (p & 1073741823) << 2 | m >>> 30, u = p + 1 | 0, l = u >>> 0 < 1 ? d + 1 | 0 : d, d = u, b = (l & 1) << 31 | d >>> 1, l = w - b | 0, u = l, l = (l | 0) > -1, d = (((l ? b : w) ^ -2147483648) & (l ? w : b)) > -1 ? u : l ? -2147483648 : 2147483647, p = d >> 31, l = d, d = pe, d = ki(l, p, ne, d), S = d, p = Nt, L = p, n ? (p = L, l = S, f = ye, m = f & 31, (f & 63) >>> 0 >= 32 ? (d = p >> 31, p = p >> m) : (d = p >> m, p = ((1 << m) - 1 & p) << 32 - m | l >>> m), m = p + 1 | 0, u = m >>> 0 < 1 ? d + 1 | 0 : d, d = m, S = (u & 1) << 31 | d >>> 1, p = u >> 1, m = p) : (u = S, l = u & 1, d = 0, n = d, p = L, d = p, f = (d & 1) << 31 | u >>> 1, u = d >> 1, p = u, u = n, m = u + p | 0, d = l, l = f + d | 0, S = l, m = l >>> 0 < f >>> 0 ? m + 1 | 0 : m), L = m, u = S, p = u - -2147483648 | 0, l = p >>> 0 < 2147483648 ? m + 1 | 0 : m, u = 0, l))
+                        if (d = p, S = l, f = S, l = f - -2147483648 | 0, d = l >>> 0 < 2147483648 ? d + 1 | 0 : d, d || (r[Z >> 2] = S, d = b, p = d >> 31, d = ce, d = ki(b, p, G, d), m = d, p = Nt, d = p >>> 30 | 0, p = (p & 1073741823) << 2 | m >>> 30, u = p + 1 | 0, l = u >>> 0 < 1 ? d + 1 | 0 : d, d = u, b = (l & 1) << 31 | d >>> 1, l = w - b | 0, u = l, l = (l | 0) > -1, d = (((l ? b : w) ^ -2147483648) & (l ? w : b)) > -1 ? u : l ? -2147483648 : 2147483647, p = d >> 31, l = d, d = pe, d = ki(l, p, ne, d), S = d, p = Nt, z = p, n ? (p = z, l = S, f = ye, m = f & 31, (f & 63) >>> 0 >= 32 ? (d = p >> 31, p = p >> m) : (d = p >> m, p = ((1 << m) - 1 & p) << 32 - m | l >>> m), m = p + 1 | 0, u = m >>> 0 < 1 ? d + 1 | 0 : d, d = m, S = (u & 1) << 31 | d >>> 1, p = u >> 1, m = p) : (u = S, l = u & 1, d = 0, n = d, p = z, d = p, f = (d & 1) << 31 | u >>> 1, u = d >> 1, p = u, u = n, m = u + p | 0, d = l, l = f + d | 0, S = l, m = l >>> 0 < f >>> 0 ? m + 1 | 0 : m), z = m, u = S, p = u - -2147483648 | 0, l = p >>> 0 < 2147483648 ? m + 1 | 0 : m, u = 0, l))
                           break e;
                         if (r[xe >> 2] = S, B = B + 1 | 0, (de | 0) == (B | 0))
                           break;
                       }
-                      if (B = U - 1 | 0, w = r[(B << 2) + W >> 2], b = w + 16773022 >>> 0 > 33546044, l = Ae, m = l >> 31, S = l, L = m, l = U, !((l | 0) > 1))
+                      if (B = U - 1 | 0, w = r[(B << 2) + W >> 2], b = w + 16773022 >>> 0 > 33546044, l = Ae, m = l >> 31, S = l, z = m, l = U, !((l | 0) > 1))
                         break;
                     }
                   if (b)
                     break e;
-                  l = 0 - (r[W >> 2] << 7) | 0, m = l >> 31, G = l, l = ki(G, m, G, m), d = 0, m = Nt, l = m & 2147483647, p = l + ((u | 0) != 0) | 0, p = 1073741824 - p | 0, m = p >> 31, l = L, l = ki(p, m, S, l), p = l, m = Nt, b = ((m & 1073741823) << 2 | p >>> 30) & -4, he = (b | 0) < 107374 ? 0 : b;
+                  l = 0 - (r[W >> 2] << 7) | 0, m = l >> 31, G = l, l = ki(G, m, G, m), d = 0, m = Nt, l = m & 2147483647, p = l + ((u | 0) != 0) | 0, p = 1073741824 - p | 0, m = p >> 31, l = z, l = ki(p, m, S, l), p = l, m = Nt, b = ((m & 1073741823) << 2 | p >>> 30) & -4, he = (b | 0) < 107374 ? 0 : b;
                 }
                 return he;
               }
               function Gm(n, l, d, u, p, m, b, f) {
-                var w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0;
+                var w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0;
                 U = -1;
                 e: {
                   if (!m | (l | 0) < 0 || (U = -4, !l))
@@ -79804,12 +79828,12 @@ function ov() {
                   ae = te[n | 0];
                   t: {
                     if (ae & 128) {
-                      L = (48e3 << (ae >>> 3 & 3) >>> 0) / 400 | 0;
+                      z = (48e3 << (ae >>> 3 & 3) >>> 0) / 400 | 0;
                       break t;
                     }
-                    if (L = ae & 8 ? 960 : 480, (ae & 96) == 96 || (S = ae >>> 3 & 3, L = 2880, (S | 0) == 3))
+                    if (z = ae & 8 ? 960 : 480, (ae & 96) == 96 || (S = ae >>> 3 & 3, z = 2880, (S | 0) == 3))
                       break t;
-                    L = (48e3 << S >>> 0) / 100 | 0;
+                    z = (48e3 << S >>> 0) / 100 | 0;
                   }
                   B = 1, S = n + 1 | 0, w = l - 1 | 0, G = w, W = ae & 3;
                   t: {
@@ -79844,7 +79868,7 @@ function ov() {
                               default:
                                 break c;
                             }
-                          if ((l | 0) < 2 || (Z = te[n + 1 | 0], B = Z & 63, !B | R(B, L) >>> 0 > 5760))
+                          if ((l | 0) < 2 || (Z = te[n + 1 | 0], B = Z & 63, !B | R(B, z) >>> 0 > 5760))
                             break e;
                           W = n + 2 | 0, l = l - 2 | 0;
                           c: {
@@ -79869,14 +79893,14 @@ function ov() {
                             for (Ae = B - 1 | 0, Z = 0, G = l, w = l; ; ) {
                               if (ce = (Z << 1) + m | 0, (w | 0) <= 0)
                                 return J[ce >> 1] = 65535, -4;
-                              if (L = 1, l = te[S | 0], l >>> 0 >= 252) {
+                              if (z = 1, l = te[S | 0], l >>> 0 >= 252) {
                                 if ((w | 0) <= 1)
                                   return J[ce >> 1] = 65535, -4;
-                                L = 2, l = (te[S + 1 | 0] << 2) + l | 0;
+                                z = 2, l = (te[S + 1 | 0] << 2) + l | 0;
                               }
-                              if (J[ce >> 1] = l, w = w - L | 0, (w | 0) < (l | 0))
+                              if (J[ce >> 1] = l, w = w - z | 0, (w | 0) < (l | 0))
                                 break e;
-                              if (S = S + L | 0, G = (G - L | 0) - l | 0, Z = Z + 1 | 0, (Ae | 0) == (Z | 0))
+                              if (S = S + z | 0, G = (G - z | 0) - l | 0, Z = Z + 1 | 0, (Ae | 0) == (Z | 0))
                                 break;
                             }
                             if ((G | 0) >= 0)
@@ -79891,14 +79915,14 @@ function ov() {
                             break e;
                           if (B >>> 0 < 2)
                             break i;
-                          for (L = B - 1 | 0, w = 0; J[(w << 1) + m >> 1] = G, w = w + 1 | 0, (L | 0) != (w | 0); )
+                          for (z = B - 1 | 0, w = 0; J[(w << 1) + m >> 1] = G, w = w + 1 | 0, (z | 0) != (w | 0); )
                             ;
                           w = l;
                         }
                         if (!d)
                           break i;
                       }
-                      L = ((B << 1) + m | 0) - 2 | 0, l = 65535, d = -1;
+                      z = ((B << 1) + m | 0) - 2 | 0, l = 65535, d = -1;
                       a: {
                         if ((w | 0) < 1)
                           break a;
@@ -79910,10 +79934,10 @@ function ov() {
                           break a;
                         l = (te[S + 1 | 0] << 2) + Z | 0, d = 2;
                       }
-                      if (J[L >> 1] = l, L = l << 16 >> 16, (L | 0) < 0 || (w = w - d | 0, (L | 0) > (w | 0)))
+                      if (J[z >> 1] = l, z = l << 16 >> 16, (z | 0) < 0 || (w = w - d | 0, (z | 0) > (w | 0)))
                         break e;
                       if (S = d + S | 0, W) {
-                        if ((R(B, L) | 0) > (w | 0))
+                        if ((R(B, z) | 0) > (w | 0))
                           break e;
                         if (B >>> 0 < 2 || (J[m >> 1] = l, l = 1, U = B - 1 | 0, (U | 0) == 1))
                           break t;
@@ -79921,7 +79945,7 @@ function ov() {
                           ;
                         break t;
                       }
-                      if ((d + L | 0) > (G | 0))
+                      if ((d + z | 0) > (G | 0))
                         break e;
                       break t;
                     }
@@ -79937,24 +79961,24 @@ function ov() {
                 return U;
               }
               function _r(n, l, d, u, p, m, b, f, w) {
-                var S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = M(0), ce = M(0), Ae = 0, ne = 0, pe = 0, ye = 0;
+                var S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = M(0), ce = M(0), Ae = 0, ne = 0, pe = 0, ye = 0;
                 W = ve - 32 | 0, ve = W, r[W + 24 >> 2] = w, r[W + 28 >> 2] = u, S = r[n + 8 >> 2], B = r[S + 100 >> 2] + J[r[S + 96 >> 2] + (r[n + 12 >> 2] + R(r[S + 8 >> 2], b + 1 | 0) << 1) >> 1] | 0, S = te[B | 0], U = -1, Ae = r[n + 28 >> 2], ne = r[n + 20 >> 2], pe = r[n >> 2];
                 e: {
                   if (!((b | 0) == -1 | (d | 0) < 3 | (te[S + B | 0] + 12 | 0) >= (u | 0))) {
-                    S = b - 1 | 0, u = d >>> 1 | 0, d = (u << 2) + l | 0, (p | 0) == 1 && (r[W + 24 >> 2] = w & 1 | w << 1), Z = p + 1 >> 1, ol(n, W, l, d, u, W + 28 | 0, Z, p, S, 0, W + 24 | 0), ae = M(r[W + 8 >> 2]), ce = M(r[W + 4 >> 2]), w = r[W + 20 >> 2], B = r[W + 12 >> 2], U = r[W + 16 >> 2], L = B;
+                    S = b - 1 | 0, u = d >>> 1 | 0, d = (u << 2) + l | 0, (p | 0) == 1 && (r[W + 24 >> 2] = w & 1 | w << 1), Z = p + 1 >> 1, ol(n, W, l, d, u, W + 28 | 0, Z, p, S, 0, W + 24 | 0), ae = M(r[W + 8 >> 2]), ce = M(r[W + 4 >> 2]), w = r[W + 20 >> 2], B = r[W + 12 >> 2], U = r[W + 16 >> 2], z = B;
                     t: {
-                      if (!(U & 16383) | (p | 0) < 2 || (L = B - (B >> 5 - b) | 0, (U | 0) >= 8193))
+                      if (!(U & 16383) | (p | 0) < 2 || (z = B - (B >> 5 - b) | 0, (U | 0) >= 8193))
                         break t;
-                      b = (u << 3 >> 6 - b) + B | 0, L = b & b >> 31;
+                      b = (u << 3 >> 6 - b) + B | 0, z = b & b >> 31;
                     }
-                    if (B = L, ae = M(ae * M(30517578125e-15)), ce = M(ce * M(30517578125e-15)), b = r[W + 28 >> 2], w = r[n + 32 >> 2] - w | 0, r[n + 32 >> 2] = w, G = m ? (u << 2) + m | 0 : 0, B = (b - B | 0) / 2 | 0, B = (b | 0) < (B | 0) ? b : B, B = (B | 0) > 0 ? B : 0, b = b - B | 0, (b | 0) <= (B | 0)) {
-                      L = r[W + 24 >> 2], l = _r(n, l, u, B, Z, m, S, M(ce * f), L), B = (r[n + 32 >> 2] - w | 0) + B | 0, S = l | _r(n, d, u, (U && (B | 0) > 24 ? B - 24 | 0 : 0) + b | 0, Z, G, S, M(ae * f), L >> Z) << (p >> 1);
+                    if (B = z, ae = M(ae * M(30517578125e-15)), ce = M(ce * M(30517578125e-15)), b = r[W + 28 >> 2], w = r[n + 32 >> 2] - w | 0, r[n + 32 >> 2] = w, G = m ? (u << 2) + m | 0 : 0, B = (b - B | 0) / 2 | 0, B = (b | 0) < (B | 0) ? b : B, B = (B | 0) > 0 ? B : 0, b = b - B | 0, (b | 0) <= (B | 0)) {
+                      z = r[W + 24 >> 2], l = _r(n, l, u, B, Z, m, S, M(ce * f), z), B = (r[n + 32 >> 2] - w | 0) + B | 0, S = l | _r(n, d, u, (U && (B | 0) > 24 ? B - 24 | 0 : 0) + b | 0, Z, G, S, M(ae * f), z >> Z) << (p >> 1);
                       break e;
                     }
-                    L = r[W + 24 >> 2], d = _r(n, d, u, b, Z, G, S, M(ae * f), L >> Z), b = (r[n + 32 >> 2] - w | 0) + b | 0, S = _r(n, l, u, ((U | 0) != 16384 && (b | 0) > 24 ? b - 24 | 0 : 0) + B | 0, Z, m, S, M(ce * f), L) | d << (p >> 1);
+                    z = r[W + 24 >> 2], d = _r(n, d, u, b, Z, G, S, M(ae * f), z >> Z), b = (r[n + 32 >> 2] - w | 0) + b | 0, S = _r(n, l, u, ((U | 0) != 16384 && (b | 0) > 24 ? b - 24 | 0 : 0) + B | 0, Z, m, S, M(ce * f), z) | d << (p >> 1);
                     break e;
                   }
-                  b = u - 1 | 0, G = S + 1 >>> 1 | 0, u = (b | 0) > te[G + B | 0], S = u ? S : G, L = S, G = u ? G : 0, u = (G + S | 0) + 1 >>> 1 | 0, S = te[B + u | 0] < (b | 0), L = S ? L : u, S = S ? u : G, u = (L + S | 0) + 1 >>> 1 | 0, G = te[B + u | 0] < (b | 0), S = G ? u : S, L = G ? L : u, u = (S + L | 0) + 1 >>> 1 | 0, G = te[B + u | 0] < (b | 0), S = G ? u : S, L = G ? L : u, u = (S + L | 0) + 1 >> 1, G = te[B + u | 0] < (b | 0), L = G ? L : u, ye = L, G = G ? u : S, u = (L + G | 0) + 1 >> 1, L = te[B + u | 0] < (b | 0), S = L ? ye : u, u = L ? u : G, u && (U = te[u + B | 0]), u = (b - U | 0) > (te[S + B | 0] - b | 0) ? S : u, u && (Z = te[u + B | 0] + 1 | 0), S = r[n + 32 >> 2] - Z | 0, r[n + 32 >> 2] = S;
+                  b = u - 1 | 0, G = S + 1 >>> 1 | 0, u = (b | 0) > te[G + B | 0], S = u ? S : G, z = S, G = u ? G : 0, u = (G + S | 0) + 1 >>> 1 | 0, S = te[B + u | 0] < (b | 0), z = S ? z : u, S = S ? u : G, u = (z + S | 0) + 1 >>> 1 | 0, G = te[B + u | 0] < (b | 0), S = G ? u : S, z = G ? z : u, u = (S + z | 0) + 1 >>> 1 | 0, G = te[B + u | 0] < (b | 0), S = G ? u : S, z = G ? z : u, u = (S + z | 0) + 1 >> 1, G = te[B + u | 0] < (b | 0), z = G ? z : u, ye = z, G = G ? u : S, u = (z + G | 0) + 1 >> 1, z = te[B + u | 0] < (b | 0), S = z ? ye : u, u = z ? u : G, u && (U = te[u + B | 0]), u = (b - U | 0) > (te[S + B | 0] - b | 0) ? S : u, u && (Z = te[u + B | 0] + 1 | 0), S = r[n + 32 >> 2] - Z | 0, r[n + 32 >> 2] = S;
                   t: {
                     i: {
                       if ((S | 0) > -1) {
@@ -80014,19 +80038,19 @@ function ov() {
                 return ve = W + 32 | 0, S;
               }
               function Om(n, l, d, u, p, m) {
-                var b = M(0), f = M(0), w = 0, S = 0, B = 0, L = 0, G = M(0), W = M(0), Z = M(0), U = 0, ae = 0, ce = M(0), Ae = 0, ne = 0, pe = M(0), ye = 0;
+                var b = M(0), f = M(0), w = 0, S = 0, B = 0, z = 0, G = M(0), W = M(0), Z = M(0), U = 0, ae = 0, ce = M(0), Ae = 0, ne = 0, pe = M(0), ye = 0;
                 m = ve, ye = m;
                 e: {
                   if ((u | 0) <= 0)
                     break e;
-                  if (L = d >>> 2 | 0, w = m - ((L << 2) + 15 & -16) | 0, m = w, ve = m, S = d + u | 0, B = m - ((S & -4) + 15 & -16) | 0, m = B, ve = m, U = u >>> 1 | 0, ae = m - ((U << 2) + 15 & -16) | 0, ve = ae, L)
-                    for (m = 0; r[(m << 2) + w >> 2] = r[(m << 3) + n >> 2], m = m + 1 | 0, (L | 0) != (m | 0); )
+                  if (z = d >>> 2 | 0, w = m - ((z << 2) + 15 & -16) | 0, m = w, ve = m, S = d + u | 0, B = m - ((S & -4) + 15 & -16) | 0, m = B, ve = m, U = u >>> 1 | 0, ae = m - ((U << 2) + 15 & -16) | 0, ve = ae, z)
+                    for (m = 0; r[(m << 2) + w >> 2] = r[(m << 3) + n >> 2], m = m + 1 | 0, (z | 0) != (m | 0); )
                       ;
                   if ((S | 0) >= 4)
                     for (m = S >> 2, S = (m | 0) > 1 ? m : 1, m = 0; r[(m << 2) + B >> 2] = r[(m << 3) + l >> 2], m = m + 1 | 0, (S | 0) != (m | 0); )
                       ;
-                  if (S = u >> 2, dl(w, B, ae, L, S, m), f = M(1), L)
-                    for (m = 0; b = H[(m << 2) + B >> 2], f = M(f + M(b * b)), m = m + 1 | 0, (L | 0) != (m | 0); )
+                  if (S = u >> 2, dl(w, B, ae, z, S, m), f = M(1), z)
+                    for (m = 0; b = H[(m << 2) + B >> 2], f = M(f + M(b * b)), m = m + 1 | 0, (z | 0) != (m | 0); )
                       ;
                   if (Ae = 1, (u | 0) > 3)
                     for (W = M(-1), m = 0, Z = M(-1); ; ) {
@@ -80040,20 +80064,20 @@ function ov() {
                         }
                         Ae = m, Z = b, G = f;
                       }
-                      if (b = H[(m + L << 2) + B >> 2], pe = M(b * b), b = H[B + w >> 2], f = M(zt(M(f + M(pe - M(b * b))), M(1))), m = m + 1 | 0, (S | 0) == (m | 0))
+                      if (b = H[(m + z << 2) + B >> 2], pe = M(b * b), b = H[B + w >> 2], f = M(zt(M(f + M(pe - M(b * b))), M(1))), m = m + 1 | 0, (S | 0) == (m | 0))
                         break;
                     }
                   t: {
                     if (!U) {
-                      L = d >> 1;
+                      z = d >> 1;
                       break t;
                     }
-                    for (L = d >> 1, Ae = Ae << 1, ne = ne << 1, S = 0; ; ) {
+                    for (z = d >> 1, Ae = Ae << 1, ne = ne << 1, S = 0; ; ) {
                       B = S << 2, u = ae + B | 0, r[u >> 2] = 0, m = S - ne | 0, w = m, m = m >> 31;
                       i: {
                         if ((m ^ m + w) >= 3 && (m = S - Ae | 0, w = m, m = m >> 31, (m ^ m + w) > 2))
                           break i;
-                        for (f = M(0), w = l + B | 0, m = 0; B = m << 2, f = M(f + M(H[B + n >> 2] * H[B + w >> 2])), m = m + 1 | 0, (L | 0) != (m | 0); )
+                        for (f = M(0), w = l + B | 0, m = 0; B = m << 2, f = M(f + M(H[B + n >> 2] * H[B + w >> 2])), m = m + 1 | 0, (z | 0) != (m | 0); )
                           ;
                         H[u >> 2] = zt(f, M(-1));
                       }
@@ -80061,7 +80085,7 @@ function ov() {
                         break;
                     }
                   }
-                  for (f = M(1), m = 0; b = H[(m << 2) + l >> 2], f = M(f + M(b * b)), m = m + 1 | 0, (L | 0) != (m | 0); )
+                  for (f = M(1), m = 0; b = H[(m << 2) + l >> 2], f = M(f + M(b * b)), m = m + 1 | 0, (z | 0) != (m | 0); )
                     ;
                   w = 0;
                   t: {
@@ -80080,7 +80104,7 @@ function ov() {
                         }
                         Z = b, G = f;
                       }
-                      if (b = H[(m + L << 2) + l >> 2], pe = M(b * b), b = H[l + B >> 2], f = M(zt(M(f + M(pe - M(b * b))), M(1))), m = m + 1 | 0, (U | 0) == (m | 0))
+                      if (b = H[(m + z << 2) + l >> 2], pe = M(b * b), b = H[l + B >> 2], f = M(zt(M(f + M(pe - M(b * b))), M(1))), m = m + 1 | 0, (U | 0) == (m | 0))
                         break;
                     }
                     if ((n | 0) < 1 | (U - 1 | 0) <= (n | 0) || (w = -1, m = (n << 2) + ae | 0, b = H[m + 4 >> 2], f = H[m - 4 >> 2], G = H[m >> 2], M(b - f) > M(M(G - f) * M(0.699999988079071))))
@@ -80093,7 +80117,7 @@ function ov() {
                 Re(33965, 33995, 303), ze();
               }
               function Gn(n, l, d, u, p, m) {
-                var b = M(0), f = 0, w = M(0), S = M(0), B = M(0), L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
+                var b = M(0), f = 0, w = M(0), S = M(0), B = M(0), z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
                 e: {
                   if (!m | p << 1 >= (l | 0))
                     break e;
@@ -80103,13 +80127,13 @@ function ov() {
                   if ((u | 0) < 1)
                     break e;
                   for (S = M(Ae), B = M(ne), Z = (l >>> 0) / (u >>> 0) | 0, U = Z - m | 0, G = Z - 3 | 0, ae = Z - 1 | 0, W = (m << 1 ^ -1) + Z | 0, pe = (d | 0) > -1, d = 0; ; ) {
-                    L = R(d, Z);
+                    z = R(d, Z);
                     t: {
                       if (!pe) {
                         i: {
                           if (!m)
                             break i;
-                          if (l = 0, ce = (L << 2) + n | 0, p = ce, (U | 0) >= 1)
+                          if (l = 0, ce = (z << 2) + n | 0, p = ce, (U | 0) >= 1)
                             for (; f = (m << 2) + p | 0, w = H[f >> 2], b = H[p >> 2], H[f >> 2] = M(b * S) + M(w * B), H[p >> 2] = M(b * B) - M(w * S), p = p + 4 | 0, l = l + 1 | 0, (U | 0) != (l | 0); )
                               ;
                           if ((W | 0) < 0)
@@ -80117,7 +80141,7 @@ function ov() {
                           for (p = (W << 2) + ce | 0, l = W; f = (m << 2) + p | 0, w = H[f >> 2], b = H[p >> 2], H[f >> 2] = M(b * S) + M(w * B), H[p >> 2] = M(b * B) - M(w * S), p = p - 4 | 0, f = (l | 0) > 0, l = l - 1 | 0, !!f; )
                             ;
                         }
-                        if (f = (L << 2) + n | 0, (ae | 0) >= 1)
+                        if (f = (z << 2) + n | 0, (ae | 0) >= 1)
                           for (b = H[f >> 2], l = 0, p = f; w = H[p + 4 >> 2], H[p >> 2] = M(b * S) - M(w * B), b = M(M(b * B) + M(w * S)), H[p + 4 >> 2] = b, p = p + 4 | 0, l = l + 1 | 0, (ae | 0) != (l | 0); )
                             ;
                         if ((G | 0) < 0)
@@ -80126,20 +80150,20 @@ function ov() {
                           ;
                         break t;
                       }
-                      if (L = (L << 2) + n | 0, (ae | 0) >= 1)
-                        for (b = H[L >> 2], l = 0, p = L; w = H[p + 4 >> 2], H[p >> 2] = M(b * S) + M(w * B), b = M(M(w * S) - M(b * B)), H[p + 4 >> 2] = b, p = p + 4 | 0, l = l + 1 | 0, (ae | 0) != (l | 0); )
+                      if (z = (z << 2) + n | 0, (ae | 0) >= 1)
+                        for (b = H[z >> 2], l = 0, p = z; w = H[p + 4 >> 2], H[p >> 2] = M(b * S) + M(w * B), b = M(M(w * S) - M(b * B)), H[p + 4 >> 2] = b, p = p + 4 | 0, l = l + 1 | 0, (ae | 0) != (l | 0); )
                           ;
                       if ((G | 0) >= 0)
-                        for (p = (G << 2) + L | 0, l = G; b = H[p + 4 >> 2], w = H[p >> 2], H[p + 4 >> 2] = M(b * S) - M(w * B), H[p >> 2] = M(w * S) + M(b * B), p = p - 4 | 0, f = (l | 0) > 0, l = l - 1 | 0, !!f; )
+                        for (p = (G << 2) + z | 0, l = G; b = H[p + 4 >> 2], w = H[p >> 2], H[p + 4 >> 2] = M(b * S) - M(w * B), H[p >> 2] = M(w * S) + M(b * B), p = p - 4 | 0, f = (l | 0) > 0, l = l - 1 | 0, !!f; )
                           ;
                       if (!m)
                         break t;
-                      if (l = 0, p = L, (U | 0) >= 1)
+                      if (l = 0, p = z, (U | 0) >= 1)
                         for (; f = (m << 2) + p | 0, b = H[f >> 2], w = H[p >> 2], H[f >> 2] = M(b * B) - M(w * S), H[p >> 2] = M(w * B) + M(b * S), p = p + 4 | 0, l = l + 1 | 0, (U | 0) != (l | 0); )
                           ;
                       if ((W | 0) < 0)
                         break t;
-                      for (p = (W << 2) + L | 0, l = W; f = (m << 2) + p | 0, b = H[f >> 2], w = H[p >> 2], H[f >> 2] = M(b * B) - M(w * S), H[p >> 2] = M(w * B) + M(b * S), p = p - 4 | 0, f = (l | 0) > 0, l = l - 1 | 0, !!f; )
+                      for (p = (W << 2) + z | 0, l = W; f = (m << 2) + p | 0, b = H[f >> 2], w = H[p >> 2], H[f >> 2] = M(b * B) - M(w * S), H[p >> 2] = M(w * B) + M(b * S), p = p - 4 | 0, f = (l | 0) > 0, l = l - 1 | 0, !!f; )
                         ;
                     }
                     if (d = d + 1 | 0, (u | 0) == (d | 0))
@@ -80148,7 +80172,7 @@ function ov() {
                 }
               }
               function ml(n, l) {
-                var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0;
+                var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0;
                 b = ve - 48 | 0, ve = b;
                 e: {
                   t: {
@@ -80195,17 +80219,17 @@ function ov() {
                       if (f >>> 0 > 1094263290)
                         break t;
                     }
-                    d = n * 0.6366197723675814 + 6755399441055744 + -6755399441055744, S = n + d * -1.5707963267341256, L = d * 6077100506506192e-26, n = S - L, ge[l >> 3] = n, B = f >>> 20 | 0, Ei(+n), m = Bt(1) | 0, Bt(0) | 0, m = (B - (m >>> 20 & 2047) | 0) < 17, st(d) < 2147483648 ? u = ~~d : u = -2147483648;
+                    d = n * 0.6366197723675814 + 6755399441055744 + -6755399441055744, S = n + d * -1.5707963267341256, z = d * 6077100506506192e-26, n = S - z, ge[l >> 3] = n, B = f >>> 20 | 0, Ei(+n), m = Bt(1) | 0, Bt(0) | 0, m = (B - (m >>> 20 & 2047) | 0) < 17, st(d) < 2147483648 ? u = ~~d : u = -2147483648;
                     i: {
                       if (m)
                         break i;
-                      if (n = d * 6077100506303966e-26, G = S - n, L = d * 20222662487959506e-37 - (S - G - n), n = G - L, ge[l >> 3] = n, Ei(+n), m = Bt(1) | 0, Bt(0) | 0, (B - (m >>> 20 & 2047) | 0) < 50) {
+                      if (n = d * 6077100506303966e-26, G = S - n, z = d * 20222662487959506e-37 - (S - G - n), n = G - z, ge[l >> 3] = n, Ei(+n), m = Bt(1) | 0, Bt(0) | 0, (B - (m >>> 20 & 2047) | 0) < 50) {
                         S = G;
                         break i;
                       }
-                      n = d * 20222662487111665e-37, S = G - n, L = d * 84784276603689e-45 - (G - S - n), n = S - L, ge[l >> 3] = n;
+                      n = d * 20222662487111665e-37, S = G - n, z = d * 84784276603689e-45 - (G - S - n), n = S - z, ge[l >> 3] = n;
                     }
-                    ge[l + 8 >> 3] = S - n - L;
+                    ge[l + 8 >> 3] = S - n - z;
                     break e;
                   }
                   if (f >>> 0 >= 2146435072) {
@@ -80634,7 +80658,7 @@ function ov() {
                 J[n + 28 >> 1] = 0, J[n + 30 >> 1] = 0;
               }
               function Km(n, l, d, u, p) {
-                var m = M(0), b = 0, f = 0, w = 0, S = 0, B = M(0), L = M(0), G = M(0), W = 0, Z = 0, U = 0, ae = M(0), ce = M(0), Ae = M(0), ne = M(0), pe = M(0), ye = M(0), xe = M(0);
+                var m = M(0), b = 0, f = 0, w = 0, S = 0, B = M(0), z = M(0), G = M(0), W = 0, Z = 0, U = 0, ae = M(0), ce = M(0), Ae = M(0), ne = M(0), pe = M(0), ye = M(0), xe = M(0);
                 for (b = ve - 48 | 0, ve = b, W = d >> 1, w = r[n >> 2], U = (W | 0) > 2 ? W : 2, f = 1; S = f << 3, Z = S + w | 0, H[(f << 2) + l >> 2] = M(H[Z >> 2] + M(M(H[Z - 4 >> 2] + H[(S | 4) + w >> 2]) * M(0.5))) * M(0.5), f = f + 1 | 0, (U | 0) != (f | 0); )
                   ;
                 if (m = M(M(M(H[w + 4 >> 2] * M(0.5)) + H[w >> 2]) * M(0.5)), H[l >> 2] = m, (u | 0) == 2) {
@@ -80646,19 +80670,19 @@ function ov() {
                   }
                   H[l >> 2] = m + M(M(M(H[w + 4 >> 2] * M(0.5)) + H[w >> 2]) * M(0.5));
                 }
-                for (f = 0, Bl(l, b + 16 | 0, 0, 0, 4, W, p), H[b + 16 >> 2] = H[b + 16 >> 2] * M(1.000100016593933), m = H[b + 20 >> 2], H[b + 20 >> 2] = m - M(M(m * M(0.00800000037997961)) * M(0.00800000037997961)), m = H[b + 24 >> 2], H[b + 24 >> 2] = m - M(M(m * M(0.01600000075995922)) * M(0.01600000075995922)), m = H[b + 28 >> 2], H[b + 28 >> 2] = m - M(M(m * M(0.024000000208616257)) * M(0.024000000208616257)), m = H[b + 32 >> 2], H[b + 32 >> 2] = m - M(M(m * M(0.03200000151991844)) * M(0.03200000151991844)), Sl(b, b + 16 | 0, 4), m = M(H[b + 8 >> 2] * M(0.7289999127388)), H[b + 8 >> 2] = m, B = M(H[b + 12 >> 2] * M(0.6560999155044556)), H[b + 12 >> 2] = B, L = M(H[b + 4 >> 2] * M(0.809999942779541)), H[b + 4 >> 2] = L, G = M(H[b >> 2] * M(0.8999999761581421)), H[b >> 2] = G, ce = M(B + M(m * M(0.800000011920929))), Ae = M(m + M(L * M(0.800000011920929))), ne = M(L + M(G * M(0.800000011920929))), pe = M(B * M(0.800000011920929)), ye = M(G + M(0.800000011920929)), m = M(0), B = M(0), L = M(0), G = M(0); w = (f << 2) + l | 0, ae = H[w >> 2], H[w >> 2] = M(pe * xe) + M(M(ce * m) + M(M(Ae * B) + M(M(ne * L) + M(M(ye * G) + ae)))), xe = m, m = B, B = L, L = G, G = ae, f = f + 1 | 0, (W | 0) != (f | 0); )
+                for (f = 0, Bl(l, b + 16 | 0, 0, 0, 4, W, p), H[b + 16 >> 2] = H[b + 16 >> 2] * M(1.000100016593933), m = H[b + 20 >> 2], H[b + 20 >> 2] = m - M(M(m * M(0.00800000037997961)) * M(0.00800000037997961)), m = H[b + 24 >> 2], H[b + 24 >> 2] = m - M(M(m * M(0.01600000075995922)) * M(0.01600000075995922)), m = H[b + 28 >> 2], H[b + 28 >> 2] = m - M(M(m * M(0.024000000208616257)) * M(0.024000000208616257)), m = H[b + 32 >> 2], H[b + 32 >> 2] = m - M(M(m * M(0.03200000151991844)) * M(0.03200000151991844)), Sl(b, b + 16 | 0, 4), m = M(H[b + 8 >> 2] * M(0.7289999127388)), H[b + 8 >> 2] = m, B = M(H[b + 12 >> 2] * M(0.6560999155044556)), H[b + 12 >> 2] = B, z = M(H[b + 4 >> 2] * M(0.809999942779541)), H[b + 4 >> 2] = z, G = M(H[b >> 2] * M(0.8999999761581421)), H[b >> 2] = G, ce = M(B + M(m * M(0.800000011920929))), Ae = M(m + M(z * M(0.800000011920929))), ne = M(z + M(G * M(0.800000011920929))), pe = M(B * M(0.800000011920929)), ye = M(G + M(0.800000011920929)), m = M(0), B = M(0), z = M(0), G = M(0); w = (f << 2) + l | 0, ae = H[w >> 2], H[w >> 2] = M(pe * xe) + M(M(ce * m) + M(M(Ae * B) + M(M(ne * z) + M(M(ye * G) + ae)))), xe = m, m = B, B = z, z = G, G = ae, f = f + 1 | 0, (W | 0) != (f | 0); )
                   ;
                 ve = b + 48 | 0;
               }
               function Jm(n, l, d) {
-                var u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0;
-                G = (d << 1) + l | 0, W = d - 1 | 0, L = (W << 1) + n | 0, ae = (d | 0) < 2;
+                var u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0;
+                G = (d << 1) + l | 0, W = d - 1 | 0, z = (W << 1) + n | 0, ae = (d | 0) < 2;
                 e: {
                   for (; ; ) {
                     if (m = J[n >> 1], S = J[l >> 1], u = m - S | 0, p = 1, b = 0, !ae)
                       for (; f = m << 16, B = p << 1, m = J[B + n >> 1], f = (m - (f >> 16) | 0) - J[l + B >> 1] | 0, w = f, f = (u | 0) > (f | 0), u = f ? w : u, b = f ? p : b, p = p + 1 | 0, (p | 0) != (d | 0); )
                         ;
-                    if (m = J[G >> 1], p = 32768 - (m + J[L >> 1] | 0) | 0, w = p, p = (u | 0) > (p | 0), ((p ? w : u) | 0) > -1)
+                    if (m = J[G >> 1], p = 32768 - (m + J[z >> 1] | 0) | 0, w = p, p = (u | 0) > (p | 0), ((p ? w : u) | 0) > -1)
                       break e;
                     u = p ? d : b;
                     t: {
@@ -80674,7 +80698,7 @@ function ov() {
                             S = 0;
                             break i;
                           }
-                          J[L >> 1] = -32768 - m;
+                          J[z >> 1] = -32768 - m;
                           break t;
                         }
                         if (p = 1, (u | 0) == 1)
@@ -80709,31 +80733,31 @@ function ov() {
                   if (Hp(n, d), p = J[n >> 1], u = J[l >> 1], u = (u | 0) < (p | 0) ? p : u, J[n >> 1] = u, f = (d | 0) < 2, !f)
                     for (p = 1; b = p << 1, m = b + n | 0, w = m, m = J[m >> 1], u = J[l + b >> 1] + (u << 16 >> 16) | 0, u = (u | 0) < 32767 ? u : 32767, u = (u | 0) > -32768 ? u : -32768, u = (u | 0) < (m | 0) ? m : u, J[w >> 1] = u, p = p + 1 | 0, (p | 0) != (d | 0); )
                       ;
-                  if (p = J[L >> 1], u = 32768 - J[G >> 1] | 0, u = (u | 0) > (p | 0) ? p : u, J[L >> 1] = u, f)
+                  if (p = J[z >> 1], u = 32768 - J[G >> 1] | 0, u = (u | 0) > (p | 0) ? p : u, J[z >> 1] = u, f)
                     break e;
                   for (p = d - 2 | 0; b = p << 1, m = b + n | 0, d = m, m = J[m >> 1], u = (u << 16 >> 16) - J[(l + b | 0) + 2 >> 1] | 0, u = (u | 0) > (m | 0) ? m : u, J[d >> 1] = u, b = (p | 0) > 0, p = p - 1 | 0, !!b; )
                     ;
                 }
               }
               function pl(n, l, d, u, p, m) {
-                var b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
-                w = ve - 16 | 0, ve = w, ae = r[n + 24 >> 2], ce = ae - 1 | 0, W = r[n + 72 >> 2], Ae = r[n + 28 >> 2], ne = R(Ae, l), Z = W + (ne << 2) | 0, pe = r[n + 88 >> 2], L = r[m >> 2], G = r[u >> 2], b = l << 2, f = b + r[n + 68 >> 2] | 0;
+                var b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
+                w = ve - 16 | 0, ve = w, ae = r[n + 24 >> 2], ce = ae - 1 | 0, W = r[n + 72 >> 2], Ae = r[n + 28 >> 2], ne = R(Ae, l), Z = W + (ne << 2) | 0, pe = r[n + 88 >> 2], z = r[m >> 2], G = r[u >> 2], b = l << 2, f = b + r[n + 68 >> 2] | 0;
                 e: {
                   if (r[f >> 2]) {
-                    if (r[w + 12 >> 2] = L, r[w + 8 >> 2] = r[f >> 2], r[n + 56 >> 2] = 1, S = ha[r[n + 84 >> 2]](n, l, Z, w + 8 | 0, p, w + 12 | 0) | 0, f = r[w + 8 >> 2], b = r[n + 60 >> 2] + b | 0, B = r[b >> 2], (f | 0) > (B | 0) && (r[w + 8 >> 2] = B, f = B), r[w + 12 >> 2] = S, r[b >> 2] = r[b >> 2] - f, f = r[w + 8 >> 2], (ae | 0) >= 2)
+                    if (r[w + 12 >> 2] = z, r[w + 8 >> 2] = r[f >> 2], r[n + 56 >> 2] = 1, S = ha[r[n + 84 >> 2]](n, l, Z, w + 8 | 0, p, w + 12 | 0) | 0, f = r[w + 8 >> 2], b = r[n + 60 >> 2] + b | 0, B = r[b >> 2], (f | 0) > (B | 0) && (r[w + 8 >> 2] = B, f = B), r[w + 12 >> 2] = S, r[b >> 2] = r[b >> 2] - f, f = r[w + 8 >> 2], (ae | 0) >= 2)
                       for (b = 0; r[(b << 2) + Z >> 2] = r[(b + f << 2) + Z >> 2], b = b + 1 | 0, (ce | 0) != (b | 0); )
                         ;
                     if (U = r[n + 68 >> 2] + (l << 2) | 0, S = r[U >> 2] - f | 0, r[U >> 2] = S, S)
                       for (b = 0, B = r[w + 8 >> 2]; f = b + ce | 0, r[(f << 2) + Z >> 2] = r[(f + B << 2) + Z >> 2], b = b + 1 | 0, (S | 0) != (b | 0); )
                         ;
-                    if (b = r[w + 12 >> 2], L = L - b | 0, r[U >> 2])
+                    if (b = r[w + 12 >> 2], z = z - b | 0, r[U >> 2])
                       break e;
                     p = (R(r[n + 92 >> 2], b) << 2) + p | 0;
                   }
-                  if (!L | !G)
+                  if (!z | !G)
                     break e;
                   for (U = Ae - ce | 0, Ae = ((ae + ne << 2) + W | 0) - 4 | 0; ; ) {
-                    f = G >>> 0 > U >>> 0 ? U : G, r[w + 12 >> 2] = f, r[w + 8 >> 2] = L;
+                    f = G >>> 0 > U >>> 0 ? U : G, r[w + 12 >> 2] = f, r[w + 8 >> 2] = z;
                     t: {
                       if (d) {
                         if (b = 0, !f)
@@ -80751,16 +80775,16 @@ function ov() {
                         ;
                       b = r[w + 12 >> 2];
                     }
-                    if (G = G - S | 0, f = r[w + 8 >> 2], L = L - f | 0, !L)
+                    if (G = G - S | 0, f = r[w + 8 >> 2], z = z - f | 0, !z)
                       break e;
                     if (d = d ? (R(b, pe) << 2) + d | 0 : 0, p = (R(r[n + 92 >> 2], f) << 2) + p | 0, !G)
                       break;
                   }
                 }
-                return r[u >> 2] = r[u >> 2] - G, r[m >> 2] = r[m >> 2] - L, ve = w + 16 | 0, b = r[n + 84 >> 2], (b | 0) == 8;
+                return r[u >> 2] = r[u >> 2] - G, r[m >> 2] = r[m >> 2] - z, ve = w + 16 | 0, b = r[n + 84 >> 2], (b | 0) == 8;
               }
               function Zm(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0;
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0;
                 e: {
                   t: {
                     i: {
@@ -80811,24 +80835,24 @@ function ov() {
                       f = 63 - m | 0, m = m + 1 | 0;
                     }
                     if (S = l, p = n, B = 0, w = m & 63, b = w & 31, (w & 63) >>> 0 >= 32 ? G = S >>> b | 0 : (B = S >>> b | 0, G = ((1 << b) - 1 & S) << 32 - b | p >>> b), W = B, B = l, S = n, w = f & 63, b = w & 31, (w & 63) >>> 0 >= 32 ? (p = S << b, n = 0) : (p = (1 << b) - 1 & S >>> 32 - b | B << b, n = S << b), l = p, m)
-                      for (p = u - 1 | 0, b = d - 1 | 0, p = (b | 0) != -1 ? p + 1 | 0 : p, f = b, S = p; p = G, w = p << 1, p = W << 1 | p >>> 31, G = w | l >>> 31, L = G, B = p, p = f, w = L, b = S - ((p >>> 0 < w >>> 0) + B | 0) | 0, W = u & b >> 31, p = w, L = b >> 31, w = L & d, G = p - w | 0, W = B - ((p >>> 0 < w >>> 0) + W | 0) | 0, p = l << 1 | n >>> 31, n = n << 1 | Z, l = p | ae, U = 0, L = L & 1, Z = L, m = m - 1 | 0, !!m; )
+                      for (p = u - 1 | 0, b = d - 1 | 0, p = (b | 0) != -1 ? p + 1 | 0 : p, f = b, S = p; p = G, w = p << 1, p = W << 1 | p >>> 31, G = w | l >>> 31, z = G, B = p, p = f, w = z, b = S - ((p >>> 0 < w >>> 0) + B | 0) | 0, W = u & b >> 31, p = w, z = b >> 31, w = z & d, G = p - w | 0, W = B - ((p >>> 0 < w >>> 0) + W | 0) | 0, p = l << 1 | n >>> 31, n = n << 1 | Z, l = p | ae, U = 0, z = z & 1, Z = z, m = m - 1 | 0, !!m; )
                         ;
-                    return Nt = U | (l << 1 | n >>> 31), n << 1 | L;
+                    return Nt = U | (l << 1 | n >>> 31), n << 1 | z;
                   }
                   n = 0, l = 0;
                 }
                 return Nt = l, n;
               }
               function _l(n, l, d, u) {
-                var p = M(0), m = 0, b = M(0), f = M(0), w = M(0), S = M(0), B = M(0), L = M(0), G = M(0), W = M(0), Z = 0;
+                var p = M(0), m = 0, b = M(0), f = M(0), w = M(0), S = M(0), B = M(0), z = M(0), G = M(0), W = M(0), Z = 0;
                 {
-                  m = l + 12 | 0, G = H[l + 8 >> 2], b = H[l + 4 >> 2], L = H[l >> 2];
+                  m = l + 12 | 0, G = H[l + 8 >> 2], b = H[l + 4 >> 2], z = H[l >> 2];
                   {
-                    for (Z = u - 3 | 0, f = H[d + 12 >> 2], w = H[d + 8 >> 2], S = H[d + 4 >> 2], B = H[d >> 2], l = 0; p = H[n >> 2], W = H[m >> 2], f = M(M(p * W) + f), H[d + 12 >> 2] = f, w = M(M(G * p) + w), H[d + 8 >> 2] = w, S = M(M(b * p) + S), H[d + 4 >> 2] = S, B = M(M(L * p) + B), H[d >> 2] = B, p = H[n + 4 >> 2], L = H[m + 4 >> 2], f = M(f + M(p * L)), H[d + 12 >> 2] = f, w = M(w + M(W * p)), H[d + 8 >> 2] = w, S = M(S + M(G * p)), H[d + 4 >> 2] = S, B = M(B + M(b * p)), H[d >> 2] = B, p = H[n + 8 >> 2], b = H[m + 8 >> 2], f = M(f + M(p * b)), H[d + 12 >> 2] = f, w = M(w + M(L * p)), H[d + 8 >> 2] = w, S = M(S + M(W * p)), H[d + 4 >> 2] = S, B = M(B + M(G * p)), H[d >> 2] = B, p = H[n + 12 >> 2], G = H[m + 12 >> 2], f = M(f + M(p * G)), H[d + 12 >> 2] = f, w = M(w + M(b * p)), H[d + 8 >> 2] = w, S = M(S + M(L * p)), H[d + 4 >> 2] = S, B = M(B + M(W * p)), H[d >> 2] = B, m = m + 16 | 0, n = n + 16 | 0, l = l + 4 | 0, (Z | 0) > (l | 0); )
+                    for (Z = u - 3 | 0, f = H[d + 12 >> 2], w = H[d + 8 >> 2], S = H[d + 4 >> 2], B = H[d >> 2], l = 0; p = H[n >> 2], W = H[m >> 2], f = M(M(p * W) + f), H[d + 12 >> 2] = f, w = M(M(G * p) + w), H[d + 8 >> 2] = w, S = M(M(b * p) + S), H[d + 4 >> 2] = S, B = M(M(z * p) + B), H[d >> 2] = B, p = H[n + 4 >> 2], z = H[m + 4 >> 2], f = M(f + M(p * z)), H[d + 12 >> 2] = f, w = M(w + M(W * p)), H[d + 8 >> 2] = w, S = M(S + M(G * p)), H[d + 4 >> 2] = S, B = M(B + M(b * p)), H[d >> 2] = B, p = H[n + 8 >> 2], b = H[m + 8 >> 2], f = M(f + M(p * b)), H[d + 12 >> 2] = f, w = M(w + M(z * p)), H[d + 8 >> 2] = w, S = M(S + M(W * p)), H[d + 4 >> 2] = S, B = M(B + M(G * p)), H[d >> 2] = B, p = H[n + 12 >> 2], G = H[m + 12 >> 2], f = M(f + M(p * G)), H[d + 12 >> 2] = f, w = M(w + M(b * p)), H[d + 8 >> 2] = w, S = M(S + M(z * p)), H[d + 4 >> 2] = S, B = M(B + M(W * p)), H[d >> 2] = B, m = m + 16 | 0, n = n + 16 | 0, l = l + 4 | 0, (Z | 0) > (l | 0); )
                       ;
                     l = u & -4;
                   }
-                  Z = l | 1, (l | 0) < (u | 0) && (W = H[m >> 2], p = H[n >> 2], H[d >> 2] = M(L * p) + H[d >> 2], H[d + 4 >> 2] = M(b * p) + H[d + 4 >> 2], H[d + 8 >> 2] = M(G * p) + H[d + 8 >> 2], H[d + 12 >> 2] = M(p * W) + H[d + 12 >> 2], m = m + 4 | 0, n = n + 4 | 0), l = Z + 1 | 0, (u | 0) > (Z | 0) && (L = H[m >> 2], p = H[n >> 2], H[d >> 2] = M(b * p) + H[d >> 2], H[d + 4 >> 2] = M(G * p) + H[d + 4 >> 2], H[d + 8 >> 2] = M(W * p) + H[d + 8 >> 2], H[d + 12 >> 2] = M(p * L) + H[d + 12 >> 2], m = m + 4 | 0, n = n + 4 | 0), (l | 0) < (u | 0) && (p = H[m >> 2], b = H[n >> 2], H[d >> 2] = M(G * b) + H[d >> 2], H[d + 4 >> 2] = M(W * b) + H[d + 4 >> 2], H[d + 8 >> 2] = M(L * b) + H[d + 8 >> 2], H[d + 12 >> 2] = M(b * p) + H[d + 12 >> 2]);
+                  Z = l | 1, (l | 0) < (u | 0) && (W = H[m >> 2], p = H[n >> 2], H[d >> 2] = M(z * p) + H[d >> 2], H[d + 4 >> 2] = M(b * p) + H[d + 4 >> 2], H[d + 8 >> 2] = M(G * p) + H[d + 8 >> 2], H[d + 12 >> 2] = M(p * W) + H[d + 12 >> 2], m = m + 4 | 0, n = n + 4 | 0), l = Z + 1 | 0, (u | 0) > (Z | 0) && (z = H[m >> 2], p = H[n >> 2], H[d >> 2] = M(b * p) + H[d >> 2], H[d + 4 >> 2] = M(G * p) + H[d + 4 >> 2], H[d + 8 >> 2] = M(W * p) + H[d + 8 >> 2], H[d + 12 >> 2] = M(p * z) + H[d + 12 >> 2], m = m + 4 | 0, n = n + 4 | 0), (l | 0) < (u | 0) && (p = H[m >> 2], b = H[n >> 2], H[d >> 2] = M(G * b) + H[d >> 2], H[d + 4 >> 2] = M(W * b) + H[d + 4 >> 2], H[d + 8 >> 2] = M(z * b) + H[d + 8 >> 2], H[d + 12 >> 2] = M(b * p) + H[d + 12 >> 2]);
                   return;
                 }
               }
@@ -80900,15 +80924,15 @@ function ov() {
                 Re(7468, 7530, 82), ze();
               }
               function hr(n, l) {
-                var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0;
+                var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0;
                 if (l >>> 0 > 1) {
                   B = l - 1 | 0;
                   e: {
                     if (B >>> 0 >= 256) {
-                      if (p = r[n + 28 >> 2], f = 24 - Ue(B) | 0, d = B >>> f | 0, u = d + 1 | 0, l = (p >>> 0) / (u >>> 0) | 0, r[n + 36 >> 2] = l, m = r[n + 32 >> 2], w = m, m = (m >>> 0) / (l >>> 0) | 0, b = m + 1 | 0, u = b - u | 0, L = (u >>> 0 > b >>> 0 ? 0 : u) + (d - m | 0) | 0, d = R(d - L | 0, l), u = w - d | 0, r[n + 32 >> 2] = u, d = L ? l : p - d | 0, r[n + 28 >> 2] = d, d >>> 0 <= 8388608)
+                      if (p = r[n + 28 >> 2], f = 24 - Ue(B) | 0, d = B >>> f | 0, u = d + 1 | 0, l = (p >>> 0) / (u >>> 0) | 0, r[n + 36 >> 2] = l, m = r[n + 32 >> 2], w = m, m = (m >>> 0) / (l >>> 0) | 0, b = m + 1 | 0, u = b - u | 0, z = (u >>> 0 > b >>> 0 ? 0 : u) + (d - m | 0) | 0, d = R(d - z | 0, l), u = w - d | 0, r[n + 32 >> 2] = u, d = z ? l : p - d | 0, r[n + 28 >> 2] = d, d >>> 0 <= 8388608)
                         for (p = r[n + 24 >> 2], m = r[n + 40 >> 2], b = r[n + 20 >> 2], G = r[n + 4 >> 2]; w = d << 8, r[n + 28 >> 2] = w, b = b + 8 | 0, r[n + 20 >> 2] = b, l = 0, p >>> 0 < G >>> 0 && (S = p + 1 | 0, r[n + 24 >> 2] = S, l = te[r[n >> 2] + p | 0], p = S), r[n + 40 >> 2] = l, u = ((m << 8 | l) >>> 1 & 255 | u << 8 & 2147483392) ^ 255, r[n + 32 >> 2] = u, S = d >>> 0 < 32769, m = l, d = w, !!S; )
                           ;
-                      w = L << f, u = r[n + 12 >> 2], l = r[n + 16 >> 2];
+                      w = z << f, u = r[n + 12 >> 2], l = r[n + 16 >> 2];
                       t: {
                         if (f >>> 0 <= l >>> 0) {
                           b = l;
@@ -80931,11 +80955,11 @@ function ov() {
                 Re(6958, 6982, 203), ze();
               }
               function Xm(n, l, d, u, p) {
-                var m = 0, b = M(0), f = M(0), w = 0, S = M(0), B = M(0), L = 0, G = 0, W = M(0), Z = 0, U = 0, ae = M(0), ce = 0, Ae = M(0);
-                for (p = ve, ce = p, m = (u << 2) + 15 & -16, p = p - m | 0, ve = p, Z = p - m | 0, ve = Z, L = (u | 0) > 1 ? u : 1, G = Ot(p, 0, L << 2), p = 0; m = p << 2, w = m + n | 0, b = H[w >> 2], r[m + Z >> 2] = b < M(0), H[w >> 2] = st(b), r[l + m >> 2] = 0, p = p + 1 | 0, (L | 0) != (p | 0); )
+                var m = 0, b = M(0), f = M(0), w = 0, S = M(0), B = M(0), z = 0, G = 0, W = M(0), Z = 0, U = 0, ae = M(0), ce = 0, Ae = M(0);
+                for (p = ve, ce = p, m = (u << 2) + 15 & -16, p = p - m | 0, ve = p, Z = p - m | 0, ve = Z, z = (u | 0) > 1 ? u : 1, G = Ot(p, 0, z << 2), p = 0; m = p << 2, w = m + n | 0, b = H[w >> 2], r[m + Z >> 2] = b < M(0), H[w >> 2] = st(b), r[l + m >> 2] = 0, p = p + 1 | 0, (z | 0) != (p | 0); )
                   ;
                 if (b = M(0), (d | 0) > u >> 1) {
-                  for (p = 0; b = M(b + H[(p << 2) + n >> 2]), p = p + 1 | 0, (L | 0) != (p | 0); )
+                  for (p = 0; b = M(b + H[(p << 2) + n >> 2]), p = p + 1 | 0, (z | 0) != (p | 0); )
                     ;
                   for (b < M(64) && !(b > M(10000000036274937e-31) ^ 1) || (r[n >> 2] = 1065353216, Ot(n + 4 | 0, 0, (((u | 0) > 2 ? u : 2) << 2) - 4 | 0), b = M(1)), S = M(M(M(d | 0) + M(0.800000011920929)) * M(M(1) / b)), m = 0, b = M(0); ; ) {
                     w = m << 2, U = w + l | 0, B = H[n + w >> 2], f = M(si(M(S * B)));
@@ -80946,7 +80970,7 @@ function ov() {
                       }
                       p = -2147483648;
                     }
-                    if (r[U >> 2] = p, f = M(p | 0), H[w + G >> 2] = f + f, W = M(W + M(B * f)), d = d - p | 0, b = M(b + M(f * f)), m = m + 1 | 0, (L | 0) == (m | 0))
+                    if (r[U >> 2] = p, f = M(p | 0), H[w + G >> 2] = f + f, W = M(W + M(B * f)), d = d - p | 0, b = M(b + M(f * f)), m = m + 1 | 0, (z | 0) == (m | 0))
                       break;
                   }
                 }
@@ -80964,7 +80988,7 @@ function ov() {
                       break;
                   }
                 }
-                for (p = 0; m = p << 2, w = m + l | 0, m = r[m + Z >> 2], r[w >> 2] = m + (r[w >> 2] ^ 0 - m), p = p + 1 | 0, (L | 0) != (p | 0); )
+                for (p = 0; m = p << 2, w = m + l | 0, m = r[m + Z >> 2], r[w >> 2] = m + (r[w >> 2] ^ 0 - m), p = p + 1 | 0, (z | 0) != (p | 0); )
                   ;
                 return ve = ce, b;
               }
@@ -81053,7 +81077,7 @@ function ov() {
                 }
                 Re(2758, 2778, 94), ze();
               }
-              function On(n, l, d, u, p, m, b, f, w, S, B, L) {
+              function On(n, l, d, u, p, m, b, f, w, S, B, z) {
                 var G = M(0), W = M(0), Z = M(0), U = M(0), ae = 0, ce = M(0), Ae = 0, ne = 0, pe = 0, ye = 0, xe = M(0), de = M(0), he = M(0), Ce = M(0), Ie = M(0), Le = M(0), Fe = M(0), Ye = M(0), Ze = M(0);
                 e: {
                   if (!(m != M(0) | b != M(0))) {
@@ -81062,8 +81086,8 @@ function ov() {
                     Qa(n, l, p << 2);
                     return;
                   }
-                  if (L = (u | 0) > 15 ? u : 15, Ae = -2 - L | 0, ne = L ^ -1, pe = 1 - L | 0, ye = 0 - L | 0, u = R(w, 12), xe = M(H[u + 1624 >> 2] * b), de = M(H[u + 1620 >> 2] * b), he = M(H[u + 1616 >> 2] * b), u = m == b && (f | 0) == (w | 0) ? 0 : B, w = (d | 0) > 15 ? d : 15, u = (L | 0) == (w | 0) ? u : B, (u | 0) >= 1) {
-                    for (B = R(f, 12), Ce = M(H[B + 1624 >> 2] * m), Ie = M(H[B + 1620 >> 2] * m), Le = M(H[B + 1616 >> 2] * m), f = 2 - L | 0, G = H[(pe << 2) + l >> 2], W = H[(ye << 2) + l >> 2], Z = H[(ne << 2) + l >> 2], m = H[(Ae << 2) + l >> 2], B = 0; d = B << 2, ae = d + n | 0, U = H[(f + B << 2) + l >> 2], ce = M(m + U), m = H[d + S >> 2], m = M(m * m), ce = M(ce * M(xe * m)), Fe = M(M(G + Z) * M(de * m)), Ye = M(W * M(he * m)), Ze = H[l + d >> 2], d = (B - w << 2) + l | 0, m = M(M(1) - m), H[ae >> 2] = ce + M(Fe + M(Ye + M(M(M(Ze + M(H[d >> 2] * M(Le * m))) + M(M(Ie * m) * M(H[d + 4 >> 2] + H[d - 4 >> 2]))) + M(M(Ce * m) * M(H[d + 8 >> 2] + H[d - 8 >> 2]))))), m = Z, Z = W, W = G, G = U, B = B + 1 | 0, (B | 0) != (u | 0); )
+                  if (z = (u | 0) > 15 ? u : 15, Ae = -2 - z | 0, ne = z ^ -1, pe = 1 - z | 0, ye = 0 - z | 0, u = R(w, 12), xe = M(H[u + 1624 >> 2] * b), de = M(H[u + 1620 >> 2] * b), he = M(H[u + 1616 >> 2] * b), u = m == b && (f | 0) == (w | 0) ? 0 : B, w = (d | 0) > 15 ? d : 15, u = (z | 0) == (w | 0) ? u : B, (u | 0) >= 1) {
+                    for (B = R(f, 12), Ce = M(H[B + 1624 >> 2] * m), Ie = M(H[B + 1620 >> 2] * m), Le = M(H[B + 1616 >> 2] * m), f = 2 - z | 0, G = H[(pe << 2) + l >> 2], W = H[(ye << 2) + l >> 2], Z = H[(ne << 2) + l >> 2], m = H[(Ae << 2) + l >> 2], B = 0; d = B << 2, ae = d + n | 0, U = H[(f + B << 2) + l >> 2], ce = M(m + U), m = H[d + S >> 2], m = M(m * m), ce = M(ce * M(xe * m)), Fe = M(M(G + Z) * M(de * m)), Ye = M(W * M(he * m)), Ze = H[l + d >> 2], d = (B - w << 2) + l | 0, m = M(M(1) - m), H[ae >> 2] = ce + M(Fe + M(Ye + M(M(M(Ze + M(H[d >> 2] * M(Le * m))) + M(M(Ie * m) * M(H[d + 4 >> 2] + H[d - 4 >> 2]))) + M(M(Ce * m) * M(H[d + 8 >> 2] + H[d - 8 >> 2]))))), m = Z, Z = W, W = G, G = U, B = B + 1 | 0, (B | 0) != (u | 0); )
                       ;
                     ae = u;
                   }
@@ -81075,7 +81099,7 @@ function ov() {
                   }
                   if (u = p - ae | 0, (u | 0) < 1)
                     break e;
-                  for (B = ae << 2, n = B + n | 0, S = 2 - L | 0, d = l + B | 0, Z = H[d + (Ae << 2) >> 2], m = H[(ne << 2) + d >> 2], G = H[(ye << 2) + d >> 2], W = H[(pe << 2) + d >> 2], B = 0; l = B << 2, U = H[(S + B << 2) + d >> 2], H[l + n >> 2] = M(xe * M(Z + U)) + M(M(de * M(m + W)) + M(M(he * G) + H[l + d >> 2])), Z = m, m = G, G = W, W = U, B = B + 1 | 0, (B | 0) != (u | 0); )
+                  for (B = ae << 2, n = B + n | 0, S = 2 - z | 0, d = l + B | 0, Z = H[d + (Ae << 2) >> 2], m = H[(ne << 2) + d >> 2], G = H[(ye << 2) + d >> 2], W = H[(pe << 2) + d >> 2], B = 0; l = B << 2, U = H[(S + B << 2) + d >> 2], H[l + n >> 2] = M(xe * M(Z + U)) + M(M(de * M(m + W)) + M(M(he * G) + H[l + d >> 2])), Z = m, m = G, G = W, W = U, B = B + 1 | 0, (B | 0) != (u | 0); )
                     ;
                 }
               }
@@ -81159,26 +81183,26 @@ function ov() {
                 return ve = u + 48 | 0, d | 0;
               }
               function tp(n, l, d, u, p, m, b) {
-                var f = 0, w = M(0), S = 0, B = 0, L = 0, G = M(0), W = 0, Z = 0, U = M(0), ae = 0, ce = 0, Ae = 0;
+                var f = 0, w = M(0), S = 0, B = 0, z = 0, G = M(0), W = 0, Z = 0, U = M(0), ae = 0, ce = 0, Ae = 0;
                 b = ve - 16 | 0, S = b, ve = b;
                 {
-                  W = b - ((p << 2) + 15 & -16) | 0, L = W, ve = L, f = u + p | 0, L = L - ((f << 2) + 15 & -16) | 0, ve = L, Z = f, b = 0, B = 0;
+                  W = b - ((p << 2) + 15 & -16) | 0, z = W, ve = z, f = u + p | 0, z = z - ((f << 2) + 15 & -16) | 0, ve = z, Z = f, b = 0, B = 0;
                   {
                     for (; r[(b << 2) + W >> 2] = r[((b ^ -1) + p << 2) + l >> 2], b = b + 1 | 0, (b | 0) != (p | 0); )
                       ;
-                    for (b = 0, B = 0; H[(b << 2) + L >> 2] = -H[((b ^ -1) + p << 2) + m >> 2], b = b + 1 | 0, (b | 0) != (p | 0); )
+                    for (b = 0, B = 0; H[(b << 2) + z >> 2] = -H[((b ^ -1) + p << 2) + m >> 2], b = b + 1 | 0, (b | 0) != (p | 0); )
                       ;
                     B = p;
                   }
-                  if (b = B, (Z | 0) > (b | 0) && Ot((b << 2) + L | 0, 0, f - b << 2), f = 0, (u | 0) >= 4)
-                    for (Ae = u - 3 | 0; b = f << 2, r[S >> 2] = r[b + n >> 2], Z = b | 4, r[S + 4 >> 2] = r[Z + n >> 2], ae = b | 8, r[S + 8 >> 2] = r[ae + n >> 2], ce = b | 12, r[S + 12 >> 2] = r[ce + n >> 2], _l(W, b + L | 0, S, p), B = (p + f << 2) + L | 0, w = H[S >> 2], H[B >> 2] = -w, H[d + b >> 2] = w, G = M(H[S + 4 >> 2] - M(w * H[l >> 2])), H[S + 4 >> 2] = G, H[B + 4 >> 2] = -G, H[d + Z >> 2] = G, U = M(M(H[S + 8 >> 2] - M(G * H[l >> 2])) - M(w * H[l + 4 >> 2])), H[S + 8 >> 2] = U, H[B + 8 >> 2] = -U, H[d + ae >> 2] = U, w = M(M(M(H[S + 12 >> 2] - M(U * H[l >> 2])) - M(G * H[l + 4 >> 2])) - M(w * H[l + 8 >> 2])), H[B + 12 >> 2] = -w, H[d + ce >> 2] = w, f = f + 4 | 0, (Ae | 0) > (f | 0); )
+                  if (b = B, (Z | 0) > (b | 0) && Ot((b << 2) + z | 0, 0, f - b << 2), f = 0, (u | 0) >= 4)
+                    for (Ae = u - 3 | 0; b = f << 2, r[S >> 2] = r[b + n >> 2], Z = b | 4, r[S + 4 >> 2] = r[Z + n >> 2], ae = b | 8, r[S + 8 >> 2] = r[ae + n >> 2], ce = b | 12, r[S + 12 >> 2] = r[ce + n >> 2], _l(W, b + z | 0, S, p), B = (p + f << 2) + z | 0, w = H[S >> 2], H[B >> 2] = -w, H[d + b >> 2] = w, G = M(H[S + 4 >> 2] - M(w * H[l >> 2])), H[S + 4 >> 2] = G, H[B + 4 >> 2] = -G, H[d + Z >> 2] = G, U = M(M(H[S + 8 >> 2] - M(G * H[l >> 2])) - M(w * H[l + 4 >> 2])), H[S + 8 >> 2] = U, H[B + 8 >> 2] = -U, H[d + ae >> 2] = U, w = M(M(M(H[S + 12 >> 2] - M(U * H[l >> 2])) - M(G * H[l + 4 >> 2])) - M(w * H[l + 8 >> 2])), H[B + 12 >> 2] = -w, H[d + ce >> 2] = w, f = f + 4 | 0, (Ae | 0) > (f | 0); )
                       ;
                   if ((u | 0) > (f | 0))
                     for (B = (p | 0) < 1; ; ) {
                       if (l = f << 2, w = H[l + n >> 2], b = 0, !B)
-                        for (; w = M(w - M(H[(b << 2) + W >> 2] * H[(b + f << 2) + L >> 2])), b = b + 1 | 0, (b | 0) != (p | 0); )
+                        for (; w = M(w - M(H[(b << 2) + W >> 2] * H[(b + f << 2) + z >> 2])), b = b + 1 | 0, (b | 0) != (p | 0); )
                           ;
-                      if (H[(p + f << 2) + L >> 2] = w, H[l + d >> 2] = w, f = f + 1 | 0, (f | 0) == (u | 0))
+                      if (H[(p + f << 2) + z >> 2] = w, H[l + d >> 2] = w, f = f + 1 | 0, (f | 0) == (u | 0))
                         break;
                     }
                   for (b = 0; r[(b << 2) + m >> 2] = r[((b ^ -1) + u << 2) + d >> 2], b = b + 1 | 0, (b | 0) != (p | 0); )
@@ -81188,7 +81212,7 @@ function ov() {
                 }
               }
               function Al(n, l, d, u, p) {
-                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0;
+                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0;
                 if (f = r[n + 2316 >> 2], (f | 0) != r[n + 4252 >> 2] && (r[n + 4252 >> 2] = f, b = n + 4244 | 0, r[b >> 2] = 65536, r[b + 4 >> 2] = 65536, b = n + 4256 | 0, r[b >> 2] = 2, r[b + 4 >> 2] = 20, r[n + 4172 >> 2] = r[n + 2328 >> 2] << 7), u) {
                   Nm(n, l, d, p), r[n + 4160 >> 2] = r[n + 4160 >> 2] + 1;
                   return;
@@ -81200,10 +81224,10 @@ function ov() {
                     t: {
                       if (!d || (w = ((d << 2) + l | 0) - 4 | 0, b = r[w >> 2], (b | 0) < 1))
                         break t;
-                      for (S = n + 4176 | 0, L = r[n + 2332 >> 2], f = 0; ; ) {
+                      for (S = n + 4176 | 0, z = r[n + 2332 >> 2], f = 0; ; ) {
                         if (p = (f ^ -1) + d | 0, u = R(p, 10) + l | 0, u = (((J[u + 98 >> 1] + J[u + 96 >> 1] | 0) + J[u + 100 >> 1] | 0) + J[u + 102 >> 1] | 0) + J[u + 104 >> 1] | 0, (m | 0) < (u | 0) && (m = R(p << 16 >> 16, 10) + l | 0, J[S + 8 >> 1] = Pe[m + 104 >> 1], b = Pe[m + 100 >> 1] | Pe[m + 102 >> 1] << 16, m = Pe[m + 96 >> 1] | Pe[m + 98 >> 1] << 16, B = m, m = S, J[m >> 1] = B, J[m + 2 >> 1] = B >>> 16, J[m + 4 >> 1] = b, J[m + 6 >> 1] = b >>> 16, r[n + 4172 >> 2] = r[(p << 2) + l >> 2] << 8, b = r[w >> 2], m = u), f = f + 1 | 0, (f | 0) == (d | 0))
                           break t;
-                        if (!((R(f, L) | 0) < (b | 0)))
+                        if (!((R(f, z) | 0) < (b | 0)))
                           break;
                       }
                     }
@@ -81221,7 +81245,7 @@ function ov() {
                 kt(n + 4186 | 0, l - -64 | 0, r[n + 2340 >> 2] << 1), J[n + 4240 >> 1] = r[l + 136 >> 2], m = (d << 2) + l | 0, b = r[m + 8 >> 2], m = r[m + 12 >> 2], l = b, b = n + 4244 | 0, r[b >> 2] = l, r[b + 4 >> 2] = m, r[n + 4260 >> 2] = r[n + 2332 >> 2], r[n + 4256 >> 2] = d;
               }
               function ip(n, l, d, u) {
-                var p = 0, m = 0, b = M(0), f = 0, w = M(0), S = 0, B = 0, L = 0;
+                var p = 0, m = 0, b = M(0), f = 0, w = M(0), S = 0, B = 0, z = 0;
                 p = d + 1 | 0, m = (l | 0) > (d | 0), m = hr(u, r[r[((m ? p : l) << 2) + 27984 >> 2] + (((l | 0) > (p | 0) ? l : p) << 2) >> 2] + r[r[(((l | 0) < (d | 0) ? l : d) << 2) + 27984 >> 2] + ((m ? l : d) << 2) >> 2] | 0);
                 e: {
                   if ((d | 0) > 0) {
@@ -81232,7 +81256,7 @@ function ov() {
                         S = l;
                         t: {
                           if ((l | 0) <= (d | 0)) {
-                            u = d, f = S << 2, B = r[f + 27984 >> 2], p = r[(B + (d << 2) | 0) + 4 >> 2], L = m >>> 0 >= p >>> 0 ? -1 : 0, p = m - (p & L) | 0;
+                            u = d, f = S << 2, B = r[f + 27984 >> 2], p = r[(B + (d << 2) | 0) + 4 >> 2], z = m >>> 0 >= p >>> 0 ? -1 : 0, p = m - (p & z) | 0;
                             i: {
                               if (p >>> 0 < et[f + B >> 2]) {
                                 for (; ; )
@@ -81242,7 +81266,7 @@ function ov() {
                               for (; l = u, u = l - 1 | 0, m = r[(l << 2) + B >> 2], m >>> 0 > p >>> 0; )
                                 ;
                             }
-                            u = ((d + L | 0) - l ^ L) << 16 >> 16, r[n >> 2] = u, b = M(u | 0), w = M(w + M(b * b)), d = l, m = p - m | 0;
+                            u = ((d + z | 0) - l ^ z) << 16 >> 16, r[n >> 2] = u, b = M(u | 0), w = M(w + M(b * b)), d = l, m = p - m | 0;
                             break t;
                           }
                           if (p = S << 2, u = d << 2, l = r[p + r[u + 27988 >> 2] >> 2], u = r[r[u + 27984 >> 2] + p >> 2], !(m >>> 0 < u >>> 0 | l >>> 0 <= m >>> 0)) {
@@ -81264,14 +81288,14 @@ function ov() {
               }
               function ap(n, l, d, u, p, m) {
                 n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, m = m | 0;
-                var b = M(0), f = M(0), w = M(0), S = 0, B = 0, L = 0, G = 0, W = M(0), Z = M(0), U = M(0), ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = M(0), xe = M(0), de = 0, he = 0, Ce = 0, Ie = M(0), Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = M(0);
+                var b = M(0), f = M(0), w = M(0), S = 0, B = 0, z = 0, G = 0, W = M(0), Z = M(0), U = M(0), ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = M(0), xe = M(0), de = 0, he = 0, Ce = 0, Ie = M(0), Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = M(0);
                 l = l << 2, ae = l + r[n + 64 >> 2] | 0, G = r[ae >> 2], ce = r[n + 60 >> 2] + l | 0, S = r[ce >> 2], Ae = r[u >> 2];
                 e: {
                   if ((S | 0) >= (Ae | 0))
                     break e;
                   for (de = r[n + 40 >> 2], he = r[n + 36 >> 2], Ce = r[n + 92 >> 2], u = r[m >> 2], ne = (u | 0) > 0 ? u : 0, B = r[n + 12 >> 2], Ie = M(B >>> 0), pe = r[n + 24 >> 2], Le = (pe | 0) < 1; ; ) {
-                    if ((L | 0) == (ne | 0)) {
-                      L = ne;
+                    if ((z | 0) == (ne | 0)) {
+                      z = ne;
                       break e;
                     }
                     m = r[n + 48 >> 2], u = R(G, m), l = u, u = (u >>> 0) / (B >>> 0) | 0, f = M(M(l - R(B, u) >>> 0) / Ie);
@@ -81283,18 +81307,18 @@ function ov() {
                       for (Fe = (S << 2) + d | 0, Ye = 4 - u | 0, Ze = r[n + 76 >> 2], u = 0, U = M(0), Z = M(0), W = M(0), w = M(0); b = H[(u << 2) + Fe >> 2], u = u + 1 | 0, l = (R(m, u) + Ye << 2) + Ze | 0, Z = M(Z + M(b * H[l >> 2])), U = M(U + M(b * H[l + 4 >> 2])), W = M(W + M(b * H[l - 4 >> 2])), w = M(w + M(b * H[l - 8 >> 2])), (u | 0) != (pe | 0); )
                         ;
                     }
-                    if (b = M(f * M(0.16666999459266663)), ye = M(f * M(f * b)), xe = M(ye - b), tt = M(xe * w), b = M(f * M(f * M(0.5))), w = M(M(f + b) - M(f * b)), b = M(M(b + M(f * M(-0.3333300054073334))) - ye), H[(R(L, Ce) << 2) + p >> 2] = M(M(tt + M(w * W)) + M(Z * M(1 - +xe - +w - +b))) + M(b * U), u = G + de | 0, G = u - (u >>> 0 < B >>> 0 ? 0 : B) | 0, L = L + 1 | 0, S = (S + he | 0) + (u >>> 0 >= B >>> 0) | 0, !((Ae | 0) > (S | 0)))
+                    if (b = M(f * M(0.16666999459266663)), ye = M(f * M(f * b)), xe = M(ye - b), tt = M(xe * w), b = M(f * M(f * M(0.5))), w = M(M(f + b) - M(f * b)), b = M(M(b + M(f * M(-0.3333300054073334))) - ye), H[(R(z, Ce) << 2) + p >> 2] = M(M(tt + M(w * W)) + M(Z * M(1 - +xe - +w - +b))) + M(b * U), u = G + de | 0, G = u - (u >>> 0 < B >>> 0 ? 0 : B) | 0, z = z + 1 | 0, S = (S + he | 0) + (u >>> 0 >= B >>> 0) | 0, !((Ae | 0) > (S | 0)))
                       break;
                   }
                 }
-                return r[ce >> 2] = S, r[ae >> 2] = G, L | 0;
+                return r[ce >> 2] = S, r[ae >> 2] = G, z | 0;
               }
-              function gl(n, l, d, u, p, m, b, f, w, S, B, L, G) {
+              function gl(n, l, d, u, p, m, b, f, w, S, B, z, G) {
                 var W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0;
                 W = ve, ye = W, pe = r[n + 8 >> 2], ce = r[n + 4 >> 2], Z = r[n + 44 >> 2], ae = Z << S, U = W - ((ae << 2) + 15 & -16) | 0, ve = U, ne = r[n + 36 >> 2] - (w ? 0 : S) | 0, Ae = 1 << S, W = w ? Ae : 1, w = w ? Z : ae;
                 e: {
                   if (!((b | 0) != 1 | (f | 0) != 2)) {
-                    if (Or(n, l, U, u, p, m, Ae, B, L), f = kt(r[d + 4 >> 2] + ((ce | 0) / 2 << 2) | 0, U, ae << 2), (W | 0) < 1)
+                    if (Or(n, l, U, u, p, m, Ae, B, z), f = kt(r[d + 4 >> 2] + ((ce | 0) / 2 << 2) | 0, U, ae << 2), (W | 0) < 1)
                       break e;
                     for (b = n - -64 | 0, S = 0; Ur(b, (S << 2) + f | 0, r[d >> 2] + (R(w, S) << 2) | 0, r[n + 60 >> 2], ce, ne, W, G), S = S + 1 | 0, (W | 0) != (S | 0); )
                       ;
@@ -81306,7 +81330,7 @@ function ov() {
                   }
                   if (!((f | 0) == 1 && (b | 0) == 2)) {
                     for (xe = (f | 0) > 1 ? f : 1, b = n - -64 | 0, Z = 0; ; ) {
-                      if (Or(n, (R(Z, ae) << 2) + l | 0, U, (R(Z, pe) << 2) + u | 0, p, m, Ae, B, L), (W | 0) >= 1)
+                      if (Or(n, (R(Z, ae) << 2) + l | 0, U, (R(Z, pe) << 2) + u | 0, p, m, Ae, B, z), (W | 0) >= 1)
                         for (f = (Z << 2) + d | 0, S = 0; Ur(b, (S << 2) + U | 0, r[f >> 2] + (R(w, S) << 2) | 0, r[n + 60 >> 2], ce, ne, W, G), S = S + 1 | 0, (W | 0) != (S | 0); )
                           ;
                       if (Z = Z + 1 | 0, (xe | 0) == (Z | 0))
@@ -81314,7 +81338,7 @@ function ov() {
                     }
                     break e;
                   }
-                  if (S = r[d >> 2], Or(n, l, U, u, p, m, Ae, B, L), Z = ((ce | 0) / 2 << 2) + S | 0, Or(n, (ae << 2) + l | 0, Z, (pe << 2) + u | 0, p, m, Ae, B, L), S = 0, (ae | 0) > 0)
+                  if (S = r[d >> 2], Or(n, l, U, u, p, m, Ae, B, z), Z = ((ce | 0) / 2 << 2) + S | 0, Or(n, (ae << 2) + l | 0, Z, (pe << 2) + u | 0, p, m, Ae, B, z), S = 0, (ae | 0) > 0)
                     for (; f = S << 2, b = U + f | 0, H[b >> 2] = M(H[b >> 2] * M(0.5)) + M(H[f + Z >> 2] * M(0.5)), S = S + 1 | 0, (ae | 0) != (S | 0); )
                       ;
                   if ((W | 0) < 1)
@@ -81325,22 +81349,22 @@ function ov() {
                 ve = ye;
               }
               function rp(n, l, d, u, p, m) {
-                var b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0;
-                if (b = Pe[n + 4 >> 1] | Pe[n + 6 >> 1] << 16, J[l >> 1] = b, J[l + 2 >> 1] = b >>> 16, b = Pe[n + 8 >> 1] | Pe[n + 10 >> 1] << 16, J[d >> 1] = b, J[d + 2 >> 1] = b >>> 16, S = m << 1, b = S + l | 0, b = Pe[b >> 1] | Pe[b + 2 >> 1] << 16, J[n + 4 >> 1] = b, J[n + 6 >> 1] = b >>> 16, b = d + S | 0, b = Pe[b >> 1] | Pe[b + 2 >> 1] << 16, J[n + 8 >> 1] = b, J[n + 10 >> 1] = b >>> 16, S = p << 3, f = 65536 / (S | 0) | 0, L = r[u + 4 >> 2], G = r[u >> 2], (p | 0) >= 1)
-                  for (u = f << 16 >> 16, w = J[n + 2 >> 1], W = (R(u, L - w << 16 >> 16) >> 15) + 1 >> 1, B = J[n >> 1], Z = (R(G - B << 16 >> 16, u) >> 15) + 1 >> 1, U = (S | 0) > 1 ? S : 1, u = 0; p = u + 1 | 0, f = p << 1, b = f + d | 0, ae = b, ce = J[b >> 1] << 8, w = w + W | 0, b = w << 16 >> 16, f = J[l + f >> 1], b = (ce + R(b, f >> 5) | 0) + (R(f << 11 & 63488, b) >> 16) | 0, u = (u << 1) + l | 0, u = (J[u + 4 >> 1] + J[u >> 1] | 0) + (f << 1) | 0, B = B + Z | 0, f = B << 16 >> 16, u = (R(f, u >> 7) + b | 0) + (R(u << 9 & 65024, f) >> 16) | 0, f = (u >> 7) + 1 >> 1, J[ae >> 1] = (u | 0) > 8388479 ? 32767 : (f | 0) > -32768 ? f : -32768, u = p, (U | 0) != (u | 0); )
+                var b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0;
+                if (b = Pe[n + 4 >> 1] | Pe[n + 6 >> 1] << 16, J[l >> 1] = b, J[l + 2 >> 1] = b >>> 16, b = Pe[n + 8 >> 1] | Pe[n + 10 >> 1] << 16, J[d >> 1] = b, J[d + 2 >> 1] = b >>> 16, S = m << 1, b = S + l | 0, b = Pe[b >> 1] | Pe[b + 2 >> 1] << 16, J[n + 4 >> 1] = b, J[n + 6 >> 1] = b >>> 16, b = d + S | 0, b = Pe[b >> 1] | Pe[b + 2 >> 1] << 16, J[n + 8 >> 1] = b, J[n + 10 >> 1] = b >>> 16, S = p << 3, f = 65536 / (S | 0) | 0, z = r[u + 4 >> 2], G = r[u >> 2], (p | 0) >= 1)
+                  for (u = f << 16 >> 16, w = J[n + 2 >> 1], W = (R(u, z - w << 16 >> 16) >> 15) + 1 >> 1, B = J[n >> 1], Z = (R(G - B << 16 >> 16, u) >> 15) + 1 >> 1, U = (S | 0) > 1 ? S : 1, u = 0; p = u + 1 | 0, f = p << 1, b = f + d | 0, ae = b, ce = J[b >> 1] << 8, w = w + W | 0, b = w << 16 >> 16, f = J[l + f >> 1], b = (ce + R(b, f >> 5) | 0) + (R(f << 11 & 63488, b) >> 16) | 0, u = (u << 1) + l | 0, u = (J[u + 4 >> 1] + J[u >> 1] | 0) + (f << 1) | 0, B = B + Z | 0, f = B << 16 >> 16, u = (R(f, u >> 7) + b | 0) + (R(u << 9 & 65024, f) >> 16) | 0, f = (u >> 7) + 1 >> 1, J[ae >> 1] = (u | 0) > 8388479 ? 32767 : (f | 0) > -32768 ? f : -32768, u = p, (U | 0) != (u | 0); )
                     ;
                 if ((m | 0) > (S | 0))
-                  for (p = L << 16 >> 16, f = G << 16 >> 16; w = S << 1, S = S + 1 | 0, u = S << 1, B = u + d | 0, u = J[l + u >> 1], b = (R(u >> 5, p) + (J[B >> 1] << 8) | 0) + (R(u << 11 & 63488, p) >> 16) | 0, w = l + w | 0, u = (J[w + 4 >> 1] + J[w >> 1] | 0) + (u << 1) | 0, u = (b + R(u >> 7, f) | 0) + (R(u << 9 & 65024, f) >> 16) | 0, w = (u >> 7) + 1 >> 1, J[B >> 1] = (u | 0) > 8388479 ? 32767 : (w | 0) > -32768 ? w : -32768, (m | 0) != (S | 0); )
+                  for (p = z << 16 >> 16, f = G << 16 >> 16; w = S << 1, S = S + 1 | 0, u = S << 1, B = u + d | 0, u = J[l + u >> 1], b = (R(u >> 5, p) + (J[B >> 1] << 8) | 0) + (R(u << 11 & 63488, p) >> 16) | 0, w = l + w | 0, u = (J[w + 4 >> 1] + J[w >> 1] | 0) + (u << 1) | 0, u = (b + R(u >> 7, f) | 0) + (R(u << 9 & 65024, f) >> 16) | 0, w = (u >> 7) + 1 >> 1, J[B >> 1] = (u | 0) > 8388479 ? 32767 : (w | 0) > -32768 ? w : -32768, (m | 0) != (S | 0); )
                     ;
-                if (J[n + 2 >> 1] = L, J[n >> 1] = G, (m | 0) >= 1)
+                if (J[n + 2 >> 1] = z, J[n >> 1] = G, (m | 0) >= 1)
                   for (S = 0; S = S + 1 | 0, u = S << 1, p = u + l | 0, n = p, p = J[p >> 1], u = d + u | 0, f = J[u >> 1], w = p + f | 0, w = (w | 0) < 32767 ? w : 32767, J[n >> 1] = (w | 0) > -32768 ? w : -32768, p = p - f | 0, p = (p | 0) < 32767 ? p : 32767, J[u >> 1] = (p | 0) > -32768 ? p : -32768, (m | 0) != (S | 0); )
                     ;
               }
-              function np(n, l, d, u, p, m, b, f, w, S, B, L, G, W) {
+              function np(n, l, d, u, p, m, b, f, w, S, B, z, G, W) {
                 var Z = 0, U = M(0), ae = 0, ce = M(0), Ae = 0, ne = 0, pe = M(0), ye = 0, xe = 0, de = 0, he = 0, Ce = M(0), Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = M(0), ot = 0, ct = M(0), mt = 0, St = 0;
                 if ((b | 0) < (f | 0))
                   for (Z = 1 << u, Le = (Z | 0) > 1 ? Z : 1, Fe = (p | 0) > 1 ? p : 1, Ye = (u | 0) == 3, Ze = (u | 0) == 31; ; ) {
-                    for (Z = r[n + 32 >> 2], Ae = b, b = Ae + 1 | 0, de = Ae << 1, ye = J[Z + (b << 1) >> 1] - J[de + Z >> 1] | 0, he = ye << u, tt = M(M(1) / M(Zt(+(he | 0)))), Ce = M(M(jr(+M(M((r[(Ae << 2) + L >> 2] + 1 >>> 0) / (ye >>> 0) >>> u | 0) * M(-0.125)) * 0.6931471805599453)) * M(0.5)), ot = R(p, Ae), ne = 0; ; ) {
+                    for (Z = r[n + 32 >> 2], Ae = b, b = Ae + 1 | 0, de = Ae << 1, ye = J[Z + (b << 1) >> 1] - J[de + Z >> 1] | 0, he = ye << u, tt = M(M(1) / M(Zt(+(he | 0)))), Ce = M(M(jr(+M(M((r[(Ae << 2) + z >> 2] + 1 >>> 0) / (ye >>> 0) >>> u | 0) * M(-0.125)) * 0.6931471805599453)) * M(0.5)), ot = R(p, Ae), ne = 0; ; ) {
                       ae = r[n + 8 >> 2], Z = R(ne, ae) + Ae << 2, U = H[Z + B >> 2], ce = H[S + Z >> 2], ct = H[w + Z >> 2], (p | 0) == 1 && (ae = ae + Ae << 2, pe = H[ae + B >> 2], U = U > pe ? U : pe, pe = H[S + ae >> 2], ce = ce > pe ? ce : pe), mt = jr(+M(zt(M(ct - (U > ce ? ce : U)), M(0))) * -0.6931471805599453);
                       e: {
                         if (Ze)
@@ -81368,16 +81392,16 @@ function ov() {
                   }
               }
               function bl(n, l, d, u, p, m, b, f) {
-                var w = M(0), S = M(0), B = 0, L = 0, G = 0, W = 0, Z = 0, U = M(0), ae = 0, ce = 0, Ae = M(0), ne = 0;
+                var w = M(0), S = M(0), B = 0, z = 0, G = 0, W = 0, Z = 0, U = M(0), ae = 0, ce = 0, Ae = M(0), ne = 0;
                 if (B = ve, Z = B, !(f | ((u | 0) != 2 | (p | 0) != 1))) {
                   if (w = H[b + 4 >> 2], S = H[b >> 2], (d | 0) >= 1)
-                    for (L = r[n + 4 >> 2], G = r[n >> 2], U = H[m >> 2], f = 0; B = f << 2, Ae = H[L + B >> 2], u = f << 3, S = M(S + M(H[B + G >> 2] + M(10000000031710769e-46))), H[u + l >> 2] = S * M(30517578125e-15), w = M(w + M(Ae + M(10000000031710769e-46))), H[(u | 4) + l >> 2] = w * M(30517578125e-15), w = M(U * w), S = M(U * S), f = f + 1 | 0, (f | 0) != (d | 0); )
+                    for (z = r[n + 4 >> 2], G = r[n >> 2], U = H[m >> 2], f = 0; B = f << 2, Ae = H[z + B >> 2], u = f << 3, S = M(S + M(H[B + G >> 2] + M(10000000031710769e-46))), H[u + l >> 2] = S * M(30517578125e-15), w = M(w + M(Ae + M(10000000031710769e-46))), H[(u | 4) + l >> 2] = w * M(30517578125e-15), w = M(U * w), S = M(U * S), f = f + 1 | 0, (f | 0) != (d | 0); )
                       ;
                   H[b + 4 >> 2] = w, H[b >> 2] = S, ve = Z;
                   return;
                 }
                 if (!f) {
-                  for (ne = (u | 0) > 1 ? u : 1, ae = (d | 0) / (p | 0) | 0, L = B - ((d << 2) + 15 & -16) | 0, ve = L, S = H[m >> 2], m = 0; ; ) {
+                  for (ne = (u | 0) > 1 ? u : 1, ae = (d | 0) / (p | 0) | 0, z = B - ((d << 2) + 15 & -16) | 0, ve = z, S = H[m >> 2], m = 0; ; ) {
                     f = W << 2, B = f + l | 0, G = r[n + f >> 2], ce = b + f | 0, w = H[ce >> 2];
                     e: {
                       if ((p | 0) <= 1) {
@@ -81389,14 +81413,14 @@ function ov() {
                       }
                       if (m = 1, f = 0, (d | 0) < 1)
                         break e;
-                      for (; m = f << 2, w = M(w + M(H[G + m >> 2] + M(10000000031710769e-46))), H[m + L >> 2] = w, w = M(S * w), m = 1, f = f + 1 | 0, (f | 0) != (d | 0); )
+                      for (; m = f << 2, w = M(w + M(H[G + m >> 2] + M(10000000031710769e-46))), H[m + z >> 2] = w, w = M(S * w), m = 1, f = f + 1 | 0, (f | 0) != (d | 0); )
                         ;
                     }
                     H[ce >> 2] = w;
                     e: {
                       if (!m || (f = 0, (ae | 0) < 1))
                         break e;
-                      for (; H[(R(u, f) << 2) + B >> 2] = H[(R(p, f) << 2) + L >> 2] * M(30517578125e-15), f = f + 1 | 0, (ae | 0) != (f | 0); )
+                      for (; H[(R(u, f) << 2) + B >> 2] = H[(R(p, f) << 2) + z >> 2] * M(30517578125e-15), f = f + 1 | 0, (ae | 0) != (f | 0); )
                         ;
                     }
                     if (W = W + 1 | 0, (ne | 0) == (W | 0))
@@ -81408,7 +81432,7 @@ function ov() {
                 Re(35264, 34183, 279), ze();
               }
               function Ur(n, l, d, u, p, m, b, f) {
-                var w = 0, S = 0, B = M(0), L = M(0), G = M(0), W = M(0), Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = M(0), pe = M(0), ye = 0, xe = 0;
+                var w = 0, S = 0, B = M(0), z = M(0), G = M(0), W = M(0), Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = M(0), pe = M(0), ye = 0, xe = 0;
                 if (f = r[n >> 2], Z = f >> 1, S = r[n + 24 >> 2], (m | 0) >= 1)
                   for (; f = Z, Z = f >> 1, S = (f << 2) + S | 0, w = w + 1 | 0, (w | 0) != (m | 0); )
                     ;
@@ -81418,20 +81442,20 @@ function ov() {
                     Yt(ce, w);
                     break e;
                   }
-                  for (U = f >> 2, ye = (U | 0) > 1 ? U : 1, m = 0, n = (R(Z - 1 | 0, b) << 2) + l | 0, ae = r[ce + 44 >> 2], Ae = b << 1, xe = 0 - Ae << 2; b = J[ae >> 1] << 3, G = H[n >> 2], W = H[(m << 2) + S >> 2], B = H[l >> 2], L = H[(m + U << 2) + S >> 2], H[(b | 4) + w >> 2] = M(G * W) + M(B * L), H[b + w >> 2] = M(W * B) - M(G * L), ae = ae + 2 | 0, n = n + xe | 0, l = (Ae << 2) + l | 0, m = m + 1 | 0, (ye | 0) != (m | 0); )
+                  for (U = f >> 2, ye = (U | 0) > 1 ? U : 1, m = 0, n = (R(Z - 1 | 0, b) << 2) + l | 0, ae = r[ce + 44 >> 2], Ae = b << 1, xe = 0 - Ae << 2; b = J[ae >> 1] << 3, G = H[n >> 2], W = H[(m << 2) + S >> 2], B = H[l >> 2], z = H[(m + U << 2) + S >> 2], H[(b | 4) + w >> 2] = M(G * W) + M(B * z), H[b + w >> 2] = M(W * B) - M(G * z), ae = ae + 2 | 0, n = n + xe | 0, l = (Ae << 2) + l | 0, m = m + 1 | 0, (ye | 0) != (m | 0); )
                     ;
                   if (Yt(ce, w), (f | 0) < 4)
                     break e;
-                  for (m = U + 1 >> 1, ae = (m | 0) > 1 ? m : 1, l = (Z << 2) + w | 0, m = 0; n = l - 4 | 0, G = H[n >> 2], l = l - 8 | 0, W = H[l >> 2], B = H[w + 4 >> 2], L = H[(m << 2) + S >> 2], ne = H[w >> 2], pe = H[(m + U << 2) + S >> 2], H[w >> 2] = M(B * L) + M(ne * pe), H[n >> 2] = M(B * pe) - M(ne * L), n = m ^ -1, B = H[(U + n << 2) + S >> 2], L = H[(n + Z << 2) + S >> 2], H[l >> 2] = M(G * B) + M(W * L), H[w + 4 >> 2] = M(G * L) - M(W * B), w = w + 8 | 0, m = m + 1 | 0, (ae | 0) != (m | 0); )
+                  for (m = U + 1 >> 1, ae = (m | 0) > 1 ? m : 1, l = (Z << 2) + w | 0, m = 0; n = l - 4 | 0, G = H[n >> 2], l = l - 8 | 0, W = H[l >> 2], B = H[w + 4 >> 2], z = H[(m << 2) + S >> 2], ne = H[w >> 2], pe = H[(m + U << 2) + S >> 2], H[w >> 2] = M(B * z) + M(ne * pe), H[n >> 2] = M(B * pe) - M(ne * z), n = m ^ -1, B = H[(U + n << 2) + S >> 2], z = H[(n + Z << 2) + S >> 2], H[l >> 2] = M(G * B) + M(W * z), H[w + 4 >> 2] = M(G * z) - M(W * B), w = w + 8 | 0, m = m + 1 | 0, (ae | 0) != (m | 0); )
                     ;
                 }
                 if (Z = (p | 0) / 2 | 0, (p | 0) >= 2)
-                  for (w = p << 2, S = w + d | 0, w = u + w | 0, m = 0; G = H[d >> 2], w = w - 4 | 0, W = H[w >> 2], S = S - 4 | 0, B = H[S >> 2], L = H[u >> 2], H[d >> 2] = M(G * W) - M(B * L), H[S >> 2] = M(B * W) + M(G * L), u = u + 4 | 0, d = d + 4 | 0, m = m + 1 | 0, (Z | 0) != (m | 0); )
+                  for (w = p << 2, S = w + d | 0, w = u + w | 0, m = 0; G = H[d >> 2], w = w - 4 | 0, W = H[w >> 2], S = S - 4 | 0, B = H[S >> 2], z = H[u >> 2], H[d >> 2] = M(G * W) - M(B * z), H[S >> 2] = M(B * W) + M(G * z), u = u + 4 | 0, d = d + 4 | 0, m = m + 1 | 0, (Z | 0) != (m | 0); )
                     ;
               }
               function sp(n, l, d, u, p, m) {
                 n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, m = m | 0;
-                var b = M(0), f = 0, w = M(0), S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = M(0), de = 0, he = 0, Ce = 0, Ie = M(0), Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0;
+                var b = M(0), f = 0, w = M(0), S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = M(0), de = 0, he = 0, Ce = 0, Ie = M(0), Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0;
                 l = l << 2, ce = l + r[n + 64 >> 2] | 0, W = r[ce >> 2], Ae = r[n + 60 >> 2] + l | 0, S = r[Ae >> 2], ne = r[u >> 2];
                 e: {
                   if ((S | 0) >= (ne | 0))
@@ -81444,13 +81468,13 @@ function ov() {
                     m = r[n + 48 >> 2], u = R(W, m), l = u, u = (u >>> 0) / (B >>> 0) | 0, w = M(M(l - R(B, u) >>> 0) / Ie);
                     t: {
                       if (Le) {
-                        f = 0, L = 0, Z = 0, U = 0;
+                        f = 0, z = 0, Z = 0, U = 0;
                         break t;
                       }
-                      for (Fe = (S << 2) + d | 0, Ye = 4 - u | 0, Ze = r[n + 76 >> 2], u = 0, U = 0, Z = 0, L = 0, f = 0; b = H[(u << 2) + Fe >> 2], u = u + 1 | 0, l = (R(m, u) + Ye << 2) + Ze | 0, Z = Z + +M(b * H[l >> 2]), U = U + +M(b * H[l + 4 >> 2]), L = L + +M(b * H[l - 4 >> 2]), f = f + +M(b * H[l - 8 >> 2]), (u | 0) != (ye | 0); )
+                      for (Fe = (S << 2) + d | 0, Ye = 4 - u | 0, Ze = r[n + 76 >> 2], u = 0, U = 0, Z = 0, z = 0, f = 0; b = H[(u << 2) + Fe >> 2], u = u + 1 | 0, l = (R(m, u) + Ye << 2) + Ze | 0, Z = Z + +M(b * H[l >> 2]), U = U + +M(b * H[l + 4 >> 2]), z = z + +M(b * H[l - 4 >> 2]), f = f + +M(b * H[l - 8 >> 2]), (u | 0) != (ye | 0); )
                         ;
                     }
-                    if (b = M(w * M(0.16666999459266663)), xe = M(w * M(w * b)), ae = +M(xe - b), tt = f * ae, b = M(w * M(w * M(0.5))), f = +M(M(w + b) - M(w * b)), L = tt + L * f, ae = 1 - ae - f, f = +M(M(b + M(w * M(-0.3333300054073334))) - xe), H[(R(G, Ce) << 2) + p >> 2] = L + Z * +M(ae - f) + U * f, u = W + de | 0, W = u - (u >>> 0 < B >>> 0 ? 0 : B) | 0, G = G + 1 | 0, S = (S + he | 0) + (u >>> 0 >= B >>> 0) | 0, !((ne | 0) > (S | 0)))
+                    if (b = M(w * M(0.16666999459266663)), xe = M(w * M(w * b)), ae = +M(xe - b), tt = f * ae, b = M(w * M(w * M(0.5))), f = +M(M(w + b) - M(w * b)), z = tt + z * f, ae = 1 - ae - f, f = +M(M(b + M(w * M(-0.3333300054073334))) - xe), H[(R(G, Ce) << 2) + p >> 2] = z + Z * +M(ae - f) + U * f, u = W + de | 0, W = u - (u >>> 0 < B >>> 0 ? 0 : B) | 0, G = G + 1 | 0, S = (S + he | 0) + (u >>> 0 >= B >>> 0) | 0, !((ne | 0) > (S | 0)))
                       break;
                   }
                 }
@@ -81487,8 +81511,8 @@ function ov() {
                 return b = M(si(M(M(f * M(10430.3818359375)) + M(0.5)))), M(st(b)) < M(2147483648) ? ~~b : -2147483648;
               }
               function yl(n, l, d, u, p) {
-                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0;
-                w = ve - 160 | 0, ve = w, L = 8, b = yt(n, R(d >> 1, 9) + 7744 | 0, 8);
+                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0;
+                w = ve - 160 | 0, ve = w, z = 8, b = yt(n, R(d >> 1, 9) + 7744 | 0, 8);
                 e: {
                   t: {
                     if ((p & -16) < (p | 0)) {
@@ -81498,7 +81522,7 @@ function ov() {
                     }
                     if ((p | 0) < 16)
                       break e;
-                    L = p >> 4;
+                    z = p >> 4;
                   }
                   for (W = R(b, 18) + 7552 | 0; ; ) {
                     if (b = S << 2, B = w + b | 0, r[B >> 2] = 0, f = (w + 80 | 0) + b | 0, m = yt(n, W, 8), r[f >> 2] = m, b = 0, (m | 0) == 17) {
@@ -81506,7 +81530,7 @@ function ov() {
                         ;
                       r[B >> 2] = b;
                     }
-                    if (S = S + 1 | 0, (L | 0) == (S | 0))
+                    if (S = S + 1 | 0, (z | 0) == (S | 0))
                       break;
                   }
                   for (b = 0; ; ) {
@@ -81518,7 +81542,7 @@ function ov() {
                       }
                       J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, J[m + 24 >> 1] = 0, J[m + 26 >> 1] = 0, J[m + 28 >> 1] = 0, J[m + 30 >> 1] = 0, J[m + 16 >> 1] = 0, J[m + 18 >> 1] = 0, J[m + 20 >> 1] = 0, J[m + 22 >> 1] = 0, J[m + 8 >> 1] = 0, J[m + 10 >> 1] = 0, J[m + 12 >> 1] = 0, J[m + 14 >> 1] = 0;
                     }
-                    if (b = b + 1 | 0, (L | 0) == (b | 0))
+                    if (b = b + 1 | 0, (z | 0) == (b | 0))
                       break;
                   }
                   for (; ; ) {
@@ -81531,7 +81555,7 @@ function ov() {
                       }
                       b = (w + 80 | 0) + Z | 0, r[b >> 2] = r[b >> 2] | f << 5;
                     }
-                    if (G = G + 1 | 0, (G | 0) == (L | 0))
+                    if (G = G + 1 | 0, (G | 0) == (z | 0))
                       break;
                   }
                 }
@@ -81622,8 +81646,8 @@ function ov() {
                 r[l + 136 >> 2] = d, ve = p - -64 | 0;
               }
               function fl(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0;
-                for (b = ve, L = b, p = r[n + 268 >> 2], f = b - ((p << 2) + 31 & -16) | 0, ve = f, b = r[n + 36 >> 2], m = r[n + 32 >> 2], r[f + 8 >> 2] = m, r[f + 12 >> 2] = b, m = r[n + 28 >> 2], b = r[n + 24 >> 2], r[f >> 2] = b, r[f + 4 >> 2] = m, G = f + 16 | 0, W = r[n + 272 >> 2]; ; ) {
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0;
+                for (b = ve, z = b, p = r[n + 268 >> 2], f = b - ((p << 2) + 31 & -16) | 0, ve = f, b = r[n + 36 >> 2], m = r[n + 32 >> 2], r[f + 8 >> 2] = m, r[f + 12 >> 2] = b, m = r[n + 28 >> 2], b = r[n + 24 >> 2], r[f >> 2] = b, r[f + 4 >> 2] = m, G = f + 16 | 0, W = r[n + 272 >> 2]; ; ) {
                   if (w = (u | 0) < (p | 0) ? u : p, wl(n, G, d, w), b = 0, S = w << 17, (S | 0) >= 1)
                     for (; B = R(b & 65535, 12) >>> 16 | 0, m = B << 3, p = (b >> 16 << 1) + f | 0, Z = ((R(J[m + 2610 >> 1], J[p + 2 >> 1]) + R(J[m + 2608 >> 1], J[p >> 1]) | 0) + R(J[m + 2612 >> 1], J[p + 4 >> 1]) | 0) + R(J[m + 2614 >> 1], J[p + 6 >> 1]) | 0, m = 11 - B << 3, p = (((Z + R(J[m + 2614 >> 1], J[p + 8 >> 1]) | 0) + R(J[m + 2612 >> 1], J[p + 10 >> 1]) | 0) + R(J[m + 2610 >> 1], J[p + 12 >> 1]) | 0) + R(J[m + 2608 >> 1], J[p + 14 >> 1]) | 0, m = (p >> 14) + 1 >> 1, J[l >> 1] = (p | 0) > 1073725439 ? 32767 : (m | 0) > -32768 ? m : -32768, l = l + 2 | 0, b = b + W | 0, (S | 0) > (b | 0); )
                       ;
@@ -81633,7 +81657,7 @@ function ov() {
                   }
                   break;
                 }
-                p = (w << 2) + f | 0, b = r[p + 4 >> 2], m = r[p >> 2], r[n + 24 >> 2] = m, r[n + 28 >> 2] = b, m = r[p + 12 >> 2], b = r[p + 8 >> 2], r[n + 32 >> 2] = b, r[n + 36 >> 2] = m, ve = L;
+                p = (w << 2) + f | 0, b = r[p + 4 >> 2], m = r[p >> 2], r[n + 24 >> 2] = m, r[n + 28 >> 2] = b, m = r[p + 12 >> 2], b = r[p + 8 >> 2], r[n + 32 >> 2] = b, r[n + 36 >> 2] = m, ve = z;
               }
               function cp(n, l, d) {
                 var u = 0, p = 0, m = 0, b = 0, f = 0, w = 0;
@@ -81685,12 +81709,12 @@ function ov() {
                 ve = m + 16 | 0;
               }
               function up(n, l, d, u, p) {
-                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0;
-                f = u - d | 0, B = f - 1 | 0, L = (p | 0) < 1;
+                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0;
+                f = u - d | 0, B = f - 1 | 0, z = (p | 0) < 1;
                 e: {
                   t: {
                     for (; ; ) {
-                      if (u = 0, d = 0, !L)
+                      if (u = 0, d = 0, !z)
                         for (; b = r[(u << 2) + l >> 2], w = b, b = b >> 31, b = b ^ b + w, w = b, b = (d | 0) < (b | 0), d = b ? w : d, m = b ? u : m, u = u + 1 | 0, (p | 0) != (u | 0); )
                           ;
                       if (u = (f | 0) == 1 ? (d & 1) + (d >> 1) | 0 : (d >> B) + 1 >> 1, (u | 0) >= 32768) {
@@ -81730,7 +81754,7 @@ function ov() {
               }
               function dp(n, l, d, u, p, m) {
                 n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, m = m | 0;
-                var b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0;
+                var b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0;
                 l = l << 2, ae = l + r[n + 64 >> 2] | 0, S = r[ae >> 2], ce = r[n + 60 >> 2] + l | 0, b = r[ce >> 2], Ae = r[u >> 2];
                 e: {
                   if ((b | 0) >= (Ae | 0))
@@ -81743,13 +81767,13 @@ function ov() {
                     U = 0;
                     t: {
                       if (he) {
-                        B = 0, L = 0, G = 0;
+                        B = 0, z = 0, G = 0;
                         break t;
                       }
-                      for (u = (b << 2) + d | 0, l = (R(S, Z) << 2) + de | 0, m = 0, G = 0, L = 0, B = 0; n = m << 2, B = B + +M(H[l + n >> 2] * H[n + u >> 2]), w = n | 12, U = U + +M(H[w + l >> 2] * H[u + w >> 2]), w = n | 8, G = G + +M(H[w + l >> 2] * H[u + w >> 2]), n = n | 4, L = L + +M(H[l + n >> 2] * H[n + u >> 2]), m = m + 4 | 0, (Z | 0) > (m | 0); )
+                      for (u = (b << 2) + d | 0, l = (R(S, Z) << 2) + de | 0, m = 0, G = 0, z = 0, B = 0; n = m << 2, B = B + +M(H[l + n >> 2] * H[n + u >> 2]), w = n | 12, U = U + +M(H[w + l >> 2] * H[u + w >> 2]), w = n | 8, G = G + +M(H[w + l >> 2] * H[u + w >> 2]), n = n | 4, z = z + +M(H[l + n >> 2] * H[n + u >> 2]), m = m + 4 | 0, (Z | 0) > (m | 0); )
                         ;
                     }
-                    if (H[(R(f, xe) << 2) + p >> 2] = B + L + G + U, n = S + pe | 0, S = n - (n >>> 0 < W >>> 0 ? 0 : W) | 0, f = f + 1 | 0, b = (b + ye | 0) + (n >>> 0 >= W >>> 0) | 0, !((Ae | 0) > (b | 0)))
+                    if (H[(R(f, xe) << 2) + p >> 2] = B + z + G + U, n = S + pe | 0, S = n - (n >>> 0 < W >>> 0 ? 0 : W) | 0, f = f + 1 | 0, b = (b + ye | 0) + (n >>> 0 >= W >>> 0) | 0, !((Ae | 0) > (b | 0)))
                       break;
                   }
                 }
@@ -81902,9 +81926,9 @@ function ov() {
                 return n;
               }
               function wl(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0;
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0;
                 if ((u | 0) >= 1) {
-                  for (S = r[n + 20 >> 2], f = r[n + 16 >> 2], p = r[n + 12 >> 2], b = r[n + 8 >> 2], w = r[n + 4 >> 2], m = r[n >> 2]; W = J[(G << 1) + d >> 1] << 10, B = W - m | 0, B = (R(B & 65535, 1746) >>> 16 | 0) + R(B >> 16, 1746) | 0, Z = B + m | 0, m = Z - w | 0, U = (R(m & 65535, 14986) >>> 16 | 0) + R(m >> 16, 14986) | 0, m = U + w | 0, w = m - b | 0, L = G << 2, m = (R(w >> 16, -26453) + (R(w & 65535, -26453) >> 16) | 0) + m | 0, b = (m >> 9) + 1 >> 1, J[L + l >> 1] = (m | 0) > 33553919 ? 32767 : (b | 0) > -32768 ? b : -32768, Ae = (L | 2) + l | 0, b = W - p | 0, L = (R(b & 65535, 6854) >>> 16 | 0) + R(b >> 16, 6854) | 0, ae = L + p | 0, p = ae - f | 0, ce = (R(p & 65535, 25769) >>> 16 | 0) + R(p >> 16, 25769) | 0, p = ce + f | 0, f = p - S | 0, p = (R(f >> 16, -9994) + (R(f & 65535, -9994) >> 16) | 0) + p | 0, S = (p >> 9) + 1 >> 1, J[Ae >> 1] = (p | 0) > 33553919 ? 32767 : (S | 0) > -32768 ? S : -32768, S = p + f | 0, b = m + w | 0, f = ae + ce | 0, w = Z + U | 0, p = W + L | 0, m = W + B | 0, G = G + 1 | 0, (G | 0) != (u | 0); )
+                  for (S = r[n + 20 >> 2], f = r[n + 16 >> 2], p = r[n + 12 >> 2], b = r[n + 8 >> 2], w = r[n + 4 >> 2], m = r[n >> 2]; W = J[(G << 1) + d >> 1] << 10, B = W - m | 0, B = (R(B & 65535, 1746) >>> 16 | 0) + R(B >> 16, 1746) | 0, Z = B + m | 0, m = Z - w | 0, U = (R(m & 65535, 14986) >>> 16 | 0) + R(m >> 16, 14986) | 0, m = U + w | 0, w = m - b | 0, z = G << 2, m = (R(w >> 16, -26453) + (R(w & 65535, -26453) >> 16) | 0) + m | 0, b = (m >> 9) + 1 >> 1, J[z + l >> 1] = (m | 0) > 33553919 ? 32767 : (b | 0) > -32768 ? b : -32768, Ae = (z | 2) + l | 0, b = W - p | 0, z = (R(b & 65535, 6854) >>> 16 | 0) + R(b >> 16, 6854) | 0, ae = z + p | 0, p = ae - f | 0, ce = (R(p & 65535, 25769) >>> 16 | 0) + R(p >> 16, 25769) | 0, p = ce + f | 0, f = p - S | 0, p = (R(f >> 16, -9994) + (R(f & 65535, -9994) >> 16) | 0) + p | 0, S = (p >> 9) + 1 >> 1, J[Ae >> 1] = (p | 0) > 33553919 ? 32767 : (S | 0) > -32768 ? S : -32768, S = p + f | 0, b = m + w | 0, f = ae + ce | 0, w = Z + U | 0, p = W + z | 0, m = W + B | 0, G = G + 1 | 0, (G | 0) != (u | 0); )
                     ;
                   r[n + 20 >> 2] = S, r[n + 16 >> 2] = f, r[n + 12 >> 2] = p, r[n + 8 >> 2] = b, r[n + 4 >> 2] = w, r[n >> 2] = m;
                 }
@@ -81937,14 +81961,14 @@ function ov() {
                   }
               }
               function xl(n, l, d, u, p, m, b, f, w) {
-                var S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = 0;
+                var S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0;
                 W = (w | 0) > 1 ? w : 1, Z = (l | 0) >= (d | 0);
                 e: {
                   if (Z | (b | 0) < (w | 0))
                     break e;
                   for (B = l; ; ) {
                     if (S = B << 2, U = S + p | 0, !(r[U >> 2] > 7 | r[m + S >> 2])) {
-                      for (S = 0; L = la(f, 1), G = (R(r[n + 8 >> 2], S) + B << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(L | 0) + M(-0.5)) * M(1 << 13 - r[U >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
+                      for (S = 0; z = la(f, 1), G = (R(r[n + 8 >> 2], S) + B << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(z | 0) + M(-0.5)) * M(1 << 13 - r[U >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
                         ;
                       b = b - W | 0;
                     }
@@ -81958,11 +81982,11 @@ function ov() {
                   if ((b | 0) < (w | 0) | Z)
                     break e;
                   for (; ; ) {
-                    L = l << 2, B = L + p | 0;
+                    z = l << 2, B = z + p | 0;
                     t: {
-                      if (r[B >> 2] > 7 || (S = 0, r[m + L >> 2] != 1))
+                      if (r[B >> 2] > 7 || (S = 0, r[m + z >> 2] != 1))
                         break t;
-                      for (; L = la(f, 1), G = (R(r[n + 8 >> 2], S) + l << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(L | 0) + M(-0.5)) * M(1 << 13 - r[B >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
+                      for (; z = la(f, 1), G = (R(r[n + 8 >> 2], S) + l << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(z | 0) + M(-0.5)) * M(1 << 13 - r[B >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
                         ;
                       b = b - W | 0;
                     }
@@ -81974,7 +81998,7 @@ function ov() {
                 }
               }
               function mp(n, l, d, u, p, m) {
-                var b = 0, f = 0, w = 0, S = 0, B = 0, L = M(0), G = 0, W = 0, Z = 0;
+                var b = 0, f = 0, w = 0, S = 0, B = 0, z = M(0), G = 0, W = 0, Z = 0;
                 if (m = ve - 16 | 0, b = m, ve = m, (n | 0) != (d | 0)) {
                   for (S = m - ((p << 2) + 15 & -16) | 0, ve = S, m = 0; r[(m << 2) + S >> 2] = r[((m ^ -1) + p << 2) + l >> 2], m = m + 1 | 0, (m | 0) != (p | 0); )
                     ;
@@ -81983,10 +82007,10 @@ function ov() {
                       ;
                   if ((u | 0) > (f | 0))
                     for (B = (p | 0) < 1; ; ) {
-                      if (w = f << 2, L = H[w + n >> 2], !B)
-                        for (l = f - p | 0, m = 0; L = M(L + M(H[(m << 2) + S >> 2] * H[(l + m << 2) + n >> 2])), m = m + 1 | 0, (m | 0) != (p | 0); )
+                      if (w = f << 2, z = H[w + n >> 2], !B)
+                        for (l = f - p | 0, m = 0; z = M(z + M(H[(m << 2) + S >> 2] * H[(l + m << 2) + n >> 2])), m = m + 1 | 0, (m | 0) != (p | 0); )
                           ;
-                      if (H[d + w >> 2] = L, f = f + 1 | 0, (f | 0) == (u | 0))
+                      if (H[d + w >> 2] = z, f = f + 1 | 0, (f | 0) == (u | 0))
                         break;
                     }
                   ve = b + 16 | 0;
@@ -81995,8 +82019,8 @@ function ov() {
                 Re(33804, 33829, 102), ze();
               }
               function pp(n, l, d, u, p, m, b, f) {
-                var w = 0, S = 0, B = M(0), L = M(0), G = 0, W = M(0), Z = M(0), U = 0, ae = 0, ce = 0, Ae = 0;
-                if (w = ve - 16 | 0, ve = w, r[w + 8 >> 2] = 0, r[w + 12 >> 2] = 0, p ? L = M(0.149993896484375) : (S = f << 2, Z = H[S + 24832 >> 2], L = H[S + 24848 >> 2]), (l | 0) < (d | 0))
+                var w = 0, S = 0, B = M(0), z = M(0), G = 0, W = M(0), Z = M(0), U = 0, ae = 0, ce = 0, Ae = 0;
+                if (w = ve - 16 | 0, ve = w, r[w + 8 >> 2] = 0, r[w + 12 >> 2] = 0, p ? z = M(0.149993896484375) : (S = f << 2, Z = H[S + 24832 >> 2], z = H[S + 24848 >> 2]), (l | 0) < (d | 0))
                   for (U = (b | 0) > 1 ? b : 1, ae = (r[m + 4 >> 2] << 3) + 32 | 0, G = (R(f, 84) + R(p, 42) | 0) + 24496 | 0; ; ) {
                     for (p = ((l | 0) < 20 ? l : 20) << 1, ce = G + p | 0, Ae = (p | 1) + G | 0, p = 0; ; ) {
                       f = (ae - r[m + 20 >> 2] | 0) - Ue(r[m + 28 >> 2]) | 0;
@@ -82013,7 +82037,7 @@ function ov() {
                           break e;
                         b = 0 - Ci(m, 1) | 0;
                       }
-                      if (f = (R(r[n + 8 >> 2], p) + l << 2) + u | 0, S = (w + 8 | 0) + (p << 2) | 0, W = H[S >> 2], B = M(b | 0), H[f >> 2] = M(W + M(Z * M(zt(H[f >> 2], M(-9))))) + B, H[S >> 2] = M(W + B) - M(L * B), p = p + 1 | 0, (U | 0) == (p | 0))
+                      if (f = (R(r[n + 8 >> 2], p) + l << 2) + u | 0, S = (w + 8 | 0) + (p << 2) | 0, W = H[S >> 2], B = M(b | 0), H[f >> 2] = M(W + M(Z * M(zt(H[f >> 2], M(-9))))) + B, H[S >> 2] = M(W + B) - M(z * B), p = p + 1 | 0, (U | 0) == (p | 0))
                         break;
                     }
                     if (l = l + 1 | 0, (d | 0) == (l | 0))
@@ -82235,7 +82259,7 @@ function ov() {
                 return n;
               }
               function Ml(n, l, d, u, p, m) {
-                var b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0;
+                var b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0;
                 e: {
                   t: {
                     if ((p | 0) > 5) {
@@ -82245,10 +82269,10 @@ function ov() {
                         break e;
                       if ((u | 0) > (p | 0))
                         for (G = (p | 0) < 7, m = p; ; ) {
-                          if (L = m << 1, f = L + l | 0, w = f - 2 | 0, S = ((((R(J[d + 2 >> 1], J[f - 4 >> 1]) + R(J[d >> 1], J[w >> 1]) | 0) + R(J[d + 4 >> 1], J[f - 6 >> 1]) | 0) + R(J[d + 6 >> 1], J[f - 8 >> 1]) | 0) + R(J[d + 8 >> 1], J[f - 10 >> 1]) | 0) + R(J[d + 10 >> 1], J[f - 12 >> 1]) | 0, b = 6, !G)
+                          if (z = m << 1, f = z + l | 0, w = f - 2 | 0, S = ((((R(J[d + 2 >> 1], J[f - 4 >> 1]) + R(J[d >> 1], J[w >> 1]) | 0) + R(J[d + 4 >> 1], J[f - 6 >> 1]) | 0) + R(J[d + 6 >> 1], J[f - 8 >> 1]) | 0) + R(J[d + 8 >> 1], J[f - 10 >> 1]) | 0) + R(J[d + 10 >> 1], J[f - 12 >> 1]) | 0, b = 6, !G)
                             for (; B = b << 1, S = (R(J[B + d >> 1], J[w - B >> 1]) + S | 0) + R(J[(B | 2) + d >> 1], J[((b ^ -1) << 1) + w >> 1]) | 0, b = b + 2 | 0, (b | 0) < (p | 0); )
                               ;
-                          if (b = ((J[f >> 1] << 12) - S >> 11) + 1 >> 1, b = (b | 0) > -32768 ? b : -32768, J[n + L >> 1] = (b | 0) < 32767 ? b : 32767, m = m + 1 | 0, (m | 0) == (u | 0))
+                          if (b = ((J[f >> 1] << 12) - S >> 11) + 1 >> 1, b = (b | 0) > -32768 ? b : -32768, J[n + z >> 1] = (b | 0) < 32767 ? b : 32767, m = m + 1 | 0, (m | 0) == (u | 0))
                             break;
                         }
                       Ot(n, 0, p << 1);
@@ -82262,8 +82286,8 @@ function ov() {
               }
               function yp(n, l, d, u, p, m) {
                 n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, m = m | 0;
-                var b = 0, f = 0, w = 0, S = 0, B = M(0), L = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
-                l = l << 2, L = l + r[n + 64 >> 2] | 0, w = r[L >> 2], G = r[n + 60 >> 2] + l | 0, b = r[G >> 2], W = r[u >> 2];
+                var b = 0, f = 0, w = 0, S = 0, B = M(0), z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
+                l = l << 2, z = l + r[n + 64 >> 2] | 0, w = r[z >> 2], G = r[n + 60 >> 2] + l | 0, b = r[G >> 2], W = r[u >> 2];
                 e: {
                   if ((b | 0) >= (W | 0))
                     break e;
@@ -82279,7 +82303,7 @@ function ov() {
                       break;
                   }
                 }
-                return r[G >> 2] = b, r[L >> 2] = w, f | 0;
+                return r[G >> 2] = b, r[z >> 2] = w, f | 0;
               }
               function fp(n, l, d) {
                 var u = 0, p = 0, m = 0, b = 0, f = 0, w = 0;
@@ -82320,13 +82344,13 @@ function ov() {
                 Re(24339, 24272, 131), ze();
               }
               function Sl(n, l, d) {
-                var u = M(0), p = 0, m = M(0), b = 0, f = 0, w = 0, S = M(0), B = M(0), L = 0, G = 0, W = 0;
+                var u = M(0), p = 0, m = M(0), b = 0, f = 0, w = 0, S = M(0), B = M(0), z = 0, G = 0, W = 0;
                 m = H[l >> 2], n = Ot(n, 0, d << 2);
                 e: {
                   if (H[l >> 2] == M(0))
                     break e;
-                  for (L = (d | 0) > 0 ? d : 0, f = 1; ; ) {
-                    if ((p | 0) == (L | 0))
+                  for (z = (d | 0) > 0 ? d : 0, f = 1; ; ) {
+                    if ((p | 0) == (z | 0))
                       break e;
                     if (d = 0, u = M(0), p)
                       for (; u = M(u + M(H[(d << 2) + n >> 2] * H[(p - d << 2) + l >> 2])), d = d + 1 | 0, (p | 0) != (d | 0); )
@@ -82393,8 +82417,8 @@ function ov() {
                 return ve = m + 208 | 0, l;
               }
               function Bl(n, l, d, u, p, m, b) {
-                var f = 0, w = 0, S = M(0), B = 0, L = 0;
-                f = ve, L = f, f = f - ((m << 2) + 15 & -16) | 0, ve = f;
+                var f = 0, w = 0, S = M(0), B = 0, z = 0;
+                f = ve, z = f, f = f - ((m << 2) + 15 & -16) | 0, ve = f;
                 e: {
                   if ((m | 0) > 0) {
                     if ((u | 0) <= -1)
@@ -82412,20 +82436,20 @@ function ov() {
                         if (f = (w << 2) + l | 0, H[f >> 2] = S + H[f >> 2], f = (p | 0) != (w | 0), w = w + 1 | 0, !f)
                           break;
                       }
-                    return ve = L, 0;
+                    return ve = z, 0;
                   }
                   Re(33874, 33829, 228), ze();
                 }
                 Re(33896, 33829, 229), ze();
               }
               function Or(n, l, d, u, p, m, b, f, w) {
-                var S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0, U = M(0);
-                if (Z = R(r[n + 44 >> 2], b), G = r[n + 32 >> 2], S = R(J[G + (m << 1) >> 1], b), (f | 0) != 1 && (n = (Z | 0) / (f | 0) | 0, S = (n | 0) > (S | 0) ? S : n), W = w ? 0 : m, B = w ? 0 : p, L = J[(B << 1) + G >> 1], f = R(L, b), p = f << 2, m = d, (f | 0) >= 1)
+                var S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = M(0);
+                if (Z = R(r[n + 44 >> 2], b), G = r[n + 32 >> 2], S = R(J[G + (m << 1) >> 1], b), (f | 0) != 1 && (n = (Z | 0) / (f | 0) | 0, S = (n | 0) > (S | 0) ? S : n), W = w ? 0 : m, B = w ? 0 : p, z = J[(B << 1) + G >> 1], f = R(z, b), p = f << 2, m = d, (f | 0) >= 1)
                   for (n = 0, m = Ot(d, 0, p); m = m + 4 | 0, n = n + 1 | 0, (f | 0) != (n | 0); )
                     ;
                 if ((W | 0) > (B | 0))
                   for (n = l + p | 0, l = B; ; ) {
-                    for (f = l << 2, U = M(jr(+M(Qt(M(H[f + u >> 2] + H[f + 24384 >> 2]), M(32))) * 0.6931471805599453)), f = R(b, L), l = l + 1 | 0, L = J[(l << 1) + G >> 1], p = R(L, b); H[m >> 2] = H[n >> 2] * U, m = m + 4 | 0, n = n + 4 | 0, f = f + 1 | 0, (f | 0) < (p | 0); )
+                    for (f = l << 2, U = M(jr(+M(Qt(M(H[f + u >> 2] + H[f + 24384 >> 2]), M(32))) * 0.6931471805599453)), f = R(b, z), l = l + 1 | 0, z = J[(l << 1) + G >> 1], p = R(z, b); H[m >> 2] = H[n >> 2] * U, m = m + 4 | 0, n = n + 4 | 0, f = f + 1 | 0, (f | 0) < (p | 0); )
                       ;
                     if ((l | 0) == (W | 0))
                       break;
@@ -82433,21 +82457,21 @@ function ov() {
                 (W | 0) < (B | 0) && (Re(33464, 33495, 263), ze()), m = w ? 0 : S, Ot((m << 2) + d | 0, 0, Z - m << 2);
               }
               function wp(n, l, d, u, p, m, b, f) {
-                var w = 0, S = 0, B = 0, L = 0, G = 0, W = 0, Z = 0;
+                var w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0;
                 w = ve, Z = w, B = w - ((b << 2) + 15 & -16) | 0, ve = B;
                 e: {
                   if ((b | 0) <= 0) {
-                    L = (b << 1) + B | 0;
+                    z = (b << 1) + B | 0;
                     break e;
                   }
-                  for (L = R(f - 2 | 0, b), w = r[m >> 2], G = w << 16 >> 16, W = (w >> 15) + 1 >> 1; w = r[(S + L << 2) + p >> 2], w = ((R(w & 65535, G) >> 16) + R(w >> 16, G) | 0) + R(w, W) | 0, J[(S << 1) + B >> 1] = (w | 0) > 8388607 ? 32767 : (w | 0) < -8388608 ? -32768 : w >>> 8 | 0, S = S + 1 | 0, (S | 0) != (b | 0); )
+                  for (z = R(f - 2 | 0, b), w = r[m >> 2], G = w << 16 >> 16, W = (w >> 15) + 1 >> 1; w = r[(S + z << 2) + p >> 2], w = ((R(w & 65535, G) >> 16) + R(w >> 16, G) | 0) + R(w, W) | 0, J[(S << 1) + B >> 1] = (w | 0) > 8388607 ? 32767 : (w | 0) < -8388608 ? -32768 : w >>> 8 | 0, S = S + 1 | 0, (S | 0) != (b | 0); )
                     ;
-                  if (L = (b << 1) + B | 0, (b | 0) < 1)
+                  if (z = (b << 1) + B | 0, (b | 0) < 1)
                     break e;
-                  for (W = R(f - 1 | 0, b), S = r[m + 4 >> 2], G = S << 16 >> 16, m = (S >> 15) + 1 >> 1, S = 0; w = r[(S + W << 2) + p >> 2], w = ((R(w & 65535, G) >> 16) + R(w >> 16, G) | 0) + R(m, w) | 0, J[(S << 1) + L >> 1] = (w | 0) > 8388607 ? 32767 : (w | 0) < -8388608 ? -32768 : w >>> 8 | 0, S = S + 1 | 0, (S | 0) != (b | 0); )
+                  for (W = R(f - 1 | 0, b), S = r[m + 4 >> 2], G = S << 16 >> 16, m = (S >> 15) + 1 >> 1, S = 0; w = r[(S + W << 2) + p >> 2], w = ((R(w & 65535, G) >> 16) + R(w >> 16, G) | 0) + R(m, w) | 0, J[(S << 1) + z >> 1] = (w | 0) > 8388607 ? 32767 : (w | 0) < -8388608 ? -32768 : w >>> 8 | 0, S = S + 1 | 0, (S | 0) != (b | 0); )
                     ;
                 }
-                Yr(n, l, B, b), Yr(d, u, L, b), ve = Z;
+                Yr(n, l, B, b), Yr(d, u, z, b), ve = Z;
               }
               function El(n, l, d) {
                 var u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0;
@@ -82491,14 +82515,14 @@ function ov() {
                 return ve = u + 16 | 0, m;
               }
               function kp(n, l, d, u, p, m, b, f, w) {
-                var S = 0, B = 0, L = M(0);
+                var S = 0, B = 0, z = M(0);
                 w = ve, B = w;
                 e: {
                   if ((d | 0) > 0) {
                     if ((l | 0) <= 1)
                       break e;
-                    if (w = w - ((l << 2) + 27 & -16) | 0, ve = w, Gn(n, l, 1, p, d, u), L = Xm(n, w, d, l, m), Bp(w, l, d, m), f) {
-                      for (b = M(M(M(1) / M(Zt(L))) * b), m = 0; f = m << 2, H[f + n >> 2] = b * M(r[f + w >> 2]), m = m + 1 | 0, (m | 0) != (l | 0); )
+                    if (w = w - ((l << 2) + 27 & -16) | 0, ve = w, Gn(n, l, 1, p, d, u), z = Xm(n, w, d, l, m), Bp(w, l, d, m), f) {
+                      for (b = M(M(M(1) / M(Zt(z))) * b), m = 0; f = m << 2, H[f + n >> 2] = b * M(r[f + w >> 2]), m = m + 1 | 0, (m | 0) != (l | 0); )
                         ;
                       Gn(n, l, -1, p, d, u);
                     }
@@ -82645,7 +82669,7 @@ function ov() {
                 Re(28044, 27959, 444), ze();
               }
               function Ep(n, l, d, u, p) {
-                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0;
+                var m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0;
                 e: {
                   t: {
                     if ((u | 0) == 8) {
@@ -82667,8 +82691,8 @@ function ov() {
                       break e;
                     w = 8672, S = 12;
                   }
-                  for (u = u << 16, m = u >> 15, L = m + n | 0, f = R(u >> 16, 18), u = 0; ; ) {
-                    B = (u << 2) + d | 0, n = Me[(R(u, S) + l | 0) + w | 0] + L | 0, r[B >> 2] = n;
+                  for (u = u << 16, m = u >> 15, z = m + n | 0, f = R(u >> 16, 18), u = 0; ; ) {
+                    B = (u << 2) + d | 0, n = Me[(R(u, S) + l | 0) + w | 0] + z | 0, r[B >> 2] = n;
                     t: {
                       if ((m | 0) > (f | 0)) {
                         if (b = m, (n | 0) > (m | 0))
@@ -82709,7 +82733,7 @@ function ov() {
                 (p | 0) < (u | 0) && (d = J[(p << 1) + d >> 1], b = (R(d, d) >>> f | 0) + b | 0), r[l >> 2] = f, r[n >> 2] = b;
               }
               function Ql(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = M(0), S = 0, B = M(0), L = 0, G = 0, W = 0, Z = 0, U = 0;
+                var p = 0, m = 0, b = 0, f = 0, w = M(0), S = 0, B = M(0), z = 0, G = 0, W = 0, Z = 0, U = 0;
                 if (p = +l, b = st(p), b < 1e-6)
                   return n;
                 if (f = +(d | 0), !(f * 0.5 < b)) {
@@ -82721,7 +82745,7 @@ function ov() {
                     }
                     u = -2147483648;
                   }
-                  d = d + (u << 3) | 0, b = ge[d + 8 >> 3], f = ge[d >> 3], W = ge[d + 16 >> 3], S = ge[d + 24 >> 3], p = +l * 3.141592653589793, Z = Lp(p) * +n / p, l = M(w - M(u | 0)), n = M(l * l), m = +M(l * n), L = m * 0.1666666667, p = +l, G = L - p * 0.1666666667, U = S * G, S = +n * 0.5, m = S + p - m * 0.5, p = S + p * -0.3333333333 - L, w = M(Z * (U + (W * m + (f * p + b * (1 - G - m - p)))));
+                  d = d + (u << 3) | 0, b = ge[d + 8 >> 3], f = ge[d >> 3], W = ge[d + 16 >> 3], S = ge[d + 24 >> 3], p = +l * 3.141592653589793, Z = Lp(p) * +n / p, l = M(w - M(u | 0)), n = M(l * l), m = +M(l * n), z = m * 0.1666666667, p = +l, G = z - p * 0.1666666667, U = S * G, S = +n * 0.5, m = S + p - m * 0.5, p = S + p * -0.3333333333 - z, w = M(Z * (U + (W * m + (f * p + b * (1 - G - m - p)))));
                 }
                 return w;
               }
@@ -82815,17 +82839,17 @@ function ov() {
               }
               function Qp(n, l, d, u, p, m) {
                 n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, m = m | 0;
-                var b = 0, f = 0, w = 0, S = 0, B = 0, L = 0, G = 0;
+                var b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0;
                 d = l << 2, f = d + r[n + 64 >> 2] | 0, b = r[f >> 2], l = 0, w = r[n + 60 >> 2] + d | 0, d = r[w >> 2], S = r[u >> 2];
                 e: {
                   if ((d | 0) >= (S | 0))
                     break e;
-                  for (u = r[n + 12 >> 2], B = r[n + 40 >> 2], L = r[n + 36 >> 2], G = r[n + 92 >> 2], l = r[m >> 2], m = (l | 0) > 0 ? l : 0, l = 0; ; ) {
+                  for (u = r[n + 12 >> 2], B = r[n + 40 >> 2], z = r[n + 36 >> 2], G = r[n + 92 >> 2], l = r[m >> 2], m = (l | 0) > 0 ? l : 0, l = 0; ; ) {
                     if ((l | 0) == (m | 0)) {
                       l = m;
                       break e;
                     }
-                    if (r[(R(l, G) << 2) + p >> 2] = 0, n = b + B | 0, b = n - (n >>> 0 < u >>> 0 ? 0 : u) | 0, l = l + 1 | 0, d = (d + L | 0) + (n >>> 0 >= u >>> 0) | 0, !((S | 0) > (d | 0)))
+                    if (r[(R(l, G) << 2) + p >> 2] = 0, n = b + B | 0, b = n - (n >>> 0 < u >>> 0 ? 0 : u) | 0, l = l + 1 | 0, d = (d + z | 0) + (n >>> 0 >= u >>> 0) | 0, !((S | 0) > (d | 0)))
                       break;
                   }
                 }
@@ -83031,11 +83055,11 @@ function ov() {
                   }
               }
               function Fp(n, l, d, u, p, m, b) {
-                var f = 0, w = 0, S = 0, B = 0, L = M(0);
+                var f = 0, w = 0, S = 0, B = 0, z = M(0);
                 if ((l | 0) < (d | 0))
                   for (B = (b | 0) > 1 ? b : 1; ; ) {
                     if (b = 0, w = (l << 2) + p | 0, f = r[w >> 2], (f | 0) >= 1)
-                      for (; f = la(m, f), S = (R(r[n + 8 >> 2], b) + l << 2) + u | 0, L = M(M(f | 0) + M(0.5)), f = r[w >> 2], H[S >> 2] = H[S >> 2] + M(M(M(L * M(1 << 14 - f)) * M(6103515625e-14)) + M(-0.5)), b = b + 1 | 0, (B | 0) != (b | 0); )
+                      for (; f = la(m, f), S = (R(r[n + 8 >> 2], b) + l << 2) + u | 0, z = M(M(f | 0) + M(0.5)), f = r[w >> 2], H[S >> 2] = H[S >> 2] + M(M(M(z * M(1 << 14 - f)) * M(6103515625e-14)) + M(-0.5)), b = b + 1 | 0, (B | 0) != (b | 0); )
                         ;
                     if (l = l + 1 | 0, (d | 0) == (l | 0))
                       break;
@@ -83157,9 +83181,9 @@ function ov() {
                     ;
               }
               function Gp(n, l, d, u) {
-                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, L = 0;
+                var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0;
                 if (p = r[n + 8 >> 2], (p | 0) >= 1)
-                  for (S = ((d << 1) + u | 0) - 1 | 0, B = r[n + 104 >> 2], f = r[n + 32 >> 2], b = Pe[f >> 1]; L = b << 16, w = m + 1 | 0, b = J[(w << 1) + f >> 1], r[(m << 2) + l >> 2] = R(te[(R(p, S) + m | 0) + B | 0] - -64 | 0, R(b - (L >> 16) << d, u)) >> 2, m = w, p = r[n + 8 >> 2], (m | 0) < (p | 0); )
+                  for (S = ((d << 1) + u | 0) - 1 | 0, B = r[n + 104 >> 2], f = r[n + 32 >> 2], b = Pe[f >> 1]; z = b << 16, w = m + 1 | 0, b = J[(w << 1) + f >> 1], r[(m << 2) + l >> 2] = R(te[(R(p, S) + m | 0) + B | 0] - -64 | 0, R(b - (z >> 16) << d, u)) >> 2, m = w, p = r[n + 8 >> 2], (m | 0) < (p | 0); )
                     ;
               }
               function Op(n) {
@@ -83587,8 +83611,8 @@ function ov() {
           var Te = xt(Qe);
           if (Te)
             return Te;
-          if (z)
-            return z(Qe);
+          if (q)
+            return q(Qe);
           throw "sync fetching of the wasm failed: you can preload it to Module['wasmBinary'] manually, or emcc.py will do that for you when generating HTML (but not JS)";
         } catch (We) {
           Ne(We);
@@ -83777,10 +83801,10 @@ function uv() {
         var v = h.getUint8(A + 5, !0), x = h.getUint32(A + 18, !0);
         if (v & 2 && (this.numberOfChannels = h.getUint8(A + 37, !0), this.init()), x > 1) {
           for (var C = h.getUint8(A + 26, !0), D = A + 27 + C, T = 0; T < C; T++) {
-            var z = h.getUint8(A + 27 + T, !0);
-            if (this.decoderBuffer.set(a.subarray(D, D += z), this.decoderBufferIndex), this.decoderBufferIndex += z, z < 255) {
-              var Q = this._opus_decode_float(this.decoder, this.decoderBufferPointer, this.decoderBufferIndex, this.decoderOutputPointer, this.decoderOutputMaxLength, 0), q = Math.ceil(Q * this.config.outputBufferSampleRate / this.config.decoderSampleRate);
-              this.HEAP32[this.decoderOutputLengthPointer >> 2] = Q, this.HEAP32[this.resampleOutputLengthPointer >> 2] = q, this._speex_resampler_process_interleaved_float(this.resampler, this.decoderOutputPointer, this.decoderOutputLengthPointer, this.resampleOutputBufferPointer, this.resampleOutputLengthPointer), s.call(this, this.HEAPF32.subarray(this.resampleOutputBufferPointer >> 2, (this.resampleOutputBufferPointer >> 2) + q * this.numberOfChannels), c), this.decoderBufferIndex = 0;
+            var q = h.getUint8(A + 27 + T, !0);
+            if (this.decoderBuffer.set(a.subarray(D, D += q), this.decoderBufferIndex), this.decoderBufferIndex += q, q < 255) {
+              var Q = this._opus_decode_float(this.decoder, this.decoderBufferPointer, this.decoderBufferIndex, this.decoderOutputPointer, this.decoderOutputMaxLength, 0), L = Math.ceil(Q * this.config.outputBufferSampleRate / this.config.decoderSampleRate);
+              this.HEAP32[this.decoderOutputLengthPointer >> 2] = Q, this.HEAP32[this.resampleOutputLengthPointer >> 2] = L, this._speex_resampler_process_interleaved_float(this.resampler, this.decoderOutputPointer, this.decoderOutputLengthPointer, this.resampleOutputBufferPointer, this.resampleOutputLengthPointer), s.call(this, this.HEAPF32.subarray(this.resampleOutputBufferPointer >> 2, (this.resampleOutputBufferPointer >> 2) + L * this.numberOfChannels), c), this.decoderBufferIndex = 0;
             }
           }
           v & 4 && (this.completed = !0, this.oncomplete && this.oncomplete(c));
@@ -83843,7 +83867,7 @@ function uv() {
       A && (A.vendor = new Uint8Array(v, 12, x));
       var C = v.getUint32(12 + x, !0), D = 16 + x;
       if (C > 0)
-        for (var T, z = 0; z < C; ++z)
+        for (var T, q = 0; q < C; ++q)
           T = v.getUint32(D, !0), A && A.userComments.push(new Uint8Array(v, D + 4, T)), D += 4 + T;
       return A && (this.tags ? this.tags.push(A) : this.tags = [A]), D;
     }, t.prototype.getPageBoundaries = function(a) {

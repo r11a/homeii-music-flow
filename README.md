@@ -1,9 +1,13 @@
 <p align="center"><img src="https://raw.githubusercontent.com/r11a/homeii-music-flow/main/docs/media/music-flow-650-concept.png" width="100%" alt="HOMEii Music Flow listening room concept. A tablet shows No Scrubs and the queue beside a phone browsing playlists."></p>
 
 <p align="center"><strong>HOMEii Music Flow</strong> brings Music Assistant to your Home Assistant dashboard.</p>
-<p align="center"><a href="#install-with-hacs">Install</a> · <a href="docs/README.md">User guide</a> · <a href="docs/BETA_UPGRADE_HE.md">התקנה בעברית</a> · <a href="https://github.com/r11a/homeii-music-flow/releases/tag/v6.5.0">Release notes</a></p>
+<p align="center"><a href="#install-with-hacs">Install</a> · <a href="docs/README.md">User guide</a> · <a href="docs/BETA_UPGRADE_HE.md">התקנה בעברית</a> · <a href="https://github.com/r11a/homeii-music-flow/releases/tag/v6.5.1">Release notes</a></p>
 
-## What’s new in 6.5.0
+## What’s new in 6.5.1
+
+Save an active speaker group directly beside its name. This update also improves Favorites, live radio artwork, tablet queue controls, MilkDrop setup and German and Turkish translations.
+
+## Listening features
 
 - **My Flow** builds up to seven mixes from your library and listening history. Preview any mix without interrupting the song. Find it under **Actions → Smart listening → My Flow**.
 - **Insights** compares your last two weeks of listening, with album covers, daily minutes and a breakdown by room. Turn on optional room learning for morning and evening mixes.
@@ -22,7 +26,7 @@
 ## Install with HACS
 
 1. Install [Flow Engine 1.5.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.0) as an **Integration**. Restart Home Assistant, connect the Engine to Music Assistant and verify your players.
-2. [Add Music Flow to HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=r11a&repository=homeii-music-flow&category=plugin) as a **Dashboard** repository. Download **6.5.0** and refresh your dashboard.
+2. [Add Music Flow to HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=r11a&repository=homeii-music-flow&category=plugin) as a **Dashboard** repository. Download **6.5.1** and refresh your dashboard.
 3. Add **HOMEii Music Flow** to the dashboard. Choose **Panorama** for the layout above.
 
 **Upgrading from 5.9.3?** [Back up and configure the Engine first](docs/INSTALL_STEP_BY_STEP.md). Keep the old card until the Engine is connected.

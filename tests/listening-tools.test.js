@@ -95,7 +95,8 @@ describe("listening tools", () => {
         if (payload.action==="save") saved.push({...payload,id:"rooms"});
         return saved;
       }),
-      _groupMenuHtml:()=>savedSpeakerGroupsHtml(card,ids[0],ids)
+      _iconSvg:()=>"",
+      _groupMenuHtml:()=>savedSpeakerGroupsHtml(card,ids[0],ids,"<p>Active speakers</p>")
         + '<details class="group-volume-card" data-group-volume-panel><input data-group-volume></details>'
         + '<div class="players-premium-grid">'+ids.map(id=>'<div><input data-menu-group-player="'+id+'"></div>').join("")+'</div>'
     });
@@ -106,7 +107,8 @@ describe("listening tools", () => {
       expect(body.querySelectorAll("[data-menu-group-player]")).toHaveLength(3);
       const presets=body.querySelector("[data-saved-speaker-groups]");
       expect(presets.open).toBe(false);
-      presets.open=true;
+      body.querySelector("[data-open-group-save]").click();
+      expect(presets.open).toBe(true);
       await vi.waitFor(()=>expect(presets.querySelector("[data-saved-speaker-group-list]").textContent).toBeTruthy());
     };
     await open();

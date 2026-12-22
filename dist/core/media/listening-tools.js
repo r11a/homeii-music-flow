@@ -59,6 +59,8 @@ export async function renderListeningTools(card, body, page) {
     }
     const presets = template.content.querySelector("[data-saved-speaker-groups]");
     if (presets) {
+      const activeGroup = template.content.querySelector('.active-speaker-group');
+      if (activeGroup) body.append(activeGroup);
       body.append(presets);
       bindSavedSpeakerGroups(card, body);
     }

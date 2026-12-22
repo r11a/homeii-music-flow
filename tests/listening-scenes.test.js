@@ -190,3 +190,48 @@ it("waits for actual lighting status before reporting success",async()=>{
   expect(card._homeiiEngineCommand).toHaveBeenCalledTimes(4);
  } finally {vi.useRealTimers();body.remove();}
 });
+it("opens the current group form and saves confirmed members only on submit", async()=>{
+ const {card,body}=fixture();
+ const owner=card._state.selectedPlayer, members=[owner,"media_player.hall"];
+ card._state.engineCapabilities={saved_speaker_groups:true,saved_speaker_volumes:true};
+ let finishList;
+ card._homeiiEngineCommand.mockImplementationOnce(()=>new Promise(resolve=>{finishList=resolve;}));
+ card._state.pendingGroupSelections=["media_player.other"];
+ card._currentSpeakerGroupOwnerId=()=>owner;
+ card._currentSpeakerGroupMemberIds=()=>members;
+ body.innerHTML=savedSpeakerGroupsHtml(card,owner,members,"<p>Kitchen · Hall</p>");
+ bindSavedSpeakerGroups(card,body);
+ body.querySelector("[data-open-group-save]").click();
+ const form=body.querySelector("form");
+ expect(body.querySelector("details").open).toBe(true);
+ expect(document.activeElement).toBe(form.elements.name);
+ expect(card._homeiiEngineCommand).not.toHaveBeenCalled();
+ await vi.waitFor(()=>expect(finishList).toBeTypeOf("function"));
+ form.elements.name.value="Home";
+ form.elements.saveLevels.checked=true;
+ form.requestSubmit();
+ await vi.waitFor(()=>expect(body.textContent).toContain("Group saved"));
+ finishList([{id:"old",name:"Stale group",player:owner,members:[]}]);
+ await new Promise(resolve=>setTimeout(resolve,0));
+ expect(body.textContent).not.toContain("Stale group");
+ expect(card._homeiiEngineCommand).toHaveBeenCalledWith("scenes",{kind:"speaker_group",action:"save",player:owner,members:members.slice(1),name:"Home",save_levels:true},expect.anything());
+ body.remove();
+});
+it("keeps group names but hides the save shortcut when saving is unavailable",()=>{
+ const {card,body}=fixture(false);
+ const render=(members=["a","b"])=>{
+  body.innerHTML=savedSpeakerGroupsHtml(card,"a",members,"Kitchen");
+  expect(body.textContent).toContain("Kitchen");
+  expect(body.querySelector("[data-open-group-save],form")).toBeNull();
+ };
+ card._state.engineCapabilities={saved_speaker_groups:true};
+ render();
+ card._hass.user.is_admin=true;
+ render(["a"]);
+ card._isHotelMode=()=>true;
+ render();
+ card._isHotelMode=()=>false;
+ card._state.engineCapabilities={};
+ render();
+ body.remove();
+});

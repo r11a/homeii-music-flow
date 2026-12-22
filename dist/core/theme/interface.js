@@ -262,6 +262,11 @@ ${liveDiagnosticsStyles}
   .card #mobileMenu .group-actions { width:100%!important; max-width:100%!important; box-sizing:border-box; justify-content:center; }
   .card .group-setup-intro h3 { margin:0 0 8px; font-size:22px; font-weight:550; }
   .card .group-setup-intro p,.card .group-members-summary { margin:0 0 12px; color:var(--homeii-surface-muted); font-size:14px; line-height:1.6; }
+  .card .active-speaker-group { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; margin:0 0 12px; }
+  .card .active-speaker-group .group-members-summary { flex:1 1 9rem; margin:0; overflow-wrap:anywhere; color:inherit; font-weight:550; }
+  .card .active-speaker-group [data-open-group-save] { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 16px; border-radius:999px; background:color-mix(in srgb,currentColor 9%,transparent); border:1px solid color-mix(in srgb,currentColor 16%,transparent); }
+  .card .active-speaker-group [data-open-group-save] svg { width:18px; height:18px; }
+  .card .saved-speaker-group-form input[name="name"] { box-sizing:border-box; width:100%; min-width:0; font-size:16px; }
   .card .group-volume-card { padding:12px 16px!important; border-radius:18px!important; background:transparent!important; box-shadow:none!important; margin-bottom:14px; }
   .card .group-volume-card summary { cursor:pointer; min-height:32px; font-weight:500; }
   .card .group-player-card { background:color-mix(in srgb,var(--homeii-surface-text) 4%,transparent)!important; border:1px solid var(--homeii-surface-border)!important; border-radius:20px!important; box-shadow:none!important; }

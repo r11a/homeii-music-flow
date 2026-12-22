@@ -16720,8 +16720,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       : "";
     return `
       <div class="group-setup-intro"><h3>${this._esc(this._m("Listen together", "להאזין יחד"))}</h3><p>${this._esc(this._m("Select the speakers, then apply. Playback follows the group leader.", "בחר את הרמקולים ואז אשר. הניגון ימשיך לפי הנגן המוביל."))}</p></div>
-      ${savedSpeakerGroupsHtml(this, ownerId, [...currentSet])}
-      ${connectedRow}
+      ${savedSpeakerGroupsHtml(this, ownerId, [...currentSet], connectedRow)}
       <div class="group-change-row" data-group-change-summary ${changeSummary ? "" : "hidden"}>${this._esc(changeSummary)}</div>
       ${groupCount > 1 ? `
         <details class="group-volume-card" data-group-volume-panel><summary>${this._esc(this._i18n("ui.group_volume"))}</summary>

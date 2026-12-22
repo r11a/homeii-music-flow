@@ -7,14 +7,20 @@ export function savedSpeakerGroupShortcutsHtml(card) {
   </section>`;
 }
 
-export function savedSpeakerGroupsHtml(card, owner, members) {
-  if (!card._state.engineCapabilities?.saved_speaker_groups || card._isHotelMode?.()) return "";
+export function savedSpeakerGroupsHtml(card, owner, members, connectedRow = "") {
+  if (!card._state.engineCapabilities?.saved_speaker_groups || card._isHotelMode?.()) return connectedRow;
   const text = (en, he) => card._esc(card._m(en, he));
   const canSave = card._hass?.user?.is_admin === true && owner && members.length > 1;
-  return `<details class="group-volume-card saved-speaker-groups" data-saved-speaker-groups>
+  const activeGroup = canSave && connectedRow ? `<div class="active-speaker-group">
+    ${connectedRow}
+    <button type="button" class="chip-btn" data-open-group-save aria-label="${text("Save current group", "שמור קבוצה נוכחית")}">
+      ${card._iconSvg("bookmark")} ${text("Save", "שמירה")}
+    </button>
+  </div>` : connectedRow;
+  return `${activeGroup}<details class="group-volume-card saved-speaker-groups" data-saved-speaker-groups>
     <summary>${text("Saved speaker groups", "קבוצות רמקולים שמורות")}</summary>
     ${canSave ? `<form class="saved-speaker-group-form" data-save-speaker-group>
-      <label>${text("Group name", "שם הקבוצה")}<input name="name" maxlength="120" required></label>
+      <label>${text("Group name", "שם הקבוצה")}<input name="name" dir="auto" maxlength="120" required></label>
       ${card._state.engineCapabilities?.saved_speaker_volumes ? `<label><input type="checkbox" name="saveLevels"> ${text("Remember speaker volumes","שמירת עוצמה לכל רמקול")}</label>` : ""}
       <button type="submit" class="chip-btn">${text("Save current group", "שמור קבוצה נוכחית")}</button>
     </form>` : ""}
@@ -35,8 +41,11 @@ export function bindSavedSpeakerGroups(card, body) {
     const player = card._playerByEntityId(id);
     return player ? card._playerDisplayName(player) : id;
   };
+  let listRevision = 0;
   const refresh = async () => {
+    const revision = ++listRevision;
     const presets = await command("list");
+    if (revision !== listRevision) return;
     if (shortcut) {
       section.hidden = !presets.length;
       list.innerHTML = presets.map(preset => `<button type="button" class="chip-btn" dir="auto" data-recall-speaker-group="${card._esc(preset.id)}">${card._esc(preset.name)}${preset.levels ? " · " + card._esc(text("With volume","כולל עוצמה")) : ""}</button>`).join("");
@@ -53,6 +62,7 @@ export function bindSavedSpeakerGroups(card, body) {
   const perform = async (work, control) => {
     if (busy) return;
     busy = true;
+    ++listRevision;
     if (control) control.disabled = true;
     section.setAttribute("aria-busy", "true");
     status.textContent = "";
@@ -67,7 +77,21 @@ export function bindSavedSpeakerGroups(card, body) {
     }
   };
   if (shortcut) void perform(refresh);
-  else section.addEventListener("toggle", () => { if (section.open) void perform(refresh); });
+  else section.addEventListener("toggle", () => {
+    if (!section.open || busy) return;
+    // Loading presets must not block a save or overwrite its newer result.
+    const loading = refresh();
+    const revision = listRevision;
+    void loading.catch(error => {
+      if (revision === listRevision) status.textContent = card._mediaControlFailureMessage(error);
+    });
+  });
+  body.querySelector("[data-open-group-save]")?.addEventListener("click", () => {
+    section.open = true;
+    const input = section.querySelector('input[name="name"]');
+    input.focus({ preventScroll: true });
+    input.form.scrollIntoView?.({ block: "nearest" });
+  });
   section.querySelector("form")?.addEventListener("submit", event => {
     event.preventDefault();
     const form = event.currentTarget;
