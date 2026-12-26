@@ -67,6 +67,7 @@ export function validateBaseCardEditorConfig(config) {
   assertNumberIfDefined(config.homeii_engine_timeout_ms, "homeii_engine_timeout_ms");
   assertStringIfDefined(config.config_entry_id, "config_entry_id");
   assertStringIfDefined(config.active_player_helper_entity, "active_player_helper_entity");
+  assertBooleanIfDefined(config.active_player_helper_follow, "active_player_helper_follow");
   assertStringIfDefined(config.ma_interface_url, "ma_interface_url");
   assertValueInList(config.ma_interface_target, "ma_interface_target", ["_self", "_blank"]);
   assertNumberIfDefined(config.height, "height");

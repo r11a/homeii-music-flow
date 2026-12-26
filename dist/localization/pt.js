@@ -9,6 +9,7 @@ const messages = Object.freeze({
   "ui.actions_2": "Ações",
   "ui.active_days": "Dias ativos",
   "ui.active_player_helper": "Ajudante do player ativo",
+  "ui.follow_active_player_helper": "Seguir alterações no auxiliar do reprodutor ativo",
   "ui.active_player_helper_must_be_an_input_text_entity": "O ajudante do player ativo deve ser uma entidade input_text",
   "ui.active_players": "Players Ativos",
   "ui.add": "Adicionar",

@@ -1040,6 +1040,7 @@ const messages = Object.freeze({
   "ui.actions_2": "Actions",
   "ui.active_days": "Active days",
   "ui.active_player_helper": "Active player helper",
+  "ui.follow_active_player_helper": "Follow changes to the active player helper",
   "ui.active_player_helper_must_be_an_input_text_entity": "Active player helper must be an input_text entity",
   "ui.active_players": "Active Players",
   "ui.add": "Add",

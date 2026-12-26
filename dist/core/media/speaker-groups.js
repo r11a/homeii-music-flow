@@ -26,6 +26,16 @@ export function _currentSpeakerGroupMemberIds(entityId = this._state.selectedPla
   const players = Array.isArray(this._state.players) ? this._state.players : [];
   const primary = players.find((player) => player?.entity_id === primaryId) || this._playerByEntityId(primaryId);
   const explicitOwner = explicitGroupOwner(primary, players);
+  // Some coordinators omit group_members and only report synced_to on followers.
+  const leader = explicitOwner || primary;
+  if (leader && !isStaticGroupPlayer(leader)) {
+    const followers = players.filter((member) => member !== leader && !isStaticGroupPlayer(member)
+      && explicitGroupOwner(member, players) === leader);
+    if (followers.length) {
+      return [...new Set([leader.entity_id, ...this._playerGroupMemberIds(leader),
+        ...followers.map((member) => member.entity_id), ...this._playerGroupMemberIds(primary)].filter(Boolean))];
+    }
+  }
   if (explicitOwner) {
     return [...new Set([explicitOwner.entity_id, ...this._playerGroupMemberIds(explicitOwner), ...this._playerGroupMemberIds(primary), primaryId].filter(Boolean))];
   }

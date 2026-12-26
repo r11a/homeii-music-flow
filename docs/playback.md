@@ -29,6 +29,21 @@ active_player_helper_entity: input_text.homeii_flow_active_player
 
 You can also select the helper from the visual card editor in the connection/settings section.
 
+### Follow changes from another dashboard
+
+Enable **Follow changes to the active player helper** in the editor or use this configuration.
+
+~~~yaml
+type: custom:homeii-music-flow
+active_player_helper_entity: input_text.homeii_flow_active_player
+active_player_helper_follow: true
+~~~
+
+The default is write-only. With follow enabled, a change to an available player shown in
+the card selects it with the usual manual hold. This leaves playback and queues untouched.
+Empty, unavailable, unknown and excluded values are ignored. An explicit URL override
+or an in-progress playback lock keeps priority.
+
 ### What The Helper Stores
 
 When HOMEii Flow is controlling the living room player, the helper value becomes:

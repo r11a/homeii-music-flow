@@ -104,6 +104,7 @@ export class SendspinPlayer {
             outputMode,
             audioElement: config.audioElement,
             isAndroid,
+            isIOS: detectIsIOS(),
             isCastRuntime,
             ownsAudioElement: this.ownsAudioElement,
             silentAudioSrc: isAndroid ? SILENT_AUDIO_SRC : undefined,

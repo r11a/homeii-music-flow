@@ -9,6 +9,7 @@ const messages = Object.freeze({
   "ui.actions_2": "Handlinger",
   "ui.active_days": "Aktive dage",
   "ui.active_player_helper": "Aktiv hj\u00e6lper til Afspillere",
+  "ui.follow_active_player_helper": "Følg ændringer i hjælperen for den aktive afspiller",
   "ui.active_player_helper_must_be_an_input_text_entity": "Aktiv Afspiller-hj\u00e6lper skal v\u00e6re en input_text-enhed",
   "ui.active_players": "Aktive Afspillere",
   "ui.add": "Tilf\u00f8j",

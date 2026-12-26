@@ -80,6 +80,71 @@ describe("Sendspin authenticated transport", () => {
 });
 
 describe("this-device foreground selection", () => {
+  it("keeps a later manual selection and discovers the new local speaker without refocusing", async () => {
+    let finish;
+    const catalog = new Promise(resolve => { finish = resolve; });
+    const card = Object.assign(Object.create(prototype), {
+      _state: { players: [], selectedPlayer: "living" },
+      _attachLocalSendspinLifecycleListeners: vi.fn(), _getSelectedPlayer: () => null,
+      _isExternalBrowserPlayer: () => false, _rememberThisDevicePlayer: vi.fn(),
+      _getBrowserPlayers: () => [], _focusConnectedThisDevicePlayer: vi.fn(() => false),
+      _startLocalSendspinPlayer: vi.fn(async () => { card._localSendspinConnected = true; }),
+      _homeiiEngineRequired: () => true, _refreshEnginePlayers: vi.fn(() => catalog),
+      _scheduleThisDevicePlayerDiscovery: vi.fn(),
+    });
+    const pending = card._connectThisDevicePlayer();
+    await Promise.resolve();
+    expect(card._refreshEnginePlayers).toHaveBeenCalledWith({force:true,requireFresh:true});
+    // _selectPlayer advances this generation when the user picks a network speaker.
+    card._deviceFocusGeneration++;
+    card._state.selectedPlayer = "kitchen";
+    card._state.awaitingThisDevicePlayer = false;
+    finish([]);
+    expect(await pending).toBe(false);
+    expect(card._state.selectedPlayer).toBe("kitchen");
+    expect(card._focusConnectedThisDevicePlayer).toHaveBeenCalledOnce();
+    expect(card._scheduleThisDevicePlayerDiscovery).toHaveBeenCalledOnce();
+  });
+  it("keeps the open players menu visible and renders the new row after selection", () => {
+    const local = {entity_id:"media_player.local"};
+    const card = Object.assign(Object.create(prototype), {
+      _state:{players:[local],menuOpen:true,menuPage:"players"},
+      _adoptLocalSendspinGlobalSession:vi.fn(), _localSendspinConnected:true,
+      _getThisDevicePlayer:()=>local, _isLocalSendspinPlayer:()=>true,
+      _isAvailableThisDevicePlayer:()=>true, _revealControlRoomThisDevicePlayer:vi.fn(),
+      _selectPlayer:id=>{card._state.selectedPlayer = id;}, _closeMobileMenu:vi.fn(),
+      _renderMobileMenu:vi.fn(async()=>{}),
+    });
+    expect(card._focusConnectedThisDevicePlayer()).toBe(true);
+    expect(card._renderMobileMenu).toHaveBeenCalledOnce();
+    expect(card._closeMobileMenu).not.toHaveBeenCalled();
+  });
+  it("refreshes an open player list through the Engine after automatic discovery", async () => {
+    vi.useFakeTimers();
+    const card = Object.assign(Object.create(prototype), {
+      _state: { menuOpen: true, menuPage: "players", players: [] },
+      _localSendspinConnected: true, _homeiiEngineRequired: () => true,
+      _getThisDevicePlayer: () => card._state.players[0],
+      _isLocalSendspinPlayer: p => !!p,
+      _refreshEnginePlayers: vi.fn(async () => { card._state.enginePlayers = [{entity_id:"media_player.local"}]; }),
+      _loadPlayers: () => { card._state.players = card._state.enginePlayers || []; },
+      _renderMobileMenu: vi.fn(async () => card._state.players.length),
+      _refreshDirectMaPlayers: vi.fn(async () => []),
+    });
+    card._scheduleThisDevicePlayerDiscovery();
+    await vi.advanceTimersByTimeAsync(11000);
+    expect(card._refreshEnginePlayers).toHaveBeenCalledTimes(1);
+    expect(card._refreshDirectMaPlayers).not.toHaveBeenCalled();
+    expect(await card._renderMobileMenu.mock.results[0].value).toBe(1);
+  });
+  it("identifies a renamed local player only by its exact native client ID", () => {
+    const card = { _peekLocalSendspinPlayerId: () => "homeii_ma_phone" };
+    const match = mass_player_id => prototype._isLocalSendspinPlayer.call(card, {
+      attributes: { mass_player_id, friendly_name: "Kitchen iPad" },
+    });
+    expect(match("homeii_ma_phone")).toBe(true);
+    expect(match("other_homeii_ma_phone")).toBe(false);
+  });
   it("selects the connected local player manually and closes the menu", () => {
     const player = { entity_id: "media_player.local" };
     const card = {

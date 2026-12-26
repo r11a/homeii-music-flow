@@ -1,4 +1,4 @@
-/*! HOMEII_CARD_VERSION = "6.5.1"; */
+/*! HOMEII_CARD_VERSION = "6.5.2"; */
 /*! Lucide / Feather icon license
 ISC License
 
@@ -157,41 +157,41 @@ function Yc(i, e) {
   }
   return Object.freeze(Object.defineProperty(i, Symbol.toStringTag, { value: "Module" }));
 }
-const ua = [245, 166, 35], cn = "#f5a623";
-function aa(i) {
+const da = [245, 166, 35], cn = "#f5a623";
+function ra(i) {
   return Math.max(0, Math.min(255, Math.round(Number(i) || 0)));
 }
-function na(i, e = ua) {
+function sa(i, e = da) {
   if (Array.isArray(i) && i.length >= 3)
-    return i.slice(0, 3).map((t) => aa(t));
+    return i.slice(0, 3).map((t) => ra(t));
   if (typeof i == "string") {
     const t = i.trim().split(/[,\s]+/).map((a) => Number(a));
     if (t.length >= 3 && t.every((a) => Number.isFinite(a)))
-      return t.slice(0, 3).map((a) => aa(a));
+      return t.slice(0, 3).map((a) => ra(a));
   }
-  return e.map((t) => aa(t));
+  return e.map((t) => ra(t));
 }
-function Vc(i, e = ua) {
+function Vc(i, e = da) {
   const t = String(i || cn).replace("#", "").trim(), a = t.length === 3 ? t.split("").map((c) => c + c).join("") : t.padEnd(6, "0").slice(0, 6), s = [
     parseInt(a.slice(0, 2), 16),
     parseInt(a.slice(2, 4), 16),
     parseInt(a.slice(4, 6), 16)
   ];
-  return s.every((c) => Number.isFinite(c)) ? s.map((c) => aa(c)) : na(e);
+  return s.every((c) => Number.isFinite(c)) ? s.map((c) => ra(c)) : sa(e);
 }
-function kr(i = ua) {
-  const [e, t, a] = na(i);
+function kr(i = da) {
+  const [e, t, a] = sa(i);
   return `${e} ${t} ${a}`;
 }
-function Wc(i = ua) {
-  return `#${na(i).map((e) => aa(e).toString(16).padStart(2, "0")).join("")}`;
+function Wc(i = da) {
+  return `#${sa(i).map((e) => ra(e).toString(16).padStart(2, "0")).join("")}`;
 }
-function Ys(i = ua, e = [255, 255, 255], t = 0.5) {
-  const a = Math.max(0, Math.min(1, Number(t) || 0)), s = na(i), c = na(e);
-  return s.map((h, A) => aa(h + (c[A] - h) * a));
+function Ws(i = da, e = [255, 255, 255], t = 0.5) {
+  const a = Math.max(0, Math.min(1, Number(t) || 0)), s = sa(i), c = sa(e);
+  return s.map((h, A) => ra(h + (c[A] - h) * a));
 }
-function Kc(i = ua) {
-  let [e, t, a] = na(i).map((C) => C / 255);
+function Kc(i = da) {
+  let [e, t, a] = sa(i).map((C) => C / 255);
   const s = Math.max(e, t, a), c = Math.min(e, t, a), h = (s + c) / 2;
   if (s === c) return [0, 0, h];
   const A = s - c, v = h > 0.5 ? A / (2 - s - c) : A / (s + c);
@@ -212,7 +212,7 @@ function Kc(i = ua) {
 function Jc(i = 0, e = 0, t = 0.5) {
   const a = (Number(i) % 1 + 1) % 1, s = Math.max(0, Math.min(1, Number(e) || 0)), c = Math.max(0, Math.min(1, Number(t) || 0));
   if (s === 0) {
-    const x = aa(c * 255);
+    const x = ra(c * 255);
     return [x, x, x];
   }
   const h = (x, C, D) => {
@@ -220,32 +220,32 @@ function Jc(i = 0, e = 0, t = 0.5) {
     return T < 0 && (T += 1), T > 1 && (T -= 1), T < 1 / 6 ? x + (C - x) * 6 * T : T < 1 / 2 ? C : T < 2 / 3 ? x + (C - x) * (2 / 3 - T) * 6 : x;
   }, A = c < 0.5 ? c * (1 + s) : c + s - c * s, v = 2 * c - A;
   return [
-    aa(h(v, A, a + 1 / 3) * 255),
-    aa(h(v, A, a) * 255),
-    aa(h(v, A, a - 1 / 3) * 255)
+    ra(h(v, A, a + 1 / 3) * 255),
+    ra(h(v, A, a) * 255),
+    ra(h(v, A, a - 1 / 3) * 255)
   ];
 }
-function Co(i = ua, e = {}) {
+function Bo(i = da, e = {}) {
   const [t, a, s] = Kc(i), c = Number(e.minSaturation ?? 0.42), h = Number(e.minLightness ?? 0.42), A = Number(e.maxLightness ?? 0.6), v = Math.max(c, a), x = Math.max(h, Math.min(A, s));
   return Jc(t, v, x);
 }
-function x_(i = ua, e = 0.58) {
-  const [t, a, s] = na(i);
+function x_(i = da, e = 0.58) {
+  const [t, a, s] = sa(i);
   return (0.2126 * t + 0.7152 * a + 0.0722 * s) / 255 < Number(e || 0.58);
 }
 function k_(i = "auto") {
   return String(i || "").toLowerCase() === "strong" ? "1.35" : "1";
 }
 function Zc({
-  baseTuple: i = ua,
-  vividTuple: e = ua,
+  baseTuple: i = da,
+  vividTuple: e = da,
   mode: t = "auto"
 } = {}) {
-  const s = String(t || "auto").toLowerCase() === "strong", c = na(i), h = Co(e, {
+  const s = String(t || "auto").toLowerCase() === "strong", c = sa(i), h = Bo(e, {
     minSaturation: s ? 0.58 : 0.46,
     minLightness: 0.42,
     maxLightness: s ? 0.56 : 0.6
-  }), A = Ys(c, h, s ? 0.32 : 0.2), v = Ys(h, [255, 255, 255], s ? 0.12 : 0.2);
+  }), A = Ws(c, h, s ? 0.32 : 0.2), v = Ws(h, [255, 255, 255], s ? 0.12 : 0.2);
   return {
     accent: Wc(h),
     accent_rgb: kr(h),
@@ -258,8 +258,8 @@ function M_(i = null, { mode: e = "auto" } = {}) {
   if (i.accent && i.accent_rgb && i.surface_rgb && i.glow_rgb) return i;
   const t = i.accent || i.primary || i.background_light || i.background_dark, a = i.background_dark || i.background_light || i.primary || t;
   return !t && !a ? null : Zc({
-    baseTuple: na(a || t),
-    vividTuple: na(t || a),
+    baseTuple: sa(a || t),
+    vividTuple: sa(t || a),
     mode: e
   });
 }
@@ -272,20 +272,20 @@ function C_(i = null, e = cn) {
 const B_ = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   buildDynamicThemePalette: Zc,
-  clampRgbByte: aa,
+  clampRgbByte: ra,
   dynamicThemeStrengthValue: k_,
   hexToRgbTuple: Vc,
   hslToRgb: Jc,
   isRgbTupleDark: x_,
-  mixRgb: Ys,
+  mixRgb: Ws,
   normalizeMaPalette: M_,
-  normalizeRgbTuple: na,
+  normalizeRgbTuple: sa,
   resolveActiveAccentColor: S_,
   resolveActiveAccentRgb: C_,
   rgbToHsl: Kc,
   rgbTupleToHex: Wc,
   rgbTupleToString: kr,
-  tunePaletteColor: Co
+  tunePaletteColor: Bo
 }, Symbol.toStringTag, { value: "Module" })), Ja = /* @__PURE__ */ new Map();
 function E_(i) {
   const e = i.currentSrc || i.src;
@@ -306,7 +306,7 @@ function E_(i) {
       const C = c[x], D = c[x + 1], T = c[x + 2], q = Math.max(C, D, T), Q = Math.min(C, D, T), L = q - Q - Math.abs(q + Q - 255) * 0.24;
       L > h && (h = L, A = [C, D, T]);
     }
-    const v = A ? "rgb(" + Co(A, { minSaturation: 0.68, minLightness: 0.5, maxLightness: 0.62 }).join(",") + ")" : "";
+    const v = A ? "rgb(" + Bo(A, { minSaturation: 0.68, minLightness: 0.5, maxLightness: 0.62 }).join(",") + ")" : "";
     return Ja.size >= 120 && Ja.delete(Ja.keys().next().value), Ja.set(e, v), v;
   } catch {
     return "";
@@ -386,7 +386,7 @@ function T_(i = null, { players: e = [], includeEntityId: t = !0 } = {}) {
   const A = Array.isArray(e) ? e : [], v = Za(s), x = !!v && A.filter((Q) => Za(Q?.attributes?.friendly_name || "") === v).length > 1, C = s ? tu(s) : !1, D = Za(h), T = Za(c || a), q = c && T !== D ? c : a;
   return (C || x) && q && Za(q) !== D ? `${h} (${q})` : h;
 }
-function Vs(i = "") {
+function Ks(i = "") {
   return String(i || "").toLowerCase().replace(/^media_player\./, "").replace(/^button\./, "").replace(/[_\-.]+/g, " ").split(/\s+/).map((e) => e.trim()).filter((e) => e && e.length > 1);
 }
 function Ga(i = null) {
@@ -505,8 +505,8 @@ function H_({
   if (!c.length) return "";
   if (c.length === 1) return c[0]?.entity_id || "";
   const h = [
-    ...Vs(i?.entity_id || ""),
-    ...Vs(i?.attributes?.friendly_name || "")
+    ...Ks(i?.entity_id || ""),
+    ...Ks(i?.attributes?.friendly_name || "")
   ].filter((x) => !$c.has(x)), A = c.map((x) => {
     const C = `${x.entity_id} ${x.attributes?.friendly_name || ""}`.toLowerCase(), D = h.reduce((q, Q) => q + (C.includes(Q) ? 1 : 0), 0), T = /(current|song|track|playing|\u05e0\u05d5\u05db\u05d7\u05d9|\u05de\u05ea\u05e0\u05d2\u05df)/.test(C) ? 0.5 : 0;
     return { entity_id: x.entity_id, score: D + T };
@@ -530,7 +530,7 @@ function Lr(i = null) {
   const e = Array.isArray(i?.attributes?.group_members) ? i.attributes.group_members.filter(Boolean) : [];
   return i?.entity_id && e.length && !e.includes(i.entity_id) && e.unshift(i.entity_id), [...new Set(e)];
 }
-function da(i = null) {
+function $i(i = null) {
   if (!i) return !1;
   const e = i.attributes || {}, t = String(e.mass_player_type || e.player_type || e.type || "").toLowerCase();
   if (["group", "stereo_pair", "sync_group"].includes(t) || e.is_group === !0 || e.is_group_player === !0) return !0;
@@ -548,7 +548,7 @@ function da(i = null) {
   return !!(e.is_group || e.is_group_player || e.group_childs || e.group_children || e.group_members?.length > 1) && /(sync|static|group|party|all speakers|whole home|everywhere)/.test(a);
 }
 function O_(i = null) {
-  if (da(i)) return 0;
+  if ($i(i)) return 0;
   const e = Lr(i).length;
   return e > 1 ? e : 0;
 }
@@ -566,7 +566,7 @@ function Pa(i = null) {
   const t = Number(e);
   return Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : null;
 }
-function Mn(i = null) {
+function Sn(i = null) {
   if (Pa(i) === null || i?.available === !1 || i?.attributes?.available === !1) return !1;
   const e = i?.attributes?.supported_features;
   return !Array.isArray(e) || e.includes("volume_set");
@@ -574,16 +574,16 @@ function Mn(i = null) {
 function V_(i = []) {
   const e = Array.isArray(i) ? i : [], t = /* @__PURE__ */ new Set(), a = new Map(e.map((s) => [s?.entity_id, s]));
   for (const s of e) {
-    if (Ga(s) || da(s)) continue;
+    if (Ga(s) || $i(s)) continue;
     const c = Lr(s);
-    c.length > 1 && c.filter((h) => h && h !== s.entity_id).filter((h) => !Ga(a.get(h))).filter((h) => !da(a.get(h))).forEach((h) => t.add(h));
+    c.length > 1 && c.filter((h) => h && h !== s.entity_id).filter((h) => !Ga(a.get(h))).filter((h) => !$i(a.get(h))).forEach((h) => t.add(h));
   }
   return Array.from(t);
 }
 const W_ = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   announcementEligiblePlayers: j_,
-  entityMatchTokens: Vs,
+  entityMatchTokens: Ks,
   favoriteButtonDeviceId: U_,
   favoriteButtonEntityForPlayer: H_,
   genericPlayerTokens: Q_,
@@ -595,10 +595,10 @@ const W_ = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   isLikelyBrowserPlayer: Ga,
   isMusicAssistantPlayer: L_,
   isPlayerAvailable: zi,
-  isStaticGroupPlayer: da,
+  isStaticGroupPlayer: $i,
   mobileNavigableActivePlayers: G_,
   playerByEntityId: N_,
-  playerCanSetVolume: Mn,
+  playerCanSetVolume: Sn,
   playerDisplayName: T_,
   playerEntityDisplayName: eu,
   playerGroupCount: O_,
@@ -650,7 +650,7 @@ function $l(i = "") {
 function ar(i) {
   return !i._isHotelMode?.() && !i._pinnedPlayersExclusive?.() && pt(i, "player_queues/play_media", { allowUnknown: !0 });
 }
-function Fs(i) {
+function Hs(i) {
   const e = i._hass?.user?.id;
   return e && JSON.stringify(["homeii.phone", e, i._state.engineInstanceId, i._state.engineProfileId]);
 }
@@ -665,7 +665,7 @@ function ru(i, e) {
     e.textContent = i._i18n("ui.unavailable", {}, "Unavailable");
     return;
   }
-  const t = (O, V) => i._esc(i._m(O, V)), a = Fs(i), s = () => (i._state.players || []).filter((O) => zi(O) && !i._isLocalSendspinPlayer?.(O)), c = (O) => s().some((V) => V.entity_id === O);
+  const t = (O, V) => i._esc(i._m(O, V)), a = Hs(i), s = () => (i._state.players || []).filter((O) => zi(O) && !i._isLocalSendspinPlayer?.(O)), c = (O) => s().some((V) => V.entity_id === O);
   let h = "";
   try {
     const O = a && localStorage.getItem(a);
@@ -692,7 +692,7 @@ function ru(i, e) {
   const q = e.querySelector(".phone-handoff"), Q = q.querySelectorAll("[data-move]"), L = q.querySelectorAll("select");
   let N = !1;
   function j() {
-    const O = a === Fs(i) && K_(i, h, A);
+    const O = a === Hs(i) && K_(i, h, A);
     Q.forEach((V) => {
       V.disabled = N || !O;
     }), L.forEach((V) => {
@@ -702,7 +702,7 @@ function ru(i, e) {
   q.querySelector("[data-phone]").onchange = (O) => {
     h = O.target.value;
     try {
-      a && a === Fs(i) && localStorage.setItem(a, h);
+      a && a === Hs(i) && localStorage.setItem(a, h);
     } catch {
     }
     j();
@@ -719,13 +719,13 @@ function ru(i, e) {
     }
   }), j();
 }
-function ra(i) {
+function na(i) {
   const e = i._config?.shortcut_scope;
   return ["user", "global"].includes(e) ? e : "device";
 }
 function J_(i) {
   return JSON.stringify([
-    ra(i),
+    na(i),
     i._config?.card_id || "",
     i._hass?.user?.id,
     i._state.engineInstanceId,
@@ -737,10 +737,10 @@ function Ha(i) {
   return i._shortcutCache?.key !== e && (i._shortcutCache = { key: e }), i._shortcutCache;
 }
 function nu(i, e) {
-  return ra(i) === "device" ? null : Ha(i).data?.[e] || [];
+  return na(i) === "device" ? null : Ha(i).data?.[e] || [];
 }
 function su(i) {
-  switch (ra(i)) {
+  switch (na(i)) {
     case "global":
       return i._m("Shared · admins can edit", "משותף לבית · עריכה למנהלים");
     case "user":
@@ -750,7 +750,7 @@ function su(i) {
   }
 }
 async function Br(i, e = !1) {
-  const t = ra(i);
+  const t = na(i);
   if (t === "device" || !i._state.engineCapabilities?.media_shortcuts || !i._hass?.user?.id) return;
   const a = Ha(i);
   return a.pending || a.saving || !e && Date.now() - a.loaded < 15e3 || (a.pending = (async () => {
@@ -767,7 +767,7 @@ async function Br(i, e = !1) {
   })()), a.pending;
 }
 async function ou(i, e, t) {
-  const a = Ha(i), s = ra(i);
+  const a = Ha(i), s = na(i);
   if (s === "global" && !i._hass?.user?.is_admin)
     return i._toastError(i._m("Only admins can edit shared pins", "רק מנהלים יכולים לערוך נעיצות משותפות")), !1;
   if (s === "device" || !i._state.engineCapabilities?.media_shortcuts || !a.data || a.pending || a.saving)
@@ -785,7 +785,7 @@ async function ou(i, e, t) {
   }
 }
 function Z_(i, e) {
-  clearInterval(i._shortcutTimer), i._refreshShortcutDock = () => e(i), ra(i) !== "device" && (Br(i), i._shortcutTimer = setInterval(() => {
+  clearInterval(i._shortcutTimer), i._refreshShortcutDock = () => e(i), na(i) !== "device" && (Br(i), i._shortcutTimer = setInterval(() => {
     if (i.isConnected === !1) {
       clearInterval(i._shortcutTimer);
       return;
@@ -803,7 +803,7 @@ function Ya(i) {
     return [];
   }
 }
-function Bo(i) {
+function Eo(i) {
   if (i._config?.radio_shortcuts_enabled === !1 || i._isCompactTileMode?.()) return "";
   const e = Ya(i);
   return e.length ? `<nav class="radio-shortcuts" aria-label="${i._esc(i._m("Pinned radio stations", "תחנות רדיו מוצמדות"))}">${e.map((t, a) => `<button type="button" data-radio-shortcut="${a}" title="${i._esc(t.name)}">${i._iconSvg("radio")}<span>${i._esc(t.name)}</span></button>`).join("")}</nav>` : "";
@@ -838,7 +838,7 @@ function X_(i, e, t) {
   const a = globalThis.document.createElement("details");
   a.className = "radio-pin-editor", a.open = !0;
   const s = t.filter((h) => h.uri && h.name), c = Ya(i);
-  a.innerHTML = `<summary>${i._esc(i._m("Pin up to 5 stations on the player", "הצמד עד 5 תחנות לנגן"))}</summary><p>${i._esc(su(i))}</p><div>${s.map((h, A) => `<label><input type="checkbox" data-radio-pin="${A}" data-station-uri="${i._esc(h.uri)}" ${c.some((v) => v.uri === h.uri) ? "checked" : ""}><span>${i._esc(h.name)}</span></label>`).join("")}</div><p role="status"></p>`, ra(i) === "global" && !i._hass?.user?.is_admin && a.querySelectorAll("input").forEach((h) => h.disabled = !0), a.onchange = async (h) => {
+  a.innerHTML = `<summary>${i._esc(i._m("Pin up to 5 stations on the player", "הצמד עד 5 תחנות לנגן"))}</summary><p>${i._esc(su(i))}</p><div>${s.map((h, A) => `<label><input type="checkbox" data-radio-pin="${A}" data-station-uri="${i._esc(h.uri)}" ${c.some((v) => v.uri === h.uri) ? "checked" : ""}><span>${i._esc(h.name)}</span></label>`).join("")}</div><p role="status"></p>`, na(i) === "global" && !i._hass?.user?.is_admin && a.querySelectorAll("input").forEach((h) => h.disabled = !0), a.onchange = async (h) => {
     const A = h.target.closest("[data-radio-pin]");
     if (!A) return;
     h.stopPropagation();
@@ -852,12 +852,12 @@ function X_(i, e, t) {
       x.push({ uri: v.uri, name: v.name });
     }
     try {
-      if (ra(i) === "device") globalThis.localStorage.setItem(lu(i), JSON.stringify(x));
+      if (na(i) === "device") globalThis.localStorage.setItem(lu(i), JSON.stringify(x));
       else if (!await ou(i, "radio", x)) {
         A.checked = !A.checked;
         return;
       }
-      a.querySelector('[role="status"]').textContent = i._m("Saved — shown when you return to the player", "נשמר — יופיע בחזרה לנגן"), ra(i) === "device" && du(i);
+      a.querySelector('[role="status"]').textContent = i._m("Saved — shown when you return to the player", "נשמר — יופיע בחזרה לנגן"), na(i) === "device" && du(i);
     } catch {
       A.checked = !A.checked, a.querySelector('[role="status"]').textContent = i._m("Could not save", "לא ניתן לשמור במכשיר הזה");
     }
@@ -865,13 +865,13 @@ function X_(i, e, t) {
 }
 function du(i) {
   const e = i.$("immersiveActionsToggle")?.closest(".immersive-dock");
-  e && (e.parentElement.querySelector(":scope > .radio-shortcuts")?.remove(), e.querySelector(".compact-radio-shortcuts")?.remove(), e.insertAdjacentHTML("beforeend", cu(i)), (e.parentElement.querySelector(":scope > #panoramaPreview") || e).insertAdjacentHTML("beforebegin", Bo(i)), uu(i));
+  e && (e.parentElement.querySelector(":scope > .radio-shortcuts")?.remove(), e.querySelector(".compact-radio-shortcuts")?.remove(), e.insertAdjacentHTML("beforeend", cu(i)), (e.parentElement.querySelector(":scope > #panoramaPreview") || e).insertAdjacentHTML("beforebegin", Eo(i)), uu(i));
   const t = Ya(i);
   i.shadowRoot?.querySelectorAll("[data-radio-pin]").forEach((a) => {
     a.checked = t.some((s) => s.uri === a.dataset.stationUri);
   });
 }
-const $_ = /* @__PURE__ */ new Set(["playlist", "album", "artist", "radio", "track"]), Sn = 5, mu = (i) => i._lsKey("homeii_quick_picks") + "::" + JSON.stringify([
+const $_ = /* @__PURE__ */ new Set(["playlist", "album", "artist", "radio", "track"]), Cn = 5, mu = (i) => i._lsKey("homeii_quick_picks") + "::" + JSON.stringify([
   i._hass?.user?.id || "",
   i._state.engineInstanceId || i._config?.homeii_engine_instance_id || "",
   i._state.engineProfileId || i._config?.homeii_engine_profile_id || ""
@@ -883,24 +883,24 @@ function Va(i) {
   const e = nu(i, "picks");
   if (e) return e.filter((t) => rr(i, t));
   try {
-    return JSON.parse(globalThis.localStorage.getItem(mu(i)) || "[]").filter((t) => rr(i, t) && typeof t.uri == "string" && typeof t.name == "string").slice(0, Sn);
+    return JSON.parse(globalThis.localStorage.getItem(mu(i)) || "[]").filter((t) => rr(i, t) && typeof t.uri == "string" && typeof t.name == "string").slice(0, Cn);
   } catch {
     return [];
   }
 }
-function Cn(i, e, t) {
+function Bn(i, e, t) {
   if (!rr(i, e)) return !1;
   const a = Va(i), s = !a.some((A) => A.uri === e.uri);
   if (t && (!s || !a.some((A) => A.uri === t))) return !1;
   const c = a.filter((A) => A.uri !== (t || e.uri));
-  if (s && c.length >= Sn)
+  if (s && c.length >= Cn)
     return i._toastError(i._m("Five pins saved. Hold Library to remove one.", "יש חמש נעיצות. לחיצה ארוכה על הספרייה מאפשרת להסיר נעיצה.")), !1;
   if (s) {
     const { uri: A, media_type: v, name: x, image: C } = e;
     c.unshift({ uri: A, media_type: v, name: x || A, image: typeof C == "string" && !/[?&](?:authSig|token|access_token)=/i.test(C) ? C : "" });
   }
   const h = () => (i._toastSuccess(i._m(s ? "Pinned · hold Library to play" : "Unpinned", s ? "ננעץ · לחיצה ארוכה על הספרייה לניגון" : "הנעיצה הוסרה")), !0);
-  if (ra(i) !== "device") return ou(i, "picks", c).then((A) => A && h());
+  if (na(i) !== "device") return ou(i, "picks", c).then((A) => A && h());
   try {
     globalThis.localStorage.setItem(mu(i), JSON.stringify(c));
   } catch {
@@ -912,7 +912,7 @@ function pu(i) {
   const e = Va(i), t = i._config?.radio_shortcuts_enabled === !1 ? [] : Ya(i).map((h) => ({ ...h, media_type: "radio" })), a = i._visibleRecentHistoryItems?.() || i._state.mobileRecentHistory || [], s = [], c = /* @__PURE__ */ new Set();
   for (const h of [...e, ...t, ...a]) {
     const A = { ...h, name: h?.name || h?.title, media_type: h?.media_type || h?.type || "track" };
-    if (!(!A.name || !rr(i, A) || c.has(A.uri)) && (c.add(A.uri), s.push({ ...A, pinned: e.some((v) => v.uri === A.uri) }), s.length === Sn))
+    if (!(!A.name || !rr(i, A) || c.has(A.uri)) && (c.add(A.uri), s.push({ ...A, pinned: e.some((v) => v.uri === A.uri) }), s.length === Cn))
       break;
   }
   return s;
@@ -948,7 +948,7 @@ function eh(i, e, t, a) {
           if (!(q || D !== O || !e.isConnected || Va(i).some((k) => k.uri === o.uri))) {
             q = !0;
             try {
-              await Cn(i, o, t?.uri) && e.isConnected && a();
+              await Bn(i, o, t?.uri) && e.isConnected && a();
             } finally {
               q = !1;
             }
@@ -981,7 +981,7 @@ function dn(i, e, t) {
   const a = i.shadowRoot.querySelector(".card");
   if (!a || i._isHotelMode?.()) return null;
   i._closePickFan?.(), a.querySelectorAll(".immersive-fan:not([hidden])").forEach((P) => P._closeFan?.());
-  const s = pu(i), c = ra(i) !== "global" || i._hass?.user?.is_admin, h = Va(i).length >= Sn, A = globalThis.document.createElement("div"), v = (P, I) => i._esc(i._m(P, I)), x = v("Quick play", "ניגון מהיר"), C = i._state.selectedPlayer, D = a.clientHeight < 320;
+  const s = pu(i), c = na(i) !== "global" || i._hass?.user?.is_admin, h = Va(i).length >= Cn, A = globalThis.document.createElement("div"), v = (P, I) => i._esc(i._m(P, I)), x = v("Quick play", "ניגון מהיר"), C = i._state.selectedPlayer, D = a.clientHeight < 320;
   A.className = "pick-overlay" + (D ? " short" : "");
   const T = a.getBoundingClientRect(), q = e.getBoundingClientRect(), Q = Math.max(0, Math.min(T.width - 16, (D ? 78 : 112) * Math.max(3, s.length) + 38)), L = Math.max(8, Math.min(T.width - Q - 8, q.left + q.width / 2 - T.left - Q / 2));
   A.style.setProperty("--pick-width", Q + "px"), A.style.setProperty("--pick-left", L + "px"), A.style.setProperty("--pick-bottom", Math.max(5, Math.min(T.height - (D ? 162 : 226), T.bottom - q.top + 6)) + "px"), A.innerHTML = `<section role="dialog" aria-label="${x}" class="pick-fan" dir="${i._isHebrew() ? "rtl" : "ltr"}">
@@ -1012,7 +1012,7 @@ function dn(i, e, t) {
     }
     if (V) return o(I);
     if (O) {
-      I.pinned && await Cn(i, I) && A.isConnected && dn(i, e, !0);
+      I.pinned && await Bn(i, I) && A.isConnected && dn(i, e, !0);
       return;
     }
     _(), i._hapticTap?.([8]), i._playMedia(I.uri, I.media_type, "play", { label: I.name, quickPick: !0 });
@@ -1361,7 +1361,7 @@ function oh(i, e, t, a = "") {
     <p role="status" data-saved-speaker-group-status></p>
   </details>`;
 }
-function Ws(i, e) {
+function Js(i, e) {
   const t = e.querySelector("[data-saved-speaker-groups]");
   if (!t) return;
   const a = t.tagName === "SECTION", s = t.querySelector("[data-saved-speaker-group-list]"), c = t.querySelector("[data-saved-speaker-group-status]"), h = (q, Q) => i._m(q, Q), A = (q, Q = {}) => i._homeiiEngineCommand("scenes", { action: q, kind: "speaker_group", ...Q }, { required: !0, timeoutMs: 12e3 }), v = (q) => {
@@ -1496,7 +1496,7 @@ async function lh(i, e) {
  * Local SVG subset: no runtime download or icon font. HOMEii aliases preserve callers.
  * Dedicated crossfade and grouped-speaker symbols share the same 24px grid.
  */
-const Ks = {
+const Zs = {
   phone: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18.5h4M9 5h6"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
   dislike: '<path d="M7 14V4H3v10h4Zm0-10h10a2 2 0 0 1 2 1.6l1 6A2 2 0 0 1 18 14h-5l1 5c.3 2-2 3-3 1l-4-6"/>',
@@ -1591,15 +1591,15 @@ const Ks = {
   crossfade: '<path d="M3 5h3c6 0 6 14 12 14h3M3 19h3c6 0 6-14 12-14h3"/>',
   fan: '<path d="m15.194 13.707 3.814 1.86-1.86 3.814"/><path d="M16.47214 7.52786 A5 10 0 1 0 13 21.79796"/><path d="M21.79796 11 A10 5 0 1 0 19 15.57071"/>'
 };
-Object.freeze(Object.keys(Ks));
+Object.freeze(Object.keys(Zs));
 function Fi(i) {
   const e = String(i || "").trim();
-  if (!Object.hasOwn(Ks, e)) return "";
+  if (!Object.hasOwn(Zs, e)) return "";
   const t = ["heart_filled", "play", "pause", "stop"].includes(e);
-  return `<svg class="ui-ic" data-icon="${e}" viewBox="0 0 24 24" fill="${t ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${Ks[e]}</svg>`;
+  return `<svg class="ui-ic" data-icon="${e}" viewBox="0 0 24 24" fill="${t ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${Zs[e]}</svg>`;
 }
 function ch({ player: i = null, queueItem: e = null } = {}) {
-  const t = e || null, a = t?.media_item || {}, s = a?.name || i?.attributes?.media_title || "", h = (Array.isArray(a?.artists) ? a.artists.map((C) => C?.name).filter(Boolean).join(", ") : "") || i?.attributes?.media_artist || "", A = a?.album?.name || i?.attributes?.media_album_name || "", v = Qo(t?.duration || i?.attributes?.media_duration || 0), x = [s, h, A].map((C) => String(C || "").trim().toLowerCase()).join("|");
+  const t = e || null, a = t?.media_item || {}, s = a?.name || i?.attributes?.media_title || "", h = (Array.isArray(a?.artists) ? a.artists.map((C) => C?.name).filter(Boolean).join(", ") : "") || i?.attributes?.media_artist || "", A = a?.album?.name || i?.attributes?.media_album_name || "", v = Do(t?.duration || i?.attributes?.media_duration || 0), x = [s, h, A].map((C) => String(C || "").trim().toLowerCase()).join("|");
   return { title: s, artist: h, album: A, duration: v, key: x };
 }
 function Au(i = "", { libraryLabel: e = "Library", radioLabel: t = "Radio" } = {}) {
@@ -1620,16 +1620,16 @@ function gu(i = []) {
   }).join(" | ").toLowerCase();
   return e ? /(hi[\s-]?res|24[\s-]?bit|88\.2|96[\s-]?khz|96000|176\.4|192[\s-]?khz|192000)/.test(e) ? "Hi-Res" : /(lossless|flac|alac|wav|aiff|pcm)/.test(e) ? "Lossless" : "" : "";
 }
-function Eo(i = "") {
+function Po(i = "") {
   return String(i || "").replace(/\r/g, "").replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, "").replace(/^\[[a-z]+:[^\]]*\]\s*$/gim, "").replace(/\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]\s*/g, "").trim();
 }
-function Po(i) {
+function Io(i) {
   return i ? typeof i == "string" ? String(i || "").replace(/\r/g, "").trim() : typeof i == "object" ? String(
     i.syncedLyrics || i.synced_lyrics || i.plainLyrics || i.plain_lyrics || i.lyrics || i.text || ""
   ).replace(/\r/g, "").trim() : "" : "";
 }
 function uh(i) {
-  return Eo(Po(i));
+  return Po(Io(i));
 }
 function dh(i = "") {
   const e = [], t = String(i || "").replace(/\r/g, ""), a = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
@@ -1644,7 +1644,7 @@ function dh(i = "") {
     });
   }), e.sort((s, c) => s.time - c.time).filter((s, c, h) => c === 0 || s.time !== h[c - 1].time || s.text !== h[c - 1].text);
 }
-function Io(i = null) {
+function Qo(i = null) {
   const e = i || {}, t = e.media_item || {}, a = t.metadata || e.metadata || {}, s = [
     e.lrc_lyrics,
     t.lrc_lyrics,
@@ -1666,13 +1666,13 @@ function Io(i = null) {
     a.plain_lyrics
   ];
   for (const c of s) {
-    const h = Po(c);
+    const h = Io(c);
     if (h) return h;
   }
   return "";
 }
 function mh(i = null) {
-  return Eo(Io(i));
+  return Po(Qo(i));
 }
 function mn(i, e = "", t = 300, a = "") {
   const s = String(i || "").trim();
@@ -1796,11 +1796,11 @@ function pi(i, e = 300, { maUrl: t = "", seen: a = /* @__PURE__ */ new Set(), de
   }
   return null;
 }
-function Js(i, e = 300, { maUrl: t = "", seen: a = /* @__PURE__ */ new Set(), depth: s = 0 } = {}) {
+function Xs(i, e = 300, { maUrl: t = "", seen: a = /* @__PURE__ */ new Set(), depth: s = 0 } = {}) {
   if (!i || s > 5 || typeof i != "object" || a.has(i)) return null;
   if (a.add(i), Array.isArray(i)) {
     for (const v of i) {
-      const x = Js(v, e, { maUrl: t, seen: a, depth: s + 1 });
+      const x = Xs(v, e, { maUrl: t, seen: a, depth: s + 1 });
       if (x) return x;
     }
     return null;
@@ -1836,7 +1836,7 @@ function Js(i, e = 300, { maUrl: t = "", seen: a = /* @__PURE__ */ new Set(), de
     "metadata"
   ];
   for (const v of A) {
-    const x = Js(i[v], e, { maUrl: t, seen: a, depth: s + 1 });
+    const x = Xs(i[v], e, { maUrl: t, seen: a, depth: s + 1 });
     if (x) return x;
   }
   return null;
@@ -1847,7 +1847,7 @@ function yu(i = null, e = "", t = 300) {
 function hh(i = null) {
   return Array.isArray(i?.artists) ? i.artists.map((e) => e?.name).join(", ") : "";
 }
-function Qo(i, { allowMilliseconds: e = !0 } = {}) {
+function Do(i, { allowMilliseconds: e = !0 } = {}) {
   if (i == null || i === "") return 0;
   if (typeof i == "string") {
     const a = i.trim();
@@ -1891,7 +1891,7 @@ function Ah(i = {}) {
   }).sort((a, s) => s.updatedAt - a.updatedAt)[0] || { position: 0, updatedAt: 0 };
 }
 function gh(i) {
-  const e = Qo(i);
+  const e = Do(i);
   if (!e) return "0:00";
   const t = Math.floor(e), a = Math.floor(t / 60), s = String(t % 60).padStart(2, "0");
   return `${a}:${s}`;
@@ -1906,16 +1906,16 @@ const yh = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   artUrl: yu,
   artistName: hh,
   buildCurrentTrackInfo: ch,
-  coerceLyricsRawText: Po,
+  coerceLyricsRawText: Io,
   coerceLyricsText: uh,
-  coercePlaybackSeconds: Qo,
-  extractCurrentLyricsRawText: Io,
+  coercePlaybackSeconds: Do,
+  extractCurrentLyricsRawText: Qo,
   extractCurrentLyricsText: mh,
   formatDuration: gh,
   imageProxyIdUrl: bu,
   imageProxyUrl: mn,
   imageUrl: pi,
-  legacyImageProxyFallbackUrl: Js,
+  legacyImageProxyFallbackUrl: Xs,
   normalizeImageProxySize: zr,
   normalizeImageProxyUrl: Er,
   normalizeMediaItem: bh,
@@ -1925,17 +1925,17 @@ const yh = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   qualityBadgeLabel: gu,
   rebaseImageProxyUrl: _h,
   sourceProviderMeta: Au,
-  stripLyricsTimestamps: Eo
-}, Symbol.toStringTag, { value: "Module" })), Zs = "music/tracks/preview", tc = "metadata/get_track_lyrics", Ns = "music/item_by_uri", Xs = (i) => JSON.stringify([i._state.engineFamilyScope, i._state.engineInstanceId, i._state.engineProfileId]);
+  stripLyricsTimestamps: Po
+}, Symbol.toStringTag, { value: "Module" })), $s = "music/tracks/preview", tc = "metadata/get_track_lyrics", Us = "music/item_by_uri", eo = (i) => JSON.stringify([i._state.engineFamilyScope, i._state.engineInstanceId, i._state.engineProfileId]);
 function vu(i, e, t, a) {
   if (!pt(i, t)) return null;
-  const s = i._libraryMediaDetailCommandArgsList(e, e.media_type), c = t === Zs && s.find((A) => A.provider !== "library") || s[0];
+  const s = i._libraryMediaDetailCommandArgsList(e, e.media_type), c = t === $s && s.find((A) => A.provider !== "library") || s[0];
   if (!c) return null;
   const h = { item_id: c.item_id, provider_instance_id_or_domain: c.provider };
   return a && Gt(i, t, "limit") && (h.limit = a), h;
 }
 async function pn(i, e, t) {
-  const a = `catalog:${Xs(i)}:${e}:${JSON.stringify(t)}`, s = i._cache.library.get(a);
+  const a = `catalog:${eo(i)}:${e}:${JSON.stringify(t)}`, s = i._cache.library.get(a);
   if (s && Date.now() - s.ts < Number(i._config.cache_ttl || 3e5)) return s.value;
   const c = i._libraryDetailLoadPromises.get(a);
   if (c) return c;
@@ -1950,7 +1950,7 @@ async function pn(i, e, t) {
     i._libraryDetailLoadPromises.get(a) === h && i._libraryDetailLoadPromises.delete(a);
   }
 }
-function $s(i, e, t, a, { versions: s = !1, list: c = !1 } = {}) {
+function to(i, e, t, a, { versions: s = !1, list: c = !1 } = {}) {
   return t?.length ? `<section class="catalog-section ${c ? "catalog-list" : "catalog-shelf"}">
     <h3 class="media-section-title">${i._esc(e)}</h3>
     ${i._mediaItemsListHtml(t, a, { layout: c ? "list" : "grid", virtual: !1, versions: s })}
@@ -1980,7 +1980,7 @@ function Mr(i) {
   e && (e.onerror = null, e.pause(), e.removeAttribute("src"), e.remove());
 }
 function xh(i, e, t, a) {
-  const s = Io({ media_item: t }), c = t.item_id && pt(i, tc), h = vu(i, t, Zs);
+  const s = Qo({ media_item: t }), c = t.item_id && pt(i, tc), h = vu(i, t, $s);
   e.innerHTML = `${h ? `<button type="button" data-track-preview class="chip-btn">${i._esc(i._m("Preview", "האזנה מקדימה"))}</button>` : ""}
     ${s || c ? `<details class="catalog-lyrics"><summary>${i._esc(i._i18n("ui.lyrics"))}</summary><pre dir="auto"></pre></details>` : ""}`;
   const A = e.querySelector("details");
@@ -2007,7 +2007,7 @@ function xh(i, e, t, a) {
     if (C.stopPropagation(), !(!a() || v.disabled)) {
       v.disabled = !0;
       try {
-        const D = await i._callEngineMaCommand(Zs, h);
+        const D = await i._callEngineMaCommand($s, h);
         if (!a()) return;
         const T = un(D?.url || D);
         if (!T.startsWith("https://")) return x();
@@ -2024,7 +2024,7 @@ function kh(i, e, t) {
   if (t.loading || t.error || !["album", "track", "artist"].includes(a)) return;
   const s = e.querySelector(".media-detail-shell");
   if (!s) return;
-  const c = Xs(i), h = () => e.contains(s) && i._state.menuOpen && i._state.menuPage === "media_detail" && i._state.mobileLibraryDetail === t && Xs(i) === c, A = a === "artist" ? [
+  const c = eo(i), h = () => e.contains(s) && i._state.menuOpen && i._state.menuPage === "media_detail" && i._state.mobileLibraryDetail === t && eo(i) === c, A = a === "artist" ? [
     ["music/artists/top_tracks", "track", i._m("Top tracks", "שירים מובילים"), 6],
     ["music/artists/top_albums", "album", i._m("Top albums", "אלבומים מובילים"), 10],
     ["music/artists/similar_artists", "artist", i._m("Similar artists", "אמנים דומים"), 12]
@@ -2050,9 +2050,9 @@ function kh(i, e, t) {
       const Q = s.querySelector("[data-catalog-tools]");
       a === "track" && Q && xh(i, Q, x, h);
     };
-    if (pt(i, Ns, { allowUnknown: !0 })) {
-      const x = { uri: t.uri, ...Gt(i, Ns, "allow_update_metadata") ? { allow_update_metadata: !1 } : {} };
-      pn(i, Ns, x).then((C) => {
+    if (pt(i, Us, { allowUnknown: !0 })) {
+      const x = { uri: t.uri, ...Gt(i, Us, "allow_update_metadata") ? { allow_update_metadata: !1 } : {} };
+      pn(i, Us, x).then((C) => {
         const D = C?.media_item || C?.item || C;
         v(D && typeof D == "object" && !Array.isArray(D) && (!D.media_type || D.media_type === a) ? { media_type: a, uri: t.uri, ...D } : t);
       }, () => v(t));
@@ -2065,7 +2065,7 @@ function kh(i, e, t) {
     q.className = "catalog-slot", ((v.includes("/top_") ? s.querySelector("[data-artist-highlights]") : s) || s).append(q), pn(i, v, T).then((L) => {
       if (!h()) return;
       const N = i._libraryMediaItemsFromPayload(L, x).filter((j) => j.uri && j.uri !== t.uri).slice(0, D);
-      N.length && (q.innerHTML = $s(i, C, N, x, { versions: v.endsWith("_versions"), list: v.endsWith("/top_tracks") }), i._hydrateImages(q));
+      N.length && (q.innerHTML = to(i, C, N, x, { versions: v.endsWith("_versions"), list: v.endsWith("/top_tracks") }), i._hydrateImages(q));
     }).catch((L) => i._debugLog?.("debug", "[HOMEii library]", v, L));
   }
 }
@@ -2073,7 +2073,7 @@ const ic = 100;
 function wu(i) {
   return JSON.stringify([i._state?.engineFamilyScope || "", i._state?.engineInstanceId || "", i._state?.engineProfileId || ""]);
 }
-function Do(i, e, t) {
+function To(i, e, t) {
   return `media-detail-page:${e.media_type}:${e.uri}:${e.sort_field || ""}:${e.sort_direction || ""}:${t}:${wu(i)}`;
 }
 function $r(i, e) {
@@ -2081,13 +2081,13 @@ function $r(i, e) {
 }
 function Mh(i, e) {
   if (e.media_type !== "playlist" || !pt(i, "music/playlists/playlist_tracks", { allowUnknown: !0 })) return null;
-  const t = i._cache.library.get(Do(i, e, 0));
+  const t = i._cache.library.get(To(i, e, 0));
   return !t?.page?.items?.length || Date.now() - t.ts > 36e5 ? null : t;
 }
 function Pr(i) {
   return i?.code === "ma_rate_limited" || /rate.?limit|retry.after|429|timed?\s*out|timeout|respond in time|לא החזיר תשובה בזמן/i.test(String(i?.message || i));
 }
-function eo(i, e) {
+function io(i, e) {
   return Pr(e) ? i._m("The music provider is taking longer to respond. Try again shortly.", "ספק המוזיקה מתעכב בתגובה. אפשר לנסות שוב בעוד מעט.") : e?.message || String(e);
 }
 async function Sh(i, e) {
@@ -2105,8 +2105,8 @@ async function Sh(i, e) {
 function xu(i, e) {
   return [e.media_type === "playlist" ? "music/playlists/playlist_tracks" : "music/albums/album_tracks", "player_queues/play_media"].every((a) => ["sort_field", "sort_direction"].every((s) => Gt(i, a, s)));
 }
-async function To(i, e, t = 0, { force: a = !1 } = {}) {
-  const s = e.media_type || e.type || "album", c = s === "playlist" ? "music/playlists/playlist_tracks" : "music/albums/album_tracks", h = Do(i, e, t), A = i._cache.library.get(h), v = Number(i._config.cache_ttl || 3e5);
+async function Lo(i, e, t = 0, { force: a = !1 } = {}) {
+  const s = e.media_type || e.type || "album", c = s === "playlist" ? "music/playlists/playlist_tracks" : "music/albums/album_tracks", h = To(i, e, t), A = i._cache.library.get(h), v = Number(i._config.cache_ttl || 3e5);
   if (!a && A && Date.now() - A.ts < (A.page.items.length ? v : Math.min(v, 5e3))) return A.page;
   const x = i._libraryDetailLoadPromises.get(h);
   if (x) return x;
@@ -2149,12 +2149,12 @@ async function To(i, e, t = 0, { force: a = !1 } = {}) {
     i._libraryDetailLoadPromises.get(h) === C && i._libraryDetailLoadPromises.delete(h);
   }
 }
-async function to(i, e) {
+async function ao(i, e) {
   if (!e.sort_field && xu(i, e)) {
     const a = i._state.libraryDetailSorts?.get($r(i, e));
     a && Object.assign(e, a);
   }
-  const t = await To(i, e);
+  const t = await Lo(i, e);
   return e.trackPage = { ...t, items: void 0 }, t.items;
 }
 async function Ch(i, e) {
@@ -2162,7 +2162,7 @@ async function Ch(i, e) {
   const t = e.sortRequest;
   e.loadingMore = !0, e.pageError = "";
   try {
-    const a = await To(i, e, e.trackPage.offset);
+    const a = await Lo(i, e, e.trackPage.offset);
     return e.sortRequest !== t ? e.tracks || [] : (e.tracks = [...e.tracks || [], ...a.items], e.trackPage = { ...a, items: void 0 }, e.tracks);
   } catch (a) {
     if (e.sortRequest !== t) return e.tracks || [];
@@ -2217,11 +2217,11 @@ function Eh(i, e, t) {
       if (L.stopPropagation(), !!c()) {
         Q.disabled = !0, t.loading = !0;
         try {
-          t.error && i._cache.library.delete(Do(i, t, 0));
-          const N = await to(i, t);
+          t.error && i._cache.library.delete(To(i, t, 0));
+          const N = await ao(i, t);
           c() && Object.assign(t, { tracks: N, libraryPreview: !1, previewTimestamp: null, error: N.length ? "" : i._m("No tracks were returned. You can still play it.", "לא נטענו שירים. עדיין אפשר לנגן."), pageError: "" });
         } catch (N) {
-          c() && (t.libraryPreview && !Pr(N) && Object.assign(t, { tracks: [], libraryPreview: !1, previewTimestamp: null }), t.error = eo(i, N), t.pageError = "");
+          c() && (t.libraryPreview && !Pr(N) && Object.assign(t, { tracks: [], libraryPreview: !1, previewTimestamp: null }), t.error = io(i, N), t.pageError = "");
         } finally {
           t.loading = !1, await h();
         }
@@ -2245,7 +2245,7 @@ function Eh(i, e, t) {
       t.sortRequest = O, t.loading = !0, L.disabled = !0;
       const V = $r(i, t), X = { ...t, sort_field: j.field, sort_direction: j.direction, trackPage: null };
       try {
-        const o = await to(i, X);
+        const o = await ao(i, X);
         c() && t.sortRequest === O && $r(i, t) === V && (Object.assign(t, { tracks: o, trackPage: X.trackPage, sort_field: j.field, sort_direction: j.direction, error: "", pageError: "" }), (ie = i._state).libraryDetailSorts || (ie.libraryDetailSorts = /* @__PURE__ */ new Map()), i._state.libraryDetailSorts.set(V, { sort_field: j.field, sort_direction: j.direction }));
       } catch (o) {
         c() && t.sortRequest === O && $r(i, t) === V && (t.pageError = o.message || String(o));
@@ -2309,7 +2309,7 @@ function Eh(i, e, t) {
     };
   }
 }
-function Lo(i) {
+function zo(i) {
   const e = String(i || "").replace(/^\uFEFF/, "");
   if (!e.trim() || e.length > 5e6) throw new Error("Choose a non-empty M3U playlist smaller than 5 MB.");
   if (/#EXT-X-(TARGETDURATION|STREAM-INF|MEDIA-SEQUENCE)/i.test(e)) throw new Error("A streaming manifest is not an importable music playlist.");
@@ -2387,7 +2387,7 @@ function Su(i, e) {
   }, s.querySelector("[data-import-preview]").onclick = (Q) => {
     if (Q.stopPropagation(), !q)
       try {
-        const L = Lo(h.value);
+        const L = zo(h.value);
         T = h.value, x.textContent = "", v.innerHTML = Mu(i, L);
         const N = document.createElement("button");
         N.type = "button", N.className = "chip-btn", N.dataset.importConfirm = "", N.textContent = i._m("Create playlist in Music Assistant", "יצירת הפלייליסט ב־Music Assistant"), v.append(N), N.onclick = async (j) => {
@@ -2442,7 +2442,7 @@ function Cu(i, e, t) {
       const j = await i._callEngineMaCommand("music/playlists/export_playlist", { db_playlist_id: a.item_id });
       if (!q() || N !== Q) return;
       const O = typeof j == "string" ? j : j?.result || j?.response;
-      v.innerHTML = Mu(i, Lo(O));
+      v.innerHTML = Mu(i, zo(O));
       const V = s[Number(x.value)], X = C.value.trim();
       if (!V || !X) throw new Error(i._m("Enter a playlist name and choose a destination.", "הזן שם פלייליסט ובחר יעד."));
       const ie = document.createElement("p");
@@ -2514,7 +2514,7 @@ async function Ih(i) {
     if (e.push(...s.filter((c) => lr(i, c).add)), s.length < 500) return e;
   }
 }
-function io(i, e) {
+function ro(i, e) {
   const t = pt(i, "player_queues/save_as_playlist"), a = pt(i, "player_queues/add_to_playlist");
   if (!t && !a) return;
   const s = document.createElement("details");
@@ -2629,7 +2629,7 @@ async function Qh(i, e, t) {
     D.stopPropagation(), C.disabled = !0;
     try {
       ku(i, t);
-      const T = await To(i, { ...t, trackPage: null }, 0, { force: !0 });
+      const T = await Lo(i, { ...t, trackPage: null }, 0, { force: !0 });
       s() && (t.tracks = T.items, t.trackPage = { ...T, items: void 0 }, await i._renderMobileMenu());
     } catch (T) {
       x.textContent = T.message || String(T), C.disabled = !1;
@@ -2727,11 +2727,11 @@ const Dh = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   mountPlaylistImport: Su,
   mountPlaylistMigration: Cu,
   mountPlaylistTaskReport: nr,
-  mountQueuePlaylistSave: io,
+  mountQueuePlaylistSave: ro,
   mutatePlaylist: Bu,
   openPlaylistDestination: Pu,
   playlistCapabilities: lr,
-  playlistImportPreview: Lo,
+  playlistImportPreview: zo,
   renderSavedPlaylists: Ir,
   saveQueueToPlaylist: Eu
 }, Symbol.toStringTag, { value: "Module" }));
@@ -2783,17 +2783,17 @@ async function Lh(i, e) {
   }
   return !0;
 }
-function Bn(i) {
+function En(i) {
   return i._config?.action_menu_labels ?? i._mobileFooterMode?.() !== "icon";
 }
-function ao(i, e) {
+function no(i, e) {
   return e.genre ? `<strong class="fan-genre-name" dir="auto">${i._esc(e.label)}</strong>` : e.player || e.artwork ? `<span class="fan-player-art ${e.selected ? "selected" : ""} ${e.leader ? "leader" : ""}">${e.image ? i._imgHtml(e.image, "", { fallbackIcon: e.icon || "speaker" }) : ht(i, e.icon || "speaker")}</span>` : e.value ? `<strong class="fan-value">${i._esc(e.value)}</strong>` : e.image ? i._imgHtml(e.image, "", { fallbackIcon: "music_note" }) : e.svg || ht(i, e.icon);
 }
 function ht(i, e) {
   return Fi(e) || i._iconSvg(e);
 }
 function Xa(i, e, t, a, s, c = "queue-action-item") {
-  return `<button type="button" class="${c}" ${e}="${t}" title="${i._esc(s)}" aria-label="${i._esc(s)}">${ht(i, a)}${Bn(i) ? `<span>${i._esc(s)}</span>` : ""}</button>`;
+  return `<button type="button" class="${c}" ${e}="${t}" title="${i._esc(s)}" aria-label="${i._esc(s)}">${ht(i, a)}${En(i) ? `<span>${i._esc(s)}</span>` : ""}</button>`;
 }
 function rc(i, e, t = !1) {
   const a = (Q) => i._i18n(Q), s = i._isEntryLiked(e), c = e.media_type || e.type || "album", h = ["album", "artist", "playlist"].includes(c), A = t ? "data-queue-popup" : "data-media-popup", v = (Q, L, N) => Xa(i, A, Q, L, N), x = h && (i._state.mobilePlayerDesign ?? i._config?.player_design) === "panorama", C = !t && i._supportsMusicAssistantRadioMode(c) ? v("radio_mode", "radio", a("ui.start_radio_mode")) : "", D = !t && h ? v("shuffle", "shuffle", i._m("Shuffle play", "ניגון בערבוב")) : "", T = i._imageUrl(e.image || "", 240);
@@ -2802,7 +2802,7 @@ function rc(i, e, t = !1) {
     const Q = Math.max(1, i._getNowPlayingQueueItems().length || i._state.queueItems?.length || Number(i._state.maQueueState?.items || 1)), L = Math.max(1, Math.min(Q, i._queueDisplayPositionForEntry(e, Math.round(Number(e.sort_index || 0)) + 1 || 1)));
     q = `<div class="queue-move-control"><label><span>${i._esc(a("ui.move_to_position"))}</span>${i._queueMoveSelectHtml(Q, L, e)}</label></div>`;
   }
-  return `<div class="media-action-layout ${Bn(i) ? "with-labels" : "icons-only"}" dir="${i._m("ltr", "rtl")}">
+  return `<div class="media-action-layout ${En(i) ? "with-labels" : "icons-only"}" dir="${i._m("ltr", "rtl")}">
     <div class="media-action-heading"><div class="media-action-art">${T ? i._imgHtml(T, "", { fallbackIcon: "music_note" }) : i._iconSvg("music_note")}</div><div class="media-action-copy"><div class="queue-action-player">${i._esc(i._selectedPlayerName())}</div><div class="queue-action-title">${i._esc(e.name || a(t ? "ui.queue_actions" : "ui.media_actions"))}</div></div>${v("close", "close", a("ui.close"))}</div>
     ${t ? "" : `<button class="media-library-back" type="button" data-media-popup="close">${ht(i, "back")}<span>${i._esc(i._m("Back to library", "חזרה לספרייה"))}</span></button>`}
     ${q}
@@ -2821,7 +2821,7 @@ async function zh(i, e) {
   const s = i._state.mobileQueueActionEntry, c = i._state.mobileActionContext;
   if (!s || i._mobileQueueActionPending) return;
   if (a === "pin_pick") {
-    await Cn(i, s) && i._state.mobileQueueActionEntry === s && i._closeMobileQueueActionMenu();
+    await Bn(i, s) && i._state.mobileQueueActionEntry === s && i._closeMobileQueueActionMenu();
     return;
   }
   if (a === "playlist_add") {
@@ -2856,7 +2856,7 @@ async function zh(i, e) {
   }
 }
 function qh() {
-  const i = (s, c) => this._m(s, c), e = Bn(this), t = (s, c, h, A) => this._navMenuItem(s, ht(this, c), h, A), a = (s, c) => `<section class="action-hub-section"><h3>${this._esc(s)}</h3><div class="action-hub-grid">${c.filter(Boolean).join("")}</div></section>`;
+  const i = (s, c) => this._m(s, c), e = En(this), t = (s, c, h, A) => this._navMenuItem(s, ht(this, c), h, A), a = (s, c) => `<section class="action-hub-section"><h3>${this._esc(s)}</h3><div class="action-hub-grid">${c.filter(Boolean).join("")}</div></section>`;
   return this._isHotelMode() ? `<div class="action-hub ${e ? "with-labels" : "icons-only"}">${a(i("Listen", "האזנה"), [t("players", "speaker", this._i18n("ui.players"), i("Choose a room", "בחירת חדר")), t("quick_search", "search", this._i18n("ui.search"), i("Find music", "חיפוש מוזיקה"))])}</div>` : `<div class="action-hub ${e ? "with-labels" : "icons-only"}" dir="${i("ltr", "rtl")}">
     ${a(i("Music", "מוזיקה"), [
     t("quick_search", "search", this._i18n("ui.search"), i("Search your providers and library", "חיפוש בספקים ובספרייה")),
@@ -2929,10 +2929,10 @@ Selected Music Assistant player: ${i._selectedPlayerName()} (player_id: ${L}; Ho
     }
   };
 }
-const En = (i, e) => pt(i, e, { allowUnknown: !0 });
+const Pn = (i, e) => pt(i, e, { allowUnknown: !0 });
 function Sr(i) {
   const e = i._state.maQueueState, t = e?.current_item?.media_item?.media_type;
-  if (!i._state.engineCapabilities?.queue_playback_speed || !e?.queue_id || !["podcast_episode", "audiobook"].includes(t) || !En(i, "player_queues/set_playback_speed")) return "";
+  if (!i._state.engineCapabilities?.queue_playback_speed || !e?.queue_id || !["podcast_episode", "audiobook"].includes(t) || !Pn(i, "player_queues/set_playback_speed")) return "";
   const a = Number(e.current_item?.playback_speed ?? e.playback_speed ?? 1), s = [.../* @__PURE__ */ new Set([0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, ...Number.isFinite(a) && a >= 0.5 && a <= 3 ? [a] : []])].sort((c, h) => c - h);
   return `<label class="queue-playback-speed">${i._esc(i._m("Listening speed", "מהירות האזנה"))}<select class="settings-select" data-playback-speed ${i._playbackSpeedPending ? "disabled" : ""}>${s.map((c) => `<option value="${c}" ${c === a ? "selected" : ""}>${c}×</option>`).join("")}</select></label>`;
 }
@@ -2955,7 +2955,7 @@ async function Fh(i, e) {
 }
 function Nh() {
   if (!this._state.maQueueState?.queue_id) return Sr(this);
-  if (!this._state.engineCapabilities?.queue_autoplay || !En(this, "player_queues/autoplay")) {
+  if (!this._state.engineCapabilities?.queue_autoplay || !Pn(this, "player_queues/autoplay")) {
     const a = nc.call(this);
     return `${Sr(this)}${a ? `<div class="queue-playback-options">${a}</div>` : ""}`;
   }
@@ -2963,7 +2963,7 @@ function Nh() {
   return `${Sr(this)}<div class="queue-playback-options"><button class="chip-btn ${i ? "active" : ""}" data-menu-action="toggle_autoplay" aria-label="${this._esc(t)}" title="${this._esc(t)}" aria-pressed="${i}" aria-busy="${e}" ${e ? "disabled" : ""}>${ht(this, "radio")}${this._mobileFooterMode() === "icon" ? "" : `<span>${this._esc(this._m("Autoplay", "ניגון אוטומטי"))}</span>`}</button>${nc.call(this)}${this._state.engineCapabilities?.queue_settings ? `<button class="chip-btn" data-menu-nav="queue_settings" title="${this._esc(this._m("Playback preferences", "העדפות ניגון"))}" aria-label="${this._esc(this._m("Playback preferences", "העדפות ניגון"))}">${ht(this, "settings")}${this._mobileFooterMode() === "icon" ? "" : `<span>${this._esc(this._m("Preferences", "העדפות"))}</span>`}</button>` : ""}</div>`;
 }
 function Qu(i) {
-  return i._state.engineCapabilities?.music_assistant_command_bridge && En(i, "player_queues/crossfade") && !!i._state.maQueueState?.queue_id && i._state.maQueueState.crossfade_available !== !1 && typeof i._state.maQueueState.crossfade_enabled == "boolean";
+  return i._state.engineCapabilities?.music_assistant_command_bridge && Pn(i, "player_queues/crossfade") && !!i._state.maQueueState?.queue_id && i._state.maQueueState.crossfade_available !== !1 && typeof i._state.maQueueState.crossfade_enabled == "boolean";
 }
 function nc() {
   if (!Qu(this)) return "";
@@ -2986,7 +2986,7 @@ async function Hh() {
 }
 async function Uh() {
   const i = this._state.selectedPlayer;
-  if (!i || this._autoplayPendingPlayer || !this._state.engineCapabilities?.queue_autoplay || !En(this, "player_queues/autoplay")) return;
+  if (!i || this._autoplayPendingPlayer || !this._state.engineCapabilities?.queue_autoplay || !Pn(this, "player_queues/autoplay")) return;
   const e = this._state.maQueueState?.autoplay_enabled !== !0;
   this._autoplayPendingPlayer = i;
   try {
@@ -2997,7 +2997,7 @@ async function Uh() {
     this._autoplayPendingPlayer = null, this._state.menuOpen && await this._renderMobileMenu();
   }
 }
-async function ro(i, e, t) {
+async function so(i, e, t) {
   const { t: a, current: s, player: c } = t, h = i._state.maQueueState?.current_item, A = h?.media_item || h || {}, v = A.uri || i._getCurrentMediaUri?.(), x = Wa({ uri: v });
   if (!x || !["audiobook", "podcast_episode"].includes(x.media_type)) {
     e.innerHTML = `<section class="ma-feature-page"><p>${a("Play a podcast episode or audiobook to see chapters, bookmarks and listening speed.", "הפעל פרק פודקאסט או ספר שמע להצגת פרקים, סימניות ומהירות האזנה.")}</p></section>`;
@@ -3033,7 +3033,7 @@ async function ro(i, e, t) {
   })), e.querySelectorAll("[data-bookmark-remove]").forEach((_) => _.onclick = () => X(_, async () => {
     const g = D[Number(_.dataset.bookmarkRemove)];
     if (!g.provider_instance || !g.item_id) throw new Error(i._m("The bookmark source is missing.", "מקור הסימנייה חסר."));
-    await i._callEngineMaCommand("music/remove_bookmark", { media_type: x.media_type, provider_instance_id: g.provider_instance, provider_item_id: g.item_id, start: g.start }), V() && await ro(i, e, t);
+    await i._callEngineMaCommand("music/remove_bookmark", { media_type: x.media_type, provider_instance_id: g.provider_instance, provider_item_id: g.item_id, start: g.start }), V() && await so(i, e, t);
   }));
   const o = e.querySelector("form");
   o && Q.length > 1 && o.insertAdjacentHTML("afterbegin", `<label>${a("Book copy", "עותק הספר")}<select name="copy" required><option value="">${a("Choose a source", "בחר מקור")}</option>${Q.map((_, g) => `<option value="${g}">${i._esc(q.find((y) => y.instance_id === _.provider_instance)?.name || _.provider_instance)}</option>`).join("")}</select></label>`), o && (o.onsubmit = (_) => {
@@ -3041,7 +3041,7 @@ async function ro(i, e, t) {
       if (o.elements.copy?.value === "") return;
       const g = Q[Number(o.elements.copy?.value || 0)], y = Number(i._getCurrentPosition());
       if (!Number.isFinite(y)) throw new Error(i._m("Playback position is not available yet.", "מיקום הניגון עדיין לא זמין."));
-      await i._callEngineMaCommand("music/set_bookmark", { media_type: x.media_type, provider_instance_id: g.provider_instance, provider_item_id: g.item_id, start: Math.max(0, y), name: o.elements.name.value.trim() }), V() && await ro(i, e, t);
+      await i._callEngineMaCommand("music/set_bookmark", { media_type: x.media_type, provider_instance_id: g.provider_instance, provider_item_id: g.item_id, start: Math.max(0, y), name: o.elements.name.value.trim() }), V() && await so(i, e, t);
     });
   });
 }
@@ -3105,7 +3105,7 @@ async function Gh(i, e, t) {
       qe.className = "pick-mix-row", Ee.replaceWith(qe), qe.append(Ee);
       const je = globalThis.document.createElement("button");
       je.type = "button", je.setAttribute("aria-pressed", String(Be.some((Xe) => Xe.uri === $e))), je.title = i._m("Pin to Quick play", "נעץ לניגון מהיר"), je.setAttribute("aria-label", je.title + " · " + Je.name), je.innerHTML = Fi("pin"), je.onclick = async () => {
-        !V && await Cn(i, { ...Je, uri: $e, media_type: "playlist" }) && y();
+        !V && await Bn(i, { ...Je, uri: $e, media_type: "playlist" }) && y();
       }, qe.append(je);
     });
   };
@@ -3245,17 +3245,17 @@ async function Gh(i, e, t) {
     });
   }, De(!0);
 }
-const zo = {
+const qo = {
   smart_mixes: ["Live Mix", "מיקס חי", "shuffle", "smart_playlists/list"],
   live_sources: ["Live sources", "מקורות חיים", "radio", "music/live_sources"],
   listening_progress: ["Continue listening", "המשך האזנה", "bookmark", "music/bookmarks"],
   ma_assistant: ["Assist & MCP", "Assist ו־MCP", "mic", null]
 };
 function Oh(i) {
-  return Object.entries(zo).filter(([, e]) => e[3] ? pt(i, e[3]) : i._state.maCapabilities?.features?.mcp === !0).map(([e, [t, a, s]]) => [e, s, t, a]);
+  return Object.entries(qo).filter(([, e]) => e[3] ? pt(i, e[3]) : i._state.maCapabilities?.features?.mcp === !0).map(([e, [t, a, s]]) => [e, s, t, a]);
 }
 function sc(i, e) {
-  const t = zo[e];
+  const t = qo[e];
   return t ? [i._m(t[0], t[1]), t[2]] : null;
 }
 function Du(i, e, t) {
@@ -3268,14 +3268,14 @@ function Du(i, e, t) {
   };
 }
 async function Yh(i, e, t) {
-  const a = Du(i, e, t), s = zo[t]?.[3];
+  const a = Du(i, e, t), s = qo[t]?.[3];
   if (s && !pt(i, s) || t === "ma_assistant" && i._state.maCapabilities?.features?.mcp !== !0) {
     e.innerHTML = `<p class="state-box" role="status">${a.t("This server or account does not currently provide this feature.", "התכונה אינה זמינה כרגע בשרת או בחשבון הזה.")}</p>`;
     return;
   }
   e.innerHTML = `<p class="state-box" role="status">${a.t("Loading…", "טוען…")}</p>`;
   try {
-    t === "smart_mixes" ? await Gh(i, e, a) : t === "live_sources" ? await Vh(i, e, a) : t === "ma_assistant" ? await Rh(i, e, a) : t === "listening_progress" && await ro(i, e, a);
+    t === "smart_mixes" ? await Gh(i, e, a) : t === "live_sources" ? await Vh(i, e, a) : t === "ma_assistant" ? await Rh(i, e, a) : t === "listening_progress" && await so(i, e, a);
   } catch (c) {
     a.current() && (e.innerHTML = `<p class="state-box" role="alert">${a.error(c)}</p>`);
   }
@@ -3350,13 +3350,13 @@ async function Wh(i, e) {
     s() && (v.textContent = i._mediaControlFailureMessage(D));
   }
 }
-async function Pn(i, e = !1) {
+async function In(i, e = !1) {
   return i._state.engineCapabilities?.artwork_lighting ? i._lightingRead ? i._lightingRead : !e && Date.now() - (i._lightingReadAt || 0) < 5e3 ? i._state.artworkLighting : (i._lightingRead = i._homeiiEngineCommand("lighting/get").then((t) => (i._state.artworkLighting = t, i._lightingReadAt = Date.now(), t)).finally(() => {
     i._lightingRead = null;
   }), i._lightingRead) : null;
 }
 async function oc(i, e, { useLocalMapping: t = !1 } = {}) {
-  const a = i._state.selectedPlayer, c = (await Pn(i, !0))?.rules?.[a];
+  const a = i._state.selectedPlayer, c = (await In(i, !0))?.rules?.[a];
   if (e && c?.owner === "music_assistant") throw new Error(i._m("Lighting is managed by Music Assistant. Change its owner in Smart → Lighting first.", "התאורה מנוהלת על ידי Music Assistant. שנה את הגורם המנהל בחכם ← תאורה."));
   const h = t || !c ? i._ambientLightEntitiesForPlayer({ entity_id: a }) : c.lights, A = await i._homeiiEngineCommand("lighting/set", {
     player: a,
@@ -3386,7 +3386,7 @@ async function Kh(i, e, t) {
     const v = s.content.querySelector("[data-saved-speaker-groups]");
     if (v) {
       const x = s.content.querySelector(".active-speaker-group");
-      x && e.append(x), e.append(v), Ws(i, e);
+      x && e.append(x), e.append(v), Js(i, e);
     }
     !c && !v && !A?.children.length && (e.innerHTML = `<div class="state-box">${a("No active group", "אין קבוצה פעילה")}</div>`);
     return;
@@ -3493,7 +3493,7 @@ async function Kh(i, e, t) {
     if (i._state.engineCapabilities?.artwork_lighting) {
       e.innerHTML = `<div class="state-box" role="status">${a("Loading lighting settings…", "טוען הגדרות תאורה…")}</div>`;
       try {
-        await Pn(i, !0);
+        await In(i, !0);
       } catch (A) {
         i._state.menuPage === t && e.isConnected && (e.innerHTML = `<div role="alert">${i._esc(i._mediaControlFailureMessage(A))}</div>`);
         return;
@@ -3551,7 +3551,7 @@ async function lc(i, e = {}) {
     return _n(i, e), i._toastError(i._mediaControlFailureMessage(t)), !1;
   }
 }
-async function no(i, e, t = "") {
+async function oo(i, e, t = "") {
   const a = i._state.menuPage, s = (X) => i._esc(String(X ?? "")), c = (X, ie) => s(i._m(X, ie)), h = (X) => i._iconSvg(X), A = i._hass?.user?.is_admin === !0, v = globalThis.document.createElement("section");
   v.className = "listening-scenes";
   const x = () => v.isConnected && i._state.menuPage === a;
@@ -3562,7 +3562,7 @@ async function no(i, e, t = "") {
   } catch (X) {
     if (!x()) return;
     v.innerHTML = `<p role="alert">${s(i._mediaControlFailureMessage(X))}</p>
-      <button type="button">${c("Try again", "ניסיון נוסף")}</button>`, v.querySelector("button").onclick = () => no(i, e);
+      <button type="button">${c("Try again", "ניסיון נוסף")}</button>`, v.querySelector("button").onclick = () => oo(i, e);
     return;
   }
   if (!x()) return;
@@ -3592,7 +3592,7 @@ async function no(i, e, t = "") {
   async function O(X, ie, o) {
     for (const _ of [600, 2400, 8e3]) {
       if (await new Promise((k) => setTimeout(k, _)), !x() || o !== j) return;
-      const g = await Pn(i, !0).catch(() => null);
+      const g = await In(i, !0).catch(() => null);
       if (!x() || o !== j) return;
       if (!g) break;
       const y = g.status?.[X.player];
@@ -3666,7 +3666,7 @@ async function no(i, e, t = "") {
       active: x,
       cancel: g,
       names: q,
-      refresh: (y) => no(i, e, y)
+      refresh: (y) => oo(i, e, y)
     });
   }
   v.querySelector("[data-create-scene]").onclick = (X) => V(X.currentTarget), v.querySelectorAll("[data-edit-scene]").forEach((X) => {
@@ -3806,7 +3806,7 @@ function Jh({ card: i, root: e, scene: t, room: a, t: s, icon: c, esc: h, active
 }
 const cc = { playlist: "playlists", artist: "artists", album: "albums", track: "tracks", radio: "radios", podcast: "podcasts" }, Tu = (i) => cc[i] ? `music/${cc[i]}/library_items` : "", hn = (i) => String(i._state?.libraryProviderInstance || "");
 function Lu(i) {
-  return (i._state.maCapabilities?.providers || []).filter((e) => e.instance_id && (e.type === "music" || e.supported_features?.some((t) => t.startsWith("library_"))));
+  return (i._state.maCapabilities?.providers || []).filter((e) => e?.instance_id && (e.type === "music" || !e.type && e.domain === "filesystem_local" || e.supported_features?.some((t) => typeof t == "string" && t.startsWith("library_"))));
 }
 function Zh(i, e) {
   const t = Tu(e);
@@ -4044,7 +4044,7 @@ function eA(i, e, t, a, s, { homeButton: c, search: h }) {
     </header>
     ${e}
     ${!i._panoramaFocus && a ? `<div hidden data-panorama-edge>${a}</div>` : ""}
-    ${Bo(i)}
+    ${Eo(i)}
     <aside id="panoramaPreview">
       <button type="button" data-panorama-page="queue">${i._esc(i._i18n("ui.up_next_2"))}${A("queue")}</button>
       <div class="panorama-next"></div>
@@ -4072,7 +4072,7 @@ function Nu(i) {
   const e = i._state;
   return JSON.stringify([i._hass?.user?.id, e.engineInstanceId, e.engineProfileId, e.engineFamilyScope, e.selectedPlayer, e.libraryProviderInstance, e.mobileLibrarySort, i._isHotelMode()]);
 }
-function Hs(i) {
+function js(i) {
   const e = i._state;
   if (!Oi(i) || !e.menuOpen) return;
   const t = e.menuPage, a = t === "media_detail" ? e.mobileLibraryDetail : null, s = a ? [...e.menuStack || []].reverse().find((h) => h.startsWith("library_")) : t;
@@ -4250,7 +4250,7 @@ async function nA(i, e) {
     throw N(), O;
   }
 }
-const qo = (i) => JSON.stringify([
+const Ro = (i) => JSON.stringify([
   "flow-visuals",
   i._hass?.user?.id,
   i._state.engineFamilyScope,
@@ -4258,11 +4258,11 @@ const qo = (i) => JSON.stringify([
   i._state.engineProfileId,
   i._config?.card_id
 ]), sr = (i) => i._state.engineCapabilities?.listening_visuals && (i._state.maCapabilities?.providers?.some((e) => e.domain === "milkdrop_visualizer" && e.available) || pt(i, "milkdrop_visualizer/report_capability"));
-function In(i, e) {
+function Qn(i, e) {
   return /^(?!radio_playlist:)[^:/]+:\/\/(artist|track|album|playlist|genre)\/.+/.test(e || "") && i._state.engineCapabilities?.listening_visuals && !i._isHotelMode?.() && i._state.maCapabilities?.providers?.some((t) => t.domain === "radio_playlist" && t.available) && pt(i, "player_queues/play_media");
 }
 function sA(i) {
-  const e = sr(i) ? Ro(i) : "classic";
+  const e = sr(i) ? Fo(i) : "classic";
   return [
     ["classic", i._m("Classic", "קלאסי")],
     ["ambient", "Ambient"],
@@ -4275,14 +4275,14 @@ function oA(i) {
   return i._liveVisual?.issue ? i._m("Visuals unavailable on this device", "התצוגה אינה זמינה במכשיר הזה") : sr(i) ? i._visualMode === "classic" ? "" : i._getSelectedPlayer()?.state !== "playing" ? i._m("Effects start when music plays", "האפקטים יופיעו כשהמוזיקה תתנגן") : i._liveVisual?.live ? i._selectedPlayerName() : i._m("Waiting for live audio", "ממתין לנתוני שמע חיים") : i._m("Live effects require the MilkDrop provider in Music Assistant.", "לתצוגה חיה יש להפעיל את ספק MilkDrop ב־Music Assistant.");
 }
 function lA(i, e) {
-  e !== "classic" && !sr(i) || e === Ro(i) && !i._liveVisual?.issue || (e === "milk" && i._visualMode !== "milk" && (i._beforeMilk = i._visualMode), so(i, e));
+  e !== "classic" && !sr(i) || e === Fo(i) && !i._liveVisual?.issue || (e === "milk" && i._visualMode !== "milk" && (i._beforeMilk = i._visualMode), lo(i, e));
 }
 function cA(i, e, t) {
   const a = document.createElement("button");
   return a.type = "button", a.className = "chip-btn", a.textContent = i._m("Endless Mix", "מיקס מתמשך"), a.title = t || "", a.onclick = (s) => (s.stopPropagation(), Gu(i, e)), a;
 }
 async function Gu(i, e) {
-  if (!(i._mixStarting || !In(i, e))) {
+  if (!(i._mixStarting || !Qn(i, e))) {
     i._mixStarting = !0;
     try {
       if (!(await i._homeiiEnginePlayMedia({
@@ -4401,8 +4401,8 @@ async function mA(i, e, t, a) {
     throw L(), N;
   }
 }
-function Ro(i) {
-  const e = qo(i);
+function Fo(i) {
+  const e = Ro(i);
   if (i._visualKey !== e) {
     i._visualKey = e;
     try {
@@ -4414,9 +4414,9 @@ function Ro(i) {
   }
   return i._visualMode;
 }
-function so(i, e) {
+function lo(i, e) {
   if (i._visualMode = e, e !== "milk") try {
-    globalThis.localStorage.setItem(qo(i), e);
+    globalThis.localStorage.setItem(Ro(i), e);
   } catch {
   }
   Na(i), An(i);
@@ -4439,17 +4439,17 @@ function An(i) {
     Na(i);
     return;
   }
-  const e = Ro(i);
+  const e = Fo(i);
   if (e === "classic") {
     Na(i);
     return;
   }
   const t = i._state.selectedPlayer;
   if (e === "milk" && i._liveVisual && i._liveVisual.player !== t) {
-    so(i, i._beforeMilk || "classic");
+    lo(i, i._beforeMilk || "classic");
     return;
   }
-  const a = i.ownerDocument, s = i._state.screensaverOpen, c = i.$(s ? "screensaverArt" : "npArt"), h = e === "ambient", A = h || e === "milk-bg", v = A && (s ? i.$("screensaverBackdrop")?.querySelector(".screensaver-bg") : i.$("mobileBg")), x = A ? v?.parentElement : c?.parentElement, C = i._hass?.connection, D = e === "milk", T = D || e === "milk-bg", q = qo(i);
+  const a = i.ownerDocument, s = i._state.screensaverOpen, c = i.$(s ? "screensaverArt" : "npArt"), h = e === "ambient", A = h || e === "milk-bg", v = A && (s ? i.$("screensaverBackdrop")?.querySelector(".screensaver-bg") : i.$("mobileBg")), x = A ? v?.parentElement : c?.parentElement, C = i._hass?.connection, D = e === "milk", T = D || e === "milk-bg", q = Ro(i);
   if (!x || !t || !i.isConnected || a.hidden || i._isHotelMode?.() || e === "classic" || !sr(i) || !C?.subscribeMessage || i._getSelectedPlayer()?.state !== "playing") {
     Na(i);
     return;
@@ -4532,7 +4532,7 @@ function An(i) {
           ie = a.createElement("dialog"), ie.style.cssText = "border:0;padding:0;background:#08090f;max-width:none;max-height:none;width:100dvw;height:100dvh;margin:0";
           const De = a.createElement("button");
           De.setAttribute("aria-label", i._m("Close", "סגירה")), De.textContent = "×", De.style.cssText = "position:absolute;top:20px;right:20px;z-index:3;background:#12131b88;color:white;border:1px solid #fff4;border-radius:50%;width:48px;height:48px;font-size:28px;cursor:pointer", ie.append(L, De), i.shadowRoot.append(ie), De.onclick = ie.oncancel = (Be) => {
-            Be.preventDefault(), so(i, i._beforeMilk || "classic");
+            Be.preventDefault(), lo(i, i._beforeMilk || "classic");
           };
         }).catch(ee);
         return;
@@ -4692,12 +4692,12 @@ function bA(i, e, t, a, s, c) {
     q = N, Q();
   }, Q();
 }
-const oo = (i) => i._lsKey?.("homeii_music_flow_fan_preferences") || "homeii_music_flow_fan_preferences", Ac = (i) => `${i._state?.engineInstanceId || ""}:${i._state?.engineProfileId || ""}:${i._hass?.user?.id || ""}`;
-function lo(i, e) {
+const co = (i) => i._lsKey?.("homeii_music_flow_fan_preferences") || "homeii_music_flow_fan_preferences", Ac = (i) => `${i._state?.engineInstanceId || ""}:${i._state?.engineProfileId || ""}:${i._hass?.user?.id || ""}`;
+function uo(i, e) {
   const t = i._fanSharedPreferences || {};
   let a = {};
   try {
-    a = JSON.parse(localStorage.getItem(oo(i)) || "{}");
+    a = JSON.parse(localStorage.getItem(co(i)) || "{}");
   } catch {
   }
   return a[e] || t.user?.[e] || t.global?.[e] || {};
@@ -4717,7 +4717,7 @@ async function yA(i) {
     }
   }
 }
-function Us(i) {
+function Gs(i) {
   const e = String(i.id || "").startsWith("control:") ? i.id.split(":")[1] : "";
   return ["players", "players_active", "group", "group_volume", "transfer"].includes(e) ? "players" : ["sleep_timer", "announcements", "lighting", "smart", "playback_stats", "volume_rules", "night_preferences", "system_screensaver"].includes(e) ? "smart" : e.startsWith("library_") || ["discovery", "recommendations", "favorite_radios", "saved_playlists"].includes(e) ? "library" : i.player || /^(control:players:|players$|group$|group_volume$|transfer$|this_device$|phone_handoff$|local_device$|player_preferences$)/.test(i.id) ? "players" : /^(timer(?::|$)|sleep_timer$|listening_scenes$|listening_visuals$|announcements$|lighting$|smart$|playback_stats$|volume_rules$|night_preferences$|system_screensaver$)/.test(i.id) ? "smart" : i.genre || /^(genre:|library_|discovery$|favorite_radios$|quick_search$|recommendations$|history$|music_flow$|saved_playlists$)/.test(i.id) ? "library" : /settings|preferences|edit|theme|diagnostics|studio|home/.test(i.id) ? "settings" : "playback";
 }
@@ -4785,7 +4785,7 @@ function tn(i, e = {}, t = !1, a) {
   return s.filter((v) => !t || !A.has(v.id)).sort((v, x) => (h.get(v.id) ?? c.length) - (h.get(x.id) ?? c.length) || (h.has(v.id) || h.has(x.id) ? 0 : fc(v, a) - fc(x, a)));
 }
 function fA(i, e, t) {
-  return yA(i), [tn(t.flat(), lo(i, e), !0, e)];
+  return yA(i), [tn(t.flat(), uo(i, e), !0, e)];
 }
 function vA(i, e, t, a, s, c = () => {
 }, h = null) {
@@ -4816,15 +4816,15 @@ function vA(i, e, t, a, s, c = () => {
     F.shiftKey && ue === K ? (F.preventDefault(), $?.focus()) : !F.shiftKey && ue === $ && (F.preventDefault(), K?.focus());
   });
   const E = () => {
-    const F = L || lo(i, t), Y = D ? q() : tn(a(), F, !1, t);
+    const F = L || uo(i, t), Y = D ? q() : tn(a(), F, !1, t);
     h?.wheel && !F.order?.length && AA(i, Y);
-    const K = Q || D ? Y : Object.keys(gc).flatMap((oe) => Y.filter((me) => Us(me) === oe));
+    const K = Q || D ? Y : Object.keys(gc).flatMap((oe) => Y.filter((me) => Gs(me) === oe));
     let $ = null;
     const ue = (oe) => {
       if (Q || D) return "";
-      const me = Us(oe);
+      const me = Gs(oe);
       return $ === me ? "" : ($ = me, `<h3 class="fan-catalogue-category" data-section="${me}">${ie(...gc[me])}</h3>`);
-    }, _e = C.querySelector("[data-catalogue-action]:focus")?.closest("[data-catalogue-id]")?.dataset.catalogueId, re = (oe) => D && oe.item ? `<span class="panorama-copy"><strong dir="auto">${X(oe.label)}</strong><small dir="auto">${X(oe.artist)}</small></span>` : `<span>${X(oe.label)}</span>`, se = K.map((oe) => `${ue(oe)}<article data-catalogue-id="${X(oe.id)}" data-section="${Us(oe)}">${Q ? `<input type="checkbox" data-catalogue-check aria-label="${X(oe.label)}" ${F.hidden?.includes(oe.id) ? "" : "checked"}>` : ""}<button data-catalogue-action ${typeof oe.selected == "boolean" ? `aria-pressed="${oe.selected}"` : ""} ${Q ? "disabled" : ""}>${ao(i, oe)}${re(oe)}</button>${Q ? `<button draggable="true" data-catalogue-drag aria-label="${ie("Drag", "גרירה")}: ${X(oe.label)}">${ht(i, "grip")}</button><button data-catalogue-move="-1" aria-label="${ie("Move up", "העבר למעלה")}">${ht(i, "up")}</button><button data-catalogue-move="1" aria-label="${ie("Move down", "העבר למטה")}">${ht(i, "down")}</button>` : ""}</article>`).join(""), ee = `<header><button data-catalogue-back aria-label="${ie("Back", "חזרה")}">${ht(i, "back")}</button><h2>${ie("All actions", "כל האפשרויות")}</h2><button data-catalogue-edit>${Q ? ie("Save", "אישור") : ie("Edit wheel", "עריכת המניפה")}</button></header>${Q ? `<p>${ie("Choose wheel shortcuts. Drag the handle to reorder, or use the arrow buttons.", "בחר מה יופיע במניפה. גרור את הידית לסידור, או השתמש בכפתורי החצים.")}</p>` : ""}<div class="fan-catalogue-list">${se}</div>`;
+    }, _e = C.querySelector("[data-catalogue-action]:focus")?.closest("[data-catalogue-id]")?.dataset.catalogueId, re = (oe) => D && oe.item ? `<span class="panorama-copy"><strong dir="auto">${X(oe.label)}</strong><small dir="auto">${X(oe.artist)}</small></span>` : `<span>${X(oe.label)}</span>`, se = K.map((oe) => `${ue(oe)}<article data-catalogue-id="${X(oe.id)}" data-section="${Gs(oe)}">${Q ? `<input type="checkbox" data-catalogue-check aria-label="${X(oe.label)}" ${F.hidden?.includes(oe.id) ? "" : "checked"}>` : ""}<button data-catalogue-action ${typeof oe.selected == "boolean" ? `aria-pressed="${oe.selected}"` : ""} ${Q ? "disabled" : ""}>${no(i, oe)}${re(oe)}</button>${Q ? `<button draggable="true" data-catalogue-drag aria-label="${ie("Drag", "גרירה")}: ${X(oe.label)}">${ht(i, "grip")}</button><button data-catalogue-move="-1" aria-label="${ie("Move up", "העבר למעלה")}">${ht(i, "up")}</button><button data-catalogue-move="1" aria-label="${ie("Move down", "העבר למטה")}">${ht(i, "down")}</button>` : ""}</article>`).join(""), ee = `<header><button data-catalogue-back aria-label="${ie("Back", "חזרה")}">${ht(i, "back")}</button><h2>${ie("All actions", "כל האפשרויות")}</h2><button data-catalogue-edit>${Q ? ie("Save", "אישור") : ie("Edit wheel", "עריכת המניפה")}</button></header>${Q ? `<p>${ie("Choose wheel shortcuts. Drag the handle to reorder, or use the arrow buttons.", "בחר מה יופיע במניפה. גרור את הידית לסידור, או השתמש בכפתורי החצים.")}</p>` : ""}<div class="fan-catalogue-list">${se}</div>`;
     if (ee !== j) {
       const oe = C.querySelector("[data-find-action]"), me = h && {
         section: C.querySelector('.panorama-sections [aria-pressed="true"]')?.dataset.section,
@@ -4855,13 +4855,13 @@ function vA(i, e, t, a, s, c = () => {
     if (F.target.closest("[data-catalogue-edit]")) {
       if (V) return;
       if (!Q) {
-        L = { ...lo(i, t) }, L.hidden = [...L.hidden || []], Q = !0, E();
+        L = { ...uo(i, t) }, L.hidden = [...L.hidden || []], Q = !0, E();
         return;
       }
       try {
         V = !0, C.querySelector("[data-catalogue-edit]").disabled = !0;
-        const ue = JSON.parse(localStorage.getItem(oo(i)) || "{}");
-        O === "device" ? ue[t] = L : (i._fanSharedPreferences = await i._homeiiEngineCommand("wheels/set", { scope: O, context: t, preference: L }), delete ue[t]), localStorage.setItem(oo(i), JSON.stringify(ue)), Q = !1, L = null, c(), E();
+        const ue = JSON.parse(localStorage.getItem(co(i)) || "{}");
+        O === "device" ? ue[t] = L : (i._fanSharedPreferences = await i._homeiiEngineCommand("wheels/set", { scope: O, context: t, preference: L }), delete ue[t]), localStorage.setItem(co(i), JSON.stringify(ue)), Q = !1, L = null, c(), E();
       } catch {
         i._toastError(i._m("Could not save wheel settings.", "לא ניתן לשמור את הגדרות המניפה."));
       } finally {
@@ -4948,7 +4948,7 @@ function vA(i, e, t, a, s, c = () => {
 function Vi(i = "") {
   return String(i || "").trim().toLowerCase();
 }
-function oa(i) {
+function la(i) {
   return i !== "" && i !== null && i !== void 0 ? Number(i) : NaN;
 }
 function Ou(i = {}) {
@@ -4959,7 +4959,7 @@ function Yu(i = {}) {
     i?.media_artist || (i?.media_item?.artists || []).map((e) => e?.name).filter(Boolean).join(", ") || ""
   );
 }
-function Fo(i, e = "", t = "") {
+function No(i, e = "", t = "") {
   const a = Vi(e);
   if (!i || !a) return !1;
   const s = Ou(i), c = Yu(i), h = Vi(t);
@@ -4971,7 +4971,7 @@ function an(i = [], {
   sortIndex: a = "",
   fallbackType: s = "track"
 } = {}, c = Wi) {
-  const h = Array.isArray(i) ? i : [], A = oa(a), v = String(e || "").trim(), x = String(t || "").trim(), C = v ? h.findIndex(
+  const h = Array.isArray(i) ? i : [], A = la(a), v = String(e || "").trim(), x = String(t || "").trim(), C = v ? h.findIndex(
     (T) => cr(T) === v || fa(T) === v
   ) : -1;
   if (C >= 0) return C;
@@ -4984,7 +4984,7 @@ function an(i = [], {
   ) : -1;
   return D >= 0 ? D : h.findIndex((T) => Number.isFinite(A) && Number(T?.sort_index) === A);
 }
-function sa(i = "", e = "track") {
+function oa(i = "", e = "track") {
   const t = String(i || "").trim(), a = {
     uri: t,
     media_type: String(e || "track").toLowerCase(),
@@ -5008,15 +5008,15 @@ function Wi(i = "", e = "", t = "track") {
   const a = String(i || "").trim(), s = String(e || "").trim();
   if (!a || !s) return !1;
   if (a === s) return !0;
-  const c = sa(a, t), h = sa(s, t);
+  const c = oa(a, t), h = oa(s, t);
   return !!(c.provider && h.provider && c.provider === h.provider && c.media_type === h.media_type && c.item_id && c.item_id === h.item_id);
 }
 function fa(i) {
-  const e = cr(i), t = oa(i?.sort_index);
+  const e = cr(i), t = la(i?.sort_index);
   return String(e || (Number.isFinite(t) ? t : "") || Ia(i) || "");
 }
 function cr(i) {
-  const e = String(Ia(i) || "").trim(), t = sa(e, i?.media_item?.media_type || i?.media_type || "track"), a = [i?.queue_service_id].map((h) => String(h || "").trim()).find(Boolean);
+  const e = String(Ia(i) || "").trim(), t = oa(e, i?.media_item?.media_type || i?.media_type || "track"), a = [i?.queue_service_id].map((h) => String(h || "").trim()).find(Boolean);
   if (a) return a;
   const s = String(i?.queue_item_id || "").trim();
   return s && i?.queue_item_id_trusted !== !1 ? s : [i?.item_id, i?.id].map((h) => String(h || "").trim()).filter(Boolean).find(
@@ -5037,7 +5037,7 @@ function kA(i = {}) {
   return i?.media_item?.name || i?.media_title || i?.name || "";
 }
 function Vu(i) {
-  const e = oa(i);
+  const e = la(i);
   return Number.isFinite(e) ? e : -1;
 }
 function Wu(i = []) {
@@ -5045,7 +5045,7 @@ function Wu(i = []) {
 }
 function MA(i = [], e = null) {
   if (!Array.isArray(i) || !i.length || !e) return !1;
-  const t = oa(e.current_index), a = fa(e.current_item);
+  const t = la(e.current_index), a = fa(e.current_item);
   return i.some(
     (s) => Number.isFinite(t) && Number(s?.sort_index) === t || a && fa(s) === a
   );
@@ -5058,13 +5058,13 @@ function SA(i, e, t = Wi) {
   const c = Vi(e?.attributes?.media_title || "");
   if (!c) return !1;
   const h = Vi(e?.attributes?.media_artist || "");
-  return Fo(i, c, h);
+  return No(i, c, h);
 }
 function CA(i = {}, e = []) {
   if (i?.next_item) return i.next_item;
   const t = Array.isArray(e) ? e : [];
   if (!t.length) return null;
-  const a = oa(i.current_index);
+  const a = la(i.current_index);
   if (Number.isFinite(a))
     return t.find((c) => Number(c?.sort_index) === a + 1) || t.find((c) => Number(c?.sort_index) > a) || null;
   const s = fa(i.current_item);
@@ -5088,7 +5088,7 @@ function EA(i = [], {
   fallbackUri: t = "",
   explicitSortIndex: a = ""
 } = {}, s = Wi) {
-  const c = oa(a), h = Array.isArray(i) ? i : [], A = String(e || "").trim(), v = String(t || "").trim(), x = (A ? h.find(
+  const c = la(a), h = Array.isArray(i) ? i : [], A = String(e || "").trim(), v = String(t || "").trim(), x = (A ? h.find(
     (D) => cr(D) === A || fa(D) === A
   ) : null) || (v ? h.find(
     (D) => s(
@@ -5104,7 +5104,7 @@ function PA(i = [], {
   queueItemId: t = "",
   fallbackUri: a = ""
 } = {}, s = Wi) {
-  const c = oa(e), h = String(t || "").trim(), A = String(a || "").trim(), v = Array.isArray(i) ? i : [];
+  const c = la(e), h = String(t || "").trim(), A = String(a || "").trim(), v = Array.isArray(i) ? i : [];
   return (h ? v.find(
     (x) => cr(x) === h || fa(x) === h
   ) : null) || (A ? v.find(
@@ -5132,7 +5132,7 @@ function IA({
     s ? Q || t?.attributes?.media_artist || "" : t?.attributes?.media_artist || Q || ""
   );
   let j = -1;
-  const O = (g) => Fo(g, L, N);
+  const O = (g) => No(g, L, N);
   let V = !1;
   if (s) {
     const g = an(C, {
@@ -5170,15 +5170,15 @@ const QA = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   mediaRefsEquivalent: Wi,
   mobileCurrentQueueIndex: Vu,
   normalizeComparableText: Vi,
-  normalizeFiniteNumber: oa,
-  parseMediaReference: sa,
+  normalizeFiniteNumber: la,
+  parseMediaReference: oa,
   queueItemMatchArtist: Yu,
   queueItemMatchTitle: Ou,
   queueItemMatchesPlayer: SA,
   queueItemPrimaryArtist: xA,
   queueItemPrimaryTitle: kA,
   queueItemsContainCurrent: MA,
-  queueTitleArtistMatch: Fo,
+  queueTitleArtistMatch: No,
   resolveMobileArtStackContext: IA,
   resolveMobileUpNextItem: CA,
   resolveQueuePlayIndex: EA,
@@ -5198,7 +5198,7 @@ function TA(i, e) {
   }).join("");
 }
 function Ku(i, e, t) {
-  const a = i._getCurrentMediaUri?.() || "", s = sa(a), c = `${i._state?.engineFamilyScope || i._state?.engineInstanceId || i._config?.homeii_engine_instance_id || ""}:${a}`, h = s.media_type === "track" && s.item_id && s.provider, A = () => {
+  const a = i._getCurrentMediaUri?.() || "", s = oa(a), c = `${i._state?.engineFamilyScope || i._state?.engineInstanceId || i._config?.homeii_engine_instance_id || ""}:${a}`, h = s.media_type === "track" && s.item_id && s.provider, A = () => {
     e.classList.remove("has-waveform"), e.querySelector(".immersive-waveform")?.remove(), delete e.dataset.waveformRender;
   };
   if (!h || !i._callEngineMaCommand) {
@@ -5363,7 +5363,7 @@ function zA(i, e, { animate: t = !1 } = {}) {
   };
   i._cancelCoverTransition = o, Promise.all(ie.map((_) => _.finished)).then(o, o);
 }
-function js(i) {
+function Os(i) {
   const e = i?.querySelector(".art-stack-slide.center .art-stack-card") || i;
   if (!e?.animate || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || i.closest(".performance-lite")) return;
   e._selectionMotion?.cancel();
@@ -5466,7 +5466,7 @@ function NA(i) {
     !A && v("recommendations", Oi(i) ? "bookmark" : "compass", "Recommendations", "המלצות"),
     Oi(i) && !A && i._state.engineCapabilities?.listening_scenes && v("listening_scenes", "music_note", "Listening scenes", "סצנות האזנה"),
     !A && i._state.engineCapabilities?.listening_visuals && v("listening_visuals", "wand", "Visuals", "תצוגה חיה"),
-    t && In(i, a.uri || c) && v("endless_mix", "radio", "Endless Mix", "מיקס מתמשך"),
+    t && Qn(i, a.uri || c) && v("endless_mix", "radio", "Endless Mix", "מיקס מתמשך"),
     Oi(i) && ar(i) && v("phone_handoff", "phone", "Phone & CarPlay", "טלפון ו־CarPlay"),
     !A && i._state.engineAvailable && v("smart", "studio", "Smart", "חכם"),
     !A && i._state.engineAvailable && (i._state.engineCapabilities?.my_flow ? v("playback_stats", "stats", "My Flow", "My Flow") : v("playback_stats", "stats", "Listening statistics", "סטטיסטיקות האזנה")),
@@ -5507,7 +5507,7 @@ function ed(i) {
 }
 function td(i, e = "") {
   const t = (c, h) => i._esc(i._m(c, h)), { homeButton: a, search: s } = $u(i);
-  return `${Bo(i)}<div class="immersive-dock">${ed(i)}
+  return `${Eo(i)}<div class="immersive-dock">${ed(i)}
     <div class="immersive-library-shortcuts">${a}<button type="button" data-mainbar-action="library" aria-label="${t("Library", "ספרייה")}" title="${t("Library", "ספרייה")}">${ht(i, "library")}</button>${s}</div>
     <button type="button" id="immersiveActionsToggle" aria-expanded="false" aria-controls="immersiveActionFan" aria-label="${t("Actions", "פעולות")}" title="${t("Actions", "פעולות")}">${ht(i, "fan")}</button>
     ${cu(i)}
@@ -5525,7 +5525,7 @@ function HA(i) {
     selected: e.entity_id === i._state.selectedPlayer
   }));
 }
-function Qn(i, e = {}) {
+function Dn(i, e = {}) {
   e.fan || uu(i);
   const t = e.toggle || i.$("immersiveActionsToggle"), a = e.fan || i.$("immersiveActionFan");
   if (!t || !a) return;
@@ -5537,7 +5537,7 @@ function Qn(i, e = {}) {
     const ee = document.createElement("div");
     ee.className = "immersive-fan player-picker-fan", ee.hidden = !0, ee.innerHTML = `<div class="immersive-fan-actions"></div><div class="immersive-fan-navigation"><button data-fan-step="-1" aria-label="${i._esc(i._m("Previous", "הקודם"))}">‹</button><span class="immersive-page-status"></span><button data-immersive-action="more">${i._esc(i._m("All players / Edit", "כל הנגנים / עריכה"))}</button><button data-fan-step="1" aria-label="${i._esc(i._m("Next", "הבא"))}">›</button><button data-player-screen aria-label="${i._esc(i._m("Players screen", "מסך נגנים"))}">${ht(i, "speaker_group")}</button></div>`, a.parentElement.append(ee);
     const oe = document.createElement("button");
-    Qn(i, {
+    Dn(i, {
       fan: ee,
       toggle: oe,
       context: () => "player_picker",
@@ -5649,7 +5649,7 @@ function Qn(i, e = {}) {
     q = requestAnimationFrame(ke);
   }, P = (ee = !1) => {
     const oe = a.closest(".screen-dock")?.parentElement?.clientHeight;
-    a.classList.toggle("fan-short", !!oe && oe < 368), a.style.setProperty("--fan-count", String((v[x] || []).length)), a.querySelector(".immersive-fan-actions").innerHTML = '<svg class="fan-ribbon-rail" viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M22 41 Q220 144 418 41"/></svg>' + v.flat().map((me) => `<button type="button" data-immersive-action="${i._esc(me.id)}" ${me.control?.disabled ? 'aria-disabled="true"' : ""} ${typeof me.selected == "boolean" ? `aria-pressed="${me.selected}"` : ""} aria-label="${i._esc(me.control?.getAttribute("aria-label") || me.label)}" title="${i._esc(me.control?.title || me.label)}">${wc(i) === "classic" ? ao(i, me) : `<span class="fan-lens">${ao(i, me)}</span>`}${!me.genre && (me.player || me.artwork || Bn(i)) ? `<span>${i._esc(me.label)}</span>` : ""}</button>`).join(""), O = [...a.querySelectorAll(".immersive-fan-actions button")], D = v.slice(0, x).flat().length + Math.min(i._isCompactTileMode?.() ? 1 : 2, Math.floor((v[x]?.length || 0) / 2)), y(D), g(), a.querySelectorAll("[data-fan-step]").forEach((me) => {
+    a.classList.toggle("fan-short", !!oe && oe < 368), a.style.setProperty("--fan-count", String((v[x] || []).length)), a.querySelector(".immersive-fan-actions").innerHTML = '<svg class="fan-ribbon-rail" viewBox="0 0 440 130" preserveAspectRatio="none" aria-hidden="true"><path d="M22 41 Q220 144 418 41"/></svg>' + v.flat().map((me) => `<button type="button" data-immersive-action="${i._esc(me.id)}" ${me.control?.disabled ? 'aria-disabled="true"' : ""} ${typeof me.selected == "boolean" ? `aria-pressed="${me.selected}"` : ""} aria-label="${i._esc(me.control?.getAttribute("aria-label") || me.label)}" title="${i._esc(me.control?.title || me.label)}">${wc(i) === "classic" ? no(i, me) : `<span class="fan-lens">${no(i, me)}</span>`}${!me.genre && (me.player || me.artwork || En(i)) ? `<span>${i._esc(me.label)}</span>` : ""}</button>`).join(""), O = [...a.querySelectorAll(".immersive-fan-actions button")], D = v.slice(0, x).flat().length + Math.min(i._isCompactTileMode?.() ? 1 : 2, Math.floor((v[x]?.length || 0) / 2)), y(D), g(), a.querySelectorAll("[data-fan-step]").forEach((me) => {
       me.disabled = v.flat().length < 2;
     }), ee && O[Math.round(D)]?.focus({ preventScroll: !0 });
   }, I = (ee, oe = !1) => {
@@ -5995,7 +5995,7 @@ function tr(i) {
   const e = i?.querySelector?.(":scope > .screen-all-actions");
   e?._closeCatalogue ? e._closeCatalogue() : e?.remove();
 }
-function ca(i, e, t, a) {
+function ua(i, e, t, a) {
   if (!e) return;
   if (t === "history" && e.classList.contains("history-drawer")) {
     e.querySelector(":scope > .screen-dock")?.remove(), tr(e), e.classList.remove("has-screen-dock"), delete e.dataset.dockPage;
@@ -6037,7 +6037,7 @@ function ca(i, e, t, a) {
         if (q === "queue_actions") return i._openMobileQueueActionMenu(Q);
         if (q === "media_actions") return i._openMobileMediaActionMenu(Q);
       };
-    }, Qn(i, {
+    }, Dn(i, {
       fan: s.querySelector(".immersive-fan"),
       toggle: s.querySelector("[data-screen-wheel]"),
       host: e,
@@ -6096,8 +6096,8 @@ function ca(i, e, t, a) {
   const D = C ? t === "queue" ? i._i18n("ui.queue_actions") : i._m("All actions", "כל האפשרויות") : v;
   x.innerHTML = ht(i, C ? "grid" : "fan"), x.setAttribute("aria-label", D), x.title = D, s.querySelector(".immersive-fan").setAttribute("aria-label", v), s.querySelector(".immersive-fan")._refreshAvailableActions?.(), e.querySelector(":scope > .screen-all-actions")?._refreshAvailableActions?.(), e.classList.add("has-screen-dock"), e.dataset.dockPage = t;
 }
-function co(i, e, { inline: t = !1, mutedReadout: a = !1 } = {}) {
-  if (!Mn(e)) return `<div class="player-volume-unavailable" role="status">${i._esc(i._m("Independent volume control is unavailable", "שליטה עצמאית בעוצמה אינה זמינה"))}</div>`;
+function mo(i, e, { inline: t = !1, mutedReadout: a = !1 } = {}) {
+  if (!Sn(e)) return `<div class="player-volume-unavailable" role="status">${i._esc(i._m("Independent volume control is unavailable", "שליטה עצמאית בעוצמה אינה זמינה"))}</div>`;
   const s = Math.round(Pa(e) * 100), c = i._isMuted(e), h = i._m("Volume", "עוצמה"), A = i._m(c ? "Unmute" : "Mute", c ? "בטל השתקה" : "השתק");
   return `<div class="player-volume-row ${t ? "group-inline-volume" : ""}">
     <button class="player-mini-mute ${c ? "active" : ""}" data-player-mute="${i._esc(e.entity_id)}" aria-pressed="${c}" title="${i._esc(A)}" aria-label="${i._esc(A)}">${i._iconSvg(i._volumeIconName(e))}</button>
@@ -6121,7 +6121,7 @@ function xc(i, { entityId: e = null, group: t = !1 } = {}) {
   const a = i.shadowRoot.querySelector(".card");
   rn(i);
   const s = () => e ? i._playerByEntityId(e) : i._getSelectedPlayer(), c = s();
-  if (!Mn(c)) return;
+  if (!Sn(c)) return;
   const h = c.entity_id;
   if (t && i._groupAverageVolume(c) === null) return;
   const A = t && i._currentSpeakerGroupMemberIds ? Qr(i, c) : "", v = () => s()?.entity_id === h && (!A || Qr(i, s()) === A), x = (ie) => t ? i._groupAverageVolume(ie) : Math.round(Pa(ie) * 100);
@@ -6230,7 +6230,7 @@ function jA(i, e, t = {}) {
 function Qr(i, e) {
   if (!e?.entity_id || i._isHotelMode?.()) return "";
   const t = i._currentSpeakerGroupMemberIds?.(e.entity_id) || [];
-  return t.length < 2 || !t.every((a) => Mn(i._playerByEntityId(a))) ? "" : JSON.stringify([e.entity_id, i._currentSpeakerGroupOwnerId?.(e.entity_id), [...t].sort()]);
+  return t.length < 2 || !t.every((a) => Sn(i._playerByEntityId(a))) ? "" : JSON.stringify([e.entity_id, i._currentSpeakerGroupOwnerId?.(e.entity_id), [...t].sort()]);
 }
 function Xi(i, e) {
   return i._mainVolumeGroup ? i._mainVolumeGroup === Qr(i, e) && i._groupAverageVolume(e) !== null ? !0 : (i._mainVolumeGroup = "", !1) : !1;
@@ -6370,7 +6370,7 @@ function YA(i, e) {
   }, A(), v();
 }
 function VA(i, e, t) {
-  if (!In(i, t?.uri)) return;
+  if (!Qn(i, t?.uri)) return;
   const a = e.querySelector(".media-detail-toolbar, .media-detail-hero, [data-artist-highlights]");
   a && a.append(cA(i, t.uri, t.name));
 }
@@ -6570,30 +6570,30 @@ async function $A(i, e) {
     i._state.menuPage === "ai_radio" && (e.innerHTML = `<div class="lyrics-state">${i._esc(i._mediaControlFailureMessage(c))}</div>`);
   }
 }
-function uo(i, e, t) {
+function po(i, e, t) {
   const a = i._playerByEntityId?.(e), s = i._currentSpeakerGroupMemberIds?.(e) || [e];
   if (!zi(a) || !zi(t)) return i._m("Player unavailable", "הנגן אינו זמין");
   if (s.includes(t.entity_id)) return i._m("Already in this group", "כבר בקבוצה הזאת");
   if ((i._currentSpeakerGroupMemberIds?.(t.entity_id) || []).length > 1)
     return i._m("Disconnect this player from its group first", "יש לנתק תחילה את הנגן מהקבוצה שלו");
   const c = a.attributes?.can_group_with, h = [t.entity_id, t.mass_player_id, t.raw_player_id, t.attributes?.mass_player_id, t.attributes?.raw_player_id].filter(Boolean);
-  return !Array.isArray(c) && !da(a) ? i._m("Sync compatibility is unknown", "אין מידע על תאימות הסנכרון") : da(a) || !h.some((A) => c.includes(A)) ? i._m("Can't sync with the current player", "אי אפשר לסנכרן עם הנגן הנוכחי") : "";
+  return !Array.isArray(c) && !$i(a) ? i._m("Sync compatibility is unknown", "אין מידע על תאימות הסנכרון") : $i(a) || !h.some((A) => c.includes(A)) ? i._m("Can't sync with the current player", "אי אפשר לסנכרן עם הנגן הנוכחי") : "";
 }
 function eg(i, e, t, a) {
   const s = i._state.selectedPlayer;
   if (!s || !a || i._isHotelMode?.()) return "";
   const c = i._currentSpeakerGroupOwnerId?.(s) || s, h = i._currentSpeakerGroupMemberIds?.(c) || [c];
   if (h.length > 1 && h.includes(e.entity_id))
-    return da(i._playerByEntityId?.(c)) || e.entity_id === c ? "" : `<div class="player-choice-actions"><button type="button" data-group-quick="${i._esc(e.entity_id)}">${ht(i, "speaker_group")}${i._esc(i._m("Leave group", "ניתוק מהקבוצה"))}</button></div>`;
+    return $i(i._playerByEntityId?.(c)) || e.entity_id === c ? "" : `<div class="player-choice-actions"><button type="button" data-group-quick="${i._esc(e.entity_id)}">${ht(i, "speaker_group")}${i._esc(i._m("Leave group", "ניתוק מהקבוצה"))}</button></div>`;
   if (t) return "";
-  const A = uo(i, c, e), v = i._m("Move queue here", "העבר תור לכאן"), x = i._m("Add to group", "הוסף לקבוצה"), C = i._esc(e.entity_id);
+  const A = po(i, c, e), v = i._m("Move queue here", "העבר תור לכאן"), x = i._m("Add to group", "הוסף לקבוצה"), C = i._esc(e.entity_id);
   return `<div class="player-choice-actions">
     <button type="button" data-player-move="${C}">${ht(i, "queue_transfer")}${i._esc(v)}</button>
-    ${da(e) ? "" : `<button type="button" data-player-join="${C}" ${A ? `disabled title="${i._esc(A)}" aria-label="${i._esc(`${x}. ${A}`)}"` : ""}>${ht(i, "speaker_group")}${i._esc(x)}</button>${A ? `<small>${i._esc(A)}</small>` : ""}`}
+    ${$i(e) ? "" : `<button type="button" data-player-join="${C}" ${A ? `disabled title="${i._esc(A)}" aria-label="${i._esc(`${x}. ${A}`)}"` : ""}>${ht(i, "speaker_group")}${i._esc(x)}</button>${A ? `<small>${i._esc(A)}</small>` : ""}`}
   </div>`;
 }
 function tg(i, e, { attrs: t, active: a, available: s, name: c, track: h, art: A, pinHtml: v }) {
-  const x = i._playerStateLabel(e), C = i._isHotelMode?.(), D = s && !C && i._getAvailableGroupPlayers?.().some((V) => V.entity_id === e.entity_id), T = (i._currentSpeakerGroupMemberIds?.(e.entity_id) || [e.entity_id]).map((V) => i._state.players?.find((X) => X.entity_id === V)).filter(zi), q = T.length > 1, Q = q && T.find((V) => V.entity_id === i._currentSpeakerGroupOwnerId?.(e.entity_id)), L = Q ? i._playerDisplayName(Q) : i._m("Group", "קבוצה"), N = Q?.entity_id === e.entity_id ? i._m("Group leader", "מוביל קבוצה") : i._m("Connected to", "מחובר אל") + ` ${L}`, j = s && !C ? co(i, e, { mutedReadout: !0 }) : "", O = s && !C;
+  const x = i._playerStateLabel(e), C = i._isHotelMode?.(), D = s && !C && i._getAvailableGroupPlayers?.().some((V) => V.entity_id === e.entity_id), T = (i._currentSpeakerGroupMemberIds?.(e.entity_id) || [e.entity_id]).map((V) => i._state.players?.find((X) => X.entity_id === V)).filter(zi), q = T.length > 1, Q = q && T.find((V) => V.entity_id === i._currentSpeakerGroupOwnerId?.(e.entity_id)), L = Q ? i._playerDisplayName(Q) : i._m("Group", "קבוצה"), N = Q?.entity_id === e.entity_id ? i._m("Group leader", "מוביל קבוצה") : i._m("Connected to", "מחובר אל") + ` ${L}`, j = s && !C ? mo(i, e, { mutedReadout: !0 }) : "", O = s && !C;
   return `<div data-group-player="${i._esc(e.entity_id)}" class="player-choice-card ${a ? "selected" : ""} ${e.state === "playing" ? "is-playing" : ""} ${q ? "is-grouped" : ""} ${s ? "" : "unavailable"}">
     <button type="button" class="player-choice-button" ${t} aria-pressed="${a}" ${s ? "" : "disabled"}>
       <span class="player-choice-symbol" ${D ? `data-group-drag-art draggable="true" title="${i._esc(i._m("Drag onto another player to connect", "גרור לנגן אחר לחיבור"))}"` : ""}>${A ? i._imgHtml(A, "", { fallbackIcon: "speaker" }) : ht(i, "speaker")}</span>
@@ -6645,7 +6645,7 @@ function ig(i, e) {
     try {
       const X = i._currentSpeakerGroupOwnerId?.(L) || L, ie = i._playerByEntityId?.(Q);
       if (ie && Array.isArray(i._playerByEntityId?.(X)?.attributes?.can_group_with)) {
-        const g = uo(i, X, ie);
+        const g = po(i, X, ie);
         if (g) {
           i._toastError(g);
           return;
@@ -6726,7 +6726,7 @@ function ig(i, e) {
         if (j.hasAttribute("data-player-move"))
           await i._transferQueueBetween(X, ie);
         else {
-          const _ = i._currentSpeakerGroupOwnerId(X) || X, g = uo(i, _, o);
+          const _ = i._currentSpeakerGroupOwnerId(X) || X, g = po(i, _, o);
           if (g) {
             i._toastError(g);
             return;
@@ -6790,7 +6790,7 @@ function rg(i, e, t) {
   if (!C) {
     C = globalThis.document.createElement("div"), C.hidden = !0, C.className = "immersive-fan room-actions-fan", C.setAttribute("role", "group"), C.innerHTML = `<div class="immersive-fan-actions"></div><div class="immersive-fan-navigation"><button data-fan-step="-1" aria-label="${i._esc(i._m("Previous", "הקודם"))}">‹</button><span class="immersive-page-status" aria-live="polite"></span><button type="button" data-room-close>${i._esc(i._m("Close", "סגירה"))}</button><button data-fan-step="1" aria-label="${i._esc(i._m("Next", "הבא"))}">›</button></div>`, a.append(C);
     const L = globalThis.document.createElement("button");
-    C._toggle = L, C.querySelector("[data-room-close]").onclick = () => C._closeFan(), Qn(i, {
+    C._toggle = L, C.querySelector("[data-room-close]").onclick = () => C._closeFan(), Dn(i, {
       fan: C,
       toggle: L,
       host: e.parentElement,
@@ -7074,7 +7074,7 @@ function hg({ categories: i = this._discoveryCategoryOptions(), activeCategory: 
       </div>
     `;
 }
-const No = Object.freeze({
+const Ho = Object.freeze({
   "ui.visuals": "Visuals",
   "ui.original_artwork": "Original artwork",
   "ui.my_flow_name": "My Flow",
@@ -8102,7 +8102,7 @@ const No = Object.freeze({
   "ui.folk": "Folk",
   "ui.ambient": "Ambient"
 }), gn = Object.freeze({
-  ...No,
+  ...Ho,
   "ui.a_guided_music_wizard": "A guided music wizard",
   "ui.a_radio_station": "A radio station",
   "ui.accent_color": "Accent color",
@@ -8111,6 +8111,7 @@ const No = Object.freeze({
   "ui.actions_2": "Actions",
   "ui.active_days": "Active days",
   "ui.active_player_helper": "Active player helper",
+  "ui.follow_active_player_helper": "Follow changes to the active player helper",
   "ui.active_player_helper_must_be_an_input_text_entity": "Active player helper must be an input_text entity",
   "ui.active_players": "Active Players",
   "ui.add": "Add",
@@ -9079,6 +9080,7 @@ const No = Object.freeze({
   "ui.actions_2": "Handlinger",
   "ui.active_days": "Aktive dage",
   "ui.active_player_helper": "Aktiv hjælper til Afspillere",
+  "ui.follow_active_player_helper": "Følg ændringer i hjælperen for den aktive afspiller",
   "ui.active_player_helper_must_be_an_input_text_entity": "Aktiv Afspiller-hjælper skal være en input_text-enhed",
   "ui.active_players": "Aktive Afspillere",
   "ui.add": "Tilføj",
@@ -10048,6 +10050,7 @@ const No = Object.freeze({
   "ui.actions_2": "Aktionen",
   "ui.active_days": "Aktive Tage",
   "ui.active_player_helper": "Helfer für den aktiven Player",
+  "ui.follow_active_player_helper": "Änderungen am Helfer für den aktiven Player übernehmen",
   "ui.active_player_helper_must_be_an_input_text_entity": "Der Helfer für den aktiven Player muss eine input_text-Entität sein",
   "ui.active_players": "Aktive Player",
   "ui.add": "Hinzufügen",
@@ -12041,6 +12044,7 @@ const No = Object.freeze({
   "ui.actions_2": "Acciones",
   "ui.active_days": "Días activos",
   "ui.active_player_helper": "Asistente de reproductor activo",
+  "ui.follow_active_player_helper": "Seguir los cambios del ayudante del reproductor activo",
   "ui.active_player_helper_must_be_an_input_text_entity": "El asistente de reproductor activo debe ser una entidad input_text",
   "ui.active_players": "Reproductores activos",
   "ui.add": "Agregar",
@@ -13009,6 +13013,7 @@ const No = Object.freeze({
   "ui.actions_2": "Actions",
   "ui.active_days": "Jours actifs",
   "ui.active_player_helper": "Entité du lecteur actif",
+  "ui.follow_active_player_helper": "Suivre les changements de l’assistant du lecteur actif",
   "ui.active_player_helper_must_be_an_input_text_entity": "L'entité du lecteur actif doit être un input_text entity",
   "ui.active_players": "Lecteurs actifs",
   "ui.add": "Ajouter",
@@ -14022,6 +14027,7 @@ const No = Object.freeze({
   "ui.actions_2": "פעולות",
   "ui.active_days": "ימים פעילים",
   "ui.active_player_helper": "Helper לנגן פעיל",
+  "ui.follow_active_player_helper": "עקוב אחר בחירת נגן דרך ה־Helper",
   "ui.active_player_helper_must_be_an_input_text_entity": "ה־helper של הנגן הפעיל חייב להיות מסוג input_text",
   "ui.active_players": "נגנים פעילים",
   "ui.add": "הוסף",
@@ -15972,6 +15978,7 @@ const No = Object.freeze({
   "ui.actions_2": "Azioni",
   "ui.active_days": "Giorni attivi",
   "ui.active_player_helper": "Aiutante riproduttore attivo",
+  "ui.follow_active_player_helper": "Segui le modifiche all’assistente del lettore attivo",
   "ui.active_player_helper_must_be_an_input_text_entity": "L'aitante del riproduttore attivo deve essere un'entità input_text",
   "ui.active_players": "Riproduttori attivi",
   "ui.add": "Aggiungi",
@@ -16940,6 +16947,7 @@ const No = Object.freeze({
   "ui.actions_2": "Veiksmai",
   "ui.active_days": "Aktyvios dienos",
   "ui.active_player_helper": "Aktyvaus grotuvo pagalbininkas",
+  "ui.follow_active_player_helper": "Sekti aktyvaus grotuvo pagalbininko pakeitimus",
   "ui.active_player_helper_must_be_an_input_text_entity": "Aktyvaus grotuvo pagalbininkas turi būti „input_text“ objektas",
   "ui.active_players": "Aktyvūs grotuvai",
   "ui.add": "Pridėti",
@@ -17908,6 +17916,7 @@ const No = Object.freeze({
   "ui.actions_2": "Acties",
   "ui.active_days": "Actieve dagen",
   "ui.active_player_helper": "Helper actieve speler",
+  "ui.follow_active_player_helper": "Wijzigingen van de actieve speler via de helper volgen",
   "ui.active_player_helper_must_be_an_input_text_entity": "Helper actieve speler moet een input_text-entiteit zijn",
   "ui.active_players": "Actieve spelers",
   "ui.add": "Toevoegen",
@@ -18876,6 +18885,7 @@ const No = Object.freeze({
   "ui.actions_2": "Ações",
   "ui.active_days": "Dias ativos",
   "ui.active_player_helper": "Ajudante do player ativo",
+  "ui.follow_active_player_helper": "Seguir alterações no auxiliar do reprodutor ativo",
   "ui.active_player_helper_must_be_an_input_text_entity": "O ajudante do player ativo deve ser uma entidade input_text",
   "ui.active_players": "Players Ativos",
   "ui.add": "Adicionar",
@@ -19889,6 +19899,7 @@ const No = Object.freeze({
   "ui.actions_2": "Eylemler",
   "ui.active_days": "Etkin günler",
   "ui.active_player_helper": "Etkin oynatıcı yardımcısı",
+  "ui.follow_active_player_helper": "Etkin oynatıcı yardımcısındaki değişiklikleri izle",
   "ui.active_player_helper_must_be_an_input_text_entity": "Etkin oynatıcı yardımcısı bir input_text olmalı",
   "ui.active_players": "Etkin Oynatıcılar",
   "ui.add": "Ekle",
@@ -21839,6 +21850,7 @@ const No = Object.freeze({
   "ui.actions_2": "操作",
   "ui.active_days": "生效日期",
   "ui.active_player_helper": "活动播放器辅助实体",
+  "ui.follow_active_player_helper": "跟随活动播放器辅助实体的变化",
   "ui.active_player_helper_must_be_an_input_text_entity": "活动播放器辅助实体必须是 input_text",
   "ui.active_players": "活动播放器",
   "ui.add": "添加",
@@ -22798,7 +22810,7 @@ const No = Object.freeze({
   "ui.volume_not_restored": "音量未恢复",
   "ui.plays_by_time_of_day": "各时段播放次数",
   "ui.autoplay": "自动播放"
-}), bn = "en", Aa = (i) => Object.freeze({ ...No, ...i }), Ho = Object.freeze({
+}), bn = "en", Aa = (i) => Object.freeze({ ...Ho, ...i }), Uo = Object.freeze({
   en: gn,
   da: Aa(Ag),
   de: Aa(gg),
@@ -22826,16 +22838,16 @@ const No = Object.freeze({
   { value: "tr", label: "Türkçe" },
   { value: "zh-CN", label: "简体中文 / Simplified Chinese" }
 ]);
-Object.freeze(Object.keys(Ho));
+Object.freeze(Object.keys(Uo));
 const Sc = Object.freeze(
   Object.entries(gn).reduce((i, [e, t]) => (typeof t == "string" && i[t] == null && (i[t] = e), i), {})
 );
 function sd(i) {
   return String(i || "").trim().toLowerCase().replace("_", "-").split("-")[0];
 }
-function mo(i, e = bn) {
+function _o(i, e = bn) {
   const t = sd(i);
-  return !t || t === "auto" ? e : Ho[t] ? t : e;
+  return !t || t === "auto" ? e : Uo[t] ? t : e;
 }
 function od({
   configLanguage: i,
@@ -22845,7 +22857,7 @@ function od({
 } = {}) {
   const s = String(i || "").trim().toLowerCase();
   if (s && s !== "auto")
-    return mo(s, bn);
+    return _o(s, bn);
   const c = [
     e?.locale?.language,
     e?.language,
@@ -22854,7 +22866,7 @@ function od({
     ...Array.isArray(a?.languages) ? a.languages : []
   ];
   for (const h of c) {
-    const A = mo(h, "");
+    const A = _o(h, "");
     if (A) return A;
   }
   return bn;
@@ -22869,13 +22881,13 @@ function Bg(i) {
 function cd(i, e = {}) {
   return String(i).replace(/\{([a-zA-Z0-9_]+)\}/g, (t, a) => e[a] == null ? t : String(e[a]));
 }
-function Uo(i, e, t = {}, a = "") {
-  const s = mo(i, bn), h = (Ho[s] || gn)[e] ?? gn[e] ?? a ?? e;
+function jo(i, e, t = {}, a = "") {
+  const s = _o(i, bn), h = (Uo[s] || gn)[e] ?? gn[e] ?? a ?? e;
   return cd(h, t);
 }
-function po(i, e, t = {}, a = e) {
+function ho(i, e, t = {}, a = e) {
   const s = Bg(e);
-  return !s || i === "he" && a !== e && No[s] ? cd(a ?? e, t) : Uo(i, s, t, a ?? e);
+  return !s || i === "he" && a !== e && Ho[s] ? cd(a ?? e, t) : jo(i, s, t, a ?? e);
 }
 (function(i, e) {
   typeof exports == "object" && typeof module < "u" ? module.exports = e() : typeof define == "function" && define.amd ? define(e) : (i = typeof globalThis < "u" ? globalThis : i || self).EmblaCarousel = e();
@@ -23005,16 +23017,16 @@ function po(i, e, t = {}, a = e) {
   function V(re, se, ee, oe, me, be, fe, we, ke, Se, De, Be, Ee, Ne, Je, $e, qe, je, Xe) {
     const { cross: At, direction: dt } = re, at = ["INPUT", "SELECT", "TEXTAREA"], rt = { passive: !1 }, gt = L(), nt = L(), Pt = j(50, 225).constrain(Ne.measure(20)), wt = { mouse: 300, touch: 400 }, Wt = { mouse: 500, touch: 600 }, ai = Je ? 43 : 25;
     let ri = !1, Ut = 0, ft = 0, Et = !1, xt = !1, Dt = !1, _t = !1;
-    function Kt(Ft) {
-      if (!Q(Ft, oe) && Ft.touches.length >= 2) return ni(Ft);
-      const Qe = be.readPoint(Ft), Te = be.readPoint(Ft, At), We = h(Qe, Ut), ut = h(Te, ft);
-      if (!xt && !_t && (!Ft.cancelable || (xt = We > ut, !xt)))
-        return ni(Ft);
-      const vt = be.pointerMove(Ft);
-      We > $e && (Dt = !0), Se.useFriction(0.3).useDuration(0.75), we.start(), me.add(dt(vt)), Ft.preventDefault();
+    function Kt(Nt) {
+      if (!Q(Nt, oe) && Nt.touches.length >= 2) return ni(Nt);
+      const Qe = be.readPoint(Nt), Te = be.readPoint(Nt, At), We = h(Qe, Ut), ut = h(Te, ft);
+      if (!xt && !_t && (!Nt.cancelable || (xt = We > ut, !xt)))
+        return ni(Nt);
+      const vt = be.pointerMove(Nt);
+      We > $e && (Dt = !0), Se.useFriction(0.3).useDuration(0.75), we.start(), me.add(dt(vt)), Nt.preventDefault();
     }
-    function ni(Ft) {
-      const Qe = De.byDistance(0, !1).index !== Be.get(), Te = be.pointerUp(Ft) * (Je ? Wt : wt)[_t ? "mouse" : "touch"], We = (function(bt, It) {
+    function ni(Nt) {
+      const Qe = De.byDistance(0, !1).index !== Be.get(), Te = be.pointerUp(Nt) * (Je ? Wt : wt)[_t ? "mouse" : "touch"], We = (function(bt, It) {
         const Ke = Be.add(-1 * c(bt)), oi = De.byDistance(bt, !Je).distance;
         return Je || s(bt) < Pt ? oi : qe && It ? 0.5 * oi : De.byIndex(Ke.get(), 0).distance;
       })(dt(Te), Qe), ut = (function(bt, It) {
@@ -23024,13 +23036,13 @@ function po(i, e, t = {}, a = e) {
       })(Te, We), vt = ai - 10 * ut, He = je + ut / 50;
       xt = !1, Et = !1, nt.clear(), Se.useDuration(vt).useFriction(He), ke.distance(We, !Je), _t = !1, Ee.emit("pointerUp");
     }
-    function Ni(Ft) {
-      Dt && (Ft.stopPropagation(), Ft.preventDefault(), Dt = !1);
+    function Ni(Nt) {
+      Dt && (Nt.stopPropagation(), Nt.preventDefault(), Dt = !1);
     }
-    return { init: function(Ft) {
+    return { init: function(Nt) {
       if (!Xe) return;
       function Qe(We) {
-        (t(Xe) || Xe(Ft, We)) && (function(ut) {
+        (t(Xe) || Xe(Nt, We)) && (function(ut) {
           const vt = Q(ut, oe);
           _t = vt, Dt = Je && vt && !ut.buttons && ri, ri = h(me.get(), fe.get()) >= 2, !(vt && ut.button !== 0) && ((function(He) {
             const bt = He.nodeName || "";
@@ -23328,7 +23340,7 @@ function po(i, e, t = {}, a = e) {
     })(wt, nt, Pt, ee, ft, me), Kt = Y(wt, Wt, qe, Be, nt, Pt, Dt, _t, 2), { snaps: ni, snapsAligned: Ni } = (function(lt, it, Me, J, r) {
       const { startEdge: te, endEdge: Pe } = lt, { groupSlides: et } = r, H = et(J).map(((M) => v(M)[Pe] - M[0][te])).map(s).map(it.measure), ge = J.map(((M) => Me[te] - M[te])).map(((M) => -s(M))), R = et(ge).map(((M) => M[0])).map(((M, st) => M + H[st]));
       return { snaps: ge, snapsAligned: R };
-    })(wt, ri, nt, Pt, Kt), Ft = -v(ni) + v(xt), { snapsContained: Qe, scrollContainLimit: Te } = (function(lt, it, Me, J, r) {
+    })(wt, ri, nt, Pt, Kt), Nt = -v(ni) + v(xt), { snapsContained: Qe, scrollContainLimit: Te } = (function(lt, it, Me, J, r) {
       const te = j(-it + lt, 0), Pe = Me.map(((ge, R) => {
         const { min: M, max: st } = te, Ue = te.constrain(ge), Qt = !R, zt = C(Me, R);
         return Qt ? st : zt || H(M, Ue) ? M : H(st, Ue) ? st : Ue;
@@ -23345,10 +23357,10 @@ function po(i, e, t = {}, a = e) {
         const { min: ge, max: R } = et;
         return Pe.slice(ge, R);
       })(), scrollContainLimit: et };
-    })(Wt, Ft, Ni, Xe, 2), We = Ut ? Qe : Ni, { limit: ut } = (function(lt, it, Me) {
+    })(Wt, Nt, Ni, Xe, 2), We = Ut ? Qe : Ni, { limit: ut } = (function(lt, it, Me) {
       const J = it[0];
       return { limit: j(Me ? J - lt : v(it), J) };
-    })(Ft, We, Be), vt = O(x(We), De, Be), He = vt.clone(), bt = A(ee), It = N(oe, me, (() => (({ dragHandler: lt, scrollBody: it, scrollBounds: Me, options: { loop: J } }) => {
+    })(Nt, We, Be), vt = O(x(We), De, Be), He = vt.clone(), bt = A(ee), It = N(oe, me, (() => (({ dragHandler: lt, scrollBody: it, scrollBounds: Me, options: { loop: J } }) => {
       J || Me.constrain(lt.pointerDown()), it.seek();
     })(Mt)), ((lt) => (({ scrollBody: it, translate: Me, location: J, offsetLocation: r, previousLocation: te, scrollLooper: Pe, slideLooper: et, dragHandler: H, animation: ge, eventHandler: R, scrollBounds: M, options: { loop: st } }, Ue) => {
       const Qt = it.settled(), zt = !M.shouldConstrain(), si = st ? Qt : Qt && zt, Zt = si && !H.pointerDown();
@@ -23381,7 +23393,7 @@ function po(i, e, t = {}, a = e) {
         return st(r);
       }, useFriction: Ue, useDuration: st };
       return Qt;
-    })(oi, Hi, gi, bi, Ee, 0.68), Bt = g(Be, We, Ft, ut, bi), Jt = /* @__PURE__ */ (function(lt, it, Me, J, r, te, Pe) {
+    })(oi, Hi, gi, bi, Ee, 0.68), Bt = g(Be, We, Nt, ut, bi), Jt = /* @__PURE__ */ (function(lt, it, Me, J, r, te, Pe) {
       function et(H) {
         const ge = H.distance, R = H.index !== it.get();
         te.add(ge), ge && (J.duration() ? lt.start() : (lt.update(), lt.render(1), lt.update())), R && (Me.set(it.get()), it.set(H.index), Pe.emit("select"));
@@ -23406,7 +23418,7 @@ function po(i, e, t = {}, a = e) {
           return Qt ? D(v(Ue[0]) + 1) : zt ? D(x(te) - v(Ue)[0] + 1, v(Ue)[0]) : M;
         }));
       })() };
-    })(Ut, Xe, We, Te, Kt, bt), Pi = y(re, ee, ci, Jt, Ki, Ei, fe, rt), Mt = { ownerDocument: oe, ownerWindow: me, eventHandler: fe, containerRect: nt, slideRects: Pt, animation: It, axis: wt, dragHandler: V(wt, re, oe, me, bi, X(wt, me), oi, It, Jt, Ki, Bt, vt, fe, ai, Ne, Je, je, 0.68, at), eventStore: Ei, percentOfView: ai, index: vt, indexPrevious: He, limit: ut, location: oi, offsetLocation: Hi, previousLocation: gi, options: be, resizeHandler: ie(se, fe, me, ee, wt, At, gt), scrollBody: Ki, scrollBounds: o(ut, Hi, bi, Ki, ai), scrollLooper: _(Ft, ut, Hi, [oi, Hi, gi, bi]), scrollProgress: Ji, scrollSnapList: We.map(Ji.get), scrollSnaps: We, scrollTarget: Bt, scrollTo: Jt, slideLooper: P(wt, Wt, Ft, Et, xt, ni, We, Hi, ee), slideFocus: Pi, slidesHandler: I(se, fe, dt), slidesInView: li, slideIndexes: bt, slideRegistry: ci, slidesToScroll: Kt, target: bi, translate: E(wt, se) };
+    })(Ut, Xe, We, Te, Kt, bt), Pi = y(re, ee, ci, Jt, Ki, Ei, fe, rt), Mt = { ownerDocument: oe, ownerWindow: me, eventHandler: fe, containerRect: nt, slideRects: Pt, animation: It, axis: wt, dragHandler: V(wt, re, oe, me, bi, X(wt, me), oi, It, Jt, Ki, Bt, vt, fe, ai, Ne, Je, je, 0.68, at), eventStore: Ei, percentOfView: ai, index: vt, indexPrevious: He, limit: ut, location: oi, offsetLocation: Hi, previousLocation: gi, options: be, resizeHandler: ie(se, fe, me, ee, wt, At, gt), scrollBody: Ki, scrollBounds: o(ut, Hi, bi, Ki, ai), scrollLooper: _(Nt, ut, Hi, [oi, Hi, gi, bi]), scrollProgress: Ji, scrollSnapList: We.map(Ji.get), scrollSnaps: We, scrollTarget: Bt, scrollTo: Jt, slideLooper: P(wt, Wt, Nt, Et, xt, ni, We, Hi, ee), slideFocus: Pi, slidesHandler: I(se, fe, dt), slidesInView: li, slideIndexes: bt, slideRegistry: ci, slidesToScroll: Kt, target: bi, translate: E(wt, se) };
     return Mt;
   }
   const $ = { align: "center", axis: "x", container: null, slides: null, containScroll: "trimSnaps", direction: "ltr", slidesToScroll: 1, inViewThreshold: 0, breakpoints: {}, dragFree: !1, dragThreshold: 10, loop: !1, skipSnaps: !1, duration: 25, startIndex: 0, active: !0, watchDrag: !0, watchResize: !0, watchSlides: !0, watchFocus: !0 };
@@ -43583,7 +43595,7 @@ function ud() {
     return Zr;
   }
 }
-const jo = `
+const Go = `
 ${Zg}
   :host, .card {
     --homeii-dialog-layer:2147483203;
@@ -45410,7 +45422,7 @@ ${Ge} #mobileMenuBody .queue-actions > .queue-more-btn { width:100%; max-width:4
   grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));
 }
 
-`, ta = ':host(:is([data-beyond-native-screen-host],[style*="--beyond-ink:"][style*="--beyond-base:"])) .card.player-design-panorama', ib = `
+`, ia = ':host(:is([data-beyond-native-screen-host],[style*="--beyond-ink:"][style*="--beyond-base:"])) .card.player-design-panorama', ib = `
 .card.player-design-panorama {
   container-name:panorama;
   --pan-gap:clamp(10px,2.4cqi,26px);
@@ -46011,33 +46023,33 @@ ${Ge} #mobileMenuBody .queue-actions > .queue-more-btn { width:100%; max-width:4
 
 /* Beyond mirrors Flow buttons from the shadow tree. Keep targets and the wheel
    mounted, removing only the internal navigation surfaces and their grid space. */
-${ta} {
+${ia} {
   --pan-bar:0px;
 }
-${ta}:not(.panorama-focus) #panoramaLayout {
+${ia}:not(.panorama-focus) #panoramaLayout {
   --pan-bar:0px;
   grid-template-rows:44px minmax(0,1fr) auto auto auto;
 }
-${ta} #panoramaLayout > .panorama-dock {
+${ia} #panoramaLayout > .panorama-dock {
   position:absolute; inset:auto 0 0; height:0!important; min-height:0!important; padding:0!important; margin:auto;
   background:none!important; border:0!important; box-shadow:none!important; overflow:visible!important;
 }
-${ta}
+${ia}
   :is(#mobileMenu,#mobileQueueActionModal) .has-screen-dock > .screen-dock { display:none!important; }
-${ta}
+${ia}
   :is(#mobileMenu,#mobileQueueActionModal) .has-screen-dock > .screen-all-actions { bottom:0!important; }
 /* These overlays have no matching Beyond controls. Keep their back and actions
    available in the header without adding another bottom bar. */
-${ta} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .screen-dock {
+${ia} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .screen-dock {
   position:absolute!important; inset:0 0 auto!important; display:flex!important; justify-content:space-between;
   min-height:0!important; height:54px!important; padding:5px!important; background:none!important;
   border:0!important; box-shadow:none!important; pointer-events:none;
 }
-${ta} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .screen-dock::before,
-${ta} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock:has(> .panorama-actions) > .screen-dock,
-${ta} #controlRoomBackdrop .has-screen-dock #controlRoomCloseBtn { display:none!important; }
-${ta} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .panorama-actions { inset:0!important; }
-${ta} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .screen-dock > :is([data-screen-back],[data-screen-wheel]):not([hidden]) {
+${ia} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .screen-dock::before,
+${ia} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock:has(> .panorama-actions) > .screen-dock,
+${ia} #controlRoomBackdrop .has-screen-dock #controlRoomCloseBtn { display:none!important; }
+${ia} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .panorama-actions { inset:0!important; }
+${ia} :is(#lyricsBackdrop .lyrics-sheet,#controlRoomBackdrop .control-room-shell,#historyDrawer.history-drawer).has-screen-dock > .screen-dock > :is([data-screen-back],[data-screen-wheel]):not([hidden]) {
   display:grid!important; width:44px; pointer-events:auto;
 }
 
@@ -46059,7 +46071,7 @@ function ab(i) {
     Vg(),
     Wg(),
     Kg(),
-    jo,
+    Go,
     Xg,
     Qg,
     Dg,
@@ -46098,11 +46110,11 @@ function nb(i = {}) {
   const e = { ...i };
   return e.player_design === "flow_3rd_generation" && (e.player_design = "immersive"), delete e.flow3_appearance, e;
 }
-const Go = ["classic", "immersive", "panorama"];
+const Oo = ["classic", "immersive", "panorama"];
 function pd(i) {
-  return Go.includes(i) ? i : "immersive";
+  return Oo.includes(i) ? i : "immersive";
 }
-const sb = ["off", "auto", "strong"], ob = ["off", "subtle", "strong", "extreme"], lb = ["full", "high", "low", "ultra_lite"], cb = ["off", "auto", "on"], ub = ["icon", "text", "both"], db = ["always", "button"], mb = ["auto", "full", "mini"], pb = ["auto", "full", "edge_to_edge", "compact"], Ec = ["grid", "list"], _b = ["on", "off", "smart"], hb = ["play", "browse"], Ab = ["combined", "ma_first", "ma_only", "radiobrowser_only"], gb = ["hybrid", "music", "assist"], bb = ["digital", "analog"], yb = ["previous", "play_pause", "next", "mute", "power", "like", "lyrics", "lyrics_sync", "lyrics_font_minus", "lyrics_font_plus", "voice"], fb = ["stop_player", "toggle", "turn_on", "turn_off", "scene", "script"], vb = ["power", "home", "speaker", "music_note", "wand", "grid", "settings", "heart_outline", "play", "stop", "radio", "timer", "info"], wb = ["default", "alphabetical", "custom"], _o = ["home", "search", "library", "players", "actions", "settings", "theme"], _d = ["home", "search", "timer", "like", "lyrics", "queue", "queue_flow", "radio", "voice", "history", "info", "disconnect_all"], xb = ["library_playlists", "library_artists", "library_albums", "library_tracks", "library_radio", "library_podcasts", "library_liked", "library_search"], Pc = ["hs", "xy", "rgb", "rgbw", "rgbww"];
+const sb = ["off", "auto", "strong"], ob = ["off", "subtle", "strong", "extreme"], lb = ["full", "high", "low", "ultra_lite"], cb = ["off", "auto", "on"], ub = ["icon", "text", "both"], db = ["always", "button"], mb = ["auto", "full", "mini"], pb = ["auto", "full", "edge_to_edge", "compact"], Ec = ["grid", "list"], _b = ["on", "off", "smart"], hb = ["play", "browse"], Ab = ["combined", "ma_first", "ma_only", "radiobrowser_only"], gb = ["hybrid", "music", "assist"], bb = ["digital", "analog"], yb = ["previous", "play_pause", "next", "mute", "power", "like", "lyrics", "lyrics_sync", "lyrics_font_minus", "lyrics_font_plus", "voice"], fb = ["stop_player", "toggle", "turn_on", "turn_off", "scene", "script"], vb = ["power", "home", "speaker", "music_note", "wand", "grid", "settings", "heart_outline", "play", "stop", "radio", "timer", "info"], wb = ["default", "alphabetical", "custom"], Ao = ["home", "search", "library", "players", "actions", "settings", "theme"], _d = ["home", "search", "timer", "like", "lyrics", "queue", "queue_flow", "radio", "voice", "history", "info", "disconnect_all"], xb = ["library_playlists", "library_artists", "library_albums", "library_tracks", "library_radio", "library_podcasts", "library_liked", "library_search"], Pc = ["hs", "xy", "rgb", "rgbw", "rgbww"];
 function wi(i, e, t) {
   const a = String(i || "").trim().toLowerCase();
   return e.includes(a) ? a : t;
@@ -46114,7 +46126,7 @@ function hd(i, e = !1) {
 function xi(i) {
   return Array.isArray(i) ? i.map((e) => String(e || "").trim()).filter(Boolean) : [];
 }
-function Dn(i) {
+function Tn(i) {
   const e = Array.isArray(i) ? i : String(i || "").split(/[\s,]+/), t = [];
   return e.map((a) => String(a || "").trim()).filter(Boolean).forEach((a) => {
     t.includes(a) || t.push(a);
@@ -46123,7 +46135,7 @@ function Dn(i) {
 function kb(i) {
   const e = [], t = /* @__PURE__ */ new Map();
   return xi(i).forEach((a) => {
-    const s = String(a || "").split(/\s*(?:=>|=|:)\s*/), c = String(s[0] || "").trim(), h = Dn(s.slice(1).join(",")).filter((v) => v.startsWith("light."));
+    const s = String(a || "").split(/\s*(?:=>|=|:)\s*/), c = String(s[0] || "").trim(), h = Tn(s.slice(1).join(",")).filter((v) => v.startsWith("light."));
     if (!c.startsWith("media_player.") || !h.length) return;
     if (!t.has(c)) {
       const v = { player: c, lights: [] };
@@ -46136,7 +46148,7 @@ function kb(i) {
   }), e;
 }
 function Mb(i, e = []) {
-  const t = String(i || "").trim(), a = Dn(e).filter((s) => s.startsWith("light."));
+  const t = String(i || "").trim(), a = Tn(e).filter((s) => s.startsWith("light."));
   return t && a.length ? `${t} = ${a.join(", ")}` : "";
 }
 function Sb(i) {
@@ -46266,12 +46278,12 @@ function Cb(i, {
   hidePlayers: t = !1,
   fallbackItems: a = []
 } = {}) {
-  const s = new Set(_o), c = xi(a), h = e ? c.filter((D) => D !== "settings") : c, A = Array.isArray(i) && i.length ? i : h, v = xi(A).filter((D) => s.has(D)).filter((D) => !(e && D === "settings")).filter((D) => !(t && D === "players")), x = h.filter((D) => !(t && D === "players")), C = v.length ? v : x;
+  const s = new Set(Ao), c = xi(a), h = e ? c.filter((D) => D !== "settings") : c, A = Array.isArray(i) && i.length ? i : h, v = xi(A).filter((D) => s.has(D)).filter((D) => !(e && D === "settings")).filter((D) => !(t && D === "players")), x = h.filter((D) => !(t && D === "players")), C = v.length ? v : x;
   return !e && !C.includes("settings") && C.push("settings"), C;
 }
 function zd(i = {}, e = []) {
-  const t = new Set(_o), a = xi(e).filter((c) => t.has(c)), s = [];
-  for (let c = 1; c <= _o.length; c += 1) {
+  const t = new Set(Ao), a = xi(e).filter((c) => t.has(c)), s = [];
+  for (let c = 1; c <= Ao.length; c += 1) {
     const h = String(i?.[`mobile_main_bar_item_${c}`] || "").trim();
     !t.has(h) || !a.includes(h) || s.includes(h) || s.push(h);
   }
@@ -46367,7 +46379,7 @@ function Eb(i = {}, {
     mobileAnnouncementTtsLanguage: String(i.announcement_tts_language || "auto"),
     pinnedPlayerEntities: Td(i),
     ambientLightEnabled: i.ambient_light_enabled === !0,
-    ambientLightEntities: Dn(i.ambient_light_entities),
+    ambientLightEntities: Tn(i.ambient_light_entities),
     ambientLightPlayerMap: xi(i.ambient_light_player_map),
     ambientLightBrightness: Ad(i.ambient_light_brightness, 35, { min: 1, max: 100 }),
     ambientLightTransition: nn(i.ambient_light_transition, 3, { min: 0, max: 120 }),
@@ -46396,7 +46408,7 @@ function Eb(i = {}, {
 }
 const Pb = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  PLAYER_DESIGNS: Go,
+  PLAYER_DESIGNS: Oo,
   clampMobileFontScale: wd,
   clampMobileIconScale: xd,
   clampMobileVolumeStepPercent: kd,
@@ -46408,7 +46420,7 @@ const Pb = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   migrateRetiredPlayerDesign: nb,
   normalizeAuxiliaryButtonIcon: fn,
   normalizeAuxiliaryButtons: vd,
-  normalizeEntityList: Dn,
+  normalizeEntityList: Tn,
   normalizeEnum: wi,
   normalizeExcludedPlayerEntities: Ld,
   normalizeHomeShortcutPath: Md,
@@ -46442,7 +46454,7 @@ function $t(i, e) {
   if (i != null && typeof i != "string")
     throw new Error(`${e} must be a string`);
 }
-function Ht(i, e) {
+function Ft(i, e) {
   if (i != null && typeof i != "boolean")
     throw new Error(`${e} must be a boolean`);
 }
@@ -46450,7 +46462,7 @@ function Ai(i, e) {
   if (i != null && (typeof i != "number" || Number.isNaN(i)))
     throw new Error(`${e} must be a number`);
 }
-function ia(i, e) {
+function aa(i, e) {
   if (i != null && (!Array.isArray(i) || i.some((t) => typeof t != "string")))
     throw new Error(`${e} must be an array of strings`);
 }
@@ -46458,8 +46470,8 @@ function Xt(i, e, t) {
   if (i != null && !t.includes(i))
     throw new Error(`${e} must be one of: ${t.join(", ")}`);
 }
-function ho(i, e, t) {
-  if (ia(i, e), i == null) return;
+function go(i, e, t) {
+  if (aa(i, e), i == null) return;
   if (i.find((s) => !t.includes(s)) !== void 0)
     throw new Error(`${e} must contain only: ${t.join(", ")}`);
 }
@@ -46476,19 +46488,19 @@ function Qb(i, e) {
 function Fd(i) {
   if (!i || typeof i != "object" || Array.isArray(i))
     throw new Error("Card config must be an object");
-  Qb(i.card_id, "card_id"), ho(i.search_result_order, "search_result_order", ["artists", "albums", "tracks", "playlists", "radio", "podcasts"]), Xt(i.homeii_engine_mode, "homeii_engine_mode", ["required"]), $t(i.homeii_engine_instance_id, "homeii_engine_instance_id"), $t(i.homeii_engine_profile_id, "homeii_engine_profile_id"), Ai(i.homeii_engine_timeout_ms, "homeii_engine_timeout_ms"), $t(i.config_entry_id, "config_entry_id"), $t(i.active_player_helper_entity, "active_player_helper_entity"), $t(i.ma_interface_url, "ma_interface_url"), Xt(i.ma_interface_target, "ma_interface_target", ["_self", "_blank"]), Ai(i.height, "height"), Ai(i.main_opacity, "main_opacity"), Ai(i.popup_opacity, "popup_opacity"), Ai(i.cache_ttl, "cache_ttl"), Ai(i.music_assistant_timeout_ms, "music_assistant_timeout_ms"), $t(i.language, "language"), Xt(i.theme_mode, "theme_mode", ["auto", "dark", "light", "custom"]), Ht(i.rtl, "rtl"), Ht(i.hotel_mode, "hotel_mode"), Ht(i.entity_sticky, "entity_sticky"), Ht(i.pinned_players_exclusive, "pinned_players_exclusive"), Ht(i.performance_mode, "performance_mode"), Xt(i.performance_profile, "performance_profile", ["full", "high", "low", "ultra_lite"]), Ht(i.show_ma_button, "show_ma_button"), Ht(i.show_theme_toggle, "show_theme_toggle"), Ht(i.ambient_light_enabled, "ambient_light_enabled"), ia(i.ambient_light_entities, "ambient_light_entities"), ia(i.ambient_light_player_map, "ambient_light_player_map"), Ai(i.ambient_light_brightness, "ambient_light_brightness"), Ai(i.ambient_light_transition, "ambient_light_transition"), Ai(i.ambient_light_cooldown, "ambient_light_cooldown"), Ht(i.screensaver_enabled, "screensaver_enabled"), Ht(i.lrclib_lyrics_enabled, "lrclib_lyrics_enabled"), Ht(i.screensaver_auto_lyrics_when_playing, "screensaver_auto_lyrics_when_playing"), Ht(i.screensaver_auto_lyrics, "screensaver_auto_lyrics"), Ht(i.screensaver_controls_enabled, "screensaver_controls_enabled"), ho(i.screensaver_control_buttons, "screensaver_control_buttons", ["previous", "play_pause", "next", "mute", "power", "like", "lyrics", "lyrics_sync", "lyrics_font_minus", "lyrics_font_plus", "voice"]), Xt(i.screensaver_clock_mode, "screensaver_clock_mode", ["digital", "analog"]), Ai(i.screensaver_timeout_seconds, "screensaver_timeout_seconds"), $t(i.screensaver_message, "screensaver_message"), Ai(i.screensaver_clock_size, "screensaver_clock_size"), Ai(i.screensaver_clock_x, "screensaver_clock_x"), Ai(i.screensaver_clock_y, "screensaver_clock_y"), Ht(i.power_button_enabled, "power_button_enabled"), $t(i.power_button_name, "power_button_name"), $t(i.power_button_icon, "power_button_icon"), Xt(i.power_button_action, "power_button_action", ["stop_player", "toggle", "turn_on", "turn_off", "scene", "script"]), $t(i.power_button_entity, "power_button_entity");
+  Qb(i.card_id, "card_id"), go(i.search_result_order, "search_result_order", ["artists", "albums", "tracks", "playlists", "radio", "podcasts"]), Xt(i.homeii_engine_mode, "homeii_engine_mode", ["required"]), $t(i.homeii_engine_instance_id, "homeii_engine_instance_id"), $t(i.homeii_engine_profile_id, "homeii_engine_profile_id"), Ai(i.homeii_engine_timeout_ms, "homeii_engine_timeout_ms"), $t(i.config_entry_id, "config_entry_id"), $t(i.active_player_helper_entity, "active_player_helper_entity"), Ft(i.active_player_helper_follow, "active_player_helper_follow"), $t(i.ma_interface_url, "ma_interface_url"), Xt(i.ma_interface_target, "ma_interface_target", ["_self", "_blank"]), Ai(i.height, "height"), Ai(i.main_opacity, "main_opacity"), Ai(i.popup_opacity, "popup_opacity"), Ai(i.cache_ttl, "cache_ttl"), Ai(i.music_assistant_timeout_ms, "music_assistant_timeout_ms"), $t(i.language, "language"), Xt(i.theme_mode, "theme_mode", ["auto", "dark", "light", "custom"]), Ft(i.rtl, "rtl"), Ft(i.hotel_mode, "hotel_mode"), Ft(i.entity_sticky, "entity_sticky"), Ft(i.pinned_players_exclusive, "pinned_players_exclusive"), Ft(i.performance_mode, "performance_mode"), Xt(i.performance_profile, "performance_profile", ["full", "high", "low", "ultra_lite"]), Ft(i.show_ma_button, "show_ma_button"), Ft(i.show_theme_toggle, "show_theme_toggle"), Ft(i.ambient_light_enabled, "ambient_light_enabled"), aa(i.ambient_light_entities, "ambient_light_entities"), aa(i.ambient_light_player_map, "ambient_light_player_map"), Ai(i.ambient_light_brightness, "ambient_light_brightness"), Ai(i.ambient_light_transition, "ambient_light_transition"), Ai(i.ambient_light_cooldown, "ambient_light_cooldown"), Ft(i.screensaver_enabled, "screensaver_enabled"), Ft(i.lrclib_lyrics_enabled, "lrclib_lyrics_enabled"), Ft(i.screensaver_auto_lyrics_when_playing, "screensaver_auto_lyrics_when_playing"), Ft(i.screensaver_auto_lyrics, "screensaver_auto_lyrics"), Ft(i.screensaver_controls_enabled, "screensaver_controls_enabled"), go(i.screensaver_control_buttons, "screensaver_control_buttons", ["previous", "play_pause", "next", "mute", "power", "like", "lyrics", "lyrics_sync", "lyrics_font_minus", "lyrics_font_plus", "voice"]), Xt(i.screensaver_clock_mode, "screensaver_clock_mode", ["digital", "analog"]), Ai(i.screensaver_timeout_seconds, "screensaver_timeout_seconds"), $t(i.screensaver_message, "screensaver_message"), Ai(i.screensaver_clock_size, "screensaver_clock_size"), Ai(i.screensaver_clock_x, "screensaver_clock_x"), Ai(i.screensaver_clock_y, "screensaver_clock_y"), Ft(i.power_button_enabled, "power_button_enabled"), $t(i.power_button_name, "power_button_name"), $t(i.power_button_icon, "power_button_icon"), Xt(i.power_button_action, "power_button_action", ["stop_player", "toggle", "turn_on", "turn_off", "scene", "script"]), $t(i.power_button_entity, "power_button_entity");
   for (let e = 2; e <= 4; e += 1)
-    Ht(i[`aux_button_${e}_enabled`], `aux_button_${e}_enabled`), $t(i[`aux_button_${e}_name`], `aux_button_${e}_name`), $t(i[`aux_button_${e}_icon`], `aux_button_${e}_icon`), Xt(i[`aux_button_${e}_action`], `aux_button_${e}_action`, ["stop_player", "toggle", "turn_on", "turn_off", "scene", "script"]), $t(i[`aux_button_${e}_entity`], `aux_button_${e}_entity`);
-  Ht(i.discovery_mode_enabled, "discovery_mode_enabled");
+    Ft(i[`aux_button_${e}_enabled`], `aux_button_${e}_enabled`), $t(i[`aux_button_${e}_name`], `aux_button_${e}_name`), $t(i[`aux_button_${e}_icon`], `aux_button_${e}_icon`), Xt(i[`aux_button_${e}_action`], `aux_button_${e}_action`, ["stop_player", "toggle", "turn_on", "turn_off", "scene", "script"]), $t(i[`aux_button_${e}_entity`], `aux_button_${e}_entity`);
+  Ft(i.discovery_mode_enabled, "discovery_mode_enabled");
 }
 function Db(i) {
-  Fd(i), Xt(i.layout_mode, "layout_mode", ["auto", "mobile", "tablet"]), Xt(i.settings_source, "settings_source", ["device", "visual", "ui", "card"]), Xt(i.night_mode, "night_mode", ["off", "auto", "on"]), $t(i.night_mode_auto_start, "night_mode_auto_start"), $t(i.night_mode_auto_end, "night_mode_auto_end"), $t(i.mobile_custom_color, "mobile_custom_color"), Xt(i.mobile_dynamic_theme_mode, "mobile_dynamic_theme_mode", ["off", "auto", "strong"]), Xt(i.mobile_background_motion_mode, "mobile_background_motion_mode", ["off", "subtle", "strong", "extreme"]), Xt(i.mobile_custom_text_tone, "mobile_custom_text_tone", ["light", "dark"]), Ai(i.mobile_font_scale, "mobile_font_scale"), Ai(i.mobile_icon_scale, "mobile_icon_scale"), Ht(i.mobile_footer_search_enabled, "mobile_footer_search_enabled"), Xt(i.mobile_footer_mode, "mobile_footer_mode", ["icon", "text", "both"]), Ht(i.volume_wheel, "volume_wheel"), Xt(i.fan_style, "fan_style", ["classic", "ribbon", "petal", "orbit"]), Xt(i.fan_theme, "fan_theme", ["adaptive", "dark", "light"]), Ht(i.action_menu_labels, "action_menu_labels"), Xt(i.player_design, "player_design", Go), Ht(i.mobile_studio_shortcut, "mobile_studio_shortcut"), Ht(i.mobile_home_shortcut, "mobile_home_shortcut"), $t(i.mobile_home_shortcut_path, "mobile_home_shortcut_path"), Xt(i.mobile_volume_mode, "mobile_volume_mode", ["always", "button"]), Ht(i.mobile_volume_step_buttons, "mobile_volume_step_buttons"), Ai(i.mobile_volume_step_percent, "mobile_volume_step_percent"), Xt(i.mobile_mic_mode, "mobile_mic_mode", ["on", "off", "smart"]), Ht(i.voice_assistant_enabled, "voice_assistant_enabled"), Xt(i.voice_assistant_mode, "voice_assistant_mode", ["hybrid", "music", "assist"]), $t(i.voice_assistant_agent_id, "voice_assistant_agent_id"), Ht(i.voice_assistant_speak_feedback, "voice_assistant_speak_feedback"), Ai(i.flow_assistant_response_timeout_ms, "flow_assistant_response_timeout_ms"), Ai(i.flow_assistant_listen_timeout_ms, "flow_assistant_listen_timeout_ms"), Ai(i.flow_assistant_auto_close_ms, "flow_assistant_auto_close_ms"), ia(i.mobile_library_tabs, "mobile_library_tabs"), Xt(i.mobile_library_default_layout, "mobile_library_default_layout", ["grid", "list"]), ia(i.mobile_main_bar_items, "mobile_main_bar_items");
+  Fd(i), Xt(i.layout_mode, "layout_mode", ["auto", "mobile", "tablet"]), Xt(i.settings_source, "settings_source", ["device", "visual", "ui", "card"]), Xt(i.night_mode, "night_mode", ["off", "auto", "on"]), $t(i.night_mode_auto_start, "night_mode_auto_start"), $t(i.night_mode_auto_end, "night_mode_auto_end"), $t(i.mobile_custom_color, "mobile_custom_color"), Xt(i.mobile_dynamic_theme_mode, "mobile_dynamic_theme_mode", ["off", "auto", "strong"]), Xt(i.mobile_background_motion_mode, "mobile_background_motion_mode", ["off", "subtle", "strong", "extreme"]), Xt(i.mobile_custom_text_tone, "mobile_custom_text_tone", ["light", "dark"]), Ai(i.mobile_font_scale, "mobile_font_scale"), Ai(i.mobile_icon_scale, "mobile_icon_scale"), Ft(i.mobile_footer_search_enabled, "mobile_footer_search_enabled"), Xt(i.mobile_footer_mode, "mobile_footer_mode", ["icon", "text", "both"]), Ft(i.volume_wheel, "volume_wheel"), Xt(i.fan_style, "fan_style", ["classic", "ribbon", "petal", "orbit"]), Xt(i.fan_theme, "fan_theme", ["adaptive", "dark", "light"]), Ft(i.action_menu_labels, "action_menu_labels"), Xt(i.player_design, "player_design", Oo), Ft(i.mobile_studio_shortcut, "mobile_studio_shortcut"), Ft(i.mobile_home_shortcut, "mobile_home_shortcut"), $t(i.mobile_home_shortcut_path, "mobile_home_shortcut_path"), Xt(i.mobile_volume_mode, "mobile_volume_mode", ["always", "button"]), Ft(i.mobile_volume_step_buttons, "mobile_volume_step_buttons"), Ai(i.mobile_volume_step_percent, "mobile_volume_step_percent"), Xt(i.mobile_mic_mode, "mobile_mic_mode", ["on", "off", "smart"]), Ft(i.voice_assistant_enabled, "voice_assistant_enabled"), Xt(i.voice_assistant_mode, "voice_assistant_mode", ["hybrid", "music", "assist"]), $t(i.voice_assistant_agent_id, "voice_assistant_agent_id"), Ft(i.voice_assistant_speak_feedback, "voice_assistant_speak_feedback"), Ai(i.flow_assistant_response_timeout_ms, "flow_assistant_response_timeout_ms"), Ai(i.flow_assistant_listen_timeout_ms, "flow_assistant_listen_timeout_ms"), Ai(i.flow_assistant_auto_close_ms, "flow_assistant_auto_close_ms"), aa(i.mobile_library_tabs, "mobile_library_tabs"), Xt(i.mobile_library_default_layout, "mobile_library_default_layout", ["grid", "list"]), aa(i.mobile_main_bar_items, "mobile_main_bar_items");
   for (let e = 1; e <= 7; e += 1)
     $t(i[`mobile_main_bar_item_${e}`], `mobile_main_bar_item_${e}`);
-  ia(i.mobile_quick_actions, "mobile_quick_actions");
+  aa(i.mobile_quick_actions, "mobile_quick_actions");
   for (let e = 1; e <= 10; e += 1)
     $t(i[`mobile_quick_action_${e}`], `mobile_quick_action_${e}`);
-  Xt(i.mobile_radio_source_mode, "mobile_radio_source_mode", ["combined", "ma_first", "ma_only", "radiobrowser_only"]), Xt(i.mobile_swipe_mode, "mobile_swipe_mode", ["play", "browse"]), $t(i.mobile_radio_browser_country, "mobile_radio_browser_country"), ia(i.mobile_announcement_presets, "mobile_announcement_presets"), Ai(i.mobile_announcement_volume, "mobile_announcement_volume"), $t(i.announcement_tts_entity, "announcement_tts_entity"), Xt(i.announcement_dictation_mode, "announcement_dictation_mode", ["browser", "assist"]), $t(i.announcement_assist_pipeline, "announcement_assist_pipeline"), $t(i.announcement_tts_language, "announcement_tts_language"), Ht(i.mobile_compact_mode, "mobile_compact_mode"), Xt(i.mobile_compact_widget_mode, "mobile_compact_widget_mode", ["auto", "full", "mini"]), Ht(i.mobile_compact_edge_to_edge, "mobile_compact_edge_to_edge"), Ht(i.mobile_edge_to_edge, "mobile_edge_to_edge"), Xt(i.mobile_layout_mode, "mobile_layout_mode", ["auto", "full", "edge_to_edge", "compact"]), Ht(i.mobile_cover_flow, "mobile_cover_flow"), Ht(i.mobile_queue_flow, "mobile_queue_flow"), Ht(i.mobile_show_up_next, "mobile_show_up_next"), Ht(i.show_empty_quick_shelf, "show_empty_quick_shelf"), $t(i.pinned_player_entity, "pinned_player_entity"), ia(i.pinned_player_entities, "pinned_player_entities"), $t(i.pinned_player_master, "pinned_player_master"), ia(i.excluded_player_entities, "excluded_player_entities"), Xt(i.player_sort_mode, "player_sort_mode", ["default", "alphabetical", "custom"]), ia(i.player_order_entities, "player_order_entities");
+  Xt(i.mobile_radio_source_mode, "mobile_radio_source_mode", ["combined", "ma_first", "ma_only", "radiobrowser_only"]), Xt(i.mobile_swipe_mode, "mobile_swipe_mode", ["play", "browse"]), $t(i.mobile_radio_browser_country, "mobile_radio_browser_country"), aa(i.mobile_announcement_presets, "mobile_announcement_presets"), Ai(i.mobile_announcement_volume, "mobile_announcement_volume"), $t(i.announcement_tts_entity, "announcement_tts_entity"), Xt(i.announcement_dictation_mode, "announcement_dictation_mode", ["browser", "assist"]), $t(i.announcement_assist_pipeline, "announcement_assist_pipeline"), $t(i.announcement_tts_language, "announcement_tts_language"), Ft(i.mobile_compact_mode, "mobile_compact_mode"), Xt(i.mobile_compact_widget_mode, "mobile_compact_widget_mode", ["auto", "full", "mini"]), Ft(i.mobile_compact_edge_to_edge, "mobile_compact_edge_to_edge"), Ft(i.mobile_edge_to_edge, "mobile_edge_to_edge"), Xt(i.mobile_layout_mode, "mobile_layout_mode", ["auto", "full", "edge_to_edge", "compact"]), Ft(i.mobile_cover_flow, "mobile_cover_flow"), Ft(i.mobile_queue_flow, "mobile_queue_flow"), Ft(i.mobile_show_up_next, "mobile_show_up_next"), Ft(i.show_empty_quick_shelf, "show_empty_quick_shelf"), $t(i.pinned_player_entity, "pinned_player_entity"), aa(i.pinned_player_entities, "pinned_player_entities"), $t(i.pinned_player_master, "pinned_player_master"), aa(i.excluded_player_entities, "excluded_player_entities"), Xt(i.player_sort_mode, "player_sort_mode", ["default", "alphabetical", "custom"]), aa(i.player_order_entities, "player_order_entities");
   for (let e = 1; e <= 20; e += 1)
     $t(i[`player_order_entity_${e}`], `player_order_entity_${e}`);
 }
@@ -46539,6 +46551,7 @@ function zb() {
     homeii_engine_timeout_ms: "Engine timeout",
     config_entry_id: "Config Entry ID",
     active_player_helper_entity: le("ui.active_player_helper"),
+    active_player_helper_follow: le("ui.follow_active_player_helper"),
     ma_interface_url: le("ui.ma_interface_path"),
     ma_interface_target: le("ui.open_interface_in"),
     show_ma_button: le("ui.show_ma_button"),
@@ -46631,6 +46644,7 @@ function zb() {
               { name: "homeii_engine_timeout_ms", selector: { number: { min: 1e3, max: 3e4, step: 500, mode: "box" } } },
               { name: "config_entry_id", selector: { text: {} } },
               { name: "active_player_helper_entity", selector: { entity: { multiple: !1, filter: [{ domain: "input_text" }] } } },
+              { name: "active_player_helper_follow", selector: { boolean: {} } },
               { name: "ma_interface_url", selector: { text: {} } },
               { name: "ma_interface_target", selector: { select: { mode: "dropdown", options: [
                 { value: "_self", label: "_self" },
@@ -46806,6 +46820,7 @@ function qb() {
       homeii_engine_timeout_ms: "Engine timeout",
       config_entry_id: "Config Entry ID",
       active_player_helper_entity: le("ui.active_player_helper"),
+      active_player_helper_follow: le("ui.follow_active_player_helper"),
       ma_interface_url: le("ui.ma_interface_path"),
       ma_interface_target: le("ui.open_interface_in"),
       show_ma_button: le("ui.show_ma_button"),
@@ -47236,6 +47251,7 @@ function Rb() {
               { name: "homeii_engine_timeout_ms", selector: { number: { min: 1e3, max: 3e4, step: 500, mode: "box" } } },
               { name: "config_entry_id", selector: { text: {} } },
               { name: "active_player_helper_entity", selector: { entity: { multiple: !1, filter: [{ domain: "input_text" }] } } },
+              { name: "active_player_helper_follow", selector: { boolean: {} } },
               { name: "ma_interface_url", selector: { text: {} } },
               { name: "ma_interface_target", selector: { select: { mode: "dropdown", options: i.options.ma_interface_target } } },
               { name: "show_ma_button", selector: { boolean: {} } },
@@ -47455,15 +47471,15 @@ function Rb() {
   };
 }
 const Od = "homeii_flow", Yd = Object.freeze(["required"]);
-function Tn(i = "required") {
+function Ln(i = "required") {
   const e = String(i || "").trim().toLowerCase();
   return Yd.includes(e) ? e : "required";
 }
-function Ao(i = "required") {
-  return Tn(i) !== "off";
+function bo(i = "required") {
+  return Ln(i) !== "off";
 }
 function Fb(i = "required") {
-  return Tn(i) === "required";
+  return Ln(i) === "required";
 }
 function Vd(i, e = 3500) {
   const t = Number(i), a = Number.isFinite(t) ? t : e;
@@ -47504,12 +47520,12 @@ const Nb = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   HOMEII_ENGINE_MODES: Yd,
   clampHomeiiEngineTimeoutMs: Vd,
   homeiiEngineCommandType: Wd,
-  homeiiEngineModeAllowsCalls: Ao,
+  homeiiEngineModeAllowsCalls: bo,
   homeiiEngineModeRequiresEngine: Fb,
   normalizeHomeiiEngineCapabilities: Kd,
   normalizeHomeiiEngineContext: Jd,
   normalizeHomeiiEngineId: Dr,
-  normalizeHomeiiEngineMode: Tn,
+  normalizeHomeiiEngineMode: Ln,
   summarizeHomeiiEngineCapabilities: Zd
 }, Symbol.toStringTag, { value: "Module" }));
 function Hb(i = {}) {
@@ -47691,7 +47707,7 @@ function Hb(i = {}) {
       });
     }
     _editorHomeiiEngineMode() {
-      return Tn(this._config?.homeii_engine_mode);
+      return Ln(this._config?.homeii_engine_mode);
     }
     _editorHomeiiEngineTimeoutMs() {
       return Vd(this._config?.homeii_engine_timeout_ms, 3500);
@@ -47709,7 +47725,7 @@ function Hb(i = {}) {
       }), j;
     }
     async _editorCallHomeiiEngine(L = "get_context", N = {}) {
-      if (!Ao(this._editorHomeiiEngineMode())) return null;
+      if (!bo(this._editorHomeiiEngineMode())) return null;
       const j = this._editorHomeiiEngineMessage(L, N);
       if (typeof this._hass?.callWS == "function")
         return this._editorWithTimeout(this._hass.callWS(j), this._editorHomeiiEngineTimeoutMs(), "HOMEii Flow Engine timed out.");
@@ -47719,7 +47735,7 @@ function Hb(i = {}) {
     }
     async _editorDiagnosticEngineRow(L) {
       const N = this._editorHomeiiEngineMode();
-      if (!Ao(N)) {
+      if (!bo(N)) {
         L("fail", "HOMEii Flow Engine", "HOMEii Flow 6 requires the HOMEii Flow Engine integration. There is no frontend-only compatibility path.", N);
         return;
       }
@@ -47844,7 +47860,7 @@ function Hb(i = {}) {
       const L = this.attachShadow({ mode: "open" });
       if (L.innerHTML = `
       <style>
-        ${jo}
+        ${Go}
         :host {
           display:block;
           direction:${this._isHebrew() ? "rtl" : "ltr"};
@@ -50783,7 +50799,7 @@ const Yb = `          .now-layout {
 function Vb(i) {
   return Ub(i) + jb + Gb + Ob(i) + Yb;
 }
-function go(i, e) {
+function wn(i, e) {
   const t = i?.attributes || {};
   for (const a of [t.synced_to, t.group_leader, t.active_group]) {
     if (!a || typeof a != "string") continue;
@@ -50798,30 +50814,40 @@ function Wb() {
 function Kb(i = this._state.selectedPlayer) {
   const e = String(i || "").trim();
   if (!e) return [];
-  const t = Array.isArray(this._state.players) ? this._state.players : [], a = t.find((h) => h?.entity_id === e) || this._playerByEntityId(e), s = go(a, t);
+  const t = Array.isArray(this._state.players) ? this._state.players : [], a = t.find((A) => A?.entity_id === e) || this._playerByEntityId(e), s = wn(a, t), c = s || a;
+  if (c && !$i(c)) {
+    const A = t.filter((v) => v !== c && !$i(v) && wn(v, t) === c);
+    if (A.length)
+      return [...new Set([
+        c.entity_id,
+        ...this._playerGroupMemberIds(c),
+        ...A.map((v) => v.entity_id),
+        ...this._playerGroupMemberIds(a)
+      ].filter(Boolean))];
+  }
   if (s)
     return [...new Set([s.entity_id, ...this._playerGroupMemberIds(s), ...this._playerGroupMemberIds(a), e].filter(Boolean))];
-  let c = this._playerGroupMemberIds(a).filter(Boolean);
-  if (c.length <= 1) {
-    const h = t.find((A) => {
-      if (da(A)) return !1;
-      const v = this._playerGroupMemberIds(A);
-      return v.length > 1 && v.includes(e);
+  let h = this._playerGroupMemberIds(a).filter(Boolean);
+  if (h.length <= 1) {
+    const A = t.find((v) => {
+      if ($i(v)) return !1;
+      const x = this._playerGroupMemberIds(v);
+      return x.length > 1 && x.includes(e);
     });
-    h && (c = this._playerGroupMemberIds(h).filter(Boolean));
+    A && (h = this._playerGroupMemberIds(A).filter(Boolean));
   }
-  return c.includes(e) || c.unshift(e), [...new Set(c)];
+  return h.includes(e) || h.unshift(e), [...new Set(h)];
 }
 function Jb(i = this._state.selectedPlayer) {
   const e = String(i || "").trim();
   if (!e) return "";
-  const t = Array.isArray(this._state.players) ? this._state.players : [], a = t.find((v) => v?.entity_id === e) || this._playerByEntityId(e), s = go(a, t);
+  const t = Array.isArray(this._state.players) ? this._state.players : [], a = t.find((v) => v?.entity_id === e) || this._playerByEntityId(e), s = wn(a, t);
   if (s) return s.entity_id;
-  if (t.some((v) => go(v, t)?.entity_id === e)) return e;
+  if (t.some((v) => wn(v, t)?.entity_id === e)) return e;
   const c = this._playerGroupMemberIds(a);
   if (c.length > 1) return c[0] || e;
   const h = t.find((v) => {
-    if (da(v)) return !1;
+    if ($i(v)) return !1;
     const x = this._playerGroupMemberIds(v);
     return x.length > 1 && x.includes(e);
   });
@@ -51065,20 +51091,20 @@ async function hy() {
   const i = this._getSelectedPlayer();
   return i ? (await this._clearSpeakerGroupFor(this._currentSpeakerGroupOwnerId(i.entity_id) || i.entity_id), this._state.pendingGroupSelectionsDirty = !1, this._toast(this._i18n("ui.group_cleared")), this._closeGroupModal(), !0) : !1;
 }
-function Ln(i, e) {
+function zn(i, e) {
   const t = i._state.players || [], a = (D) => t.find((T) => T.entity_id === D) || i._hass?.states?.[D], s = i._currentSpeakerGroupOwnerId?.(e) || e, c = i._currentSpeakerGroupMemberIds?.(e) || i._playerGroupMemberIds(a(e)), h = [...new Set(c.length ? c : [e])].filter((D) => D && !i._isStaticGroupPlayer(a(D))), { engineInstanceId: A, engineProfileId: v, engineFamilyScope: x } = i._state, C = JSON.stringify([A, v, x, s, [...h].sort()]);
   return { leader: s, members: h, find: a, identity: C };
 }
 function $d(i, e) {
   return i._state.maCapabilities?.commands?.["players/cmd/" + e]?.permitted !== !1 ? !1 : (i._toastError(i._m("Your Music Assistant account cannot perform this action.", "לחשבון Music Assistant שלך אין הרשאה לפעולה הזאת.")), !0);
 }
-function Oo(i, e) {
+function Yo(i, e) {
   const t = "players/cmd/" + e;
   return i._state.engineCapabilities?.group_volume_commands === !0 && Gt(i, t, "player_id") && Gt(i, t, e === "group_volume" ? "volume_level" : "muted");
 }
 function Ay(i, e) {
-  if (!e || !Oo(i, "group_volume")) return iu(e, i._state.players);
-  const { leader: t, members: a, find: s, identity: c } = Ln(i, e.entity_id), h = i._groupVolumeRequests?.get("group_volume:" + c);
+  if (!e || !Yo(i, "group_volume")) return iu(e, i._state.players);
+  const { leader: t, members: a, find: s, identity: c } = zn(i, e.entity_id), h = i._groupVolumeRequests?.get("group_volume:" + c);
   if (h) return Math.round(h.target * 100);
   const A = s(t)?.attributes?.group_volume;
   if (Number.isFinite(A)) return Math.round(Math.max(0, Math.min(1, A)) * 100);
@@ -51086,7 +51112,7 @@ function Ay(i, e) {
   return v.length && v.every(Number.isFinite) ? Math.round(Math.max(...v) * 100) : null;
 }
 function em(i, e, t, a) {
-  const { leader: s, members: c } = e, h = t + ":" + e.identity, A = () => Ln(i, s).identity === e.identity;
+  const { leader: s, members: c } = e, h = t + ":" + e.identity, A = () => zn(i, s).identity === e.identity;
   i._groupVolumeRequests || (i._groupVolumeRequests = /* @__PURE__ */ new Map());
   const v = i._groupVolumeRequests.get(h);
   if (v)
@@ -51122,16 +51148,16 @@ function em(i, e, t, a) {
   })(), x.promise;
 }
 function gy(i, e, t) {
-  const a = Ln(i, e);
+  const a = zn(i, e);
   if ($d(i, "group_volume")) return Promise.resolve(!1);
   const s = Math.max(0, Math.min(1, Number(t) || 0));
-  return a.members.length > 1 && Oo(i, "group_volume") ? em(i, a, "group_volume", s) : i._runControlRoomPlayerBatch(a.members, (c) => i._setPlayerVolumeFor(c, s, { preserveMute: !0 }));
+  return a.members.length > 1 && Yo(i, "group_volume") ? em(i, a, "group_volume", s) : i._runControlRoomPlayerBatch(a.members, (c) => i._setPlayerVolumeFor(c, s, { preserveMute: !0 }));
 }
 async function by(i, e) {
   if (!e) return !1;
-  const t = Ln(i, e);
+  const t = zn(i, e);
   if ($d(i, "group_volume_mute")) return !1;
-  const a = i._groupVolumeRequests?.get("group_volume_mute:" + t.identity), s = a ? !a.target : t.members.some((h) => !(i._muteTargetsByPlayer?.get(h) ?? i._isMuted(t.find(h)))), c = t.members.length > 1 && Oo(i, "group_volume_mute") ? await em(i, t, "group_volume_mute", s) : await i._runControlRoomPlayerBatch(t.members, (h) => i._setPlayerMutedFor(h, s));
+  const a = i._groupVolumeRequests?.get("group_volume_mute:" + t.identity), s = a ? !a.target : t.members.some((h) => !(i._muteTargetsByPlayer?.get(h) ?? i._isMuted(t.find(h)))), c = t.members.length > 1 && Yo(i, "group_volume_mute") ? await em(i, t, "group_volume_mute", s) : await i._runControlRoomPlayerBatch(t.members, (h) => i._setPlayerMutedFor(h, s));
   return i._state.menuOpen && setTimeout(() => i._renderMobileMenu(), 120), c;
 }
 function yy(i, e) {
@@ -51754,7 +51780,7 @@ class Cy {
     });
   }
 }
-function bo(i, e) {
+function yo(i, e) {
   const t = { ...i };
   for (const a of Object.keys(e)) {
     const s = e[a];
@@ -51762,7 +51788,7 @@ function bo(i, e) {
       delete t[a];
     else if (s !== void 0) {
       const c = t[a];
-      typeof s == "object" && !Array.isArray(s) && typeof c == "object" && c !== null && !Array.isArray(c) ? t[a] = bo(c, s) : t[a] = s;
+      typeof s == "object" && !Array.isArray(s) && typeof c == "object" && c !== null && !Array.isArray(c) ? t[a] = yo(c, s) : t[a] = s;
     }
   }
   return t;
@@ -51859,11 +51885,11 @@ class By {
   }
   // Update server state (merges delta, null clears fields)
   updateServerState(e) {
-    this._serverState = bo(this._serverState, e), this.notifyStateChange();
+    this._serverState = yo(this._serverState, e), this.notifyStateChange();
   }
   // Update group state (merges delta, null clears fields)
   updateGroupState(e) {
-    this._groupState = bo(this._groupState, e), this.notifyStateChange();
+    this._groupState = yo(this._groupState, e), this.notifyStateChange();
   }
   // Getters for cached state
   get serverState() {
@@ -52559,9 +52585,9 @@ class ef {
     this.smoothedOutputLatencyUs = null;
   }
 }
-const ja = 8, tf = 1, af = Math.min(1, 2 * tf / ja), yo = new Float32Array(ja);
+const ja = 8, tf = 1, af = Math.min(1, 2 * tf / ja), fo = new Float32Array(ja);
 for (let i = 0; i < ja; i++)
-  yo[i] = (ja - i) / (ja + 1) * af;
+  fo[i] = (ja - i) / (ja + 1) * af;
 const Rc = 0.1, rf = 0.2, nf = 20, sf = 8, of = 4, lf = 1.5, cf = 2, uf = 8, df = 0.5, mf = 0.1, pf = 5, Fc = {
   sync: {
     resyncAboveMs: 200,
@@ -52593,7 +52619,7 @@ const Rc = 0.1, rf = 0.2, nf = 20, sf = 8, of = 4, lf = 1.5, cf = 2, uf = 8, df 
 };
 class nm {
   constructor(e) {
-    this.audioContext = null, this.gainNode = null, this.streamDestination = null, this.audioBufferQueue = [], this.scheduledSources = [], this.nextPlaybackTime = 0, this.nextScheduleTime = 0, this.lastScheduledServerTime = 0, this.currentSyncErrorMs = 0, this.smoothedSyncErrorMs = 0, this.resyncCount = 0, this.currentPlaybackRate = 1, this.currentCorrectionMethod = "none", this.lastSamplesAdjusted = 0, this._correctionMode = "sync", this._lastStatusLogMs = 0, this._intervalResyncCount = 0, this.scheduleTimeout = null, this.refillTimeout = null, this.queueProcessScheduled = !1, this.clockSource = new jy(), this.stateManager = e.stateManager, this.timeFilter = e.timeFilter, this.outputMode = e.outputMode ?? "direct", this.audioElement = e.audioElement, this.isAndroid = e.isAndroid ?? !1, this.isCastRuntime = e.isCastRuntime ?? !1, this.ownsAudioElement = e.ownsAudioElement ?? !1, this.silentAudioSrc = e.silentAudioSrc, this.syncDelayMs = Ua(e.syncDelayMs ?? 0), this.useHardwareVolume = e.useHardwareVolume ?? !1, this._correctionMode = e.correctionMode ?? "sync", this.useOutputLatencyCompensation = e.useOutputLatencyCompensation ?? !0, this.correctionThresholds = { ...Fc };
+    this.audioContext = null, this.gainNode = null, this.streamDestination = null, this.audioBufferQueue = [], this.scheduledSources = [], this.nextPlaybackTime = 0, this.nextScheduleTime = 0, this.lastScheduledServerTime = 0, this.currentSyncErrorMs = 0, this.smoothedSyncErrorMs = 0, this.resyncCount = 0, this.currentPlaybackRate = 1, this.currentCorrectionMethod = "none", this.lastSamplesAdjusted = 0, this._correctionMode = "sync", this._lastStatusLogMs = 0, this._intervalResyncCount = 0, this.scheduleTimeout = null, this.refillTimeout = null, this.queueProcessScheduled = !1, this.clockSource = new jy(), this.stateManager = e.stateManager, this.timeFilter = e.timeFilter, this.outputMode = e.outputMode ?? "direct", this.audioElement = e.audioElement, this.isAndroid = e.isAndroid ?? !1, this.isIOS = e.isIOS ?? !1, this.isCastRuntime = e.isCastRuntime ?? !1, this.ownsAudioElement = e.ownsAudioElement ?? !1, this.silentAudioSrc = e.silentAudioSrc, this.syncDelayMs = Ua(e.syncDelayMs ?? 0), this.useHardwareVolume = e.useHardwareVolume ?? !1, this._correctionMode = e.correctionMode ?? "sync", this.useOutputLatencyCompensation = e.useOutputLatencyCompensation ?? !0, this.correctionThresholds = { ...Fc };
     const t = e.correctionThresholds;
     if (t)
       for (const a of Object.keys(t)) {
@@ -52742,7 +52768,7 @@ class nm {
             const T = 2 + D;
             if (T >= x.length)
               break;
-            const q = yo[D];
+            const q = fo[D];
             x[T] = x[T] * (1 - q) + C * q;
           }
         }
@@ -52758,7 +52784,7 @@ class nm {
             const T = s - 3 - D;
             if (T < 0)
               break;
-            const q = yo[D];
+            const q = fo[D];
             x[T] = x[T] * (1 - q) + C * q;
           }
         }
@@ -52772,18 +52798,18 @@ class nm {
     if (this.audioContext)
       return;
     this.outputMode === "media-element" && this.ownsAudioElement && (this.audioElement = document.createElement("audio"), this.audioElement.style.display = "none", document.body.appendChild(this.audioElement)), navigator.audioSession && (navigator.audioSession.type = "playback");
-    const e = this.stateManager.currentStreamFormat?.sample_rate || 48e3;
-    this.audioContext = new AudioContext({ sampleRate: e }), this.gainNode = this.audioContext.createGain();
-    const t = this.audioElement;
+    const e = this.stateManager.currentStreamFormat?.sample_rate || 48e3, t = this.isIOS && this.outputMode === "media-element" && this._correctionMode === "quality-local";
+    this.audioContext = new AudioContext(t ? { latencyHint: "playback" } : { sampleRate: e }), this.gainNode = this.audioContext.createGain();
+    const a = this.audioElement;
     if (this.outputMode === "direct")
       this.gainNode.connect(this.audioContext.destination);
     else {
-      if (!t)
+      if (!a)
         throw new Error("Media-element output requires an audio element.");
-      this.isAndroid && this.silentAudioSrc ? (this.gainNode.connect(this.audioContext.destination), t.src = this.silentAudioSrc, t.loop = !0, t.muted = !1, t.volume = 1, t.play().catch((a) => {
-        console.warn("Sendspin: Audio autoplay blocked:", a);
-      })) : typeof this.audioContext.createMediaStreamDestination == "function" ? (this.streamDestination = this.audioContext.createMediaStreamDestination(), this.gainNode.connect(this.streamDestination), t.srcObject = this.streamDestination.stream, t.volume = 1, t.play().catch((a) => {
-        console.warn("Sendspin: Audio autoplay blocked:", a);
+      this.isAndroid && this.silentAudioSrc ? (this.gainNode.connect(this.audioContext.destination), a.src = this.silentAudioSrc, a.loop = !0, a.muted = !1, a.volume = 1, a.play().catch((s) => {
+        console.warn("Sendspin: Audio autoplay blocked:", s);
+      })) : typeof this.audioContext.createMediaStreamDestination == "function" ? (this.streamDestination = this.audioContext.createMediaStreamDestination(), this.gainNode.connect(this.streamDestination), a.srcObject = this.streamDestination.stream, a.volume = 1, a.play().catch((s) => {
+        console.warn("Sendspin: Audio autoplay blocked:", s);
       })) : (console.warn("Sendspin: MediaStreamDestination is unavailable; falling back to direct AudioContext output."), this.gainNode.connect(this.audioContext.destination));
     }
     this.updateVolume(), this.usesRecorrectionMonitor && this.recorrectionMonitor.start();
@@ -52989,18 +53015,18 @@ class nm {
   }
 }
 const _f = "data:audio/flac;base64,ZkxhQwAAACICQAJAAAAMAADIAfQBcAAHkwCKnZ7FLvzY30lWx+3k6wJCBAAALAwAAABMYXZmNjEuNy4xMDABAAAAFAAAAGVuY29kZXI9TGF2ZjYxLjcuMTAwgQAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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kkkkkkmSSSSSTJJJJJMkkkkySSSTJJJJMkkkk/+/+//f/7//9////////////z///z//8///P//n//+SSSSSSSSSSSSQkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmSSSSSSSSSSSSSSST////+BVP//gkDBPnQAAAAOc/VEAP/////9//////////////////z////////+f/////////////////////////////////3///////////////////////////gAhn//gkDBTyQP///+c/y0Af/////5//////////////////////////////////v/////////////////////////////////P////////////////////+T8L/+CQMFfVAAAAA5z9xQB////////////3//////////////////////////////////+f///////////////////////////////////////////////gm0f/4JAwW/EAAAADnP9JAH///////7///////////////////////////////////////////////n///////////////////////////////////////+BEl//gkDBf7AAAAABAL//gkDBjWAAAAADVc//gkDBnRAAAAAEw0//gkDBrYAAAAAMeM//gkDBvfAAAAAL7k//gkDBzKAAAAAFD5//gkDB3NAAAAACmR//gkDB7EAAAAAKIp//gkDB/DAAAAANtB//gkDCB+AAAAAMWl//gkDCF5AAAAALzN//gkDCJwAAAAADd1//gkDCN3AAAAAE4d//gkDCRiAAAAAKAA//gkDCVlAAAAANlo//gkDCZsAAAAAFLQ//gkDCdrAAAAACu4//gkDChGAAAAAA7v//gkDClBAAAAAHeH//gkDCpIAAAAAPw///gkDCtPAAAAAIVX//gkDCxaAAAAAGtK//gkDC1dAAAAABIi//gkDC5UAAAAAJma//gkDC9TAAAAAODy//gkDDAOAAAAANM0//gkDDEJAAAAAKpc//gkDDIAAAAAACHk//gkDDMHAAAAAFiM//gkDDQSAAAAALaR//gkDDUVAAAAAM/5//gkDDYcAAAAAERB//gkDDcbAAAAAD0p//gkDDg2AAAAABh+//gkDDkxAAAAAGEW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";
-var fo;
+var vo;
 (function(i) {
   i.CLIENT_HELLO = "client/hello", i.SERVER_HELLO = "server/hello", i.CLIENT_TIME = "client/time", i.SERVER_TIME = "server/time", i.CLIENT_STATE = "client/state", i.SERVER_STATE = "server/state", i.CLIENT_COMMAND = "client/command", i.CLIENT_GOODBYE = "client/goodbye", i.SERVER_COMMAND = "server/command", i.STREAM_START = "stream/start", i.STREAM_CLEAR = "stream/clear", i.STREAM_REQUEST_FORMAT = "stream/request-format", i.STREAM_END = "stream/end", i.GROUP_UPDATE = "group/update";
-})(fo || (fo = {}));
-function zn() {
+})(vo || (vo = {}));
+function qn() {
   return typeof navigator > "u" ? !1 : /Android/i.test(navigator.userAgent);
 }
-function Yo() {
+function Rn() {
   return typeof navigator > "u" ? !1 : /iPad|iPhone|iPod/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
 }
 function sm() {
-  return zn() || Yo();
+  return qn() || Rn();
 }
 function om() {
   return typeof navigator > "u" ? !1 : /CrKey/i.test(navigator.userAgent);
@@ -53018,13 +53044,13 @@ function gf() {
   return typeof navigator > "u" ? !1 : /Windows/i.test(navigator.userAgent);
 }
 function lm() {
-  return Yo() ? 250 : zn() ? 200 : Af() ? hf() ? 190 : 150 : gf() ? 250 : 200;
+  return Rn() ? 250 : qn() ? 200 : Af() ? hf() ? 190 : 150 : gf() ? 250 : 200;
 }
 const bf = 250;
 class yf {
   constructor(e) {
     this.ownsAudioElement = !1, this.disconnectPlaybackResetTimeout = null, this.suppressDisconnectPlaybackReset = !1;
-    const t = zn(), a = om(), s = sm(), c = e.audioElement || s ? "media-element" : "direct";
+    const t = qn(), a = om(), s = sm(), c = e.audioElement || s ? "media-element" : "direct";
     if (this.ownsAudioElement = c === "media-element" && !e.audioElement, this.ownsAudioElement && typeof document > "u")
       throw new Error("SendspinPlayer requires a DOM document to use media-element output without a provided audioElement.");
     const h = e.syncDelay ?? lm();
@@ -53050,6 +53076,7 @@ class yf {
       outputMode: c,
       audioElement: e.audioElement,
       isAndroid: t,
+      isIOS: Rn(),
       isCastRuntime: a,
       ownsAudioElement: this.ownsAudioElement,
       silentAudioSrc: t ? _f : void 0,
@@ -53179,18 +53206,18 @@ const ff = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   AudioScheduler: nm,
   get MessageType() {
-    return fo;
+    return vo;
   },
   SendspinCore: am,
   SendspinDecoder: tm,
   SendspinPlayer: yf,
   SendspinTimeFilter: im,
-  detectIsAndroid: zn,
+  detectIsAndroid: qn,
   detectIsCastRuntime: om,
-  detectIsIOS: Yo,
+  detectIsIOS: Rn,
   detectIsMobile: sm,
   getDefaultSyncDelay: lm
-}, Symbol.toStringTag, { value: "Module" })), Gs = Symbol("homeiiAuthoritativePlayer");
+}, Symbol.toStringTag, { value: "Module" })), Ys = Symbol("homeiiAuthoritativePlayer");
 function vf({
   HOMEII_CARD_VERSION: i,
   HOMEII_VISIBLE_LANGUAGE_OPTIONS: e,
@@ -53232,6 +53259,7 @@ function vf({
         homeii_engine_profile_id: "",
         homeii_engine_timeout_ms: 3500,
         active_player_helper_entity: "",
+        active_player_helper_follow: !1,
         show_ma_button: !0,
         ma_interface_url: "/music-assistant",
         ma_interface_target: "_self",
@@ -53439,6 +53467,7 @@ function vf({
       return {
         config_entry_id: "",
         active_player_helper_entity: "",
+        active_player_helper_follow: !1,
         rtl: !0,
         language: "en",
         show_ma_button: !0,
@@ -53671,7 +53700,7 @@ function vf({
     }
     _rememberArtworkFallback(o = "", _ = "", { live: g = !1 } = {}) {
       const y = String(o || "").trim(), k = (Array.isArray(_) ? _ : [_]).map((I) => String(I || "").trim()).filter((I, F, Y) => I && I !== y && Y.indexOf(I) === F);
-      if (!y || !k.length || !g && !this._isMaImageProxyPath(y)) return y;
+      if (g && y && this._artworkFallbackUrls?.delete(y), !y || !k.length || !g && !this._isMaImageProxyPath(y)) return y;
       this._artworkFallbackUrls || (this._artworkFallbackUrls = /* @__PURE__ */ new Map());
       const E = this._artworkFallbackUrls.get(y), P = Array.isArray(E) ? E : [E].filter(Boolean);
       for (this._artworkFallbackUrls.set(y, [...P, ...k].filter((I, F, Y) => I && Y.indexOf(I) === F)); this._artworkFallbackUrls.size > 600; ) {
@@ -54094,7 +54123,7 @@ function vf({
       const o = this._isHebrew(), _ = this._effectiveTheme(), g = _, y = Math.max(420, this._configuredCardHeightFallback(760)), k = this._getViewportHeight(y), E = this._getAllocatedCardHeight(y), P = this._layoutProfileConfig("browser", { height: E }), I = this._layoutProfileClassNames(P), F = this._layoutProfileStyleVars(P), Y = Math.max(360, Math.min(E || y, k - 24)), K = Math.max(0.72, Math.min(1.02, Y / 820)), $ = Math.max(0.3, Math.min(0.98, Number(this._config.main_opacity ?? 0.66))), ue = Math.max(0.4, Math.min(0.98, Number(this._config.popup_opacity ?? 0.92))), _e = Math.max(0.34, Math.min(0.9, $ * 0.92)), re = Math.max(0.4, Math.min(0.95, $ * 0.98)), se = Math.max(0.42, Math.min(0.97, $ + 0.02)), ee = Math.max(0.46, Math.min(0.96, $)), oe = Math.max(0.56, Math.min(0.98, $ + 0.06)), me = _ === "dark" ? Math.max(0.32, Math.min(0.7, ue * 0.62)) : Math.max(0.18, Math.min(0.42, ue * 0.28));
       this.shadowRoot.innerHTML = `
         <style>${Vb({ allocatedHeight: E, effectiveHeight: Y, uiScale: K, mainOpacity: $, popupOpacity: ue, darkBgAlpha: _e, darkSidebarAlpha: re, darkPanelAlpha: se, lightBgAlpha: ee, lightPanelAlpha: oe, modalOverlayAlpha: me })}
-  ${jo}
+  ${Go}
   </style>
 
         <div class="card ${o ? "rtl" : ""} theme-${g}${_ === "custom" ? " theme-custom" : ""}${this._isHotelMode() ? " hotel-mode" : ""}${I ? ` ${I}` : ""}" style="${F}--v2-custom-text:${this._state.mobileCustomTextTone === "dark" ? "#1f2633" : "#ffffff"};">
@@ -54737,12 +54766,24 @@ function vf({
     }
     _scheduleThisDevicePlayerDiscovery() {
       this._clearLocalSendspinDiscoveryTimers();
-      const o = [500, 1500, 3e3, 6e3, 1e4];
-      this._localSendspinDiscoveryTimers = o.map((_) => setTimeout(() => {
-        this._loadPlayers(), this._refreshDirectMaPlayers({ renderMenu: !0 }).catch(() => {
-        }), this._state.menuOpen && typeof this._renderMobileMenu == "function" && this._renderMobileMenu().catch(() => {
-        });
-      }, _));
+      const o = [500, 1500, 3e3, 6e3, 1e4], _ = this._deviceConnectionGeneration;
+      this._localSendspinDiscoveryTimers = o.map((g) => setTimeout(async () => {
+        if (!this._localSendspinConnected || _ !== this._deviceConnectionGeneration) return;
+        if (!this._homeiiEngineRequired?.()) {
+          await this._refreshDirectMaPlayers({ renderMenu: !0 }).catch(() => {
+          });
+          return;
+        }
+        if (await this._refreshEnginePlayers({ force: !0 }).catch(() => {
+        }), !this._localSendspinConnected || _ !== this._deviceConnectionGeneration) return;
+        this._loadPlayers();
+        const y = this._getThisDevicePlayer(this._state.players);
+        !y || !this._isLocalSendspinPlayer(y) || (this._clearLocalSendspinDiscoveryTimers(), this._refreshThisDeviceViews());
+      }, g));
+    }
+    _refreshThisDeviceViews() {
+      this._state.playerModalOpen && this._renderPlayerModal(), this._state.controlRoomOpen && this._syncControlRoomUi({ force: !0 }), this._state.menuOpen && ["players", "players_active"].includes(this._state.menuPage) && this._renderMobileMenu().catch(() => {
+      });
     }
     _scheduleLocalSendspinReconnect(o = "lifecycle", _ = 900) {
       this._adoptLocalSendspinGlobalSession(), this._isLocalSendspinDesired() && (this._state.engineCapabilities?.sendspin_bridge !== !0 && (!this._maBrowserUrl() || !this._maToken) || this._localSendspinConnecting || this._localSendspinConnected || typeof document < "u" && document.visibilityState === "hidden" || (this._clearLocalSendspinReconnectTimer(), this._localSendspinReconnectTimer = setTimeout(() => {
@@ -54901,7 +54942,7 @@ function vf({
             ))), 15e3);
           })
         ]), !y()) return;
-        re !== null && this._localSendspinPlayer.setVolume(re), this._localSendspinConnected = !0, this._state.localSendspinStatus = "connected", this._state.localSendspinDisconnecting = !1, this._state.awaitingThisDevicePlayer = k === this._deviceFocusGeneration && (!_ || this._state.awaitingThisDevicePlayer || this._isLocalSendspinPlayer(this._getSelectedPlayer())), this._state.knownBrowserPlayerIds = P, this._syncLocalSendspinGlobalSession(), _ || this._toastSuccess(this._localText("Local Sendspin player connected from this card.", "נגן Sendspin המקומי חובר מתוך הכרטיס.")), this._thisDeviceFocusPromise || this._scheduleThisDevicePlayerDiscovery(), this._refreshDirectMaPlayers({ renderMenu: !0 }).catch(() => {
+        re !== null && this._localSendspinPlayer.setVolume(re), this._localSendspinConnected = !0, this._state.localSendspinStatus = "connected", this._state.localSendspinDisconnecting = !1, this._state.awaitingThisDevicePlayer = k === this._deviceFocusGeneration && (!_ || this._state.awaitingThisDevicePlayer || this._isLocalSendspinPlayer(this._getSelectedPlayer())), this._state.knownBrowserPlayerIds = P, this._syncLocalSendspinGlobalSession(), _ || this._toastSuccess(this._localText("Local Sendspin player connected from this card.", "נגן Sendspin המקומי חובר מתוך הכרטיס.")), this._thisDeviceFocusPromise || this._scheduleThisDevicePlayerDiscovery(), this._homeiiEngineRequired?.() || this._refreshDirectMaPlayers({ renderMenu: !0 }).catch(() => {
         });
       } catch (P) {
         if (!y()) return;
@@ -54925,7 +54966,9 @@ function vf({
       if (!o) return !1;
       const _ = o.attributes || {}, g = o.__homeiiRawPlayer || {}, y = this._peekLocalSendspinPlayerId();
       if (!y) return !1;
-      const k = y.toLowerCase(), E = [
+      const k = y.toLowerCase();
+      if ([_.mass_player_id, _.player_id, o.raw_player_id, g.player_id].some((Y) => String(Y || "").trim().toLowerCase() === k)) return !0;
+      const E = [
         o.entity_id,
         _.mass_player_id,
         _.player_id,
@@ -55109,13 +55152,23 @@ function vf({
       this._isExternalBrowserPlayer(o) && (this._state.selectedPlayer = null, this._state.hasAutoSelectedPlayer = !1), this._rememberThisDevicePlayer(""), this._state.awaitingThisDevicePlayer = !0, this._state.controlRoomRevealThisDevicePending = !0, this._state.knownBrowserPlayerIds = this._getBrowserPlayers().map((k) => k.entity_id);
       const _ = this._deviceFocusGeneration = (this._deviceFocusGeneration || 0) + 1, g = () => _ === this._deviceFocusGeneration, y = this._startLocalSendspinPlayer().then(async () => {
         for (let k = 0; k < 12; k++) {
-          if (!g() || this._state.localSendspinStatus === "error" || this._state.localSendspinDisconnecting || (this._homeiiEngineRequired?.() ? await this._refreshEnginePlayers({ force: !0 }) : await this._refreshDirectMaPlayers(), !g())) return !1;
-          if (this._loadPlayers(), this._focusConnectedThisDevicePlayer()) return !0;
-          await new Promise((E) => setTimeout(E, [150, 300, 550][k] || 900));
+          if (!g() || this._state.localSendspinStatus === "error" || this._state.localSendspinDisconnecting) return !1;
+          let E = !0;
+          if (this._homeiiEngineRequired?.())
+            try {
+              await this._refreshEnginePlayers({ force: !0, requireFresh: !0 });
+            } catch {
+              E = !1;
+            }
+          else await this._refreshDirectMaPlayers();
+          if (!g()) return !1;
+          if (E && (this._loadPlayers(), this._focusConnectedThisDevicePlayer()))
+            return !0;
+          await new Promise((P) => setTimeout(P, [150, 300, 550][k] || 900));
         }
         throw new Error(this._localText("The local player is not available yet. Please try again.", "הנגן המקומי עדיין אינו זמין לבחירה. נסה שוב."));
       }).catch((k) => (g() && (this._state.localSendspinDisconnecting = !1, this._state.awaitingThisDevicePlayer = !1, this._state.controlRoomRevealThisDevicePending = !1, this._toastError(k?.message || this._localText("Local Sendspin connection failed.", "חיבור Sendspin המקומי נכשל."))), !1)).finally(() => {
-        this._thisDeviceFocusPromise === y && (this._thisDeviceFocusPromise = null);
+        this._thisDeviceFocusPromise === y && (this._thisDeviceFocusPromise = null, !g() && this._localSendspinConnected && !this._state.localSendspinDisconnecting && this._scheduleThisDevicePlayerDiscovery());
       });
       return this._thisDeviceFocusPromise = y, y;
     }
@@ -55126,7 +55179,7 @@ function vf({
       if (this._state.awaitingThisDevicePlayer = !1, this._clearLocalSendspinDiscoveryTimers?.(), this._revealControlRoomThisDevicePlayer(o.entity_id, { sync: !1 }), this._screenPlayerReturn) {
         const _ = this._screenPlayerReturn;
         this._screenPlayerReturn = null, _();
-      } else (!this._state.menuOpen || ["players", "players_active", "main"].includes(this._state.menuPage)) && this._closeMobileMenu?.();
+      } else this._state.menuOpen && ["players", "players_active"].includes(this._state.menuPage) ? this._refreshThisDeviceViews() : (!this._state.menuOpen || this._state.menuPage === "main") && this._closeMobileMenu?.();
       return this._state.controlRoomOpen && this._closeControlRoom?.({ silent: !0 }), !0;
     }
     _disconnectThisDevicePlayer() {
@@ -55422,7 +55475,7 @@ function vf({
     }
     _toggleHistoryDrawer(o) {
       const _ = typeof o == "boolean" ? o : !this._state.mobileHistoryDrawerOpen;
-      _ && (this._rememberRecentPlayback(), this._state.mobileHistoryDrawerTab = "recent", this._state.mobileHistoryRenderedHtml = ""), this._setHistoryDrawerOpen(_), _ && (this._syncRecentHistoryUi(!0), ca(this, this.$("historyDrawer"), "history", () => this._setHistoryDrawerOpen(!1)));
+      _ && (this._rememberRecentPlayback(), this._state.mobileHistoryDrawerTab = "recent", this._state.mobileHistoryRenderedHtml = ""), this._setHistoryDrawerOpen(_), _ && (this._syncRecentHistoryUi(!0), ua(this, this.$("historyDrawer"), "history", () => this._setHistoryDrawerOpen(!1)));
     }
     _syncRecentHistoryUi(o = !1) {
       const _ = this.$("historyDrawerBody"), g = this.$("historyDrawer"), y = this.$("historyToggleFab");
@@ -55441,7 +55494,7 @@ function vf({
       const E = k === "recommendations" ? this._historyRecommendationItems() : this._visibleRecentHistoryItems();
       if (!E.length) {
         const F = k === "recommendations" ? this._i18n("ui.recommendations_will_appear_once_homeii_flow_sees_your_queue_or_recent_l") : this._i18n("ui.play_a_few_tracks_and_they_will_appear_here"), Y = `<div class="history-empty">${this._esc(F)}</div>`;
-        (o || this._state.mobileHistoryRenderedHtml !== Y) && (_.innerHTML = Y, this._state.mobileHistoryRenderedHtml = Y), this._state.mobileHistoryDrawerOpen && ca(this, g, "history", () => this._setHistoryDrawerOpen(!1));
+        (o || this._state.mobileHistoryRenderedHtml !== Y) && (_.innerHTML = Y, this._state.mobileHistoryRenderedHtml = Y), this._state.mobileHistoryDrawerOpen && ua(this, g, "history", () => this._setHistoryDrawerOpen(!1));
         return;
       }
       const P = `
@@ -55467,7 +55520,7 @@ function vf({
           label: _e.title || "",
           sourceEl: K
         }), this._setHistoryDrawerOpen(!1));
-      })), this._state.mobileHistoryDrawerOpen && ca(this, g, "history", () => this._setHistoryDrawerOpen(!1));
+      })), this._state.mobileHistoryDrawerOpen && ua(this, g, "history", () => this._setHistoryDrawerOpen(!1));
     }
     _controlRoomEnabled() {
       return this._layoutModeConfig() === "tablet" && !this._isCompactTileMode();
@@ -56898,7 +56951,7 @@ function vf({
         };
         (this._state.controlRoomRenderedHtml !== re || !_.firstElementChild) && (_.innerHTML = re, this._state.controlRoomRenderedHtml = re, ee(), requestAnimationFrame(() => ee())), this._state.controlRoomRenderSignature = F;
       }
-      this._syncControlRoomLiveFields(), ca(this, _.parentElement, "studio", () => this._closeControlRoom());
+      this._syncControlRoomLiveFields(), ua(this, _.parentElement, "studio", () => this._closeControlRoom());
       const K = this.$("controlRoomLibraryInput");
       K && (K.value = this._state.controlRoomLibraryQuery || "");
       const $ = this.$("controlRoomSmartQueryInput");
@@ -57063,7 +57116,7 @@ function vf({
             </div>
           </div>
           <div class="lyrics-body">${g}</div>
-        </div>`, ca(this, y.querySelector(".lyrics-sheet"), "lyrics", () => this._closeLyricsModal()), y.classList.add("open"), this.shadowRoot?.querySelector(".card")?.classList.add("lyrics-modal-open"), y.onclick = (P) => {
+        </div>`, ua(this, y.querySelector(".lyrics-sheet"), "lyrics", () => this._closeLyricsModal()), y.classList.add("open"), this.shadowRoot?.querySelector(".card")?.classList.add("lyrics-modal-open"), y.onclick = (P) => {
         P.target === y && this._closeLyricsModal();
       }, y.querySelector("#lyricsCloseBtn")?.addEventListener("click", () => this._closeLyricsModal()), y.querySelector("#lyricsRetryBtn")?.addEventListener("click", () => {
         const P = this._currentTrackInfo();
@@ -57119,7 +57172,7 @@ function vf({
     _toggleLyricsSyncEnabled() {
       this._state.mobileLyricsSyncEnabled = this._state.mobileLyricsSyncEnabled === !1, this._persistMobileAppearance();
       const o = this.shadowRoot?.querySelector("#lyricsSyncBtn");
-      o && (o.classList.toggle("active", this._state.mobileLyricsSyncEnabled !== !1), o.setAttribute("aria-pressed", String(this._state.mobileLyricsSyncEnabled !== !1))), ca(this, this.$("lyricsBackdrop")?.querySelector(".lyrics-sheet"), "lyrics", () => this._closeLyricsModal()), this._syncLyricsHighlight(!0);
+      o && (o.classList.toggle("active", this._state.mobileLyricsSyncEnabled !== !1), o.setAttribute("aria-pressed", String(this._state.mobileLyricsSyncEnabled !== !1))), ua(this, this.$("lyricsBackdrop")?.querySelector(".lyrics-sheet"), "lyrics", () => this._closeLyricsModal()), this._syncLyricsHighlight(!0);
     }
     _lyricsSyncOffsetMs() {
       return Math.max(-1e4, Math.min(1e4, Number(this._state.mobileLyricsSyncOffsetMs || 0) || 0));
@@ -59466,7 +59519,7 @@ function vf({
     }
     async _loadLibraryMediaDetailTracks(o = {}) {
       const _ = String(o?.media_type || o?.type || "album").toLowerCase();
-      if (["album", "playlist"].includes(_)) return to(this, o);
+      if (["album", "playlist"].includes(_)) return ao(this, o);
       const g = String(o?.uri || "").trim(), y = `media-detail:${_}:${g}`, k = Number(this._config.cache_ttl || 3e5), E = this._cache.library.get(y);
       if (E && Date.now() - E.ts < k) return E.items;
       if (o?._homeiiSingleflight !== !0) {
@@ -59657,11 +59710,11 @@ function vf({
       }, 450), y === "artist" ? (this._loadLibraryArtistDetail($).then((se) => {
         $.artistInfo = se?.artistInfo || null, se?.albums?.length && ($.albums = se.albums, $.libraryPreview = !1), $.playlists = Array.isArray(se?.playlists) ? se.playlists : [], $.loading = !1, $.error = $.albums.length ? "" : this._m("No albums were returned for this artist.", "לא נטענו אלבומים לאמן הזה."), ue();
       }).catch((se) => {
-        Pr(se) || ($.albums = [], $.libraryPreview = !1), $.playlists = [], $.loading = !1, $.error = eo(this, se) || this._m("Could not load this artist.", "לא הצלחתי לטעון את האמן."), ue();
+        Pr(se) || ($.albums = [], $.libraryPreview = !1), $.playlists = [], $.loading = !1, $.error = io(this, se) || this._m("Could not load this artist.", "לא הצלחתי לטעון את האמן."), ue();
       }), !0) : (this._loadLibraryMediaDetailTracks($).then((se) => {
         (se.length || !$.libraryPreview || $.previewTimestamp) && ($.tracks = se, $.libraryPreview = !1, $.previewTimestamp = null), $.loading = !1, $.error = se.length ? "" : this._m("No tracks were returned. You can still play it.", "לא נטענו שירים. עדיין אפשר לנגן."), ue();
       }).catch((se) => {
-        Pr(se) || ($.previewTimestamp = null, $.tracks = [], $.libraryPreview = !1), $.loading = !1, $.error = eo(this, se) || this._m("Could not load tracks. You can still play it.", "לא הצלחתי לטעון שירים. עדיין אפשר לנגן."), ue();
+        Pr(se) || ($.previewTimestamp = null, $.tracks = [], $.libraryPreview = !1), $.loading = !1, $.error = io(this, se) || this._m("Could not load tracks. You can still play it.", "לא הצלחתי לטעון שירים. עדיין אפשר לנגן."), ue();
       }), !0);
     }
     async _openLibraryAdjacentAlbum(o = 0, _ = null) {
@@ -60017,6 +60070,24 @@ function vf({
     _activePlayerHelperEntity() {
       return String(this._config?.active_player_helper_entity || "").trim();
     }
+    _followActivePlayerHelper(o, _) {
+      const g = this._activePlayerHelperEntity();
+      if (this._config?.active_player_helper_follow !== !0 || !g.startsWith("input_text.")) {
+        this._playerHelperObserver = null;
+        return;
+      }
+      const y = String(this._hass?.states?.[g]?.state || "").trim(), k = this._playerHelperObserver;
+      if (k?.helper !== g) {
+        this._playerHelperObserver = { helper: g, value: y, writes: /* @__PURE__ */ new Map() }, this._state.activePlayerHelperLastValue = void 0;
+        return;
+      }
+      if (k.value === y) return;
+      k.value = y;
+      const E = k.writes.get(y) > Date.now();
+      if (k.writes.delete(y), _ || E || !y || ["unknown", "unavailable"].includes(y)) return;
+      const P = o.find((I) => I.entity_id === y);
+      !P || !D.isPlayerAvailable(P) || !this._isUsableMusicAssistantTarget(P) || (this._state.activePlayerHelperLastValue = y, this._selectPlayer(y, !0));
+    }
     _syncActivePlayerHelper(o = this._getSelectedPlayer()) {
       const _ = this._activePlayerHelperEntity();
       if (!_ || !this._hass?.callService) return;
@@ -60030,17 +60101,29 @@ function vf({
         return;
       }
       const g = String(o?.entity_id || this._state.selectedPlayer || "").trim();
-      this._state.activePlayerHelperLastValue !== g && (this._state.activePlayerHelperLastValue = g, this._hass.callService("input_text", "set_value", {
+      if (this._state.activePlayerHelperLastValue === g) return;
+      const y = this._config?.active_player_helper_follow === !0 && this._playerHelperObserver?.helper === _ ? this._playerHelperObserver : null;
+      if (y) {
+        if (!g) return;
+        const k = Date.now();
+        for (const [E, P] of y.writes) P <= k && y.writes.delete(E);
+        if (y.value === g && !y.writes.size) {
+          this._state.activePlayerHelperLastValue = g;
+          return;
+        }
+        y.writes.set(g, k + 5e3);
+      }
+      this._state.activePlayerHelperLastValue = g, this._hass.callService("input_text", "set_value", {
         entity_id: _,
         value: g
-      }).catch((y) => {
-        this._state.activePlayerHelperLastValue = void 0, this._notifyCardIssue(
+      }).catch((k) => {
+        y?.writes.delete(g), this._state.activePlayerHelperLastValue === g && (this._state.activePlayerHelperLastValue = void 0), this._notifyCardIssue(
           "active-player-helper-update",
-          y?.message || this._i18n("ui.could_not_update_active_player_helper"),
+          k?.message || this._i18n("ui.could_not_update_active_player_helper"),
           "error",
           6e4
         );
-      }));
+      });
     }
     _cardIssueAckStorageKey(o = "issue", _ = "") {
       const g = String(o || "issue").trim() || "issue", y = g.replace(/[^a-z0-9_-]+/gi, "_").replace(/^_+|_+$/g, "").slice(0, 64) || "issue", k = `${g}|${String(_ || "")}`;
@@ -60293,7 +60376,7 @@ function vf({
         return;
       }
       const E = this._getThisDevicePlayer(_), P = typeof this._resolvedPinnedPlayerEntities == "function" ? this._resolvedPinnedPlayerEntities(_) : [];
-      if (this._state.awaitingThisDevicePlayer) {
+      if (this._state.awaitingThisDevicePlayer && !this._thisDeviceFocusPromise) {
         const se = this._getThisDevicePlayer(_), ee = this._localSendspinConnected && this._isLocalSendspinPlayer(se) ? se : null;
         ee && (this._rememberThisDevicePlayer(ee.entity_id), this._state.awaitingThisDevicePlayer = !1, this._state.knownBrowserPlayerIds = [], this._state.selectedPlayer = ee.entity_id, this._state.hasAutoSelectedPlayer = !0, this._revealControlRoomThisDevicePlayer(ee.entity_id, { sync: !1 }));
       }
@@ -60324,11 +60407,11 @@ function vf({
       o && (o.innerHTML = _.map((se) => {
         const ee = this._isPlayerActive(se) ? "● " : "", oe = this._playerDisplayName(se, _);
         return `<option value="${this._esc(se.entity_id)}">${this._esc(ee + oe)}</option>`;
-      }).join(""), o.value = this._state.selectedPlayer || ""), this._syncActivePlayerHelper(), XA(this);
+      }).join(""), o.value = this._state.selectedPlayer || ""), this._followActivePlayerHelper(_, !!F || !!$.lockedPlayerId), this._syncActivePlayerHelper(), XA(this);
     }
     _getSelectedPlayer() {
       if (!this._state.selectedPlayer) return null;
-      const o = this._playerByEntityId(this._state.selectedPlayer), _ = o?.[Gs] || o, g = this._state.maQueueState, y = _?.attributes || {}, k = y.active_queue || y.queue_id || y.mass_player_id || y.player_id;
+      const o = this._playerByEntityId(this._state.selectedPlayer), _ = o?.[Ys] || o, g = this._state.maQueueState, y = _?.attributes || {}, k = y.active_queue || y.queue_id || y.mass_player_id || y.player_id;
       if (!_ || !k || g?.queue_id !== k) return this._applyOptimisticPlayerVolumeState(_);
       const E = { ..._, attributes: {
         ...y,
@@ -60664,14 +60747,14 @@ function vf({
       P && (P.textContent = `${k}%`), this._setButtonIcon(this.$("btnMute"), k === 0 ? "volume_mute" : k < 40 ? "volume_low" : "volume_high"), this.$("btnMute")?.classList.toggle("muted", k === 0), this._setVolume(k / 100), this._syncNowPlayingUI();
     }
     _applyOptimisticPlayerVolumeState(o = null) {
-      o = o?.[Gs] || o;
+      o = o?.[Ys] || o;
       const _ = String(o?.entity_id || "").trim();
       if (!_) return o;
       const g = Date.now(), y = this._optimisticVolumeByPlayer.get(_), k = this._optimisticMuteByPlayer.get(_), E = this._optimisticPlaybackByPlayer.get(_), P = {};
       let I = "";
       return y && g - Number(y.ts || 0) < 5e3 ? P.volume_level = y.level : y && this._optimisticVolumeByPlayer.delete(_), k && g - Number(k.ts || 0) < 5e3 ? P.is_volume_muted = !!k.muted : k && this._optimisticMuteByPlayer.delete(_), E && (Number(E.until || 0) > g || g - Number(E.ts || 0) < 5e3) ? (E.state && (I = E.state), E.shuffle !== void 0 && (P.shuffle = !!E.shuffle), E.repeat !== void 0 && (P.repeat = E.repeat)) : E && this._optimisticPlaybackByPlayer.delete(_), !Object.keys(P).length && !I ? o : {
         ...o,
-        [Gs]: o,
+        [Ys]: o,
         ...I ? { state: I } : {},
         attributes: {
           ...o.attributes || {},
@@ -61850,19 +61933,19 @@ const Gf = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   tabletAutoFitDense: Nf,
   tabletAutoFitEnabled: Ko,
   tabletStabilityModeEnabled: Uf
-}, Symbol.toStringTag, { value: "Module" })), vo = "auto", Tr = "22:00", wo = "06:00", Jo = Object.freeze([0, 1, 2, 3, 4, 5, 6]), Of = Object.freeze([15, 30, 45, 60, 0]);
+}, Symbol.toStringTag, { value: "Module" })), wo = "auto", Tr = "22:00", xo = "06:00", Jo = Object.freeze([0, 1, 2, 3, 4, 5, 6]), Of = Object.freeze([15, 30, 45, 60, 0]);
 function mm(i) {
-  const e = String(i || vo).toLowerCase();
-  return ["off", "auto", "on"].includes(e) ? e : vo;
+  const e = String(i || wo).toLowerCase();
+  return ["off", "auto", "on"].includes(e) ? e : wo;
 }
-function wn(i, e = Tr) {
+function xn(i, e = Tr) {
   const t = String(i || "").trim().match(/^(\d{1,2})(?::(\d{1,2}))?$/);
   if (!t) return e;
   const a = Math.max(0, Math.min(23, Number(t[1]) || 0)), s = Math.max(0, Math.min(59, Number(t[2] ?? 0) || 0));
   return `${String(a).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
-function xo(i, e = Tr) {
-  const t = wn(i, e), [a, s] = t.split(":").map((c) => Number(c) || 0);
+function ko(i, e = Tr) {
+  const t = xn(i, e), [a, s] = t.split(":").map((c) => Number(c) || 0);
   return a * 60 + s;
 }
 function Yf() {
@@ -61884,26 +61967,26 @@ function pm(i, e = Jo) {
   return s.length ? s : [...e];
 }
 function Vf(i, e, t = {}) {
-  const a = t.start || Tr, s = t.end || wo;
+  const a = t.start || Tr, s = t.end || xo;
   return {
-    start: wn(i || a, a),
-    end: wn(e || s, s)
+    start: xn(i || a, a),
+    end: xn(e || s, s)
   };
 }
 function _m(i, e, t) {
   return e === t ? !0 : e < t ? i >= e && i < t : i >= e || i < t;
 }
 function Wf({
-  mode: i = vo,
+  mode: i = wo,
   start: e = Tr,
-  end: t = wo,
+  end: t = xo,
   days: a = Jo,
   date: s = /* @__PURE__ */ new Date()
 } = {}) {
   const c = mm(i);
   if (c === "off") return !1;
   if (c === "on") return !0;
-  const h = s.getHours() * 60 + s.getMinutes(), A = xo(e, Tr), v = xo(t, wo);
+  const h = s.getHours() * 60 + s.getMinutes(), A = ko(e, Tr), v = ko(t, xo);
   if (!_m(h, A, v)) return !1;
   const x = new Set(pm(a)), C = Number(s.getDay());
   if (A === v || A < v)
@@ -61954,14 +62037,14 @@ function t0(i, e = Of) {
 }
 const i0 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
-  clockMinutesOfDay: xo,
+  clockMinutesOfDay: ko,
   createSleepTimerTargetAt: $f,
   defaultNightModeDays: Yf,
   extendSleepTimerTargetAt: e0,
   isMinutesInsideWindow: _m,
   isNightModeActive: Wf,
   nextSleepTimerStep: t0,
-  normalizeClockTime: wn,
+  normalizeClockTime: xn,
   normalizeNightMode: mm,
   normalizeNightModeDays: pm,
   normalizeSleepTimerOrigin: Am,
@@ -61975,12 +62058,12 @@ const i0 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
 function xr(i = "") {
   return String(i || "").trim().toLowerCase();
 }
-function xn(i = {}) {
+function kn(i = {}) {
   return String(
     i?.artist || i?.artists?.map?.((e) => e?.name).filter(Boolean).join(", ") || i?.media_item?.artists?.map?.((e) => e?.name).filter(Boolean).join(", ") || i?.media_artist || ""
   ).trim();
 }
-function ko(i = {}) {
+function Mo(i = {}) {
   return String(i?.name || i?.title || i?.media_item?.name || "").trim();
 }
 function r0({
@@ -61989,7 +62072,7 @@ function r0({
   resolvedUri: t = "",
   queueItemImage: a = "",
   fallbackName: s = "Unknown"
-} = {}, c = sa) {
+} = {}, c = oa) {
   const h = e?.media_item || {}, v = String(i?.attributes?.media_content_id || "").trim() || String(t || "").trim(), x = Array.isArray(h?.artists) ? h.artists.map((D) => D?.name).filter(Boolean).join(", ") : i?.attributes?.media_artist || "", C = c(
     v,
     h?.media_type || e?.media_type || i?.attributes?.media_content_type || "track"
@@ -62004,16 +62087,16 @@ function r0({
     image: a || h?.image || h?.album?.image || i?.attributes?.entity_picture_local || i?.attributes?.entity_picture || ""
   };
 }
-function Zo(i = {}, e = "track", t = sa) {
+function Zo(i = {}, e = "track", t = oa) {
   if (!i || typeof i != "object") return null;
   const a = String(i.media_type || i.type || i.media_item?.media_type || e || "track").toLowerCase(), s = t(i.uri || i.media_item?.uri || "", a), c = i.library_item_id || String(i.provider || i.provider_domain || i.provider_instance || "").toLowerCase() === "library" && (i.item_id || i.id) || "", h = String(s.provider === "library" ? s.item_id : c || "").trim();
   return h ? { media_type: s.media_type || a, library_item_id: h } : null;
 }
 function Xo(i = {}, e = [], {
-  parseMediaReferenceFn: t = sa
+  parseMediaReferenceFn: t = oa
 } = {}) {
   if (!Array.isArray(e) || !e.length) return null;
-  const a = String(i?.uri || "").trim(), s = String(i?.media_type || i?.type || "track").toLowerCase(), c = String(i?.library_item_id || "").trim(), h = String(i?.item_id || i?.id || "").trim(), A = String(i?.provider || i?.provider_domain || i?.provider_instance || "").trim().toLowerCase(), v = xr(ko(i)), x = xr(xn(i));
+  const a = String(i?.uri || "").trim(), s = String(i?.media_type || i?.type || "track").toLowerCase(), c = String(i?.library_item_id || "").trim(), h = String(i?.item_id || i?.id || "").trim(), A = String(i?.provider || i?.provider_domain || i?.provider_instance || "").trim().toLowerCase(), v = xr(Mo(i)), x = xr(kn(i));
   for (const C of e) {
     const D = String(C?.library_item_id || "").trim(), T = String(C?.item_id || C?.id || "").trim(), q = String(C?.provider || C?.provider_domain || C?.provider_instance || "").trim().toLowerCase(), Q = String(C?.uri || "").trim(), L = String(C?.media_type || C?.type || "").toLowerCase();
     if (c && D && c === D || h && T && A && q && h === T && A === q || Q && a && Q === a)
@@ -62021,14 +62104,14 @@ function Xo(i = {}, e = [], {
     const N = t(a, s || "track"), j = t(Q, L || s || "track");
     if (N.provider && j.provider && N.provider === j.provider && N.item_id && N.item_id === j.item_id)
       return C;
-    const O = xr(ko(C)), V = xr(xn(C));
+    const O = xr(Mo(C)), V = xr(kn(C));
     if (v && O === v && (!x || !V || V === x || V.includes(x) || x.includes(V)))
       return C;
   }
   return null;
 }
 function Rr(i = {}, e = [], t = "", {
-  parseMediaReferenceFn: a = sa,
+  parseMediaReferenceFn: a = oa,
   favoriteRemoveArgsFromItemFn: s = Zo,
   findFavoriteEntryMatchFn: c = Xo
 } = {}) {
@@ -62043,7 +62126,7 @@ function n0(i = {}, e = !1) {
     provider: i?.provider || "",
     library_item_id: i?.library_item_id || "",
     name: i?.name || i?.title || i?.media_item?.name || "",
-    artist: xn(i),
+    artist: kn(i),
     album: i?.album || i?.media_item?.album?.name || "",
     image: i?.image || i?.media_item?.image || i?.media_item?.album?.image || "",
     favorite: !!e
@@ -62098,7 +62181,7 @@ function c0({
   currentEntry: a = null,
   currentEntryMatches: s = !1
 } = {}, {
-  parseMediaReferenceFn: c = sa,
+  parseMediaReferenceFn: c = oa,
   favoriteRemoveArgsFromItemFn: h = Zo,
   findFavoriteEntryMatchFn: A = Xo,
   matchFavoriteLibraryItemFn: v = Rr
@@ -62127,8 +62210,8 @@ const u0 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   applyOptimisticFavoriteCache: s0,
   buildCurrentMediaLikeMeta: r0,
   buildOptimisticFavoriteEntry: n0,
-  favoriteEntryArtist: xn,
-  favoriteEntryTitle: ko,
+  favoriteEntryArtist: kn,
+  favoriteEntryTitle: Mo,
   favoriteRemoveArgsFromItem: Zo,
   findFavoriteEntryMatch: Xo,
   isEntryLiked: o0,
@@ -62217,7 +62300,7 @@ function el(i = {}) {
   };
 }
 function ur(i = {}, e = Date.now()) {
-  const t = Number(i?.mobileQueuePlayPendingUntil || 0), a = oa(i?.mobileQueuePlayPendingIndex);
+  const t = Number(i?.mobileQueuePlayPendingUntil || 0), a = la(i?.mobileQueuePlayPendingIndex);
   return {
     hasPendingPlay: t > Number(e || 0),
     pendingUntil: t,
@@ -62238,7 +62321,7 @@ function f0({
   durationMs: s = 8500,
   accessors: c = {}
 } = {}) {
-  const h = oa(e);
+  const h = la(e);
   if (!i && !Number.isFinite(h)) return null;
   const {
     getQueueItemPlaybackId: A,
@@ -62272,7 +62355,7 @@ function bm(i = null, e = {}, t = {}, a = Wi) {
     getQueueItemStableId: h,
     getQueueItemKey: A,
     getQueueItemUri: v
-  } = el(t), x = String(s.pendingKey || "").trim(), C = String(s.pendingUri || "").trim(), D = oa(s.pendingIndex), T = [
+  } = el(t), x = String(s.pendingKey || "").trim(), C = String(s.pendingUri || "").trim(), D = la(s.pendingIndex), T = [
     c(i),
     h(i),
     A(i),
@@ -62360,7 +62443,7 @@ function fm({
   player: i = null,
   queueItem: e = null
 } = {}, {
-  parseMediaReferenceFn: t = sa,
+  parseMediaReferenceFn: t = oa,
   sourceProviderMetaFn: a = Au,
   qualityBadgeLabelFn: s = gu,
   libraryLabel: c = "Library",
@@ -62645,7 +62728,7 @@ function q0(i = "") {
   const a = e.match(/(\d{1,3})/);
   return a ? { type: "volume_set", level: Math.max(0, Math.min(100, Number(a[1]) || 0)) / 100 } : Yi(e, ["up", "higher", "louder", "increase", "הגבר", "להגביר", "חזק יותר"]) ? { type: "volume_delta", delta: 0.1 } : Yi(e, ["down", "lower", "quieter", "decrease", "הנמך", "להנמיך", "חלש יותר"]) ? { type: "volume_delta", delta: -0.1 } : null;
 }
-function qn(i = "") {
+function Fn(i = "") {
   const e = di(i);
   return Yi(e, ["playlist", "play list", "פלייליסט", "רשימת השמעה"]) ? { type: "playlist", explicit: !0 } : Yi(e, ["album", "אלבום"]) ? { type: "album", explicit: !0 } : Yi(e, ["artist", "singer", "אמן", "זמר", "זמרת"]) ? { type: "artist", explicit: !0 } : Yi(e, ["radio", "station", "רדיו", "תחנה"]) ? { type: "radio", explicit: !0 } : Yi(e, ["song", "track", "שיר", "רצועה", "by"]) ? { type: "track", explicit: !0 } : ` ${e} `.includes(" של ") || ` ${e} `.includes(" מאת ") ? { type: "track", explicit: !0 } : { type: "track", explicit: !1 };
 }
@@ -62692,7 +62775,7 @@ function km(i = "") {
   };
   return Array.from(String(i || "")).map((t) => e[t] ?? t).join("");
 }
-function Mo(i = "") {
+function So(i = "") {
   const e = km(i).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   if (!e) return [];
   const t = /* @__PURE__ */ new Set([
@@ -62712,8 +62795,8 @@ function Mm(i = "", e = "") {
   const t = di(i), a = di(e);
   if (!t || !a) return !1;
   if (/[\u0590-\u05ff]/.test(a) && t.includes(a) || !/[\u0590-\u05ff]/.test(a) && (` ${t} `.includes(` ${a} `) || t.includes(a))) return !0;
-  const s = Mo(a);
-  return s.length ? t.split(/\s+/).some((c) => Mo(c).some((A) => s.some(
+  const s = So(a);
+  return s.length ? t.split(/\s+/).some((c) => So(c).some((A) => s.some(
     (v) => A === v || v.length >= 4 && A.includes(v) || A.length >= 4 && v.includes(A)
   ))) : !1;
 }
@@ -62721,7 +62804,7 @@ function Cr(i = [], e = "") {
   const t = di(e);
   return (Array.isArray(i) ? i : []).filter((a) => Mm(t, a)).length;
 }
-function Rn(i = "") {
+function Nn(i = "") {
   const e = di(i);
   if (!e) return { query: "", title: "", artist: "" };
   const t = [" של ", " מאת ", " by ", " from ", " ל "];
@@ -62735,18 +62818,18 @@ function Rn(i = "") {
   return { query: a || e, title: a || e, artist: "" };
 }
 function R0(i = "") {
-  const e = Rn(i);
+  const e = Nn(i);
   return [e.title, e.artist].filter(Boolean).join(" ").trim() || e.query;
 }
-function Sm(i = {}, e = "", t = qn(e)) {
-  const a = il(i?.media_type || "", ""), s = di(i?.name || i?.title || ""), c = di(i?.artist || ""), h = di(i?.album || ""), A = Rn(e), v = A.query, x = A.title, C = A.artist, D = [s, c, h].filter(Boolean).join(" ");
+function Sm(i = {}, e = "", t = Fn(e)) {
+  const a = il(i?.media_type || "", ""), s = di(i?.name || i?.title || ""), c = di(i?.artist || ""), h = di(i?.album || ""), A = Nn(e), v = A.query, x = A.title, C = A.artist, D = [s, c, h].filter(Boolean).join(" ");
   let T = 0;
   a === t.type ? T += t.explicit ? 24 : 10 : !t.explicit && a === "track" ? T += 10 : !t.explicit && a === "album" ? T += 3 : !t.explicit && a === "artist" ? T += 2 : (!t.explicit && a === "playlist" || t.explicit) && (T -= 8), i?._homeiiVoiceFocused === !0 && (T += 8), v && s === v ? T += 28 : v && s.startsWith(v) ? T += 16 : v && s.includes(v) && (T += 10), x && s === x ? T += 34 : x && s.startsWith(x) ? T += 22 : x && s.includes(x) && (T += 15), C && (c === C ? T += 30 : c.includes(C) || C.includes(c) ? T += 18 : C.split(" ").filter(Boolean).every((L) => D.includes(L)) && (T += 12));
   const q = ir([A.title, A.artist].filter(Boolean).join(" ") || v), Q = Cr(q, D);
   return T += Q * 6, q.length && Q === q.length && (T += 12), q.length && !Q && (T -= 30), !t.explicit && a === "playlist" && (s.includes("hits") || s.includes("top") || s.includes("radio")) && (T -= 4), T;
 }
-function Cm(i = {}, e = "", t = qn(e), a = 0) {
-  const s = il(i?.media_type || "", ""), c = di(i?.name || i?.title || ""), h = di(i?.artist || ""), A = di(i?.album || ""), v = Rn(e), x = ir([v.title, v.artist].filter(Boolean).join(" ") || v.query), C = ir(v.title), D = ir(v.artist), T = [c, h, A].filter(Boolean).join(" "), q = Cr(x, T), Q = Cr(C, c), L = Cr(D, [h, A, T].filter(Boolean).join(" ")), N = !!v.title && (c === v.title || c.startsWith(v.title) || c.includes(v.title)), j = !!v.query && (c === v.query || c.startsWith(v.query) || c.includes(v.query)), O = N || j || C.length > 0 && Q === C.length, V = !!h, X = D.length ? Math.min(D.length, Math.max(1, Math.ceil(D.length * 0.6))) : 0, ie = D.length > 0 && L >= X, o = Sm(i, e, t);
+function Cm(i = {}, e = "", t = Fn(e), a = 0) {
+  const s = il(i?.media_type || "", ""), c = di(i?.name || i?.title || ""), h = di(i?.artist || ""), A = di(i?.album || ""), v = Nn(e), x = ir([v.title, v.artist].filter(Boolean).join(" ") || v.query), C = ir(v.title), D = ir(v.artist), T = [c, h, A].filter(Boolean).join(" "), q = Cr(x, T), Q = Cr(C, c), L = Cr(D, [h, A, T].filter(Boolean).join(" ")), N = !!v.title && (c === v.title || c.startsWith(v.title) || c.includes(v.title)), j = !!v.query && (c === v.query || c.startsWith(v.query) || c.includes(v.query)), O = N || j || C.length > 0 && Q === C.length, V = !!h, X = D.length ? Math.min(D.length, Math.max(1, Math.ceil(D.length * 0.6))) : 0, ie = D.length > 0 && L >= X, o = Sm(i, e, t);
   let _ = !1;
   if (D.length && !C.length)
     _ = ie;
@@ -62772,7 +62855,7 @@ function Cm(i = {}, e = "", t = qn(e), a = 0) {
 function Bm(i = [], e = "") {
   const t = Array.isArray(i) ? i : [];
   if (!t.length) return [];
-  const a = qn(e);
+  const a = Fn(e);
   return t.map((s, c) => Cm(s, e, a, c)).sort(
     (s, c) => Number(c.accepted) - Number(s.accepted) || c.score - s.score || c.matchedTokens - s.matchedTokens || s.index - c.index
   );
@@ -62795,18 +62878,18 @@ const N0 = Object.freeze(
   NL: "ui.netherlands",
   TR: "ui.turkey",
   US: "ui.united_states"
-}), Os = /* @__PURE__ */ new Map();
+}), Vs = /* @__PURE__ */ new Map();
 function U0(i = "", e = "en") {
   const t = String(i || "").trim().toUpperCase();
   if (!/^[A-Z]{2}$/.test(t)) return t;
   const a = String(e || "en").trim() || "en", s = `${a}:${t}`;
-  if (Os.has(s)) return Os.get(s);
+  if (Vs.has(s)) return Vs.get(s);
   let c = t;
   try {
     c = new Intl.DisplayNames([a], { type: "region" }).of(t) || t;
   } catch {
   }
-  return Os.set(s, c), c;
+  return Vs.set(s, c), c;
 }
 function Em(i = "", e = null, t = "en") {
   const a = String(i || "").trim().toUpperCase(), s = H0[a];
@@ -62844,7 +62927,7 @@ function G0() {
   } catch {
   }
 }
-const ba = "6.5.1", Hc = "homeii-music-flow-browser-editor-v651", kn = "homeii-music-flow-editor-v651", O0 = "__homeii_ambient_light_pair_player_", Y0 = "__homeii_ambient_light_pair_lights_", al = Object.freeze({
+const ba = "6.5.2", Hc = "homeii-music-flow-browser-editor-v652", Mn = "homeii-music-flow-editor-v652", O0 = "__homeii_ambient_light_pair_player_", Y0 = "__homeii_ambient_light_pair_lights_", al = Object.freeze({
   isHebrewLanguageTag: dd,
   pickEditorLanguageCandidate: md,
   detectEditorHebrew: rb
@@ -62853,7 +62936,7 @@ const ba = "6.5.1", Hc = "homeii-music-flow-browser-editor-v651", kn = "homeii-m
 });
 function rl(i, e = {}, t = "") {
   const a = al.detectEditorHebrew() ? "he" : "en";
-  return Uo(a, i, e, t);
+  return jo(a, i, e, t);
 }
 function Dm(i = {}) {
   return typeof i == "string" ? i : Array.isArray(i) ? String(i[i.length - 1] || i.join(".") || "") : i && typeof i == "object" ? String(i.name || i.key || i.path || "") : "";
@@ -62870,13 +62953,13 @@ function Lm(i = {}, e = {}) {
   const t = Dm(i);
   return e?.[t] || i?.helper || "";
 }
-const Fn = Object.freeze({
+const Hn = Object.freeze({
   assertStringIfDefined: $t,
-  assertBooleanIfDefined: Ht,
+  assertBooleanIfDefined: Ft,
   assertNumberIfDefined: Ai,
-  assertStringArrayIfDefined: ia,
+  assertStringArrayIfDefined: aa,
   assertValueInList: Xt,
-  assertStringArrayValuesIfDefined: ho,
+  assertStringArrayValuesIfDefined: go,
   validateBaseCardEditorConfig: Fd,
   validateMobileCardEditorConfig: Db
 }), Gi = Object.freeze({
@@ -62939,11 +63022,11 @@ function $0(i = rl, e = "") {
 function ev() {
   return Rb();
 }
-const So = vf({
+const Co = vf({
   HOMEII_CARD_VERSION: ba,
   HOMEII_VISIBLE_LANGUAGE_OPTIONS: Im,
   HomeiiStateFoundation: Gi,
-  HomeiiConfigValidators: Fn,
+  HomeiiConfigValidators: Hn,
   HomeiiCardIdFoundation: Z0,
   HomeiiResponsiveFoundation: Fa,
   HomeiiMediaQueueFoundation: Zi,
@@ -62959,14 +63042,14 @@ const So = vf({
   homeiiCountryFlagEmoji: Pm,
   homeiiDetectLanguage: od,
   homeiiIsRtlLanguage: ld,
-  homeiiTranslate: Uo,
-  homeiiTranslateText: po
+  homeiiTranslate: jo,
+  homeiiTranslateText: ho
 }), zm = Hb({
-  HomeiiBaseMusicCard: So,
+  HomeiiBaseMusicCard: Co,
   ensureHaEditorComponents: G0,
   homeiiIsRtlLanguage: ld,
   homeiiDetectLanguage: od,
-  HomeiiConfigValidators: Fn,
+  HomeiiConfigValidators: Hn,
   HomeiiPlayersFoundation: jt,
   HomeiiMobileSettingsFoundation: Ve,
   homeiiEditorI18n: rl,
@@ -62978,7 +63061,7 @@ const So = vf({
 });
 customElements.get(Hc) || customElements.define(Hc, zm);
 Array.isArray(window.customCards) || (window.customCards = []);
-class ya extends So {
+class ya extends Co {
   constructor() {
     super(), this._editMode = !1, this._state.menuOpen = !1, this._state.menuPage = "main", this._state.menuStack = [], this._state.mediaQuery = "", this._state.libraryTabSearchQueries = {}, this._state.libraryProviderInstance = "", this._state.libraryTabSearchDrafts = {}, this._state.libraryTabSearchOpen = !1, this._state.libraryTabSearchFocusId = "", this._state.mobileMediaLayout = this._defaultMobileMediaLayout(), this._state.mobileMediaDetailLayout = "grid", this._state.mobileLibrarySort = "name_asc", this._state.albumArtistsOnly = !1, this._state.mediaSearchToken = 0, this._state.mobileQueueActionEntry = null, this._state.mobileCustomColor = "#f5a623", this._state.mobileDynamicThemeMode = "auto", this._state.mobileCustomTextTone = "light", this._state.hotelMode = !1, this._state.mobileFontScale = 1, this._state.mobileIconScale = 1, this._state.mobileNightMode = "off", this._state.mobileNightModeStart = "22:00", this._state.mobileNightModeEnd = "06:00", this._state.mobileNightModeDays = [0, 1, 2, 3, 4, 5, 6], this._state.mobileSleepTimerEndsAt = 0, this._state.mobileSleepTimerPlayer = "", this._state.mobileSleepTimerOrigin = "", this._state.mobileSleepTimerMenuOpen = !1, this._state.mobileStartTimerEnabled = !1, this._state.mobileStartTimerTime = "07:00", this._state.mobileStartTimerPlayer = "", this._state.mobileStartTimerPlaylist = "", this._state.mobileStartTimerPlaylistName = "", this._state.mobileStartTimerPlaylists = [], this._state.mobileStartTimerPlaylistsFetchedAt = 0, this._state.mobileStartTimerPlaylistsLoading = !1, this._state.mobileStartTimerVolume = 35, this._state.mobileStartTimerFadeSeconds = 0, this._state.mobileStartTimerDays = [0, 1, 2, 3, 4, 5, 6], this._state.mobileStartTimerLastRunKey = "", this._state.mobileStartTimerRunPending = !1, this._state.mobileStartSchedules = [], this._state.mobileStartScheduleEditId = "", this._state.mobileStartTimerAfterRun = "keep", this._state.mobileSchedulesTab = "timers", this._state.mobileScheduleControlActiveUntil = 0, this._state.localSendspinDisconnecting = !1, this._state.controlRoomRevealThisDevicePending = !1, this._state.mobileLyricsSyncEnabled = !0, this._state.mobileLyricsSyncOffsetMs = 0, this._state.mobileLyricsFontScale = 1.4, this._state.mobileCompactMode = !1, this._state.mobileCompactWidgetMode = "auto", this._state.mobileCompactEdgeToEdge = !0, this._state.mobileEdgeToEdge = !1, this._state.mobileEdgeReturnAvailable = !1, this._state.mobileLayoutMode = "auto", this._state.mobileCoverFlow = !1, this._state.mobileQueueFlow = !0, this._state.mobileQueueFlowQuickOpen = !1, this._state.mobileLibraryFlowPage = "", this._state.mobileLibraryDefaultLayout = this._defaultMobileMediaLayout(), this._state.mobileMediaLayoutManual = !1, this._state.mobileShowUpNext = !1, this._state.mobileRecentHistory = [], this._state.mobileRecommendationPlaylists = [], this._state.mobileRecommendationPlaylistsFetchedAt = 0, this._state.mobileHistoryRenderedHtml = "", this._state.mobileCurrentHistoryEntry = null, this._state.mobileHistoryDrawerOpen = !1, this._state.mobileHistoryDrawerTab = "recent", this._state.mobileSettingsScrollTop = 0, this._state.diagnosticsStatus = "idle", this._state.diagnosticsItems = [], this._state.diagnosticsRunAt = 0, this._state.engineStatus = "unknown", this._state.engineAvailable = !1, this._state.engineVersion = "", this._state.engineCapabilities = {}, this._state.engineContext = null, this._state.engineInstanceId = "", this._state.engineProfileId = "", this._state.engineLastChecked = 0, this._state.engineLastError = "", this._state.engineLastGoodAt = 0, this._state.engineConsecutiveFailures = 0, this._state.controlRoomRestoreAfterMenu = !1, this._state.controlRoomRenderedHtml = "", this._state.controlRoomRenderSignature = "", this._state.controlRoomQueueSnapshots = {}, this._state.controlRoomQueueLoading = !1, this._state.controlRoomRecentItems = [], this._state.controlRoomRecentLoading = !1, this._state.controlRoomFavoritesItems = [], this._state.controlRoomFavoritesLoading = !1, this._state.controlRoomSmartQuery = "", this._state.controlRoomAnnouncementText = "", this._state.controlRoomAnnouncementVolume = 20, this._state.controlRoomCustomScenes = [], this._state.controlRoomSceneName = "", this._state.mobileCompactExpanded = !1, this._state.mobileFooterSearchEnabled = !1, this._state.mobileStudioShortcutEnabled = !0, this._state.mobileFooterMode = "icon", this._state.mobileHomeShortcutEnabled = !1, this._state.mobileHomeShortcutPath = "/", this._state.mobileVolumeMode = "button", this._state.mobileVolumeStepButtonsEnabled = !1, this._state.mobileVolumeStepPercent = 5, this._state.mobileMicMode = "smart", this._state.voiceAssistantEnabled = !1, this._state.voiceAssistantMode = "hybrid", this._state.voiceAssistantAgentId = "", this._state.voiceAssistantSpeakFeedback = !1, this._state.voiceAssistantListening = !1, this._state.voiceAssistantDialogOpen = !1, this._state.voiceAssistantDialogStatus = "", this._state.voiceAssistantTranscript = "", this._state.voiceAssistantResponse = "", this._state.voiceAssistantKeepScreensaver = !1, this._state.mobileLibraryTabs = ["library_search", "library_liked", "library_playlists", "library_artists", "library_albums", "library_tracks", "library_radio", "library_podcasts"], this._state.mobileLibraryFavoritesOnlyTabs = [], this._state.mobileMainBarItems = ["actions", "players", "library", "settings"], this._state.showEmptyQuickShelf = !0, this._state.mobileQuickActions = ["timer", "like", "lyrics", "queue", "queue_flow", "radio", "history"], this._state.mobileLikedMode = "ma", this._state.mobileSwipeMode = "browse", this._state.mobileRadioSourceMode = "combined", this._state.mobileRadioBrowserCountry = "all", this._state.mobileRadioBrowseCountry = "", this._state.mobileRadioBrowseCountryName = "", this._state.mobileAnnouncementText = "", this._state.mobileAnnouncementPresets = this._defaultAnnouncementPresets(), this._state.mobileAnnouncementVolume = 20, this._state.mobileAnnouncementTtsEntity = "", this._state.mobileAnnouncementTtsLanguage = "auto", this._state.ambientLightEnabled = !1, this._state.ambientLightEntities = [], this._state.ambientLightPlayerMap = [], this._state.ambientLightBrightness = 35, this._state.ambientLightTransition = 3, this._state.ambientLightCooldown = 8, this._state.screensaverEnabled = !1, this._state.screensaverAutoLyricsWhenPlaying = !1, this._state.screensaverControlsEnabled = !1, this._state.screensaverControlButtons = ["previous", "next"], this._state.screensaverClockMode = "digital", this._state.screensaverTimeoutSeconds = 90, this._state.screensaverMessage = "", this._state.screensaverClockSize = 1, this._state.screensaverClockX = 82, this._state.screensaverClockY = 24, this._state.screensaverOpen = !1, this._state.powerButtonEnabled = !1, this._state.powerButtonName = "", this._state.powerButtonIcon = "power", this._state.powerButtonAction = "stop_player", this._state.powerButtonEntity = "", this._state.auxiliaryButtons = [], this._state.discoveryModeEnabled = !0, this._state.discoveryCategoryKey = "pop", this._state.discoveryGenreKey = "all", this._state.discoveryExpandedUri = "", this._state.discoverySessionSeed = Date.now(), this._state.pinnedPlayerEntities = [], this._state.excludedPlayerEntities = [], this._state.configurableMusicAssistantPlayers = [], this._state.playerSortMode = "default", this._state.playerOrderEntities = [], this._state.mobileArtBrowseOffset = 0, this._state.mobileArtAnchorKey = "", this._state.activeArtworkTouch = null, this._state.mobileCoverFlowWheelAt = 0, this._state.mobileArtBrowseOffset = 0, this._state.mobileArtBrowseAnchorIndex = -1, this._state.mobileArtRenderKey = "", this._state.mobileQueuePlayPendingUntil = 0, this._state.mobileQueuePlayPendingKey = "", this._state.mobileQueuePlayPendingIndex = null, this._state.mobileQueuePlayPendingUri = "", this._state.mobileQueuePlayPendingPlayerId = "", this._mobileEmbla = null, this._mobileEmblaLoadPromise = null, this._mobileEmblaSyncing = !1, this._systemMobileStateHydrateKey = "", this._systemMobileStateHydratePromise = null, this._systemMobileStatePersistTimer = null, this._mobileArtBrowseResetTimer = null, this._emptyPlaybackLoaderTimer = null, this._mobileSmartVoiceTimer = null, this._libraryTabSearchTimer = null, this._simpleWizardPopupTimer = null, this._simpleWizardToken = 0, this._mobileDynamicThemePaletteCache = /* @__PURE__ */ new Map(), this._mobileDynamicThemeToken = 0, this._mobileDynamicThemeAppliedSignature = "", this._decodedArtworkUrls = /* @__PURE__ */ new Set(), this._decodedArtworkImages = /* @__PURE__ */ new Map(), this._artworkDecodePromises = /* @__PURE__ */ new Map(), this._artworkPrefetchQueue = [], this._artworkPrefetchQueuedUrls = /* @__PURE__ */ new Set(), this._artworkPrefetchActive = 0, this._artworkPrefetchTimer = null, this._mobileQueueArtworkPrefetchTimer = null, this._queueVirtualStart = 0, this._mediaVirtualStarts = /* @__PURE__ */ new Map(), this._virtualExpandPending = !1, this._libraryDetailPrefetches = /* @__PURE__ */ new Map(), this._performanceMetrics = {
       menuRenders: 0,
@@ -63424,7 +63507,7 @@ class ya extends So {
   }
   static getStubConfig() {
     return {
-      ...So.getStubConfig(),
+      ...Co.getStubConfig(),
       show_ma_button: !1,
       layout_mode: "auto",
       settings_source: "visual",
@@ -63434,6 +63517,7 @@ class ya extends So {
       night_mode_days: [0, 1, 2, 3, 4, 5, 6],
       mobile_show_up_next: !1,
       active_player_helper_entity: "",
+      active_player_helper_follow: !1,
       performance_profile: "full",
       performance_mode: !1,
       mobile_custom_color: "#f5a623",
@@ -63576,7 +63660,7 @@ class ya extends So {
     return this._editMode === !0;
   }
   _getConfigValidator() {
-    return Fn.validateMobileCardEditorConfig;
+    return Hn.validateMobileCardEditorConfig;
   }
   _usesVisualSettings() {
     return Gi.usesVisualSettings(this._config);
@@ -63708,7 +63792,7 @@ class ya extends So {
     });
   }
   _m(e, t, a = {}) {
-    return po(
+    return ho(
       this._language(),
       e,
       a,
@@ -65398,7 +65482,7 @@ class ya extends So {
     return this._homeiiEngineCommand("players/get", e, { timeoutMs: Math.max(1e4, this._homeiiEngineTimeoutMs()) });
   }
   _homeiiEnginePlayMedia(e = {}, t = !1) {
-    const a = e.radio_mode && e.media_type !== "track" && !this._supportsMusicAssistantRadioMode(e.media_type), s = t && e.media_id?.startsWith("radio_playlist://playlist/") && In(this, e.media_id.slice(26));
+    const a = e.radio_mode && e.media_type !== "track" && !this._supportsMusicAssistantRadioMode(e.media_type), s = t && e.media_id?.startsWith("radio_playlist://playlist/") && Qn(this, e.media_id.slice(26));
     if (a || Bi(e.media_id) && !s)
       return Promise.reject(new Error(this._m("Endless Mix is unavailable in this release.", "מיקס מתמשך אינו זמין בגרסה הזו.")));
     if (!pt(this, "player_queues/play_media", { allowUnknown: !0 })) return Promise.reject(new Error(this._m("Your Music Assistant account cannot control playback.", "לחשבון Music Assistant שלך אין הרשאה לשליטה בניגון.")));
@@ -66185,7 +66269,7 @@ class ya extends So {
   }
   _syncAmbientLightForCurrentMedia(e = "") {
     if (this._state.engineCapabilities?.artwork_lighting) {
-      e === "settings" ? oc(this, this._ambientLightEnabled(), { useLocalMapping: !0 }).catch((Q) => this._toastError(this._mediaControlFailureMessage(Q))) : Pn(this).catch(() => {
+      e === "settings" ? oc(this, this._ambientLightEnabled(), { useLocalMapping: !0 }).catch((Q) => this._toastError(this._mediaControlFailureMessage(Q))) : In(this).catch(() => {
       });
       return;
     }
@@ -67375,8 +67459,8 @@ class ya extends So {
       const x = this._normalizeArtworkUrl(e?.attributes?.entity_picture, {
         size: s,
         cacheKey: this._currentArtworkCacheKey(e, t)
-      });
-      return this._rememberArtworkFallback(x || v, [v, c], { live: !0 });
+      }), C = this._hass?.states?.[e?.entity_id]?.attributes, D = e?.attributes?.media_title, q = D && D === C?.media_title && (!C.media_artist || !e.attributes.media_artist || C.media_artist === e.attributes.media_artist) && /^https:\/\/archive\.org\/download\/mbid-[^?#\s]+$/i.test(C.entity_picture) ? C.entity_picture : "";
+      return this._rememberArtworkFallback(x || v, [q, v, c], { live: !0 });
     }
     return !t || !a && v ? v : c || v || this._currentArtworkUrl(e, t, s, { preferPlayerArtwork: !a });
   }
@@ -68067,7 +68151,7 @@ class ya extends So {
     const a = t.dataset.artPosition || "center";
     if (this._mobileCoverFlowEnabled()) {
       const D = Number(t.dataset.coverFlowOffset || 0), T = this._mobileArtStackContext(), q = Math.max(0, Math.min((T.queueItems?.length || 1) - 1, Number(T.displayIndex || 0) + (Number.isFinite(D) ? D : 0))), Q = T.queueItems?.[q] || null, L = Q ? this._getQueueItemStableId(Q) || this._getQueueItemKey(Q) : t.dataset.queueItemId || "", N = Q ? this._getQueueItemUri(Q) : t.dataset.uri || "", j = Q?.media_item?.media_type || Q?.media_type || t.dataset.type || "track", O = Q && Number.isFinite(Number(Q?.sort_index)) ? Number(Q.sort_index) : t.dataset.sortIndex || "";
-      if (!L && !N || (ii(this) && js(this.$("npArt")), !await this._playQueueItem(L, N, j, O))) return;
+      if (!L && !N || (ii(this) && Os(this.$("npArt")), !await this._playQueueItem(L, N, j, O))) return;
       this._state.mobileArtBrowseOffset = 0, clearTimeout(this._mobileArtBrowseResetTimer), this._mobileArtBrowseResetTimer = null, this._refreshMobileArtStack(!0);
       return;
     }
@@ -68084,7 +68168,7 @@ class ya extends So {
       return;
     }
     const s = this._mobileArtStackContext(), c = s.queueItems?.[s.displayIndex] || null, h = c ? this._getQueueItemStableId(c) || this._getQueueItemKey(c) : t.dataset.queueItemId || "", A = c ? this._getQueueItemUri(c) : t.dataset.uri || "", v = c?.media_item?.media_type || c?.media_type || t.dataset.type || "track", x = c && Number.isFinite(Number(c?.sort_index)) ? Number(c.sort_index) : t.dataset.sortIndex || "";
-    !h && !A || (ii(this) && js(this.$("npArt")), !await this._playQueueItem(h, A, v, x)) || (this._state.mobileArtBrowseOffset = 0, clearTimeout(this._mobileArtBrowseResetTimer), this._mobileArtBrowseResetTimer = null, this._refreshMobileArtStack(!0));
+    !h && !A || (ii(this) && Os(this.$("npArt")), !await this._playQueueItem(h, A, v, x)) || (this._state.mobileArtBrowseOffset = 0, clearTimeout(this._mobileArtBrowseResetTimer), this._mobileArtBrowseResetTimer = null, this._refreshMobileArtStack(!0));
   }
   async _handleCompactCoverTap(e) {
     if (Date.now() - Number(this._state.mobileArtJustSwipedAt || 0) < 260) return;
@@ -68098,7 +68182,7 @@ class ya extends So {
       return;
     }
     const a = this._mobileArtStackContext(), s = a.queueItems?.[a.displayIndex] || null, c = s ? this._getQueueItemStableId(s) || this._getQueueItemKey(s) : t?.dataset.queueItemId || "", h = s ? this._getQueueItemUri(s) : t?.dataset.uri || "", A = s?.media_item?.media_type || s?.media_type || t?.dataset.type || "track", v = s && Number.isFinite(Number(s?.sort_index)) ? Number(s.sort_index) : t?.dataset.sortIndex || "";
-    !c && !h || (ii(this) || this._pressUiButton(t), ii(this) && js(this.$("npArt")), !await this._playQueueItem(c, h, A, v)) || (this._state.mobileArtBrowseOffset = 0, clearTimeout(this._mobileArtBrowseResetTimer), this._mobileArtBrowseResetTimer = null, this._refreshMobileArtStack(!0));
+    !c && !h || (ii(this) || this._pressUiButton(t), ii(this) && Os(this.$("npArt")), !await this._playQueueItem(c, h, A, v)) || (this._state.mobileArtBrowseOffset = 0, clearTimeout(this._mobileArtBrowseResetTimer), this._mobileArtBrowseResetTimer = null, this._refreshMobileArtStack(!0));
   }
   _build() {
     const t = this._state.menuOpen && this._state.menuPage?.startsWith("library_") && this.$("mobileMenuBody")?.dataset.menuPage === this._state.menuPage ? this._captureMobileMenuScroll() : null;
@@ -68685,9 +68769,9 @@ class ya extends So {
         te.preventDefault(), te.stopPropagation(), this._pressUiButton(ve), ve.dataset.roomThisDevice === "disconnect" ? this._disconnectThisDevicePlayer() : this._connectThisDevicePlayer(), this._syncControlRoomUi({ force: !0 });
         return;
       }
-      const Nt = te.target.closest("[data-room-library-mic]");
-      if (Nt) {
-        te.preventDefault(), te.stopPropagation(), this._pressUiButton(Nt), this._startControlRoomLibraryVoice();
+      const Ht = te.target.closest("[data-room-library-mic]");
+      if (Ht) {
+        te.preventDefault(), te.stopPropagation(), this._pressUiButton(Ht), this._startControlRoomLibraryVoice();
         return;
       }
       const ma = te.target.closest("[data-room-selection-toggle]");
@@ -68697,10 +68781,10 @@ class ya extends So {
         Ct === "kept" ? this._toast(this._i18n("ui.at_least_one_player_must_stay_selected")) : this._toastSuccess(Ct === "removed" ? this._m(`${this._controlRoomPlayerName(Oe)} removed from selection`, `${this._controlRoomPlayerName(Oe)} הוסר מהבחירה`) : this._m(`${this._controlRoomPlayerName(Oe)} selected`, `${this._controlRoomPlayerName(Oe)} נבחר`));
         return;
       }
-      const $i = te.target.closest("[data-room-visible-toggle]");
-      if ($i) {
-        te.preventDefault(), te.stopPropagation(), this._pressUiButton($i);
-        const Oe = $i.dataset.roomVisibleToggle, Ct = this._controlRoomVisiblePlayerIds().includes(Oe);
+      const ea = te.target.closest("[data-room-visible-toggle]");
+      if (ea) {
+        te.preventDefault(), te.stopPropagation(), this._pressUiButton(ea);
+        const Oe = ea.dataset.roomVisibleToggle, Ct = this._controlRoomVisiblePlayerIds().includes(Oe);
         this._toggleControlRoomVisiblePlayer(Oe), this._toastSuccess(Ct ? this._m(`${this._controlRoomPlayerName(Oe)} hidden from Studio`, `${this._controlRoomPlayerName(Oe)} הוסתר מהסטודיו`) : this._m(`${this._controlRoomPlayerName(Oe)} shown in Studio`, `${this._controlRoomPlayerName(Oe)} shown התחיל לנגן בסטודיו`));
         return;
       }
@@ -68955,7 +69039,7 @@ class ya extends So {
       if (!et) return;
       const H = this._settingsAccordionOpenSet();
       Pe.open ? H.add(et) : H.delete(et), this._persistSettingsAccordionOpen(H);
-    }, !0), this._bindProgressSeekBar(this.$("progressBar")), this.shadowRoot.querySelector(".card")?.classList.toggle("player-design-immersive", ii(this)), Qn(this), v && Oi(this) && iA(this), this._restoreMobileMenuAfterBuild("build", t), this.$("mobileVolPctLabel")?.addEventListener("click", () => this._config.volume_wheel !== !1 ? xc(this, { group: Xi(this, this._getSelectedPlayer()) }) : this._openMobileVolumePresets()), this.$("volSlider")?.addEventListener("input", (te) => {
+    }, !0), this._bindProgressSeekBar(this.$("progressBar")), this.shadowRoot.querySelector(".card")?.classList.toggle("player-design-immersive", ii(this)), Dn(this), v && Oi(this) && iA(this), this._restoreMobileMenuAfterBuild("build", t), this.$("mobileVolPctLabel")?.addEventListener("click", () => this._config.volume_wheel !== !1 ? xc(this, { group: Xi(this, this._getSelectedPlayer()) }) : this._openMobileVolumePresets()), this.$("volSlider")?.addEventListener("input", (te) => {
       const Pe = Number(te.target.value || 0);
       te.target.style.setProperty("--vol-pct", `${Pe}%`);
       const et = this._getSelectedPlayer();
@@ -69034,12 +69118,12 @@ class ya extends So {
   _openMobileQueueActionMenu(e = {}) {
     this._state.mobileActionContext = "queue", this._state.mobileQueueActionEntry = e;
     const t = this.$("mobileQueueActionSheet");
-    t && (t.innerHTML = rc(this, e, !0), ca(this, t, "queue_actions", () => this._closeMobileQueueActionMenu()), this._hydrateImages(t)), this.$("mobileQueueActionModal")?.classList.add("open");
+    t && (t.innerHTML = rc(this, e, !0), ua(this, t, "queue_actions", () => this._closeMobileQueueActionMenu()), this._hydrateImages(t)), this.$("mobileQueueActionModal")?.classList.add("open");
   }
   _openMobileMediaActionMenu(e = {}) {
     !e.favorite_scope && !e.favoriteScope && (e.favorite_scope = "library"), this._state.mobileActionContext = "media", this._state.mobileQueueActionEntry = e;
     const t = this.$("mobileQueueActionSheet");
-    t && (t.innerHTML = rc(this, e), ca(this, t, "media_actions", () => this._closeMobileQueueActionMenu()), this._hydrateImages(t)), this.$("mobileQueueActionModal")?.classList.add("open");
+    t && (t.innerHTML = rc(this, e), ua(this, t, "media_actions", () => this._closeMobileQueueActionMenu()), this._hydrateImages(t)), this.$("mobileQueueActionModal")?.classList.add("open");
   }
   _closeMobileQueueActionMenu() {
     tr(this.$("mobileQueueActionSheet")), this._state.mobileActionContext = "", this._state.mobileQueueActionEntry = null, this.$("mobileQueueActionModal")?.classList.remove("open");
@@ -69656,7 +69740,7 @@ class ya extends So {
     }
     this._isCompactTileMode() && this._isPhoneActionFullscreenMenuPage(a) && this._setCompactExpanded(!0);
     const s = !!this._state.menuOpen, c = this._state.menuPage || "main";
-    (!s || c !== a) && rn(this), a === "simple_wizard" && c !== "simple_wizard" && this._resetSimpleWizardState(), a === "discovery" && c !== "discovery" && this._startDiscoverySession(), s && (Oi(this) && (c.startsWith("library_") || c === "media_detail") ? Hs(this) : this._rememberMobileMenuScroll(c));
+    (!s || c !== a) && rn(this), a === "simple_wizard" && c !== "simple_wizard" && this._resetSimpleWizardState(), a === "discovery" && c !== "discovery" && this._startDiscoverySession(), s && (Oi(this) && (c.startsWith("library_") || c === "media_detail") ? js(this) : this._rememberMobileMenuScroll(c));
     const h = t?.scrollTop !== void 0 && t?.scrollTop !== null, A = Number(t?.scrollTop), v = a === "settings" ? Number(this._state.mobileSettingsScrollTop || 0) : null, x = s && c === a ? this.$("mobileMenuBody")?.scrollTop || 0 : null, C = h && Number.isFinite(A) ? A : Number.isFinite(x) && x > 0 ? x : Number.isFinite(v) && v > 0 ? v : x;
     this._state.menuOpen = !0, this._state.menuPage = a;
     let D = null;
@@ -69684,7 +69768,7 @@ class ya extends So {
     });
   }
   _closeMobileMenu() {
-    Hs(this), tr(this.$("mobileMenuBody")?.parentElement), Mr(this.$("mobileMenuBody")), or(this), this._screenPlayerReturn = null, rn(this), this.shadowRoot?.querySelector?.(".room-actions-fan")?._closeFan?.(), this._state.menuOpen = !1, this._state.menuPage = "main", this._state.menuStack = [], this._state.mobileQueueFlowQuickOpen = !1, this._state.mobileMediaLayoutManual = !1, this._state.mobileLibraryFlowPage = "", this._shortenManualFrontPlayerHold(this._manualFrontDefaultHoldMs()), this._closeMobileQueueActionMenu(), clearTimeout(this._mobileQueueArtworkPrefetchTimer), this._mobileQueueArtworkPrefetchTimer = null, this._closeSmartVoiceConfirm(), this._syncCompactMenuOverlayState(), this.$("mobileMenu")?.classList.remove("open", "search-open", "discovery-open", "action-fullscreen-open", "library-fullscreen-open"), this.$("homeShortcutFab")?.removeAttribute("hidden"), this.$("mobileMenuBody")?.classList.remove("search-mode", "library-mode", "library-flow-mode"), this._state.controlRoomRestoreAfterMenu && this._controlRoomEnabled() && (this._state.controlRoomRestoreAfterMenu = !1, this._state.controlRoomPanel = "", this._state.controlRoomOpen = !0, this._syncControlRoomUi());
+    js(this), tr(this.$("mobileMenuBody")?.parentElement), Mr(this.$("mobileMenuBody")), or(this), this._screenPlayerReturn = null, rn(this), this.shadowRoot?.querySelector?.(".room-actions-fan")?._closeFan?.(), this._state.menuOpen = !1, this._state.menuPage = "main", this._state.menuStack = [], this._state.mobileQueueFlowQuickOpen = !1, this._state.mobileMediaLayoutManual = !1, this._state.mobileLibraryFlowPage = "", this._shortenManualFrontPlayerHold(this._manualFrontDefaultHoldMs()), this._closeMobileQueueActionMenu(), clearTimeout(this._mobileQueueArtworkPrefetchTimer), this._mobileQueueArtworkPrefetchTimer = null, this._closeSmartVoiceConfirm(), this._syncCompactMenuOverlayState(), this.$("mobileMenu")?.classList.remove("open", "search-open", "discovery-open", "action-fullscreen-open", "library-fullscreen-open"), this.$("homeShortcutFab")?.removeAttribute("hidden"), this.$("mobileMenuBody")?.classList.remove("search-mode", "library-mode", "library-flow-mode"), this._state.controlRoomRestoreAfterMenu && this._controlRoomEnabled() && (this._state.controlRoomRestoreAfterMenu = !1, this._state.controlRoomPanel = "", this._state.controlRoomOpen = !0, this._syncControlRoomUi());
   }
   _backMobileMenu() {
     if (this._state.menuPage === "listening_scenes") {
@@ -69719,7 +69803,7 @@ class ya extends So {
   }
   _pushMobileMenu(e) {
     const t = this._normalizeMobileMenuPage(e);
-    !t || t === this._state.menuPage || (t === "simple_wizard" && this._resetSimpleWizardState(), t === "discovery" && this._startDiscoverySession(), Hs(this), this._state.menuStack.push(this._state.menuPage), this._state.menuPage = t, t !== "queue" && (this._state.mobileQueueFlowQuickOpen = !1), !String(t || "").startsWith("library_") && t !== "media_detail" && (this._state.mobileMediaLayoutManual = !1, this._state.mobileLibraryFlowPage = ""), this._applyLibraryDefaultLayoutForPage(this._state.menuPage), this._isManualFrontContentSelectionPage(t) && this._refreshManualFrontPlayerHold(this._manualFrontContentHoldMs()), this._syncCompactMenuOverlayState(), this._renderMobileMenu());
+    !t || t === this._state.menuPage || (t === "simple_wizard" && this._resetSimpleWizardState(), t === "discovery" && this._startDiscoverySession(), js(this), this._state.menuStack.push(this._state.menuPage), this._state.menuPage = t, t !== "queue" && (this._state.mobileQueueFlowQuickOpen = !1), !String(t || "").startsWith("library_") && t !== "media_detail" && (this._state.mobileMediaLayoutManual = !1, this._state.mobileLibraryFlowPage = ""), this._applyLibraryDefaultLayoutForPage(this._state.menuPage), this._isManualFrontContentSelectionPage(t) && this._refreshManualFrontPlayerHold(this._manualFrontContentHoldMs()), this._syncCompactMenuOverlayState(), this._renderMobileMenu());
   }
   _applyLibraryDefaultLayoutForPage(e = this._state.menuPage) {
     String(e || "").startsWith("library_") && this._state.mobileMediaLayoutManual !== !0 && (this._state.mobileMediaLayout = this._defaultMobileMediaLayout());
@@ -70683,7 +70767,7 @@ class ya extends So {
   }
   _discoveryGenreLabel(e, t, a = e) {
     const s = this._language();
-    return s === "he" ? t : s === "de" ? a : po(s, e);
+    return s === "he" ? t : s === "de" ? a : ho(s, e);
   }
   _discoveryPopularGenreProfiles() {
     return [
@@ -71002,7 +71086,7 @@ class ya extends So {
       <div class="player-menu-card ${a ? "active" : ""}">
         ${L}
         ${Q}
-        ${co(this, e)}
+        ${mo(this, e)}
       </div>
     ` : `
         <div class="player-menu-card ${a ? "active" : ""}">
@@ -72398,7 +72482,7 @@ class ya extends So {
         <div data-artist-highlights></div>
         ${e.libraryPreview ? `<div class="media-detail-sub" role="status">${this._esc(this._i18n("ui.in_library"))}${v ? " · " + this._esc(this._i18n("ui.loading_library")) : ""}</div>` : ""}
         ${v && !h.length ? this._loadingStateHtml(this._i18n("ui.loading_library"), { notice: !0 }) : `
-            ${$s(this, this._m("Singles and EPs", "סינגלים ומיני־אלבומים"), q, "album")}
+            ${to(this, this._m("Singles and EPs", "סינגלים ומיני־אלבומים"), q, "album")}
             <div class="artist-detail-section">
               <div class="artist-section-head">
                 <div class="media-section-title">${this._esc(this._i18n("ui.albums"))}</div>
@@ -72415,7 +72499,7 @@ class ya extends So {
                     </div>
                   `).join("") : q.length ? "" : `<div class="notice open media-detail-empty">${this._esc(x)}</div>`}
             </div>
-            ${$s(this, this._m("Artist playlist recommendations", "המלצות פלייליסטים לאמן"), A, "playlist")}
+            ${to(this, this._m("Artist playlist recommendations", "המלצות פלייליסטים לאמן"), A, "playlist")}
           `}
       </div>
     `;
@@ -72736,7 +72820,7 @@ class ya extends So {
     return { type: "unknown" };
   }
   _voiceAssistantRequestedMediaType(e = "") {
-    return qn(e);
+    return Fn(e);
   }
   _voiceAssistantCanonicalMediaType(e = "", t = "track") {
     return il(e, t);
@@ -72751,7 +72835,7 @@ class ya extends So {
     return km(e);
   }
   _voiceAssistantLatinPhoneticKeys(e = "") {
-    return Mo(e);
+    return So(e);
   }
   _voiceAssistantTextHasToken(e = "", t = "") {
     return Mm(e, t);
@@ -72760,7 +72844,7 @@ class ya extends So {
     return Cr(e, t);
   }
   _voiceAssistantMusicQueryParts(e = "") {
-    return Rn(e);
+    return Nn(e);
   }
   _voiceAssistantFocusedMusicQuery(e = "") {
     return R0(e);
@@ -74087,7 +74171,7 @@ class ya extends So {
               <input class="group-player-check" type="checkbox" data-menu-group-player="${this._esc(Q.entity_id)}" data-group-owner="${j ? "true" : "false"}" ${L ? "checked" : ""} ${!O && !N ? "disabled" : ""}>
             </label>
             ${O && !j ? `<button type="button" class="group-quick-connect" data-group-quick="${this._esc(Q.entity_id)}">${ht(this, N ? "group_remove" : "group_add")}<span>${this._esc(N ? this._m("Disconnect", "ניתוק") : this._m("Connect", "חיבור"))}</span></button>` : ""}
-            ${O ? co(this, Q, { inline: !0 }) : ""}
+            ${O ? mo(this, Q, { inline: !0 }) : ""}
           </div>
         `;
     }).join("")}
@@ -74366,7 +74450,7 @@ class ya extends So {
     D === "media_detail" && Mr(t);
     const T = A !== "media_detail" || t.dataset.detailUri === this._state.mobileLibraryDetail?.uri, q = D === A && T ? this._captureMobileMenuScroll(A) : e?.page === A ? e : null, Q = () => {
       if (!C()) return !1;
-      t.dataset.menuPage = A, ["players", "players_active", "group", "group_volume"].includes(A) && ig(this, t), ca(this, t.parentElement, A);
+      t.dataset.menuPage = A, ["players", "players_active", "group", "group_volume"].includes(A) && ig(this, t), ua(this, t.parentElement, A);
       const K = t.querySelector('.media-items-list[data-homeii-virtual-total]:not([data-homeii-virtual-total="0"])');
       K && Ru(this, K), A === "queue" && (t.dataset.queueSignature = this._queueRenderSignature()), q && this._restoreMobileMenuScrollSnapshot(q, A), this._hydrateImages(t), this._bindQueueFlowPicker(t);
       const $ = typeof performance < "u" && typeof performance.now == "function" ? performance.now() : Date.now(), ue = Math.max(0, $ - v);
@@ -74397,7 +74481,7 @@ class ya extends So {
     ];
     t.classList.remove(...P), g?.classList.remove(...P);
     const I = A === "main" ? "sheet-actions" : A === "discovery" ? "sheet-discovery" : A === "simple_wizard" ? "sheet-simple" : A === "players" || A === "players_active" ? "sheet-players" : A === "artist_album_flow" ? "sheet-queue-flow" : A === "queue" ? this._mobileQueueFlowMenuActive() ? "sheet-queue-flow" : "sheet-queue" : A === "media_detail" ? j ? "sheet-artist-detail" : "sheet-media-detail" : V ? "sheet-search" : X ? "sheet-library" : A === "group" ? "sheet-group" : A === "transfer" ? "sheet-transfer" : A === "announcements" ? "sheet-announcements" : A === "settings" || A === "diagnostics" || A === "queue_settings" ? "sheet-settings" : A === "sleep_timer" ? "sheet-schedules" : "";
-    if (I && (t.classList.add(I), g?.classList.add(I)), ca(this, t.parentElement, A), A === "main") {
+    if (I && (t.classList.add(I), g?.classList.add(I)), ua(this, t.parentElement, A), A === "main") {
       this._setMobileMenuHeader(this._i18n("ui.actions_2"), this._menuPageIcon(A)), t.innerHTML = this._mainMenuHtml(), Q();
       return;
     }
@@ -74641,7 +74725,7 @@ class ya extends So {
     ), A === "queue") {
       if (Y) {
         if ((D !== A || !this._state.maQueueState?.queue_id) && (t.innerHTML = this._state.maQueueState?.queue_id ? this._queueMenuHtml() : this._loadingStateHtml(this._i18n("ui.loading"), { notice: !0 }), this._hydrateImages(t), await this._ensureQueueSnapshot(!0)), !C()) return;
-        t.innerHTML = this._queueMenuHtml(), io(this, t), Q(), this._bindQueueFlowPicker(t);
+        t.innerHTML = this._queueMenuHtml(), ro(this, t), Q(), this._bindQueueFlowPicker(t);
         return;
       }
       if ((D !== A || !this._state.maQueueState?.queue_id) && (t.innerHTML = this._state.maQueueState?.queue_id ? this._queueMenuHtml() : this._loadingStateHtml(this._i18n("ui.loading"), { notice: !0 }), this._hydrateImages(t), await this._ensureQueueSnapshot(!0)), !C()) return;
@@ -74664,11 +74748,11 @@ class ya extends So {
           </div>
         </div>
         ${this._queueMenuHtml()}
-      `, io(this, t), Q(), this._bindQueueFlowPicker(t);
+      `, ro(this, t), Q(), this._bindQueueFlowPicker(t);
       return;
     }
     if (A === "players")
-      t.innerHTML = this._playersMenuHtml(), Ws(this, t);
+      t.innerHTML = this._playersMenuHtml(), Js(this, t);
     else if (A === "phone_handoff") ru(this, t);
     else if (A === "players_active") t.innerHTML = this._playersMenuHtml({ activeOnly: !0 });
     else if (A === "sleep_timer") {
@@ -74682,7 +74766,7 @@ class ya extends So {
       return;
     } else if (A === "transfer") t.innerHTML = this._transferMenuHtml();
     else if (A === "listening_scenes") {
-      this._setMobileMenuHeader(this._m("Listening scenes", "סצנות האזנה"), "playlist"), await no(this, t), C() && Q();
+      this._setMobileMenuHeader(this._m("Listening scenes", "סצנות האזנה"), "playlist"), await oo(this, t), C() && Q();
       return;
     } else if (A === "saved_playlists" || A === "volume_rules") {
       this._setMobileMenuHeader(A === "volume_rules" ? this._m("Volume limits", "מגבלות ווליום") : this._m("Engine playlists", "רשימות במנוע"), A === "volume_rules" ? "volume" : "playlist"), A === "volume_rules" ? await rd(this, t) : await Ir(this, t), C() && Q();
@@ -74693,7 +74777,7 @@ class ya extends So {
     } else if (A === "ai_radio") {
       if (this._setMobileMenuHeader(this._m("AI Radio", "רדיו AI"), "radio"), await $A(this, t), !C()) return;
     } else if (A === "group")
-      t.innerHTML = this._groupMenuHtml(), Ws(this, t);
+      t.innerHTML = this._groupMenuHtml(), Js(this, t);
     else if (A === "announcements") t.innerHTML = this._announcementsMenuHtml();
     else if (A === "ungroup_all") {
       if (t.innerHTML = this._loadingStateHtml(this._i18n("ui.disconnecting_player_groups"), { notice: !0 }), await this._ungroupAllPlayers(), !C()) return;
@@ -75270,9 +75354,9 @@ class ya extends So {
       this._flashInteraction(Ni), this._state.mobileVolumeStepButtonsEnabled = Ni.dataset.settingVolumeStepButtons === "on", this._persistMobileAppearance(), this._reopenSettingsMenuPreservingScroll({ rebuild: !0, init: !0 });
       return;
     }
-    const Ft = t.closest("[data-setting-liked-mode]");
-    if (Ft?.dataset.settingLikedMode) {
-      this._flashInteraction(Ft), this._state.mobileLikedMode = Ft.dataset.settingLikedMode, this._persistMobileAppearance(), this._cache.library.delete("liked:ma"), this._reopenSettingsMenuPreservingScroll({ rebuild: !0, init: !0 });
+    const Nt = t.closest("[data-setting-liked-mode]");
+    if (Nt?.dataset.settingLikedMode) {
+      this._flashInteraction(Nt), this._state.mobileLikedMode = Nt.dataset.settingLikedMode, this._persistMobileAppearance(), this._cache.library.delete("liked:ma"), this._reopenSettingsMenuPreservingScroll({ rebuild: !0, init: !0 });
       return;
     }
     const Qe = t.closest("[data-library-tab-search-toggle]");
@@ -75926,7 +76010,7 @@ class nl extends zm {
     typeof a == "function" && a(t), this._config = t, this._render();
   }
   _getConfigValidator() {
-    return Fn.validateMobileCardEditorConfig;
+    return Hn.validateMobileCardEditorConfig;
   }
 }
 class tv extends ya {
@@ -75937,12 +76021,12 @@ class tv extends ya {
     return ya.getConfigForm();
   }
   static async getConfigElement() {
-    return document.createElement(kn);
+    return document.createElement(Mn);
   }
 }
 class iv extends ya {
   static async getConfigElement() {
-    return document.createElement(kn);
+    return document.createElement(Mn);
   }
 }
 class av extends nl {
@@ -75951,7 +76035,7 @@ class rv extends nl {
 }
 customElements.get("homeii-music-flow") || customElements.define("homeii-music-flow", tv);
 customElements.get("homeii-music-mobile") || customElements.define("homeii-music-mobile", iv);
-customElements.get(kn) || customElements.define(kn, nl);
+customElements.get(Mn) || customElements.define(Mn, nl);
 customElements.get("homeii-music-flow-editor") || customElements.define("homeii-music-flow-editor", av);
 customElements.get("homeii-music-mobile-editor") || customElements.define("homeii-music-mobile-editor", rv);
 function sl() {
@@ -76109,7 +76193,7 @@ function ov() {
               return bi[2];
             }
             function Pi(Mt) {
-              var lt = Mt.memory, it = lt.buffer, Me = new Int8Array(it), J = new Int16Array(it), r = new Int32Array(it), te = new Uint8Array(it), Pe = new Uint16Array(it), et = new Uint32Array(it), H = new Float32Array(it), ge = new Float64Array(it), R = Math.imul, M = Math.fround, st = Math.abs, Ue = Math.clz32, Qt = Math.min, zt = Math.max, si = Math.floor, Zt = Math.sqrt, ze = Mt.abort, Ui = Mt.emscripten_resize_heap, dr = Mt.emscripten_memcpy_big, Fr = Mt.fd_close, mr = Mt.fd_write, ze = Mt.abort, pr = Mt.setTempRet0, Nr = Mt.fd_seek, ve = 5282864, Nt = 0;
+              var lt = Mt.memory, it = lt.buffer, Me = new Int8Array(it), J = new Int16Array(it), r = new Int32Array(it), te = new Uint8Array(it), Pe = new Uint16Array(it), et = new Uint32Array(it), H = new Float32Array(it), ge = new Float64Array(it), R = Math.imul, M = Math.fround, st = Math.abs, Ue = Math.clz32, Qt = Math.min, zt = Math.max, si = Math.floor, Zt = Math.sqrt, ze = Mt.abort, Ui = Mt.emscripten_resize_heap, dr = Mt.emscripten_memcpy_big, Fr = Mt.fd_close, mr = Mt.fd_write, ze = Mt.abort, pr = Mt.setTempRet0, Nr = Mt.fd_seek, ve = 5282864, Ht = 0;
               function ma(n) {
                 n = n | 0;
                 var l = 0, d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0;
@@ -76591,7 +76675,7 @@ function ov() {
                 }
                 return ve = G + 16 | 0, n | 0;
               }
-              function $i(n, l, d, u, p, m) {
+              function ea(n, l, d, u, p, m) {
                 var b = 0, f = 0, w = 0, S = 0, B = M(0), z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0;
                 f = ve - 192 | 0, ve = f, w = f, r[w + 136 >> 2] = 0, b = -2;
                 e: {
@@ -76633,7 +76717,7 @@ function ov() {
                                                       }
                                                       if ((b | 0) > (Z | 0)) {
                                                         for (p = b; ; ) {
-                                                          if (z = $i(n, 0, 0, u, (p | 0) < (Z | 0) ? p : Z, 0), (z | 0) < 0) {
+                                                          if (z = ea(n, 0, 0, u, (p | 0) < (Z | 0) ? p : Z, 0), (z | 0) < 0) {
                                                             b = z;
                                                             break d;
                                                           }
@@ -76668,7 +76752,7 @@ function ov() {
                                                         break g;
                                                     }
                                                     if (Le = 1, Ce = R(r[n + 8 >> 2], ce), xe = f - ((((ae | 0) == 1002 ? Ce : 1) << 2) + 15 & -16) | 0, f = xe, ve = f, (ae | 0) == 1002) {
-                                                      $i(n, 0, 0, xe, (G | 0) > (ce | 0) ? ce : G, 0), ae = 1002, p = 1;
+                                                      ea(n, 0, 0, xe, (G | 0) > (ce | 0) ? ce : G, 0), ae = 1002, p = 1;
                                                       break _;
                                                     }
                                                     if (p = (b | 0) < (G | 0), xe = 0, b = -1, !p)
@@ -76692,7 +76776,7 @@ function ov() {
                                               Ie = !m, he = 0, S = 0, b = 0, m = 0, U = 0;
                                               break s;
                                             }
-                                            W = n + W | 0, r[n + 60 >> 2] == 1002 && Zn(W), p = (R(G, 1e3) | 0) / r[n + 12 >> 2] | 0, r[n + 32 >> 2] = (p | 0) > 10 ? p : 10;
+                                            W = n + W | 0, r[n + 60 >> 2] == 1002 && $n(W), p = (R(G, 1e3) | 0) / r[n + 12 >> 2] | 0, r[n + 32 >> 2] = (p | 0) > 10 ? p : 10;
                                             p: {
                                               if (!he)
                                                 break p;
@@ -76758,7 +76842,7 @@ function ov() {
                                             }
                                             if (he = (S | 0) != 0, p = pe - (((S ? 1 : de) << 2) + 15 & -16) | 0, pe = p, ve = p, U = 17, Le = !S & Le, !Le | (ae | 0) == 1002)
                                               break s;
-                                            $i(n, 0, 0, p, (G | 0) > (ce | 0) ? ce : G, 0), xe = p;
+                                            ea(n, 0, 0, p, (G | 0) > (ce | 0) ? ce : G, 0), xe = p;
                                           }
                                           f = n + Fe | 0, p = 13;
                                           s: {
@@ -76932,8 +77016,8 @@ function ov() {
                 Re(36419, 35333, 488), ze();
               }
               function yi(n, l, d, u, p, m, b, f, w, S, B, z, G, W, Z, U, ae, ce, Ae, ne, pe, ye, xe) {
-                var de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = M(0), mt = M(0), St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = M(0), qi = 0, ji = 0, ea = 0, xa = 0, ka = 0, Ma = 0, Sa = 0, Ca = 0, Ba = 0, Ea = 0, za = 0, qa = 0, Ra = 0, Kr = 0, ts = 0, is = 0, as = 0, rs = 0, ns = 0, ss = 0, os = 0, ls = 0, cs = 0, us = 0, ds = 0, ms = 0, ps = 0, _s = 0, hs = 0, As = 0, gs = 0, bs = 0, ys = 0, fs = 0, vs = 0, ws = 0, xs = 0, ks = M(0), Ms = 0, Ss = 0, Cs = 0, Bs = 0, Es = 0, Ps = 0, Is = 0, Qs = 0, Ds = 0, Ts = 0, Ls = 0, zs = 0, qs = 0, Rs = 0, Ol = 0, Yl = 0, Vl = 0, Wl = 0, Kl = 0, Jl = 0, Zl = 0, Xl = M(0);
-                Le = ve - 1568 | 0, Ce = Le, ve = Ce, Fe = 1, qt = r[l + 32 >> 2], ts = qt + (d << 1) | 0, ui = J[ts >> 1] << ce, qi = m ? 2 : 1, tt = Ce - ((R(qi, (J[((r[l + 8 >> 2] << 1) + qt | 0) - 2 >> 1] << ce) - ui | 0) << 2) + 15 & -16) | 0, Ie = tt, ve = Ie, Le = r[l + 8 >> 2], Ye = J[((Le << 1) + qt | 0) - 2 >> 1], Vt = Ye << ce << 2, ji = !z & ((n | 0) != 0 & (m | 0) != 0) & (pe | 0) > 7, za = ji | !n, ei = S ? 1 << ce : 1;
+                var de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = M(0), mt = M(0), St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = M(0), qi = 0, ji = 0, ta = 0, xa = 0, ka = 0, Ma = 0, Sa = 0, Ca = 0, Ba = 0, Ea = 0, za = 0, qa = 0, Ra = 0, Kr = 0, as = 0, rs = 0, ns = 0, ss = 0, os = 0, ls = 0, cs = 0, us = 0, ds = 0, ms = 0, ps = 0, _s = 0, hs = 0, As = 0, gs = 0, bs = 0, ys = 0, fs = 0, vs = 0, ws = 0, xs = 0, ks = 0, Ms = 0, Ss = M(0), Cs = 0, Bs = 0, Es = 0, Ps = 0, Is = 0, Qs = 0, Ds = 0, Ts = 0, Ls = 0, zs = 0, qs = 0, Rs = 0, Fs = 0, Ns = 0, Ol = 0, Yl = 0, Vl = 0, Wl = 0, Kl = 0, Jl = 0, Zl = 0, Xl = M(0);
+                Le = ve - 1568 | 0, Ce = Le, ve = Ce, Fe = 1, qt = r[l + 32 >> 2], as = qt + (d << 1) | 0, ui = J[as >> 1] << ce, qi = m ? 2 : 1, tt = Ce - ((R(qi, (J[((r[l + 8 >> 2] << 1) + qt | 0) - 2 >> 1] << ce) - ui | 0) << 2) + 15 & -16) | 0, Ie = tt, ve = Ie, Le = r[l + 8 >> 2], Ye = J[((Le << 1) + qt | 0) - 2 >> 1], Vt = Ye << ce << 2, ji = !z & ((n | 0) != 0 & (m | 0) != 0) & (pe | 0) > 7, za = ji | !n, ei = S ? 1 << ce : 1;
                 e: {
                   if (ji) {
                     Fe = J[(Le << 1) + qt >> 1] - Ye << ce, ot = Ie - ((Fe << 2) + 15 & -16) | 0, Ie = ot, ve = Ie;
@@ -76941,31 +77025,31 @@ function ov() {
                   }
                   ot = p + Vt | 0;
                 }
-                if (Le = (Fe << 2) + 15 & -16, is = Ie - Le | 0, Ie = is, ve = Ie, as = Ie - Le | 0, Ie = as, ve = Ie, rs = Ie - Le | 0, Ie = rs, ve = Ie, ns = Ie - Le | 0, Ie = ns, ve = Ie, qa = Ie - Le | 0, ve = qa, r[Ce + 1532 >> 2] = ae, r[Ce + 1540 >> 2] = f, r[Ce + 1520 >> 2] = G, r[Ce + 1504 >> 2] = n, r[Ce + 1512 >> 2] = l, Le = r[ne >> 2], r[Ce + 1556 >> 2] = xe, r[Ce + 1548 >> 2] = ye, r[Ce + 1524 >> 2] = B, r[Ce + 1544 >> 2] = Le, n = (ei | 0) > 1, r[Ce + 1560 >> 2] = n, r[Ce + 1552 >> 2] = 0, r[Ce + 1508 >> 2] = za, (d | 0) < (u | 0)) {
-                  for (Ol = m ? tt : 0, Yl = (B | 0) != 3 | n, Qi = ae + 28 | 0, Di = ae + 8 | 0, Vl = za ^ 1, ye = qi - 1 | 0, ss = d + 2 | 0, ea = d + 1 | 0, os = u - 1 | 0, Le = 0 - ui << 2, Vt = (tt + Vt | 0) - (ui << 2) | 0, Wl = Le + Vt | 0, mi = Le + tt | 0, ls = -1 << ei ^ -1, xa = d, B = 1; ; ) {
+                if (Le = (Fe << 2) + 15 & -16, rs = Ie - Le | 0, Ie = rs, ve = Ie, ns = Ie - Le | 0, Ie = ns, ve = Ie, ss = Ie - Le | 0, Ie = ss, ve = Ie, os = Ie - Le | 0, Ie = os, ve = Ie, qa = Ie - Le | 0, ve = qa, r[Ce + 1532 >> 2] = ae, r[Ce + 1540 >> 2] = f, r[Ce + 1520 >> 2] = G, r[Ce + 1504 >> 2] = n, r[Ce + 1512 >> 2] = l, Le = r[ne >> 2], r[Ce + 1556 >> 2] = xe, r[Ce + 1548 >> 2] = ye, r[Ce + 1524 >> 2] = B, r[Ce + 1544 >> 2] = Le, n = (ei | 0) > 1, r[Ce + 1560 >> 2] = n, r[Ce + 1552 >> 2] = 0, r[Ce + 1508 >> 2] = za, (d | 0) < (u | 0)) {
+                  for (Ol = m ? tt : 0, Yl = (B | 0) != 3 | n, Qi = ae + 28 | 0, Di = ae + 8 | 0, Vl = za ^ 1, ye = qi - 1 | 0, ls = d + 2 | 0, ta = d + 1 | 0, cs = u - 1 | 0, Le = 0 - ui << 2, Vt = (tt + Vt | 0) - (ui << 2) | 0, Wl = Le + Vt | 0, mi = Le + tt | 0, us = -1 << ei ^ -1, xa = d, B = 1; ; ) {
                     xe = xa, r[Ce + 1516 >> 2] = xe;
                     e: {
                       t: {
                         if (xa = xe + 1 | 0, St = (xe << 1) + qt | 0, n = J[St >> 1] << ce, Le = (J[(xa << 1) + qt >> 1] << ce) - n | 0, (Le | 0) > 0) {
-                          Ra = wa(ae), Ie = Z - Ra | 0, r[Ce + 1536 >> 2] = Ie - 1, cs = U - ((d | 0) == (xe | 0) ? 0 : Ra) | 0, Lt = 0;
+                          Ra = wa(ae), Ie = Z - Ra | 0, r[Ce + 1536 >> 2] = Ie - 1, ds = U - ((d | 0) == (xe | 0) ? 0 : Ra) | 0, Lt = 0;
                           i: {
-                            if ((Ae | 0) <= (xe | 0) || (U = Ae - xe | 0, U = r[(xe << 2) + w >> 2] + ((cs | 0) / (((U | 0) < 3 ? U : 3) | 0) | 0) | 0, U = (U | 0) > (Ie | 0) ? Ie : U, Lt = 16383, (U | 0) > 16383))
+                            if ((Ae | 0) <= (xe | 0) || (U = Ae - xe | 0, U = r[(xe << 2) + w >> 2] + ((ds | 0) / (((U | 0) < 3 ? U : 3) | 0) | 0) | 0, U = (U | 0) > (Ie | 0) ? Ie : U, Lt = 16383, (U | 0) > 16383))
                               break i;
                             Lt = (U | 0) > 0 ? U : 0;
                           }
-                          U = n << 2, ti = !za | (((J[St >> 1] << ce) - Le | 0) < J[ts >> 1] << ce ? (xe | 0) != (ea | 0) : 0) ? ti : B ? xe : ti || xe, n = m + U | 0, us = (xe | 0) != (ea | 0);
+                          U = n << 2, ti = !za | (((J[St >> 1] << ce) - Le | 0) < J[as >> 1] << ce ? (xe | 0) != (ta | 0) : 0) ? ti : B ? xe : ti || xe, n = m + U | 0, ms = (xe | 0) != (ta | 0);
                           i: {
-                            if (us || (Ie = r[l + 32 >> 2], Fe = J[Ie + (ea << 1) >> 1], B = Fe - J[(d << 1) + Ie >> 1] << ce, S = B << 2, Ie = J[(ss << 1) + Ie >> 1] - Fe << ce, Fe = (B << 1) - Ie << 2, Ie = Ie - B << 2, kt(tt + S | 0, tt + Fe | 0, Ie), !z))
+                            if (ms || (Ie = r[l + 32 >> 2], Fe = J[Ie + (ta << 1) >> 1], B = Fe - J[(d << 1) + Ie >> 1] << ce, S = B << 2, Ie = J[(ls << 1) + Ie >> 1] - Fe << ce, Fe = (B << 1) - Ie << 2, Ie = Ie - B << 2, kt(tt + S | 0, tt + Fe | 0, Ie), !z))
                               break i;
                             kt(S + Vt | 0, Fe + Vt | 0, Ie);
                           }
-                          fi = m ? n : 0, pe = p + U | 0, Kr = xe << 2, U = r[Kr + W >> 2], r[Ce + 1528 >> 2] = U, Ye = r[l + 12 >> 2] > (xe | 0), ot = Ye ? ot : 0, Mi = (xe | 0) == (os | 0), Ti = Mi ? 0 : ot, Ze = -1;
+                          fi = m ? n : 0, pe = p + U | 0, Kr = xe << 2, U = r[Kr + W >> 2], r[Ce + 1528 >> 2] = U, Ye = r[l + 12 >> 2] > (xe | 0), ot = Ye ? ot : 0, Mi = (xe | 0) == (cs | 0), Ti = Mi ? 0 : ot, Ze = -1;
                           i: {
                             if (!ti) {
-                              n = ls, Ie = n;
+                              n = us, Ie = n;
                               break i;
                             }
-                            if (n = ls, Ie = n, !((U | 0) < 0 | Yl))
+                            if (n = us, Ie = n, !((U | 0) < 0 | Yl))
                               break i;
                             for (U = ((J[(ti << 1) + qt >> 1] << ce) - ui | 0) - Le | 0, Ze = (U | 0) > 0 ? U : 0, n = ui + Ze | 0, U = ti; Ie = U, U = U - 1 | 0, J[(U << 1) + qt >> 1] << ce > (n | 0); )
                               ;
@@ -76996,7 +77080,7 @@ function ov() {
                             break t;
                           B = Ze << 2, Fe = (Ze | 0) == -1, Ye = Fe ? 0 : tt + B | 0, U = Lt >>> 1 | 0;
                           i: {
-                            if ((xe | 0) == (os | 0)) {
+                            if ((xe | 0) == (cs | 0)) {
                               Ze = 0, B = Fe ? 0 : B + Vt | 0, pe = _a(Ce + 1504 | 0, pe, Le, U, ei, Ye, ce, 0, M(1), ot, n);
                               break i;
                             }
@@ -77010,25 +77094,25 @@ function ov() {
                       t: {
                         if (S) {
                           if (!(ji ^ 1 | (G | 0) <= (xe | 0))) {
-                            for (ct = H[f + Kr >> 2], mt = H[(r[l + 8 >> 2] + xe << 2) + f >> 2], ds = r[ae + 4 >> 2], ms = r[ae >> 2], he = Di, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, ps = Ce + 1496 | 0, de = ps, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1488 >> 2] = B, r[U + 1492 >> 2] = de, Ti = r[ae + 24 >> 2], _s = U + 1480 | 0, r[_s >> 2] = r[Qi + 16 >> 2], hs = U + 1472 | 0, he = Qi, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, de = hs, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1464 >> 2] = B, r[U + 1468 >> 2] = de, As = U + 1408 | 0, ka = U + 1560 | 0, r[As >> 2] = r[ka >> 2], gs = U + 1400 | 0, fi = U + 1552 | 0, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], B = de, de = gs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ma = Ce + 1544 | 0, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], B = U, bs = Ce + 1392 | 0, U = bs, r[U >> 2] = B, r[U + 4 >> 2] = de, Sa = Ce + 1536 | 0, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], B = de, ys = Ce + 1384 | 0, de = ys, r[de >> 2] = B, r[de + 4 >> 2] = U, Ca = Ce + 1528 | 0, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], B = U, fs = Ce + 1376 | 0, U = fs, r[U >> 2] = B, r[U + 4 >> 2] = de, Ba = Ce + 1520 | 0, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], B = de, vs = Ce + 1368 | 0, de = vs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ea = Ce + 1512 | 0, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], B = U, ws = Ce + 1360 | 0, U = ws, r[U >> 2] = B, r[U + 4 >> 2] = de, he = Ce, de = r[he + 1504 >> 2], U = r[he + 1508 >> 2], B = de, de = he, r[de + 1352 >> 2] = B, r[de + 1356 >> 2] = U, z = Le << 2, B = kt(is, pe, z), Fe = kt(as, S, z), r[fi >> 2] = -1, U = 0, xs = n | Ie, n = 0, Li = M((ct < mt ? ct : mt) / M(3)), ks = M(mt + Li), Li = M(ct + Li), ct = M(0), Ze = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, Kl = Un(de + 1504 | 0, pe, S, Le, Lt, ei, Ze, ce, n, ot, xs), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + pe >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
+                            for (ct = H[f + Kr >> 2], mt = H[(r[l + 8 >> 2] + xe << 2) + f >> 2], ps = r[ae + 4 >> 2], _s = r[ae >> 2], he = Di, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, hs = Ce + 1496 | 0, de = hs, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1488 >> 2] = B, r[U + 1492 >> 2] = de, Ti = r[ae + 24 >> 2], As = U + 1480 | 0, r[As >> 2] = r[Qi + 16 >> 2], gs = U + 1472 | 0, he = Qi, de = r[he + 8 >> 2], U = r[he + 12 >> 2], B = de, de = gs, r[de >> 2] = B, r[de + 4 >> 2] = U, de = r[he + 4 >> 2], U = r[he >> 2], B = U, U = Ce, r[U + 1464 >> 2] = B, r[U + 1468 >> 2] = de, bs = U + 1408 | 0, ka = U + 1560 | 0, r[bs >> 2] = r[ka >> 2], ys = U + 1400 | 0, fi = U + 1552 | 0, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], B = de, de = ys, r[de >> 2] = B, r[de + 4 >> 2] = U, Ma = Ce + 1544 | 0, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], B = U, fs = Ce + 1392 | 0, U = fs, r[U >> 2] = B, r[U + 4 >> 2] = de, Sa = Ce + 1536 | 0, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], B = de, vs = Ce + 1384 | 0, de = vs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ca = Ce + 1528 | 0, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], B = U, ws = Ce + 1376 | 0, U = ws, r[U >> 2] = B, r[U + 4 >> 2] = de, Ba = Ce + 1520 | 0, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], B = de, xs = Ce + 1368 | 0, de = xs, r[de >> 2] = B, r[de + 4 >> 2] = U, Ea = Ce + 1512 | 0, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], B = U, ks = Ce + 1360 | 0, U = ks, r[U >> 2] = B, r[U + 4 >> 2] = de, he = Ce, de = r[he + 1504 >> 2], U = r[he + 1508 >> 2], B = de, de = he, r[de + 1352 >> 2] = B, r[de + 1356 >> 2] = U, z = Le << 2, B = kt(rs, pe, z), Fe = kt(ns, S, z), r[fi >> 2] = -1, U = 0, Ms = n | Ie, n = 0, Li = M((ct < mt ? ct : mt) / M(3)), Ss = M(mt + Li), Li = M(ct + Li), ct = M(0), Ze = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, Kl = Gn(de + 1504 | 0, pe, S, Le, Lt, ei, Ze, ce, n, ot, Ms), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + pe >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
                             for (U = 0; n = U << 2, ct = M(ct + M(H[Fe + n >> 2] * H[n + S >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
-                            for (he = ae, U = r[he + 40 >> 2], de = r[he + 44 >> 2], n = U, Ms = Ce + 1456 | 0, U = Ms, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 36 >> 2], de = r[he + 32 >> 2], n = de, Ss = Ce + 1448 | 0, de = Ss, r[de >> 2] = n, r[de + 4 >> 2] = U, de = r[he + 28 >> 2], U = r[he + 24 >> 2], n = U, Cs = Ce + 1440 | 0, U = Cs, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 20 >> 2], de = r[he + 16 >> 2], n = de, Bs = Ce + 1432 | 0, de = Bs, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Di, U = r[he >> 2], de = r[he + 4 >> 2], n = U, Es = Ce + 1424 | 0, U = Es, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ae, de = r[he >> 2], Ie = de, U = r[he + 4 >> 2], n = U, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Ps = Ce + 1296 | 0, U = Ps, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Is = Ce + 1304 | 0, de = Is, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Qs = Ce + 1312 | 0, U = Qs, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ds = Ce + 1320 | 0, de = Ds, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Ts = Ce + 1328 | 0, U = Ts, r[U >> 2] = he, r[U + 4 >> 2] = de, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ls = Ce + 1336 | 0, de = Ls, r[de >> 2] = he, r[de + 4 >> 2] = U, zs = Ce + 1344 | 0, r[zs >> 2] = r[ka >> 2], de = Ce, r[de + 1416 >> 2] = Ie, U = n, r[de + 1420 >> 2] = U, he = de, U = r[de + 1504 >> 2], de = r[de + 1508 >> 2], n = U, U = he, r[U + 1288 >> 2] = n, r[U + 1292 >> 2] = de, Jl = kt(rs, pe, z), Zl = kt(ns, S, z), Mi || kt(qa, (J[St >> 1] << ce << 2) + mi | 0, z), qs = Ti + ms | 0, Rs = ds - Ti | 0, Ye = kt(Ce, qs, Rs), r[ae + 4 >> 2] = ds, r[ae >> 2] = ms, he = ps, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1488 >> 2], de = r[he + 1492 >> 2], n = U, U = Di, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ae + 24 >> 2] = Ti, r[Qi + 16 >> 2] = r[_s >> 2], he = hs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Qi, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1464 >> 2], de = r[he + 1468 >> 2], n = U, U = Qi, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ws, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ea, r[de >> 2] = n, r[de + 4 >> 2] = U, he = vs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ba, r[U >> 2] = n, r[U + 4 >> 2] = de, he = fs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ca, r[de >> 2] = n, r[de + 4 >> 2] = U, he = ys, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Sa, r[U >> 2] = n, r[U + 4 >> 2] = de, he = bs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ma, r[de >> 2] = n, r[de + 4 >> 2] = U, he = gs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = fi, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ka >> 2] = r[As >> 2], he = Ye, de = r[he + 1352 >> 2], U = r[he + 1356 >> 2], n = de, de = he, r[de + 1504 >> 2] = n, r[de + 1508 >> 2] = U, Ie = kt(pe, B, z), S = kt(S, Fe, z), us || (U = r[l + 32 >> 2], pe = J[U + (ea << 1) >> 1], n = pe - J[(d << 1) + U >> 1] << ce, U = J[(ss << 1) + U >> 1] - pe << ce, kt((n << 2) + tt | 0, ((n << 1) - U << 2) + tt | 0, U - n << 2)), r[Ye + 1552 >> 2] = 1, U = 0, n = 0, mt = M(Li * mt), ct = M(ks * ct), Xl = M(mt + ct), ct = M(0), n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, pe = Un(Ye + 1504 | 0, Ie, S, Le, Lt, ei, Ze, ce, n, ot, xs), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + Ie >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
+                            for (he = ae, U = r[he + 40 >> 2], de = r[he + 44 >> 2], n = U, Cs = Ce + 1456 | 0, U = Cs, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 36 >> 2], de = r[he + 32 >> 2], n = de, Bs = Ce + 1448 | 0, de = Bs, r[de >> 2] = n, r[de + 4 >> 2] = U, de = r[he + 28 >> 2], U = r[he + 24 >> 2], n = U, Es = Ce + 1440 | 0, U = Es, r[U >> 2] = n, r[U + 4 >> 2] = de, U = r[he + 20 >> 2], de = r[he + 16 >> 2], n = de, Ps = Ce + 1432 | 0, de = Ps, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Di, U = r[he >> 2], de = r[he + 4 >> 2], n = U, Is = Ce + 1424 | 0, U = Is, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ae, de = r[he >> 2], Ie = de, U = r[he + 4 >> 2], n = U, he = Ea, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Qs = Ce + 1296 | 0, U = Qs, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Ba, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ds = Ce + 1304 | 0, de = Ds, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ca, U = r[he >> 2], de = r[he + 4 >> 2], he = U, Ts = Ce + 1312 | 0, U = Ts, r[U >> 2] = he, r[U + 4 >> 2] = de, he = Sa, de = r[he >> 2], U = r[he + 4 >> 2], he = de, Ls = Ce + 1320 | 0, de = Ls, r[de >> 2] = he, r[de + 4 >> 2] = U, he = Ma, U = r[he >> 2], de = r[he + 4 >> 2], he = U, zs = Ce + 1328 | 0, U = zs, r[U >> 2] = he, r[U + 4 >> 2] = de, he = fi, de = r[he >> 2], U = r[he + 4 >> 2], he = de, qs = Ce + 1336 | 0, de = qs, r[de >> 2] = he, r[de + 4 >> 2] = U, Rs = Ce + 1344 | 0, r[Rs >> 2] = r[ka >> 2], de = Ce, r[de + 1416 >> 2] = Ie, U = n, r[de + 1420 >> 2] = U, he = de, U = r[de + 1504 >> 2], de = r[de + 1508 >> 2], n = U, U = he, r[U + 1288 >> 2] = n, r[U + 1292 >> 2] = de, Jl = kt(ss, pe, z), Zl = kt(os, S, z), Mi || kt(qa, (J[St >> 1] << ce << 2) + mi | 0, z), Fs = Ti + _s | 0, Ns = ps - Ti | 0, Ye = kt(Ce, Fs, Ns), r[ae + 4 >> 2] = ps, r[ae >> 2] = _s, he = hs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1488 >> 2], de = r[he + 1492 >> 2], n = U, U = Di, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ae + 24 >> 2] = Ti, r[Qi + 16 >> 2] = r[As >> 2], he = gs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Qi, r[de + 8 >> 2] = n, r[de + 12 >> 2] = U, he = Ye, U = r[he + 1464 >> 2], de = r[he + 1468 >> 2], n = U, U = Qi, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ks, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ea, r[de >> 2] = n, r[de + 4 >> 2] = U, he = xs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ba, r[U >> 2] = n, r[U + 4 >> 2] = de, he = ws, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ca, r[de >> 2] = n, r[de + 4 >> 2] = U, he = vs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Sa, r[U >> 2] = n, r[U + 4 >> 2] = de, he = fs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ma, r[de >> 2] = n, r[de + 4 >> 2] = U, he = ys, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = fi, r[U >> 2] = n, r[U + 4 >> 2] = de, r[ka >> 2] = r[bs >> 2], he = Ye, de = r[he + 1352 >> 2], U = r[he + 1356 >> 2], n = de, de = he, r[de + 1504 >> 2] = n, r[de + 1508 >> 2] = U, Ie = kt(pe, B, z), S = kt(S, Fe, z), ms || (U = r[l + 32 >> 2], pe = J[U + (ta << 1) >> 1], n = pe - J[(d << 1) + U >> 1] << ce, U = J[(ls << 1) + U >> 1] - pe << ce, kt((n << 2) + tt | 0, ((n << 1) - U << 2) + tt | 0, U - n << 2)), r[Ye + 1552 >> 2] = 1, U = 0, n = 0, mt = M(Li * mt), ct = M(Ss * ct), Xl = M(mt + ct), ct = M(0), n = Mi ? n : (J[St >> 1] << ce << 2) + mi | 0, pe = Gn(Ye + 1504 | 0, Ie, S, Le, Lt, ei, Ze, ce, n, ot, Ms), mt = M(0); n = U << 2, mt = M(mt + M(H[B + n >> 2] * H[n + Ie >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
                             for (U = 0; n = U << 2, ct = M(ct + M(H[Fe + n >> 2] * H[n + S >> 2])), U = U + 1 | 0, (Le | 0) != (U | 0); )
                               ;
-                            M(M(Li * mt) + M(ks * ct)) <= Xl ^ 1 || (U = r[Ye + 1416 >> 2], de = r[he + 1420 >> 2], n = U, U = ae, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ms, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 40 >> 2] = n, r[de + 44 >> 2] = U, he = Ss, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 32 >> 2] = n, r[U + 36 >> 2] = de, he = Cs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 24 >> 2] = n, r[de + 28 >> 2] = U, he = Bs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 16 >> 2] = n, r[U + 20 >> 2] = de, he = Es, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Ps, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ea, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Is, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ba, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Qs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ca, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ds, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Sa, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Ts, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ma, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ls, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = fi, r[de >> 2] = n, r[de + 4 >> 2] = U, r[ka >> 2] = r[zs >> 2], he = Ye, U = r[he + 1288 >> 2], de = r[he + 1292 >> 2], n = U, U = he, r[U + 1504 >> 2] = n, r[U + 1508 >> 2] = de, kt(Ie, Jl, z), kt(S, Zl, z), Mi || kt((J[St >> 1] << ce << 2) + mi | 0, qa, z), kt(qs, Ye, Rs), pe = Kl), z = 0;
+                            M(M(Li * mt) + M(Ss * ct)) <= Xl ^ 1 || (U = r[Ye + 1416 >> 2], de = r[he + 1420 >> 2], n = U, U = ae, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Cs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 40 >> 2] = n, r[de + 44 >> 2] = U, he = Bs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 32 >> 2] = n, r[U + 36 >> 2] = de, he = Es, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = ae, r[de + 24 >> 2] = n, r[de + 28 >> 2] = U, he = Ps, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = ae, r[U + 16 >> 2] = n, r[U + 20 >> 2] = de, he = Is, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Di, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Qs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ea, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ds, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Ba, r[de >> 2] = n, r[de + 4 >> 2] = U, he = Ts, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ca, r[U >> 2] = n, r[U + 4 >> 2] = de, he = Ls, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = Sa, r[de >> 2] = n, r[de + 4 >> 2] = U, he = zs, U = r[he >> 2], de = r[he + 4 >> 2], n = U, U = Ma, r[U >> 2] = n, r[U + 4 >> 2] = de, he = qs, de = r[he >> 2], U = r[he + 4 >> 2], n = de, de = fi, r[de >> 2] = n, r[de + 4 >> 2] = U, r[ka >> 2] = r[Rs >> 2], he = Ye, U = r[he + 1288 >> 2], de = r[he + 1292 >> 2], n = U, U = he, r[U + 1504 >> 2] = n, r[U + 1508 >> 2] = de, kt(Ie, Jl, z), kt(S, Zl, z), Mi || kt((J[St >> 1] << ce << 2) + mi | 0, qa, z), kt(Fs, Ye, Ns), pe = Kl), z = 0;
                             break t;
                           }
-                          z = 0, r[Ce + 1552 >> 2] = 0, U = 0, B = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, U = Mi ? U : (J[St >> 1] << ce << 2) + mi | 0, pe = Un(Ce + 1504 | 0, pe, S, Le, Lt, ei, B, ce, U, ot, n | Ie);
+                          z = 0, r[Ce + 1552 >> 2] = 0, U = 0, B = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, U = Mi ? U : (J[St >> 1] << ce << 2) + mi | 0, pe = Gn(Ce + 1504 | 0, pe, S, Le, Lt, ei, B, ce, U, ot, n | Ie);
                           break t;
                         }
                         z = 0, U = 0, B = (Ze | 0) == -1 ? 0 : (Ze << 2) + tt | 0, U = Mi ? U : (J[St >> 1] << ce << 2) + mi | 0, pe = _a(Ce + 1504 | 0, pe, Le, Lt, ei, B, ce, U, M(1), ot, n | Ie);
                       }
                       U = pe;
                     }
-                    if (n = R(xe, qi), Me[b + n | 0] = pe, Me[(n + ye | 0) + b | 0] = U, U = r[w + Kr >> 2], r[Ce + 1560 >> 2] = 0, U = (Ra + cs | 0) + U | 0, B = Le << 3 < (Lt | 0), (u | 0) == (xa | 0))
+                    if (n = R(xe, qi), Me[b + n | 0] = pe, Me[(n + ye | 0) + b | 0] = U, U = r[w + Kr >> 2], r[Ce + 1560 >> 2] = 0, U = (Ra + ds | 0) + U | 0, B = Le << 3 < (Lt | 0), (u | 0) == (xa | 0))
                       break;
                   }
                   Le = r[Ce + 1544 >> 2];
@@ -77420,7 +77504,7 @@ function ov() {
                         Z = S >> W;
                       }
                       if (ce = l + ce | 0, u = 65536, S = r[n >> 2], (ne | 0) != (S | 0)) {
-                        u = S >> 31, u = Ue(u ^ u + S), S = S << u - 1, W = S, S = R(S >> 16, f) + (R(S & 65535, f) >> 16) | 0, B = S >> 31, b = B, m = ae, B = m >> 31, m = B, B = b, m = ki(S, B, ae, m), b = m, B = Nt, ae = W - (((B & 536870911) << 3 | b >>> 29) & -8) | 0, f = (R(ae >> 16, f) + S | 0) + (R(ae & 65535, f) >> 16) | 0, S = u - w | 0, w = S + 13 | 0, S = S + 29 | 0;
+                        u = S >> 31, u = Ue(u ^ u + S), S = S << u - 1, W = S, S = R(S >> 16, f) + (R(S & 65535, f) >> 16) | 0, B = S >> 31, b = B, m = ae, B = m >> 31, m = B, B = b, m = ki(S, B, ae, m), b = m, B = Ht, ae = W - (((B & 536870911) << 3 | b >>> 29) & -8) | 0, f = (R(ae >> 16, f) + S | 0) + (R(ae & 65535, f) >> 16) | 0, S = u - w | 0, w = S + 13 | 0, S = S + 29 | 0;
                         t: {
                           if ((S | 0) <= 15) {
                             S = 0 - w | 0, w = 2147483647 >>> S | 0, u = -2147483648 >> S, u = ((f | 0) > (w | 0) ? w : (u | 0) > (f | 0) ? u : f) << S;
@@ -77509,7 +77593,7 @@ function ov() {
                             if (u)
                               for (; r[(R(S, 4264) + n | 0) + 2388 >> 2] = 0, S = S + 1 | 0, (S | 0) != (w | 0); )
                                 ;
-                            r[n + 8544 >> 2] < (w | 0) && (U = Xn(n + 4264 | 0), w = r[l + 4 >> 2]), (w | 0) != 1 | r[n + 8544 >> 2] != 2 || (ye = r[l + 12 >> 2] == (R(r[n + 2316 >> 2], 1e3) | 0));
+                            r[n + 8544 >> 2] < (w | 0) && (U = es(n + 4264 | 0), w = r[l + 4 >> 2]), (w | 0) != 1 | r[n + 8544 >> 2] != 2 || (ye = r[l + 12 >> 2] == (R(r[n + 2316 >> 2], 1e3) | 0));
                             c: {
                               if (!(r[n + 2388 >> 2] | (w | 0) < 1))
                                 for (S = 0; ; ) {
@@ -77618,7 +77702,7 @@ function ov() {
                                     for (W = z - 1 | 0, G = z << 2, ae = ce + G | 0, u = 0; ; ) {
                                       if (S = R(u, 4264) + n | 0, r[(G + S | 0) + 2420 >> 2]) {
                                         o: {
-                                          if ((w | 0) != 2 | u || (Vn(p, B + 640 | 0), r[ae >> 2]))
+                                          if ((w | 0) != 2 | u || (Kn(p, B + 640 | 0), r[ae >> 2]))
                                             break o;
                                           jl(p, B + 652 | 0);
                                         }
@@ -77642,7 +77726,7 @@ function ov() {
                               n:
                                 switch (d | 0) {
                                   case 0:
-                                    if (Vn(p, B + 640 | 0), !r[((r[n + 2388 >> 2] << 2) + n | 0) + 6668 >> 2])
+                                    if (Kn(p, B + 640 | 0), !r[((r[n + 2388 >> 2] << 2) + n | 0) + 6668 >> 2])
                                       break a;
                                     break i;
                                   case 2:
@@ -77659,7 +77743,7 @@ function ov() {
                           }
                           Re(9284, 9375, 107), ze();
                         }
-                        if (Vn(p, B + 640 | 0), r[((r[n + 2388 >> 2] << 2) + n | 0) + 6684 >> 2])
+                        if (Kn(p, B + 640 | 0), r[((r[n + 2388 >> 2] << 2) + n | 0) + 6684 >> 2])
                           break i;
                       }
                       jl(p, B + 652 | 0);
@@ -77847,7 +77931,7 @@ function ov() {
                 Re(34088, 34072, 76), ze();
               }
               function pa(n, l, d, u, p, m, b) {
-                var f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = M(0), ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = M(0), Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0, St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ea = M(0);
+                var f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = M(0), ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = M(0), Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0, St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ta = M(0);
                 ne = ve - 80 | 0, ve = ne, Ye = r[n + 8 >> 2], ce = ne, r[ce + 12 >> 2] = 0, r[ce + 8 >> 2] = 0, ye = r[n + 12 >> 2], Ym(n), B = -1, G = r[n >> 2], xe = r[G + 36 >> 2];
                 e: {
                   if ((xe | 0) < 0)
@@ -77889,7 +77973,7 @@ function ov() {
                     t: {
                       if (l)
                         break t;
-                      f = hr(m, 6), f = la(m, f + 4 | 0) + (16 << f) | 0, w = la(m, 3), ((r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 30 | 0) <= (he | 0) && (Vt = yt(m, 35246, 2)), ei = f - 1 | 0, pe = M(M(w + 1 | 0) * M(0.09375));
+                      f = hr(m, 6), f = ca(m, f + 4 | 0) + (16 << f) | 0, w = ca(m, 3), ((r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 30 | 0) <= (he | 0) && (Vt = yt(m, 35246, 2)), ei = f - 1 | 0, pe = M(M(w + 1 | 0) * M(0.09375));
                     }
                     f = (r[m + 20 >> 2] + Ue(r[m + 28 >> 2]) | 0) - 32 | 0;
                   }
@@ -77957,7 +78041,7 @@ function ov() {
                   w = R(Z, ye), f = ui - (w + 15 & -16) | 0, ve = f, B = f - ((R(p, ye) << 2) + 15 & -16) | 0, ve = B, yi(0, G, Ae, W, B, (ye | 0) == 2 ? (p << 2) + B | 0 : 0, f, 0, ne, Lt, fi, r[ce + 8 >> 2], r[ce + 12 >> 2], ot, qt - U | 0, r[ce + 4 >> 2], m, S, d, n + 40 | 0, 0, r[n + 36 >> 2], r[n + 32 >> 2]);
                   t: {
                     if (de) {
-                      if (U = la(m, 1), xl(G, Ae, W, ae, z, l, ((he - r[m + 20 >> 2] | 0) - Ue(r[m + 28 >> 2]) | 0) + 32 | 0, m, ye), !U)
+                      if (U = ca(m, 1), xl(G, Ae, W, ae, z, l, ((he - r[m + 20 >> 2] | 0) - Ue(r[m + 28 >> 2]) | 0) + 32 | 0, m, ye), !U)
                         break t;
                       np(G, B, f, S, ye, p, Ae, W, ae, Ie, Ze, ne, r[n + 40 >> 2], r[n + 36 >> 2]);
                       break t;
@@ -77967,7 +78051,7 @@ function ov() {
                   if (!(Qi ^ 1 | (w | 0) < 1))
                     for (f = 0; r[(f << 2) + ae >> 2] = -1042284544, f = f + 1 | 0, (w | 0) != (f | 0); )
                       ;
-                  for (gl(G, B, ce + 16 | 0, ae, Ae, mt, ye, Ye, Fe, S, r[n + 16 >> 2], tt, r[n + 36 >> 2]), f = 0; w = r[n + 60 >> 2], B = (w | 0) > 15 ? w : 15, r[n + 60 >> 2] = B, w = r[n + 64 >> 2], z = (w | 0) > 15 ? w : 15, r[n + 64 >> 2] = z, w = r[(ce + 16 | 0) + (f << 2) >> 2], On(w, w, z, B, r[G + 44 >> 2], H[n + 72 >> 2], H[n + 68 >> 2], r[n + 80 >> 2], r[n + 76 >> 2], r[G + 60 >> 2], ct, r[n + 36 >> 2]), S && (B = r[G + 44 >> 2], w = (B << 2) + w | 0, On(w, w, r[n + 60 >> 2], ei, p - B | 0, H[n + 68 >> 2], pe, r[n + 76 >> 2], Vt, r[G + 60 >> 2], ct, r[n + 36 >> 2])), f = f + 1 | 0, (xe | 0) != (f | 0); )
+                  for (gl(G, B, ce + 16 | 0, ae, Ae, mt, ye, Ye, Fe, S, r[n + 16 >> 2], tt, r[n + 36 >> 2]), f = 0; w = r[n + 60 >> 2], B = (w | 0) > 15 ? w : 15, r[n + 60 >> 2] = B, w = r[n + 64 >> 2], z = (w | 0) > 15 ? w : 15, r[n + 64 >> 2] = z, w = r[(ce + 16 | 0) + (f << 2) >> 2], Vn(w, w, z, B, r[G + 44 >> 2], H[n + 72 >> 2], H[n + 68 >> 2], r[n + 80 >> 2], r[n + 76 >> 2], r[G + 60 >> 2], ct, r[n + 36 >> 2]), S && (B = r[G + 44 >> 2], w = (B << 2) + w | 0, Vn(w, w, r[n + 60 >> 2], ei, p - B | 0, H[n + 68 >> 2], pe, r[n + 76 >> 2], Vt, r[G + 60 >> 2], ct, r[n + 36 >> 2])), f = f + 1 | 0, (xe | 0) != (f | 0); )
                     ;
                   r[n + 64 >> 2] = r[n + 60 >> 2], f = r[n + 68 >> 2], H[n + 68 >> 2] = pe, r[n + 72 >> 2] = f, f = r[n + 76 >> 2], r[n + 76 >> 2] = Vt, r[n + 80 >> 2] = f, r[n + 60 >> 2] = ei, S && (r[n + 80 >> 2] = Vt, H[n + 72 >> 2] = pe, r[n + 64 >> 2] = ei), (ye | 0) == 1 && (S = Z << 2, kt(ae + S | 0, ae, S));
                   t: {
@@ -77980,7 +78064,7 @@ function ov() {
                     }
                     if (S = Z << 3, kt(Ze, Ie, S), kt(Ie, ae, S), (Z | 0) < 1)
                       break t;
-                    for (ea = r[n + 52 >> 2] < 10 ? M(M(mi | 0) * M(0.0010000000474974513)) : M(1), w = (St | 0) > 1 ? St : 1, S = 0; f = S << 2, xe = Mi + f | 0, pe = M(ea + H[xe >> 2]), Le = H[f + ae >> 2], H[xe >> 2] = pe < Le ? pe : Le, S = S + 1 | 0, (S | 0) != (w | 0); )
+                    for (ta = r[n + 52 >> 2] < 10 ? M(M(mi | 0) * M(0.0010000000474974513)) : M(1), w = (St | 0) > 1 ? St : 1, S = 0; f = S << 2, xe = Mi + f | 0, pe = M(ta + H[xe >> 2]), Le = H[f + ae >> 2], H[xe >> 2] = pe < Le ? pe : Le, S = S + 1 | 0, (S | 0) != (w | 0); )
                       ;
                   }
                   if (S = 0, (Ae | 0) > 0)
@@ -78243,7 +78327,7 @@ function ov() {
                                                   }
                                                   n = n - (f << 1) | 0;
                                                 }
-                                                f = R(n, 3), Ae = (n | 0) > (w | 0), Yn(ce, Ae ? ((w ^ -1) + G | 0) + n | 0 : f, Ae ? (G - w | 0) + n | 0 : f + 3 | 0, W);
+                                                f = R(n, 3), Ae = (n | 0) > (w | 0), Wn(ce, Ae ? ((w ^ -1) + G | 0) + n | 0 : f, Ae ? (G - w | 0) + n | 0 : f + 3 | 0, W);
                                                 break o;
                                               }
                                               if (!S && (f | 0) <= 1)
@@ -78262,7 +78346,7 @@ function ov() {
                                             }
                                             S = z + 1 | 0, d = S, S = (S << 1) - ql((n ^ -1) + u << 3 | 1) >>> 1 | 0, n = d - S | 0, d = u - (R(n, (z - S | 0) + 2 | 0) >> 1) | 0;
                                           }
-                                          Yn(f, d, n + d | 0, u), w = (S << 14 >>> 0) / (z >>> 0) | 0;
+                                          Wn(f, d, n + d | 0, u), w = (S << 14 >>> 0) / (z >>> 0) | 0;
                                           break r;
                                         }
                                         if (!S)
@@ -78340,7 +78424,7 @@ function ov() {
               }
               function Nm(n, l, d, u) {
                 var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = 0, Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = 0;
-                p = ve + -64 | 0, ve = p, ae = p - ((r[n + 2328 >> 2] + r[n + 2336 >> 2] << 2) + 15 & -16) | 0, m = ae, ve = m, z = m - ((r[n + 2336 >> 2] << 1) + 15 & -16) | 0, ve = z, S = p, r[p + 8 >> 2] = r[n + 4244 >> 2] >> 6, Ie = r[n + 4248 >> 2], Le = Ie >> 6, r[p + 12 >> 2] = Le, r[n + 2376 >> 2] && (m = n + 4210 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4202 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4194 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4186 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0), w = n + 4 | 0, wp(S + 52 | 0, S + 60 | 0, S + 48 | 0, S + 56 | 0, w, S + 8 | 0, r[n + 2332 >> 2], r[n + 2324 >> 2]), ne = Pe[n + 4228 >> 1], pe = r[n + 4260 >> 2], he = r[n + 4256 >> 2], m = r[n + 4160 >> 2], f = r[n + 4164 >> 2], U = r[S + 56 >> 2], ye = r[S + 52 >> 2], ce = r[S + 60 >> 2], Ce = r[S + 48 >> 2], b = n + 4186 | 0, Jn(b, r[n + 2340 >> 2], 64881), p = r[n + 2340 >> 2], kt(S + 16 | 0, b, p << 1), xe = ((m | 0) < 1 ? m : 1) << 1, B = J[xe + ((f | 0) == 2 ? 2234 : 2238) >> 1];
+                p = ve + -64 | 0, ve = p, ae = p - ((r[n + 2328 >> 2] + r[n + 2336 >> 2] << 2) + 15 & -16) | 0, m = ae, ve = m, z = m - ((r[n + 2336 >> 2] << 1) + 15 & -16) | 0, ve = z, S = p, r[p + 8 >> 2] = r[n + 4244 >> 2] >> 6, Ie = r[n + 4248 >> 2], Le = Ie >> 6, r[p + 12 >> 2] = Le, r[n + 2376 >> 2] && (m = n + 4210 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4202 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4194 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0, m = n + 4186 | 0, J[m >> 1] = 0, J[m + 2 >> 1] = 0, J[m + 4 >> 1] = 0, J[m + 6 >> 1] = 0), w = n + 4 | 0, wp(S + 52 | 0, S + 60 | 0, S + 48 | 0, S + 56 | 0, w, S + 8 | 0, r[n + 2332 >> 2], r[n + 2324 >> 2]), ne = Pe[n + 4228 >> 1], pe = r[n + 4260 >> 2], he = r[n + 4256 >> 2], m = r[n + 4160 >> 2], f = r[n + 4164 >> 2], U = r[S + 56 >> 2], ye = r[S + 52 >> 2], ce = r[S + 60 >> 2], Ce = r[S + 48 >> 2], b = n + 4186 | 0, Xn(b, r[n + 2340 >> 2], 64881), p = r[n + 2340 >> 2], kt(S + 16 | 0, b, p << 1), xe = ((m | 0) < 1 ? m : 1) << 1, B = J[xe + ((f | 0) == 2 ? 2234 : 2238) >> 1];
                 e: {
                   if (r[n + 4160 >> 2])
                     break e;
@@ -78348,7 +78432,7 @@ function ov() {
                     m = 16384 - (Pe[n + 4184 >> 1] + (Pe[n + 4182 >> 1] + (Pe[n + 4180 >> 1] + (Pe[n + 4176 >> 1] + Pe[n + 4178 >> 1] | 0) | 0) | 0) | 0) | 0, ne = R(J[n + 4240 >> 1], (m << 16 >> 16 > 3277 ? m : 3277) & 65535) >>> 14 | 0;
                     break e;
                   }
-                  p = jn(b, p), p = (p | 0) < 134217728 ? p : 134217728, p = (p | 0) > 4194304 ? p : 4194304, B = (R(p << 3 & 65528, B) >> 16) + R(p >>> 13 & 65535, B) >> 14, p = r[n + 2340 >> 2], ne = 16384;
+                  p = On(b, p), p = (p | 0) < 134217728 ? p : 134217728, p = (p | 0) > 4194304 ? p : 4194304, B = (R(p << 3 & 65528, B) >> 16) + R(p >>> 13 & 65535, B) >> 14, p = r[n + 2340 >> 2], ne = 16384;
                 }
                 if (m = r[n + 2336 >> 2], W = (r[n + 4172 >> 2] >> 7) + 1 >> 1, b = (m - W | 0) - p | 0, (b | 0) > 2) {
                   Ye = r[n + 4224 >> 2], b = b - 2 | 0, f = b << 1, Ml(z + f | 0, (n + f | 0) + 1348 | 0, S + 16 | 0, m - b | 0, p, u), p = r[n + 4248 >> 2], u = p >> 31, f = u ^ u + p, G = Ue(f), p = p << G - 1, u = p >> 16, Z = 536870911 / (u | 0) | 0, Ae = (Z >> 15) + 1 >> 1, de = p & 65535, Z = Z << 16, p = Z >> 16, u = 0 - ((R(de, p) >> 16) + R(u, p) << 3) | 0, p = ((R(u, Ae) + Z | 0) + R(u >> 16, p) | 0) + (R(u & 65528, p) >> 16) | 0, u = 16 - G | 0;
@@ -78472,7 +78556,7 @@ function ov() {
                     if (m = r[n + 4152 >> 2], (u | 0) >= 1)
                       for (f = 0; m = R(m, 196314165) + 907633515 | 0, r[(f << 2) + b >> 2] = r[(((m >> 24 & p) << 2) + n | 0) + 2772 >> 2], f = f + 1 | 0, (f | 0) != (u | 0); )
                         ;
-                    r[n + 4152 >> 2] = m, Hn(S, n + 4052 | 0, r[n + 2340 >> 2], r[n + 4168 >> 2]), p = n + 4140 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 56 >> 2] = b, r[w + 60 >> 2] = m, p = n + 4132 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[w + 48 >> 2] = m, r[w + 52 >> 2] = b, p = n + 4124 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 40 >> 2] = b, r[w + 44 >> 2] = m, p = n + 4116 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[w + 32 >> 2] = m, r[w + 36 >> 2] = b, p = n + 4108 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 24 >> 2] = b, r[w + 28 >> 2] = m, p = n + 4100 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[w + 16 >> 2] = m, r[w + 20 >> 2] = b, p = n + 4092 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 8 >> 2] = b, r[w + 12 >> 2] = m, G = n + 4084 | 0, p = G, m = r[p >> 2], b = r[p + 4 >> 2], r[w >> 2] = m, r[w + 4 >> 2] = b;
+                    r[n + 4152 >> 2] = m, jn(S, n + 4052 | 0, r[n + 2340 >> 2], r[n + 4168 >> 2]), p = n + 4140 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 56 >> 2] = b, r[w + 60 >> 2] = m, p = n + 4132 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[w + 48 >> 2] = m, r[w + 52 >> 2] = b, p = n + 4124 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 40 >> 2] = b, r[w + 44 >> 2] = m, p = n + 4116 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[w + 32 >> 2] = m, r[w + 36 >> 2] = b, p = n + 4108 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 24 >> 2] = b, r[w + 28 >> 2] = m, p = n + 4100 | 0, m = r[p >> 2], b = r[p + 4 >> 2], r[w + 16 >> 2] = m, r[w + 20 >> 2] = b, p = n + 4092 | 0, b = r[p >> 2], m = r[p + 4 >> 2], r[w + 8 >> 2] = b, r[w + 12 >> 2] = m, G = n + 4084 | 0, p = G, m = r[p >> 2], b = r[p + 4 >> 2], r[w >> 2] = m, r[w + 4 >> 2] = b;
                     i: {
                       a:
                         switch (U = r[n + 2340 >> 2], U - 10 | 0) {
@@ -78551,7 +78635,7 @@ function ov() {
                 kt(ce, (W << 2) + G | 0, ae << 2), ve = pe;
               }
               function Um(n, l, d) {
-                var u = 0, p = 0, m = 0, b = 0, f = M(0), w = 0, S = M(0), B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = M(0), ne = 0, pe = 0, ye = 0, xe = M(0), de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = M(0), Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = M(0), St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ea = 0, xa = 0, ka = 0, Ma = 0, Sa = 0, Ca = 0, Ba = 0, Ea = 0, za = 0, qa = 0, Ra = 0;
+                var u = 0, p = 0, m = 0, b = 0, f = M(0), w = 0, S = M(0), B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = M(0), ne = 0, pe = 0, ye = 0, xe = M(0), de = 0, he = 0, Ce = 0, Ie = 0, Le = 0, Fe = M(0), Ye = 0, Ze = 0, tt = 0, ot = 0, ct = 0, mt = M(0), St = 0, Lt = 0, qt = 0, Vt = 0, ei = 0, ti = 0, ui = 0, mi = 0, fi = 0, Mi = 0, Qi = 0, Di = 0, Ti = 0, Li = 0, qi = 0, ji = 0, ta = 0, xa = 0, ka = 0, Ma = 0, Sa = 0, Ca = 0, Ba = 0, Ea = 0, za = 0, qa = 0, Ra = 0;
                 for (B = ve - 4320 | 0, m = B, ve = m, Z = r[n + 8 >> 2], Ie = (Z | 0) > 1 ? Z : 1, ct = 0 - l | 0, W = r[n >> 2], U = r[W + 4 >> 2], w = U + 2048 | 0, z = r[W + 32 >> 2], ce = r[W + 8 >> 2]; p = u << 2, b = ((R(u, w) << 2) + n | 0) + 92 | 0, r[p + (m + 4312 | 0) >> 2] = b, r[(m + 4304 | 0) + p >> 2] = ((ct << 2) + b | 0) - -8192, u = u + 1 | 0, (Ie | 0) != (u | 0); )
                   ;
                 Ye = ((R(w, Z) << 2) + n | 0) + 92 | 0, ae = r[n + 20 >> 2], he = r[n + 52 >> 2];
@@ -78571,7 +78655,7 @@ function ov() {
                             if (w = J[(G << 1) + z >> 1], b = (w << d) + pe | 0, u = 0, G = G + 1 | 0, w = J[(G << 1) + z >> 1] - w << d, (w | 0) >= 1)
                               for (; Ze = (u + b << 2) + B | 0, p = __(p), H[Ze >> 2] = p >> 20, u = u + 1 | 0, (w | 0) != (u | 0); )
                                 ;
-                            if (Wn((b << 2) + B | 0, w, M(1), r[n + 36 >> 2]), (G | 0) == (ye | 0))
+                            if (Jn((b << 2) + B | 0, w, M(1), r[n + 36 >> 2]), (G | 0) == (ye | 0))
                               break;
                           }
                         if (ce = ce + 1 | 0, (ce | 0) == (Z | 0))
@@ -78589,7 +78673,7 @@ function ov() {
                     }
                     d = r[n + 48 >> 2], mt = M(0.800000011920929);
                   }
-                  for (u = d << 1, Le = (u | 0) < 1024 ? u : 1024, u = Le >> 1, ye = (u | 0) > 1 ? u : 1, pe = B - ((U << 2) + 15 & -16) | 0, p = pe, ve = p, ae = 1024 - Le | 0, ce = 1024 - u | 0, tt = Le << 2, St = (m - tt | 0) + 4304 | 0, Ce = (U | 0) / 2 | 0, Z = 1024 - d | 0, G = l + U | 0, Vt = G << 2, B = 2048 - l | 0, Lt = B << 2, ot = p - (tt + 15 & -16) | 0, ve = ot, w = m + 208 | 0, ne = r[W + 60 >> 2], ei = 2047 - l << 2, ti = 2046 - l << 2, ui = 2045 - l << 2, mi = 2044 - l << 2, fi = 2043 - l << 2, Mi = 2042 - l << 2, Qi = 2041 - l << 2, Di = 2040 - l << 2, Ti = 2039 - l << 2, Li = 2038 - l << 2, qi = 2037 - l << 2, ji = 2036 - l << 2, ea = 2035 - l << 2, xa = 2034 - l << 2, ka = 2033 - l << 2, Ma = 2032 - l << 2, Sa = 2031 - l << 2, Ca = 2030 - l << 2, Ba = 2029 - l << 2, Ea = 2028 - l << 2, za = 2027 - l << 2, qa = 2026 - l << 2, Ra = 2025 - l << 2, Ze = 2024 - l << 2, W = 0; ; ) {
+                  for (u = d << 1, Le = (u | 0) < 1024 ? u : 1024, u = Le >> 1, ye = (u | 0) > 1 ? u : 1, pe = B - ((U << 2) + 15 & -16) | 0, p = pe, ve = p, ae = 1024 - Le | 0, ce = 1024 - u | 0, tt = Le << 2, St = (m - tt | 0) + 4304 | 0, Ce = (U | 0) / 2 | 0, Z = 1024 - d | 0, G = l + U | 0, Vt = G << 2, B = 2048 - l | 0, Lt = B << 2, ot = p - (tt + 15 & -16) | 0, ve = ot, w = m + 208 | 0, ne = r[W + 60 >> 2], ei = 2047 - l << 2, ti = 2046 - l << 2, ui = 2045 - l << 2, mi = 2044 - l << 2, fi = 2043 - l << 2, Mi = 2042 - l << 2, Qi = 2041 - l << 2, Di = 2040 - l << 2, Ti = 2039 - l << 2, Li = 2038 - l << 2, qi = 2037 - l << 2, ji = 2036 - l << 2, ta = 2035 - l << 2, xa = 2034 - l << 2, ka = 2033 - l << 2, Ma = 2032 - l << 2, Sa = 2031 - l << 2, Ca = 2030 - l << 2, Ba = 2029 - l << 2, Ea = 2028 - l << 2, za = 2027 - l << 2, qa = 2026 - l << 2, Ra = 2025 - l << 2, Ze = 2024 - l << 2, W = 0; ; ) {
                     for (b = r[(m + 4312 | 0) + (W << 2) >> 2], u = 0; p = u << 2, r[p + (m + 112 | 0) >> 2] = r[(p + b | 0) + 4e3 >> 2], u = u + 1 | 0, (u | 0) != 1048; )
                       ;
                     t: {
@@ -78607,7 +78691,7 @@ function ov() {
                     if (u = Qa(b, (l << 2) + b | 0, Lt), xe = M(0), S = M(0), de = (G | 0) < 1, !de)
                       for (Fe = M(Zt(M((f > Ae ? Ae : f) / f))), f = M(mt * Fe), p = 0, b = 0; z = (d | 0) > (b | 0), f = z ? f : M(Fe * f), b = b - (z ? 0 : d) | 0, z = Z + b | 0, H[(p + B << 2) + u >> 2] = f * H[(z << 2) + w >> 2], b = b + 1 | 0, Ae = H[((z - l << 2) + u | 0) + 4096 >> 2], S = M(S + M(Ae * Ae)), p = p + 1 | 0, (G | 0) != (p | 0); )
                         ;
-                    r[m >> 2] = r[u + ei >> 2], r[m + 4 >> 2] = r[u + ti >> 2], r[m + 8 >> 2] = r[u + ui >> 2], r[m + 12 >> 2] = r[u + mi >> 2], r[m + 16 >> 2] = r[u + fi >> 2], r[m + 20 >> 2] = r[u + Mi >> 2], r[m + 24 >> 2] = r[u + Qi >> 2], r[m + 28 >> 2] = r[u + Di >> 2], r[m + 32 >> 2] = r[u + Ti >> 2], r[m + 36 >> 2] = r[u + Li >> 2], r[m + 40 >> 2] = r[u + qi >> 2], r[m + 44 >> 2] = r[u + ji >> 2], r[m + 48 >> 2] = r[u + ea >> 2], r[m + 52 >> 2] = r[u + xa >> 2], r[m + 56 >> 2] = r[u + ka >> 2], r[m + 60 >> 2] = r[u + Ma >> 2], r[m + 64 >> 2] = r[u + Sa >> 2], r[m + 68 >> 2] = r[u + Ca >> 2], r[m + 72 >> 2] = r[u + Ba >> 2], r[m + 76 >> 2] = r[u + Ea >> 2], r[m + 80 >> 2] = r[u + za >> 2], r[m + 84 >> 2] = r[u + qa >> 2], r[m + 88 >> 2] = r[u + Ra >> 2], r[m + 92 >> 2] = r[u + Ze >> 2], z = u - -8192 | 0, p = z + (ct << 2) | 0, tp(p, qt, p, G, 24, m, r[n + 36 >> 2]), p = 0;
+                    r[m >> 2] = r[u + ei >> 2], r[m + 4 >> 2] = r[u + ti >> 2], r[m + 8 >> 2] = r[u + ui >> 2], r[m + 12 >> 2] = r[u + mi >> 2], r[m + 16 >> 2] = r[u + fi >> 2], r[m + 20 >> 2] = r[u + Mi >> 2], r[m + 24 >> 2] = r[u + Qi >> 2], r[m + 28 >> 2] = r[u + Di >> 2], r[m + 32 >> 2] = r[u + Ti >> 2], r[m + 36 >> 2] = r[u + Li >> 2], r[m + 40 >> 2] = r[u + qi >> 2], r[m + 44 >> 2] = r[u + ji >> 2], r[m + 48 >> 2] = r[u + ta >> 2], r[m + 52 >> 2] = r[u + xa >> 2], r[m + 56 >> 2] = r[u + ka >> 2], r[m + 60 >> 2] = r[u + Ma >> 2], r[m + 64 >> 2] = r[u + Sa >> 2], r[m + 68 >> 2] = r[u + Ca >> 2], r[m + 72 >> 2] = r[u + Ba >> 2], r[m + 76 >> 2] = r[u + Ea >> 2], r[m + 80 >> 2] = r[u + za >> 2], r[m + 84 >> 2] = r[u + qa >> 2], r[m + 88 >> 2] = r[u + Ra >> 2], r[m + 92 >> 2] = r[u + Ze >> 2], z = u - -8192 | 0, p = z + (ct << 2) | 0, tp(p, qt, p, G, 24, m, r[n + 36 >> 2]), p = 0;
                     t: {
                       i: {
                         if (!de) {
@@ -78633,7 +78717,7 @@ function ov() {
                       for (; b = (p + B << 2) + u | 0, H[b >> 2] = f * H[b >> 2], p = p + 1 | 0, (G | 0) > (p | 0); )
                         ;
                     }
-                    if (p = 0, b = r[n + 60 >> 2], f = M(-H[n + 68 >> 2]), de = r[n + 76 >> 2], On(pe, z, b, b, U, f, f, de, de, 0, 0, r[n + 36 >> 2]), (U | 0) >= 2)
+                    if (p = 0, b = r[n + 60 >> 2], f = M(-H[n + 68 >> 2]), de = r[n + 76 >> 2], Vn(pe, z, b, b, U, f, f, de, de, 0, 0, r[n + 36 >> 2]), (U | 0) >= 2)
                       for (; b = p << 2, z = (p ^ -1) + U << 2, H[(b + u | 0) - -8192 >> 2] = M(H[b + ne >> 2] * H[pe + z >> 2]) + M(H[z + ne >> 2] * H[b + pe >> 2]), p = p + 1 | 0, (Ce | 0) != (p | 0); )
                         ;
                     if (W = W + 1 | 0, (Ie | 0) == (W | 0))
@@ -78876,7 +78960,7 @@ function ov() {
                           m = H[l >> 2] < M(0), Vr(S, m, 1);
                           break t;
                         }
-                        m = la(S, 1);
+                        m = ca(S, 1);
                       }
                       r[n + 32 >> 2] = r[n + 32 >> 2] - 8;
                     }
@@ -79270,7 +79354,7 @@ function ov() {
                 }
                 r[u + 4 >> 2] = n | 1, r[n + u >> 2] = n;
               }
-              function Nn(n, l, d, u, p, m, b, f, w) {
+              function Un(n, l, d, u, p, m, b, f, w) {
                 var S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0;
                 G = ve - 112 | 0, ve = G;
                 e: {
@@ -79342,13 +79426,13 @@ function ov() {
                                     if (m >>> 0 > 1 || !(!m && !(!l | !d)) && (p | 0) % (((B & 65535) >>> 0) / 400 | 0) | 0)
                                       break i;
                                     if (!(d && l)) {
-                                      if (B = $i(n, 0, 0, u, p, 0), (B | 0) < 0) {
+                                      if (B = ea(n, 0, 0, u, p, 0), (B | 0) < 0) {
                                         S = B;
                                         break i;
                                       }
                                       for (; ; ) {
                                         if ((p | 0) > (B | 0)) {
-                                          if (S = $i(n, 0, 0, (R(r[n + 8 >> 2], B) << 2) + u | 0, p - B | 0, 0), m = (S | 0) < 0, B = (m ? 0 : S) + B | 0, !m)
+                                          if (S = ea(n, 0, 0, (R(r[n + 8 >> 2], B) << 2) + u | 0, p - B | 0, 0), m = (S | 0) < 0, B = (m ? 0 : S) + B | 0, !m)
                                             continue;
                                           break i;
                                         }
@@ -79376,18 +79460,18 @@ function ov() {
                                     }
                                     if (d = U ? 1002 : (Z | 0) == 96 ? 1001 : 1e3, b = S & 4 ? 2 : 1, l = r[G + 108 >> 2] + l | 0, m) {
                                       if (!(r[n + 56 >> 2] != 1002 && !((d | 0) == 1002 | (p | 0) < (B | 0)))) {
-                                        S = Nn(n, 0, 0, u, p, 0, 0);
+                                        S = Un(n, 0, 0, u, p, 0, 0);
                                         break i;
                                       }
                                       if (m = p - B | 0, m) {
-                                        if (z = r[n + 72 >> 2], S = Nn(n, 0, 0, u, m, 0, 0), (S | 0) <= -1) {
+                                        if (z = r[n + 72 >> 2], S = Un(n, 0, 0, u, m, 0, 0), (S | 0) <= -1) {
                                           r[n + 72 >> 2] = z;
                                           break i;
                                         }
                                         if ((m | 0) != (S | 0))
                                           break c;
                                       }
-                                      if (r[n + 64 >> 2] = B, r[n + 52 >> 2] = W, r[n + 56 >> 2] = d, r[n + 48 >> 2] = b, S = $i(n, l, J[G >> 1], (R(r[n + 8 >> 2], m) << 2) + u | 0, B, 1), (S | 0) >= 0)
+                                      if (r[n + 64 >> 2] = B, r[n + 52 >> 2] = W, r[n + 56 >> 2] = d, r[n + 48 >> 2] = b, S = ea(n, l, J[G >> 1], (R(r[n + 8 >> 2], m) << 2) + u | 0, B, 1), (S | 0) >= 0)
                                         break a;
                                       break i;
                                     }
@@ -79400,7 +79484,7 @@ function ov() {
                                         break l;
                                       }
                                       for (S = 0; ; ) {
-                                        if (b = (m << 1) + G | 0, d = $i(n, l, J[b >> 1], (R(r[n + 8 >> 2], S) << 2) + u | 0, p - S | 0, 0), (d | 0) < 0) {
+                                        if (b = (m << 1) + G | 0, d = ea(n, l, J[b >> 1], (R(r[n + 8 >> 2], S) << 2) + u | 0, p - S | 0, 0), (d | 0) < 0) {
                                           S = d;
                                           break i;
                                         }
@@ -79587,7 +79671,7 @@ function ov() {
                   l = r[p + 8 >> 2], r[l + 12 >> 2] = n, r[p + 8 >> 2] = n, r[n + 24 >> 2] = 0, r[n + 12 >> 2] = p, r[n + 8 >> 2] = l;
                 }
               }
-              function Hn(n, l, d, u) {
+              function jn(n, l, d, u) {
                 var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0;
                 b = ve - 320 | 0, ve = b;
                 e:
@@ -79605,11 +79689,11 @@ function ov() {
                   if (pe = (d | 0) < 4, pe)
                     break e;
                   for (; ; ) {
-                    ce = r[(b + 224 | 0) + (m << 3) >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 160 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, z = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((z & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 160 | 0) | 0;
+                    ce = r[(b + 224 | 0) + (m << 3) >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 160 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Ht, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, z = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((z & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 160 | 0) | 0;
                     t: {
-                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 152 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), z = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | z >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
+                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 152 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), z = u, p = Ht, u = p >>> 15 | 0, p = (p & 32767) << 17 | z >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
                         break t;
-                      for (; f = m - 1 | 0, l = (b + 160 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 148 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, z = p + 1 | 0, S = z >>> 0 < 1 ? u + 1 | 0 : u, u = z, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
+                      for (; f = m - 1 | 0, l = (b + 160 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 148 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Ht, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, z = p + 1 | 0, S = z >>> 0 < 1 ? u + 1 | 0 : u, u = z, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
                         ;
                     }
                     if (r[b + 164 >> 2] = r[b + 164 >> 2] - ce, (W | 0) == (ne | 0))
@@ -79622,11 +79706,11 @@ function ov() {
                   if (pe)
                     break e;
                   for (pe = b + 224 | 4, m = 1; ; ) {
-                    ce = r[(m << 3) + pe >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 96 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, z = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((z & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 96 | 0) | 0;
+                    ce = r[(m << 3) + pe >> 2], u = ce, p = u >> 31, Z = u, U = p, u = l, p = u >> 31, u = p, W = m + 1 | 0, Ae = (b + 96 | 0) + (W << 2) | 0, p = U, u = ki(Z, p, l, u), S = u, p = Ht, u = p >>> 15 | 0, p = (p & 32767) << 17 | S >>> 15, B = p + 1 | 0, z = B >>> 0 < 1 ? u + 1 | 0 : u, u = B, r[Ae >> 2] = (f << 1) - ((z & 1) << 31 | u >>> 1), w = m << 2, ae = w + (b + 96 | 0) | 0;
                     t: {
-                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 88 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), z = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | z >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
+                      if (m >>> 0 < 2 || (w = r[(b + w | 0) + 88 >> 2], l = w + l | 0, u = f, p = u >> 31, u = U, u = ki(f, p, Z, u), z = u, p = Ht, u = p >>> 15 | 0, p = (p & 32767) << 17 | z >>> 15, S = p + 1 | 0, B = S >>> 0 < 1 ? u + 1 | 0 : u, u = S, r[ae >> 2] = l - ((B & 1) << 31 | u >>> 1), (m | 0) == 2))
                         break t;
-                      for (; f = m - 1 | 0, l = (b + 96 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 84 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Nt, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, z = p + 1 | 0, S = z >>> 0 < 1 ? u + 1 | 0 : u, u = z, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
+                      for (; f = m - 1 | 0, l = (b + 96 | 0) + (f << 2) | 0, G = r[((m << 2) + b | 0) + 84 >> 2], ye = G + r[l >> 2] | 0, u = w, p = u >> 31, u = U, u = ki(w, p, Z, u), B = u, p = Ht, u = p >>> 15 | 0, p = (p & 32767) << 17 | B >>> 15, z = p + 1 | 0, S = z >>> 0 < 1 ? u + 1 | 0 : u, u = z, r[l >> 2] = ye - ((S & 1) << 31 | u >>> 1), l = (m | 0) > 3, m = f, w = G, !!l; )
                         ;
                     }
                     if (r[b + 100 >> 2] = r[b + 100 >> 2] - ce, (W | 0) == (ne | 0))
@@ -79639,12 +79723,12 @@ function ov() {
                     ;
                 up(n, b, 12, 17, d);
                 e: {
-                  if (jn(n, d))
+                  if (On(n, d))
                     break e;
                   for (w = 0; ; ) {
                     for (Tl(b, d, (-2 << w) + 65536 | 0), m = 0; J[(m << 1) + n >> 1] = (r[(m << 2) + b >> 2] >>> 4 | 0) + 1 >>> 1, m = m + 1 | 0, (m | 0) != (d | 0); )
                       ;
-                    if (m = jn(n, d), w >>> 0 > 14)
+                    if (m = On(n, d), w >>> 0 > 14)
                       break e;
                     if (w = w + 1 | 0, !!m)
                       break;
@@ -79697,7 +79781,7 @@ function ov() {
                 }
                 Re(33965, 33995, 251), ze();
               }
-              function Un(n, l, d, u, p, m, b, f, w, S, B) {
+              function Gn(n, l, d, u, p, m, b, f, w, S, B) {
                 var z = M(0), G = 0, W = 0, Z = 0, U = M(0), ae = 0, ce = 0, Ae = M(0), ne = M(0), pe = 0, ye = 0, xe = 0, de = M(0);
                 G = ve - 32 | 0, ve = G, r[G + 24 >> 2] = B, r[G + 28 >> 2] = p, p = r[n + 28 >> 2], ae = r[n >> 2];
                 e: {
@@ -79708,7 +79792,7 @@ function ov() {
                           u = H[l >> 2] < M(0), Vr(p, u, 1);
                           break t;
                         }
-                        u = la(p, 1);
+                        u = ca(p, 1);
                       }
                       B = r[n + 32 >> 2] - 8 | 0, r[n + 32 >> 2] = B;
                     }
@@ -79720,7 +79804,7 @@ function ov() {
                               u = H[d >> 2] < M(0), Vr(p, u, 1);
                               break t;
                             }
-                            u = la(p, 1);
+                            u = ca(p, 1);
                           }
                           B = r[n + 32 >> 2] - 8 | 0, r[n + 32 >> 2] = B;
                         }
@@ -79743,7 +79827,7 @@ function ov() {
                           Z = M(M(H[W >> 2] * H[ce + 4 >> 2]) - M(H[W + 4 >> 2] * H[ce >> 2])) < M(0), Vr(p, Z, 1);
                           break i;
                         }
-                        Z = la(p, 1);
+                        Z = ca(p, 1);
                       }
                       if (f = _a(n, W, 2, pe, m, b, f, w, M(1), S, B), m = 1 - (Z << 1) | 0, H[ce >> 2] = H[W + 4 >> 2] * M(0 - m | 0), H[ce + 4 >> 2] = H[W >> 2] * M(m | 0), !r[n + 4 >> 2])
                         break t;
@@ -79782,7 +79866,7 @@ function ov() {
                 }
                 return ve = G + 32 | 0, f;
               }
-              function jn(n, l) {
+              function On(n, l) {
                 var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0, B = 0, z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0, ye = 0, xe = 0, de = 0, he = 0;
                 W = ve - 96 | 0;
                 e: {
@@ -79796,16 +79880,16 @@ function ov() {
                     for (; ; ) {
                       if (b & 1)
                         return 0;
-                      if (f = 0 - (w << 7) | 0, u = f >> 31, G = f, ce = u, f = ki(G, u, G, u), u = Nt, b = 1073741824 - u | 0, d = b, f = d >> 31, d = f, f = z, d = ki(S, f, b, d), u = d, f = Nt, Ae = ((f & 1073741823) << 2 | u >>> 30) & -4, (Ae | 0) < 107374)
+                      if (f = 0 - (w << 7) | 0, u = f >> 31, G = f, ce = u, f = ki(G, u, G, u), u = Ht, b = 1073741824 - u | 0, d = b, f = d >> 31, d = f, f = z, d = ki(S, f, b, d), u = d, f = Ht, Ae = ((f & 1073741823) << 2 | u >>> 30) & -4, (Ae | 0) < 107374)
                         break e;
                       for (U = B, B = 0, w = b >> 31, ae = Ue(w ^ b + w), w = b << ae - 1, n = w >> 16, b = 536870911 / (n | 0) | 0, u = (b >> 15) + 1 >> 1, Z = b << 16, b = Z >> 16, w = 0 - ((R(b, w & 65535) >> 16) + R(n, b) << 3) | 0, u = ((R(w, u) + Z | 0) + R(w >> 16, b) | 0) + (R(w & 65528, b) >> 16) | 0, d = u >> 31, ne = u, pe = d, b = l >>> 1 | 0, de = b >>> 0 > 1 ? b : 1, ye = 31 - ae | 0; ; ) {
-                        Z = (B << 2) + W | 0, b = r[Z >> 2], xe = ((B ^ -1) + U << 2) + W | 0, w = r[xe >> 2], u = w, d = u >> 31, u = ce, u = ki(w, d, G, u), f = u, d = Nt, u = d >>> 30 | 0, d = (d & 1073741823) << 2 | f >>> 30, p = d + 1 | 0, l = p >>> 0 < 1 ? u + 1 | 0 : u, u = p, l = (l & 1) << 31 | u >>> 1, n = b - l | 0, u = n, n = (n | 0) > -1, u = (((n ? l : b) ^ -2147483648) & (n ? b : l)) > -1 ? u : n ? -2147483648 : 2147483647, d = u >> 31, n = u, u = pe, u = ki(n, d, ne, u), S = u, d = Nt, z = d, l = u, f = u & 1, u = 0, p = u, u = d, d = l, m = (u & 1) << 31 | d >>> 1, n = (ae | 0) != 31, l = u >> 1, d = l, l = p, p = d + l | 0, u = f, f = u + m | 0, p = f >>> 0 < m >>> 0 ? p + 1 | 0 : p, l = f;
+                        Z = (B << 2) + W | 0, b = r[Z >> 2], xe = ((B ^ -1) + U << 2) + W | 0, w = r[xe >> 2], u = w, d = u >> 31, u = ce, u = ki(w, d, G, u), f = u, d = Ht, u = d >>> 30 | 0, d = (d & 1073741823) << 2 | f >>> 30, p = d + 1 | 0, l = p >>> 0 < 1 ? u + 1 | 0 : u, u = p, l = (l & 1) << 31 | u >>> 1, n = b - l | 0, u = n, n = (n | 0) > -1, u = (((n ? l : b) ^ -2147483648) & (n ? b : l)) > -1 ? u : n ? -2147483648 : 2147483647, d = u >> 31, n = u, u = pe, u = ki(n, d, ne, u), S = u, d = Ht, z = d, l = u, f = u & 1, u = 0, p = u, u = d, d = l, m = (u & 1) << 31 | d >>> 1, n = (ae | 0) != 31, l = u >> 1, d = l, l = p, p = d + l | 0, u = f, f = u + m | 0, p = f >>> 0 < m >>> 0 ? p + 1 | 0 : p, l = f;
                         t: {
                           if (!n)
                             break t;
                           p = z, l = S, m = ye, d = m & 31, (m & 63) >>> 0 >= 32 ? (u = p >> 31, p = p >> d) : (u = p >> d, p = ((1 << d) - 1 & p) << 32 - d | l >>> d), d = p + 1 | 0, f = d >>> 0 < 1 ? u + 1 | 0 : u, u = d, l = (f & 1) << 31 | u >>> 1, p = f >> 1;
                         }
-                        if (d = p, S = l, f = S, l = f - -2147483648 | 0, d = l >>> 0 < 2147483648 ? d + 1 | 0 : d, d || (r[Z >> 2] = S, d = b, p = d >> 31, d = ce, d = ki(b, p, G, d), m = d, p = Nt, d = p >>> 30 | 0, p = (p & 1073741823) << 2 | m >>> 30, u = p + 1 | 0, l = u >>> 0 < 1 ? d + 1 | 0 : d, d = u, b = (l & 1) << 31 | d >>> 1, l = w - b | 0, u = l, l = (l | 0) > -1, d = (((l ? b : w) ^ -2147483648) & (l ? w : b)) > -1 ? u : l ? -2147483648 : 2147483647, p = d >> 31, l = d, d = pe, d = ki(l, p, ne, d), S = d, p = Nt, z = p, n ? (p = z, l = S, f = ye, m = f & 31, (f & 63) >>> 0 >= 32 ? (d = p >> 31, p = p >> m) : (d = p >> m, p = ((1 << m) - 1 & p) << 32 - m | l >>> m), m = p + 1 | 0, u = m >>> 0 < 1 ? d + 1 | 0 : d, d = m, S = (u & 1) << 31 | d >>> 1, p = u >> 1, m = p) : (u = S, l = u & 1, d = 0, n = d, p = z, d = p, f = (d & 1) << 31 | u >>> 1, u = d >> 1, p = u, u = n, m = u + p | 0, d = l, l = f + d | 0, S = l, m = l >>> 0 < f >>> 0 ? m + 1 | 0 : m), z = m, u = S, p = u - -2147483648 | 0, l = p >>> 0 < 2147483648 ? m + 1 | 0 : m, u = 0, l))
+                        if (d = p, S = l, f = S, l = f - -2147483648 | 0, d = l >>> 0 < 2147483648 ? d + 1 | 0 : d, d || (r[Z >> 2] = S, d = b, p = d >> 31, d = ce, d = ki(b, p, G, d), m = d, p = Ht, d = p >>> 30 | 0, p = (p & 1073741823) << 2 | m >>> 30, u = p + 1 | 0, l = u >>> 0 < 1 ? d + 1 | 0 : d, d = u, b = (l & 1) << 31 | d >>> 1, l = w - b | 0, u = l, l = (l | 0) > -1, d = (((l ? b : w) ^ -2147483648) & (l ? w : b)) > -1 ? u : l ? -2147483648 : 2147483647, p = d >> 31, l = d, d = pe, d = ki(l, p, ne, d), S = d, p = Ht, z = p, n ? (p = z, l = S, f = ye, m = f & 31, (f & 63) >>> 0 >= 32 ? (d = p >> 31, p = p >> m) : (d = p >> m, p = ((1 << m) - 1 & p) << 32 - m | l >>> m), m = p + 1 | 0, u = m >>> 0 < 1 ? d + 1 | 0 : d, d = m, S = (u & 1) << 31 | d >>> 1, p = u >> 1, m = p) : (u = S, l = u & 1, d = 0, n = d, p = z, d = p, f = (d & 1) << 31 | u >>> 1, u = d >> 1, p = u, u = n, m = u + p | 0, d = l, l = f + d | 0, S = l, m = l >>> 0 < f >>> 0 ? m + 1 | 0 : m), z = m, u = S, p = u - -2147483648 | 0, l = p >>> 0 < 2147483648 ? m + 1 | 0 : m, u = 0, l))
                           break e;
                         if (r[xe >> 2] = S, B = B + 1 | 0, (de | 0) == (B | 0))
                           break;
@@ -79815,7 +79899,7 @@ function ov() {
                     }
                   if (b)
                     break e;
-                  l = 0 - (r[W >> 2] << 7) | 0, m = l >> 31, G = l, l = ki(G, m, G, m), d = 0, m = Nt, l = m & 2147483647, p = l + ((u | 0) != 0) | 0, p = 1073741824 - p | 0, m = p >> 31, l = z, l = ki(p, m, S, l), p = l, m = Nt, b = ((m & 1073741823) << 2 | p >>> 30) & -4, he = (b | 0) < 107374 ? 0 : b;
+                  l = 0 - (r[W >> 2] << 7) | 0, m = l >> 31, G = l, l = ki(G, m, G, m), d = 0, m = Ht, l = m & 2147483647, p = l + ((u | 0) != 0) | 0, p = 1073741824 - p | 0, m = p >> 31, l = z, l = ki(p, m, S, l), p = l, m = Ht, b = ((m & 1073741823) << 2 | p >>> 30) & -4, he = (b | 0) < 107374 ? 0 : b;
                 }
                 return he;
               }
@@ -80033,7 +80117,7 @@ function ov() {
                       ;
                     r[n + 40 >> 2] = u;
                   }
-                  Wn(l, d, f, r[n + 44 >> 2]);
+                  Jn(l, d, f, r[n + 44 >> 2]);
                 }
                 return ve = W + 32 | 0, S;
               }
@@ -80116,7 +80200,7 @@ function ov() {
                 }
                 Re(33965, 33995, 303), ze();
               }
-              function Gn(n, l, d, u, p, m) {
+              function Yn(n, l, d, u, p, m) {
                 var b = M(0), f = 0, w = M(0), S = M(0), B = M(0), z = 0, G = 0, W = 0, Z = 0, U = 0, ae = 0, ce = 0, Ae = 0, ne = 0, pe = 0;
                 e: {
                   if (!m | p << 1 >= (l | 0))
@@ -80397,7 +80481,7 @@ function ov() {
                                               _: {
                                                 g: {
                                                   A: {
-                                                    if (r[n >> 2] == (Kn(48e3, 960) | 0)) {
+                                                    if (r[n >> 2] == (Zn(48e3, 960) | 0)) {
                                                       if (r[n + 4 >> 2] != 120)
                                                         break A;
                                                       if (r[n + 8 >> 2] - 1 >>> 0 >= 2)
@@ -80806,13 +80890,13 @@ function ov() {
                                     }
                                     if (p = u, (p | 0) == 1 | p >>> 0 > 1)
                                       break t;
-                                    return m = n, f = d, m = (m >>> 0) / (f >>> 0) | 0, Nt = 0, m;
+                                    return m = n, f = d, m = (m >>> 0) / (f >>> 0) | 0, Ht = 0, m;
                                   }
                                   if (f = u, !n)
                                     break n;
                                   if (!f || (p = f - 1 | 0, p & f))
                                     break c;
-                                  return S = m >>> Ul(f) | 0, Nt = 0, S;
+                                  return S = m >>> Ul(f) | 0, Ht = 0, S;
                                 }
                                 if (!(f - 1 & f))
                                   break r;
@@ -80822,7 +80906,7 @@ function ov() {
                               f = 63 - m | 0, m = m + 1 | 0;
                               break i;
                             }
-                            return p = (m >>> 0) / (f >>> 0) | 0, Nt = 0, p;
+                            return p = (m >>> 0) / (f >>> 0) | 0, Ht = 0, p;
                           }
                           if (m = Ue(f) - Ue(m) | 0, m >>> 0 < 31)
                             break a;
@@ -80830,18 +80914,18 @@ function ov() {
                         }
                         if ((f | 0) == 1)
                           break e;
-                        return p = l, S = n, B = 0, w = Ul(f), b = w & 31, (w & 63) >>> 0 >= 32 ? S = p >>> b | 0 : (B = p >>> b | 0, S = ((1 << b) - 1 & p) << 32 - b | S >>> b), Nt = B, S;
+                        return p = l, S = n, B = 0, w = Ul(f), b = w & 31, (w & 63) >>> 0 >= 32 ? S = p >>> b | 0 : (B = p >>> b | 0, S = ((1 << b) - 1 & p) << 32 - b | S >>> b), Ht = B, S;
                       }
                       f = 63 - m | 0, m = m + 1 | 0;
                     }
                     if (S = l, p = n, B = 0, w = m & 63, b = w & 31, (w & 63) >>> 0 >= 32 ? G = S >>> b | 0 : (B = S >>> b | 0, G = ((1 << b) - 1 & S) << 32 - b | p >>> b), W = B, B = l, S = n, w = f & 63, b = w & 31, (w & 63) >>> 0 >= 32 ? (p = S << b, n = 0) : (p = (1 << b) - 1 & S >>> 32 - b | B << b, n = S << b), l = p, m)
                       for (p = u - 1 | 0, b = d - 1 | 0, p = (b | 0) != -1 ? p + 1 | 0 : p, f = b, S = p; p = G, w = p << 1, p = W << 1 | p >>> 31, G = w | l >>> 31, z = G, B = p, p = f, w = z, b = S - ((p >>> 0 < w >>> 0) + B | 0) | 0, W = u & b >> 31, p = w, z = b >> 31, w = z & d, G = p - w | 0, W = B - ((p >>> 0 < w >>> 0) + W | 0) | 0, p = l << 1 | n >>> 31, n = n << 1 | Z, l = p | ae, U = 0, z = z & 1, Z = z, m = m - 1 | 0, !!m; )
                         ;
-                    return Nt = U | (l << 1 | n >>> 31), n << 1 | z;
+                    return Ht = U | (l << 1 | n >>> 31), n << 1 | z;
                   }
                   n = 0, l = 0;
                 }
-                return Nt = l, n;
+                return Ht = l, n;
               }
               function _l(n, l, d, u) {
                 var p = M(0), m = 0, b = M(0), f = M(0), w = M(0), S = M(0), B = M(0), z = M(0), G = M(0), W = M(0), Z = 0;
@@ -81077,7 +81161,7 @@ function ov() {
                 }
                 Re(2758, 2778, 94), ze();
               }
-              function On(n, l, d, u, p, m, b, f, w, S, B, z) {
+              function Vn(n, l, d, u, p, m, b, f, w, S, B, z) {
                 var G = M(0), W = M(0), Z = M(0), U = M(0), ae = 0, ce = M(0), Ae = 0, ne = 0, pe = 0, ye = 0, xe = M(0), de = M(0), he = M(0), Ce = M(0), Ie = M(0), Le = M(0), Fe = M(0), Ye = M(0), Ze = M(0);
                 e: {
                   if (!(m != M(0) | b != M(0))) {
@@ -81125,7 +81209,7 @@ function ov() {
                         r[d >> 2] = r[n + 84 >> 2], d = 0;
                         break e;
                       case 19:
-                        r[n + 64 >> 2] = 0, r[n + 68 >> 2] = 0, r[n + 48 >> 2] = 0, r[n + 52 >> 2] = 0, r[n + 80 >> 2] = 0, r[n + 84 >> 2] = 0, r[n + 72 >> 2] = 0, r[n + 76 >> 2] = 0, r[n + 56 >> 2] = 0, r[n + 60 >> 2] = 0, d = 0, Si(p, 4028, 0), Zn(n + m | 0), r[n + 48 >> 2] = r[n + 8 >> 2], r[n + 64 >> 2] = r[n + 12 >> 2] / 400;
+                        r[n + 64 >> 2] = 0, r[n + 68 >> 2] = 0, r[n + 48 >> 2] = 0, r[n + 52 >> 2] = 0, r[n + 80 >> 2] = 0, r[n + 84 >> 2] = 0, r[n + 72 >> 2] = 0, r[n + 76 >> 2] = 0, r[n + 56 >> 2] = 0, r[n + 60 >> 2] = 0, d = 0, Si(p, 4028, 0), $n(n + m | 0), r[n + 48 >> 2] = r[n + 8 >> 2], r[n + 64 >> 2] = r[n + 12 >> 2] / 400;
                         break e;
                       case 20:
                         if (d = r[u + 44 >> 2], r[u + 44 >> 2] = d + 4, d = r[d >> 2], !d) {
@@ -81382,7 +81466,7 @@ function ov() {
                         }
                         if (!xe)
                           break e;
-                        Wn(Ie, he, M(1));
+                        Jn(Ie, he, M(1));
                       }
                       if (ne = ne + 1 | 0, (Fe | 0) == (ne | 0))
                         break;
@@ -81615,7 +81699,7 @@ function ov() {
               }
               function lp(n, l, d) {
                 var u = 0, p = 0, m = 0, b = 0, f = 0, w = 0, S = 0;
-                p = ve + -64 | 0, ve = p, Rp(l + 16 | 0, n + 2736 | 0, n + 2312 | 0, (d | 0) == 2, r[n + 2324 >> 2]), Mp(p + 32 | 0, n + 2744 | 0, r[n + 2732 >> 2]), w = l - -64 | 0, Hn(w, p + 32 | 0, r[n + 2340 >> 2], r[n + 4168 >> 2]), S = l + 32 | 0;
+                p = ve + -64 | 0, ve = p, Rp(l + 16 | 0, n + 2736 | 0, n + 2312 | 0, (d | 0) == 2, r[n + 2324 >> 2]), Mp(p + 32 | 0, n + 2744 | 0, r[n + 2732 >> 2]), w = l - -64 | 0, jn(w, p + 32 | 0, r[n + 2340 >> 2], r[n + 4168 >> 2]), S = l + 32 | 0;
                 e: {
                   t: {
                     if (r[n + 2376 >> 2] == 1) {
@@ -81627,12 +81711,12 @@ function ov() {
                     if (f = r[n + 2340 >> 2], (f | 0) >= 1)
                       for (d = 0; u = d << 1, m = J[(u + n | 0) + 2344 >> 1], J[p + u >> 1] = (R(J[(p + 32 | 0) + u >> 1] - m | 0, b) >>> 2 | 0) + m, d = d + 1 | 0, (f | 0) != (d | 0); )
                         ;
-                    Hn(S, p, f, r[n + 4168 >> 2]);
+                    jn(S, p, f, r[n + 4168 >> 2]);
                     break e;
                   }
                   kt(S, w, r[n + 2340 >> 2] << 1);
                 }
-                d = r[n + 2340 >> 2], kt(n + 2344 | 0, p + 32 | 0, d << 1), r[n + 4160 >> 2] && (Jn(S, d, 63570), Jn(w, r[n + 2340 >> 2], 63570));
+                d = r[n + 2340 >> 2], kt(n + 2344 | 0, p + 32 | 0, d << 1), r[n + 4160 >> 2] && (Xn(S, d, 63570), Xn(w, r[n + 2340 >> 2], 63570));
                 e: {
                   if (te[n + 2765 | 0] == 2) {
                     if (Ep(J[n + 2762 >> 1], Me[n + 2764 | 0], l, r[n + 2316 >> 2], r[n + 2324 >> 2]), b = r[n + 2324 >> 2], (b | 0) >= 1)
@@ -81828,7 +81912,7 @@ function ov() {
                             b = l, l = b & 2147483647;
                             n: {
                               if (l >>> 0 >= 1082532651) {
-                                if (p = n_(n), b = p, l = Nt, p = l & 2147483647, l = b, (p | 0) == 2146435072 & (l | 0) != 0 | p >>> 0 > 2146435072)
+                                if (p = n_(n), b = p, l = Ht, p = l & 2147483647, l = b, (p | 0) == 2146435072 & (l | 0) != 0 | p >>> 0 > 2146435072)
                                   return n;
                                 if (!(n > 709.782712893384 ^ 1))
                                   return n * 898846567431158e293;
@@ -81968,7 +82052,7 @@ function ov() {
                     break e;
                   for (B = l; ; ) {
                     if (S = B << 2, U = S + p | 0, !(r[U >> 2] > 7 | r[m + S >> 2])) {
-                      for (S = 0; z = la(f, 1), G = (R(r[n + 8 >> 2], S) + B << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(z | 0) + M(-0.5)) * M(1 << 13 - r[U >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
+                      for (S = 0; z = ca(f, 1), G = (R(r[n + 8 >> 2], S) + B << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(z | 0) + M(-0.5)) * M(1 << 13 - r[U >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
                         ;
                       b = b - W | 0;
                     }
@@ -81986,7 +82070,7 @@ function ov() {
                     t: {
                       if (r[B >> 2] > 7 || (S = 0, r[m + z >> 2] != 1))
                         break t;
-                      for (; z = la(f, 1), G = (R(r[n + 8 >> 2], S) + l << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(z | 0) + M(-0.5)) * M(1 << 13 - r[B >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
+                      for (; z = ca(f, 1), G = (R(r[n + 8 >> 2], S) + l << 2) + u | 0, H[G >> 2] = H[G >> 2] + M(M(M(M(z | 0) + M(-0.5)) * M(1 << 13 - r[B >> 2])) * M(6103515625e-14)), S = S + 1 | 0, (W | 0) != (S | 0); )
                         ;
                       b = b - W | 0;
                     }
@@ -82098,13 +82182,13 @@ function ov() {
                 e: {
                   t: {
                     i: {
-                      if (!$n(mr(r[n + 60 >> 2], u + 16 | 0, 2, u + 12 | 0) | 0))
+                      if (!ts(mr(r[n + 60 >> 2], u + 16 | 0, 2, u + 12 | 0) | 0))
                         for (; ; ) {
                           if (p = r[u + 12 >> 2], (w | 0) == (p | 0))
                             break i;
                           if ((p | 0) <= -1)
                             break t;
-                          if (b = r[l + 4 >> 2], m = b >>> 0 < p >>> 0, f = (m << 3) + l | 0, b = p - (m ? b : 0) | 0, r[f >> 2] = b + r[f >> 2], f = (m ? 12 : 4) + l | 0, r[f >> 2] = r[f >> 2] - b, w = w - p | 0, l = m ? l + 8 | 0 : l, S = S - m | 0, !!$n(mr(r[n + 60 >> 2], l | 0, S | 0, u + 12 | 0) | 0))
+                          if (b = r[l + 4 >> 2], m = b >>> 0 < p >>> 0, f = (m << 3) + l | 0, b = p - (m ? b : 0) | 0, r[f >> 2] = b + r[f >> 2], f = (m ? 12 : 4) + l | 0, r[f >> 2] = r[f >> 2] - b, w = w - p | 0, l = m ? l + 8 | 0 : l, S = S - m | 0, !!ts(mr(r[n + 60 >> 2], l | 0, S | 0, u + 12 | 0) | 0))
                             break;
                         }
                       if ((w | 0) != -1)
@@ -82253,7 +82337,7 @@ function ov() {
                 e: {
                   if (!d || (u = n + d | 0, Me[u - 1 | 0] = l, Me[n | 0] = l, d >>> 0 < 3) || (Me[u - 2 | 0] = l, Me[n + 1 | 0] = l, Me[u - 3 | 0] = l, Me[n + 2 | 0] = l, d >>> 0 < 7) || (Me[u - 4 | 0] = l, Me[n + 3 | 0] = l, d >>> 0 < 9) || (p = 0 - n & 3, u = p + n | 0, l = R(l & 255, 16843009), r[u >> 2] = l, p = d - p & -4, d = p + u | 0, r[d - 4 >> 2] = l, p >>> 0 < 9) || (r[u + 8 >> 2] = l, r[u + 4 >> 2] = l, r[d - 8 >> 2] = l, r[d - 12 >> 2] = l, p >>> 0 < 25) || (r[u + 24 >> 2] = l, r[u + 20 >> 2] = l, r[u + 16 >> 2] = l, r[u + 12 >> 2] = l, r[d - 16 >> 2] = l, r[d - 20 >> 2] = l, r[d - 24 >> 2] = l, r[d - 28 >> 2] = l, b = u & 4 | 24, d = p - b | 0, d >>> 0 < 32))
                     break e;
-                  for (m = ki(l, 0, 1, 1), p = Nt, f = p, l = u + b | 0; r[l + 24 >> 2] = m, p = f, r[l + 28 >> 2] = p, r[l + 16 >> 2] = m, r[l + 20 >> 2] = p, r[l + 8 >> 2] = m, r[l + 12 >> 2] = p, r[l >> 2] = m, r[l + 4 >> 2] = p, l = l + 32 | 0, d = d - 32 | 0, d >>> 0 > 31; )
+                  for (m = ki(l, 0, 1, 1), p = Ht, f = p, l = u + b | 0; r[l + 24 >> 2] = m, p = f, r[l + 28 >> 2] = p, r[l + 16 >> 2] = m, r[l + 20 >> 2] = p, r[l + 8 >> 2] = m, r[l + 12 >> 2] = p, r[l >> 2] = m, r[l + 4 >> 2] = p, l = l + 32 | 0, d = d - 32 | 0, d >>> 0 > 31; )
                     ;
                 }
                 return n;
@@ -82335,7 +82419,7 @@ function ov() {
                       }
                       if (l = u + f | 0, l = l >>> 0 < 32768 ? l : 32768, m >>> 0 >= l >>> 0)
                         break e;
-                      return Yn(n, u, l, 32768), p;
+                      return Wn(n, u, l, 32768), p;
                     }
                     Re(24287, 24272, 128), ze();
                   }
@@ -82508,7 +82592,7 @@ function ov() {
                     if ((l | 0) != 24e3)
                       break e;
                   }
-                  if (d - 1 >>> 0 > 1 || (m = 0, es(u + 12 | 0) || (r[u + 12 >> 2] = r[u + 12 >> 2] + 3 & -4, m = (Nl(d) + r[u + 12 >> 2] | 0) + 88 | 0), n = Ot(n, 0, m), m = -3, es(u + 8 | 0), p = r[u + 8 >> 2] + 3 & -4, r[u + 8 >> 2] = p, r[n + 48 >> 2] = d, r[n + 8 >> 2] = d, r[n + 4 >> 2] = 88, r[n + 24 >> 2] = l, r[n + 12 >> 2] = l, r[n + 16 >> 2] = d, p = p + 88 | 0, r[n >> 2] = p, Zn(n + 88 | 0)) || (p = n + p | 0, Np(p, l, d)))
+                  if (d - 1 >>> 0 > 1 || (m = 0, is(u + 12 | 0) || (r[u + 12 >> 2] = r[u + 12 >> 2] + 3 & -4, m = (Nl(d) + r[u + 12 >> 2] | 0) + 88 | 0), n = Ot(n, 0, m), m = -3, is(u + 8 | 0), p = r[u + 8 >> 2] + 3 & -4, r[u + 8 >> 2] = p, r[n + 48 >> 2] = d, r[n + 8 >> 2] = d, r[n + 4 >> 2] = 88, r[n + 24 >> 2] = l, r[n + 12 >> 2] = l, r[n + 16 >> 2] = d, p = p + 88 | 0, r[n >> 2] = p, $n(n + 88 | 0)) || (p = n + p | 0, Np(p, l, d)))
                     break e;
                   m = 0, r[u >> 2] = 0, Si(p, 10016, u), r[n + 64 >> 2] = ((l & 65535) >>> 0) / 400, r[n + 60 >> 2] = 0, r[n + 44 >> 2] = 0;
                 }
@@ -82521,10 +82605,10 @@ function ov() {
                   if ((d | 0) > 0) {
                     if ((l | 0) <= 1)
                       break e;
-                    if (w = w - ((l << 2) + 27 & -16) | 0, ve = w, Gn(n, l, 1, p, d, u), z = Xm(n, w, d, l, m), Bp(w, l, d, m), f) {
+                    if (w = w - ((l << 2) + 27 & -16) | 0, ve = w, Yn(n, l, 1, p, d, u), z = Xm(n, w, d, l, m), Bp(w, l, d, m), f) {
                       for (b = M(M(M(1) / M(Zt(z))) * b), m = 0; f = m << 2, H[f + n >> 2] = b * M(r[f + w >> 2]), m = m + 1 | 0, (m | 0) != (l | 0); )
                         ;
-                      Gn(n, l, -1, p, d, u);
+                      Yn(n, l, -1, p, d, u);
                     }
                     if (u = 1, (p | 0) >= 2)
                       for (S = (l >>> 0) / (p >>> 0) | 0, n = (S | 0) > 1 ? S : 1, u = 0, d = 0; ; ) {
@@ -82612,7 +82696,7 @@ function ov() {
                       break e;
                     for (w = f - ((l << 2) + 15 & -16) | 0, ve = w, b = M(M(M(1) / M(Zt(ip(w, l, d, m)))) * b), m = 0; f = m << 2, H[f + n >> 2] = b * M(r[f + w >> 2]), m = m + 1 | 0, (m | 0) != (l | 0); )
                       ;
-                    if (Gn(n, l, -1, p, d, u), u = 1, (p | 0) >= 2)
+                    if (Yn(n, l, -1, p, d, u), u = 1, (p | 0) >= 2)
                       for (S = (l >>> 0) / (p >>> 0) | 0, n = (S | 0) > 1 ? S : 1, u = 0, d = 0; ; ) {
                         for (l = R(d, S), m = 0, f = 0; f = r[(l + m << 2) + w >> 2] | f, m = m + 1 | 0, (m | 0) != (n | 0); )
                           ;
@@ -82775,7 +82859,7 @@ function ov() {
                     r[d >> 2] = -1;
                     break e;
                   }
-                  if (es(p + 12 | 0) || (r[p + 12 >> 2] = r[p + 12 >> 2] + 3 & -4, u = (Nl(l) + r[p + 12 >> 2] | 0) + 88 | 0), u = ma(u), !u) {
+                  if (is(p + 12 | 0) || (r[p + 12 >> 2] = r[p + 12 >> 2] + 3 & -4, u = (Nl(l) + r[p + 12 >> 2] | 0) + 88 | 0), u = ma(u), !u) {
                     if (u = 0, !d)
                       break e;
                     r[d >> 2] = -7;
@@ -82862,7 +82946,7 @@ function ov() {
                     ;
                 return b;
               }
-              function Yn(n, l, d, u) {
+              function Wn(n, l, d, u) {
                 var p = 0, m = 0, b = 0, f = 0, w = 0, S = 0;
                 if (p = r[n + 36 >> 2], u = R(p, u - d | 0), m = r[n + 32 >> 2] - u | 0, r[n + 32 >> 2] = m, d = l ? R(d - l | 0, p) : r[n + 28 >> 2] - u | 0, r[n + 28 >> 2] = d, d >>> 0 <= 8388608)
                   for (u = r[n + 24 >> 2], p = r[n + 40 >> 2], f = r[n + 20 >> 2], S = r[n + 4 >> 2]; w = d << 8, r[n + 28 >> 2] = w, f = f + 8 | 0, r[n + 20 >> 2] = f, l = 0, u >>> 0 < S >>> 0 && (b = u + 1 | 0, r[n + 24 >> 2] = b, l = te[r[n >> 2] + u | 0], u = b), r[n + 40 >> 2] = l, m = (m << 8 & 2147483392 | (p << 8 | l) >>> 1 & 255) ^ 255, r[n + 32 >> 2] = m, b = d >>> 0 < 32769, p = l, d = w, !!b; )
@@ -83059,19 +83143,19 @@ function ov() {
                 if ((l | 0) < (d | 0))
                   for (B = (b | 0) > 1 ? b : 1; ; ) {
                     if (b = 0, w = (l << 2) + p | 0, f = r[w >> 2], (f | 0) >= 1)
-                      for (; f = la(m, f), S = (R(r[n + 8 >> 2], b) + l << 2) + u | 0, z = M(M(f | 0) + M(0.5)), f = r[w >> 2], H[S >> 2] = H[S >> 2] + M(M(M(z * M(1 << 14 - f)) * M(6103515625e-14)) + M(-0.5)), b = b + 1 | 0, (B | 0) != (b | 0); )
+                      for (; f = ca(m, f), S = (R(r[n + 8 >> 2], b) + l << 2) + u | 0, z = M(M(f | 0) + M(0.5)), f = r[w >> 2], H[S >> 2] = H[S >> 2] + M(M(M(z * M(1 << 14 - f)) * M(6103515625e-14)) + M(-0.5)), b = b + 1 | 0, (B | 0) != (b | 0); )
                         ;
                     if (l = l + 1 | 0, (d | 0) == (l | 0))
                       break;
                   }
               }
-              function Vn(n, l) {
+              function Kn(n, l) {
                 var d = 0, u = 0, p = 0, m = 0, b = 0;
                 d = yt(n, 6656, 8), p = yt(n, 6734, 8), b = yt(n, 6741, 8), u = yt(n, 6734, 8), m = (d | 0) / 5 | 0, d = u + R(R(m, -5) + d | 0, 3) << 1, u = J[d + 6626 >> 1], d = J[d + 6624 >> 1], u = u - d | 0, u = (R(u & 65535, 6554) >>> 16 | 0) + R(u >> 16, 6554) | 0, n = R(yt(n, 6741, 8) << 17 >> 16 | 1, u) + d | 0, r[l + 4 >> 2] = n, d = R(m, 3) + p << 1, p = J[d + 6626 >> 1], d = J[d + 6624 >> 1], p = p - d | 0, r[l >> 2] = (R(R(p >> 16, 6554) + (R(p & 65535, 6554) >>> 16 | 0) | 0, b << 17 >> 16 | 1) + d | 0) - n;
               }
               function Np(n, l, d) {
                 var u = 0, p = 0;
-                if (u = -1, p = Kn(48e3, 960), d >>> 0 <= 2) {
+                if (u = -1, p = Zn(48e3, 960), d >>> 0 <= 2) {
                   if (!n)
                     return -7;
                   u = Ot(n, 0, (R((r[p + 4 >> 2] << 2) + 8288 | 0, d) + (r[p + 8 >> 2] << 5) | 0) + 92 | 0), r[u >> 2] = p, n = r[p + 4 >> 2], r[u + 16 >> 2] = 1, r[u + 20 >> 2] = 0, r[u + 12 >> 2] = d, r[u + 8 >> 2] = d, r[u + 4 >> 2] = n, p = r[p + 12 >> 2], r[u + 28 >> 2] = 1, r[u + 32 >> 2] = (d | 0) == 1, r[u + 36 >> 2] = 0, r[u + 24 >> 2] = p, Si(u, 4028, 0), d = Op(l), r[u + 16 >> 2] = d, u = d ? 0 : -1;
@@ -83113,7 +83197,7 @@ function ov() {
                 }
                 Re(8629, 8617, 144), ze();
               }
-              function la(n, l) {
+              function ca(n, l) {
                 var d = 0, u = 0, p = 0, m = 0, b = 0, f = 0;
                 p = r[n + 12 >> 2], d = r[n + 16 >> 2];
                 e: {
@@ -83133,7 +83217,7 @@ function ov() {
                     m = n, u = l, b = u;
                     break e;
                   }
-                  for (; d = d - 1 | 0, u = l, m = l_(n, u, 10, 0), u = Nt, b = u, p = ki(m, u, 10, 0), u = l, Me[d | 0] = n - p | 48, p = u >>> 0 > 9, n = m, u = b, l = u, !!p; )
+                  for (; d = d - 1 | 0, u = l, m = l_(n, u, 10, 0), u = Ht, b = u, p = ki(m, u, 10, 0), u = l, Me[d | 0] = n - p | 48, p = u >>> 0 > 9, n = m, u = b, l = u, !!p; )
                     ;
                 }
                 if (p = m, p)
@@ -83141,7 +83225,7 @@ function ov() {
                     ;
                 return d;
               }
-              function Wn(n, l, d, u) {
+              function Jn(n, l, d, u) {
                 var p = 0, m = M(0), b = M(0);
                 e: {
                   if ((l | 0) < 1)
@@ -83215,7 +83299,7 @@ function ov() {
                 }
                 return l;
               }
-              function Kn(n, l, d) {
+              function Zn(n, l, d) {
                 var u = 0;
                 e: {
                   t: {
@@ -83229,7 +83313,7 @@ function ov() {
                 }
                 return l;
               }
-              function Jn(n, l, d) {
+              function Xn(n, l, d) {
                 var u = 0, p = 0, m = 0;
                 if (u = l - 1 | 0, (l | 0) >= 2)
                   for (m = d - 65536 | 0, l = 0; p = (l << 1) + n | 0, J[p >> 1] = (R(J[p >> 1], d) >>> 15 | 0) + 1 >>> 1, d = ((R(d, m) >> 15) + 1 >> 1) + d | 0, l = l + 1 | 0, (u | 0) != (l | 0); )
@@ -83238,7 +83322,7 @@ function ov() {
               }
               function Yp(n, l, d, u) {
                 var p = 0, m = 0;
-                return p = d >>> 16 | 0, m = n >>> 16 | 0, u = (R(p, m) + R(l, d) | 0) + R(u, n) | 0, d = d & 65535, n = n & 65535, l = R(d, n), d = (l >>> 16 | 0) + R(d, m) | 0, u = u + (d >>> 16 | 0) | 0, d = R(n, p) + (d & 65535) | 0, Nt = u + (d >>> 16 | 0) | 0, l & 65535 | d << 16;
+                return p = d >>> 16 | 0, m = n >>> 16 | 0, u = (R(p, m) + R(l, d) | 0) + R(u, n) | 0, d = d & 65535, n = n & 65535, l = R(d, n), d = (l >>> 16 | 0) + R(d, m) | 0, u = u + (d >>> 16 | 0) | 0, d = R(n, p) + (d & 65535) | 0, Ht = u + (d >>> 16 | 0) | 0, l & 65535 | d << 16;
               }
               function zl(n, l) {
                 var d = 0, u = 0;
@@ -83267,7 +83351,7 @@ function ov() {
               function Wp(n, l, d, u) {
                 n = n | 0, l = l | 0, d = d | 0, u = u | 0;
                 var p = 0;
-                return p = ve - 16 | 0, ve = p, n = $n(c_(r[n + 60 >> 2], l, d, u & 255, p + 8 | 0)), ve = p + 16 | 0, d = r[p + 12 >> 2], Nt = n ? -1 : d, l = r[p + 8 >> 2], (n ? -1 : l) | 0;
+                return p = ve - 16 | 0, ve = p, n = ts(c_(r[n + 60 >> 2], l, d, u & 255, p + 8 | 0)), ve = p + 16 | 0, d = r[p + 12 >> 2], Ht = n ? -1 : d, l = r[p + 8 >> 2], (n ? -1 : l) | 0;
               }
               function Ta(n) {
                 var l = 0, d = 0;
@@ -83294,7 +83378,7 @@ function ov() {
                 var d = 0, u = 0, p = 0;
                 d = 0;
                 e: {
-                  if (!n || (u = ki(n, 0, l, 0), p = Nt, d = u, (n | l) >>> 0 < 65536))
+                  if (!n || (u = ki(n, 0, l, 0), p = Ht, d = u, (n | l) >>> 0 < 65536))
                     break e;
                   d = p ? -1 : u;
                 }
@@ -83347,11 +83431,11 @@ function ov() {
                 l = n + 4244 | 0, r[l >> 2] = 65536, r[l + 4 >> 2] = 65536, l = n + 4256 | 0, r[l >> 2] = 2, r[l + 4 >> 2] = 20, r[n + 4172 >> 2] = r[n + 2328 >> 2] << 7;
               }
               function t_(n, l, d, u, p, m) {
-                return n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, m = m | 0, (p | 0) < 1 ? -1 : Nn(n, l, d, u, p, m, 0) | 0;
+                return n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, m = m | 0, (p | 0) < 1 ? -1 : Un(n, l, d, u, p, m, 0) | 0;
               }
-              function Zn(n) {
+              function $n(n) {
                 var l = 0;
-                return Xn(n), l = Xn(n + 4264 | 0), r[n + 8536 >> 2] = 0, r[n + 8528 >> 2] = 0, r[n + 8532 >> 2] = 0, r[n + 8548 >> 2] = 0, l;
+                return es(n), l = es(n + 4264 | 0), r[n + 8536 >> 2] = 0, r[n + 8528 >> 2] = 0, r[n + 8532 >> 2] = 0, r[n + 8548 >> 2] = 0, l;
               }
               function i_(n, l, d) {
                 if (n | l)
@@ -83364,14 +83448,14 @@ function ov() {
                 u = ve - 16 | 0, ve = u, r[u + 8 >> 2] = n, r[u + 4 >> 2] = d, r[u >> 2] = l, s_(r[256], 1536, u), ze(), ze();
               }
               function a_(n, l, d, u, p) {
-                return n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, n = d_(n, l, d, u, p), d = Nt, pr(d | 0), n | 0;
+                return n = n | 0, l = l | 0, d = d | 0, u = u | 0, p = p | 0, n = d_(n, l, d, u, p), d = Ht, pr(d | 0), n | 0;
               }
               function r_(n) {
                 n = n | 0, _i(r[n + 72 >> 2]), _i(r[n + 76 >> 2]), _i(r[n + 60 >> 2]), _i(r[n + 68 >> 2]), _i(r[n + 64 >> 2]), _i(n);
               }
               function n_(n) {
                 var l = 0, d = 0;
-                return Ei(+n), l = Bt(1) | 0, d = Bt(0) | 0, Nt = l, d;
+                return Ei(+n), l = Bt(1) | 0, d = Bt(0) | 0, Ht = l, d;
               }
               function s_(n, l, d) {
                 var u = 0;
@@ -83379,9 +83463,9 @@ function ov() {
               }
               function Nl(n) {
                 var l = 0;
-                return l = Kn(48e3, 960), ((r[l + 8 >> 2] << 5) + R((r[l + 4 >> 2] << 2) + 8288 | 0, n) | 0) + 92 | 0;
+                return l = Zn(48e3, 960), ((r[l + 8 >> 2] << 5) + R((r[l + 4 >> 2] << 2) + 8288 | 0, n) | 0) + 92 | 0;
               }
-              function Xn(n) {
+              function es(n) {
                 return Ot(n + 4 | 0, 0, 4260), r[n + 4168 >> 2] = 0, r[n >> 2] = 65536, r[n + 2376 >> 2] = 1, Kp(n), e_(n), 0;
               }
               function o_(n, l, d, u, p) {
@@ -83406,7 +83490,7 @@ function ov() {
               function Hl(n, l, d, u) {
                 wl(n, l, d, u);
               }
-              function $n(n) {
+              function ts(n) {
                 return n ? (r[La() >> 2] = n, -1) : 0;
               }
               function d_(n, l, d, u, p) {
@@ -83433,7 +83517,7 @@ function ov() {
               function __(n) {
                 return R(n, 1664525) + 1013904223 | 0;
               }
-              function es(n) {
+              function is(n) {
                 return r[n >> 2] = 8552, 0;
               }
               function h_(n) {
@@ -83750,9 +83834,9 @@ function ov() {
         this.name = "ExitStatus", this.message = "Program terminated with exit(" + Qe + ")", this.status = Qe;
       }
       De = function Qe() {
-        ni || Ft(), ni || (De = Qe);
+        ni || Nt(), ni || (De = Qe);
       };
-      function Ft(Qe) {
+      function Nt(Qe) {
         if (Se > 0 || (oe(), Se > 0))
           return;
         function Te() {
@@ -83764,10 +83848,10 @@ function ov() {
           }, 1), Te();
         }, 1)) : Te();
       }
-      if (a.run = Ft, a.preInit)
+      if (a.run = Nt, a.preInit)
         for (typeof a.preInit == "function" && (a.preInit = [a.preInit]); a.preInit.length > 0; )
           a.preInit.pop()();
-      return Ft(), a;
+      return Nt(), a;
     }, "OpusDecoderLib");
   })(ln)), ln.exports;
 }

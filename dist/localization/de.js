@@ -11,6 +11,7 @@ const messages = Object.freeze({
   "ui.actions_2": "Aktionen",
   "ui.active_days": "Aktive Tage",
   "ui.active_player_helper": "Helfer für den aktiven Player",
+  "ui.follow_active_player_helper": "Änderungen am Helfer für den aktiven Player übernehmen",
   "ui.active_player_helper_must_be_an_input_text_entity": "Der Helfer für den aktiven Player muss eine input_text-Entität sein",
   "ui.active_players": "Aktive Player",
   "ui.add": "Hinzufügen",

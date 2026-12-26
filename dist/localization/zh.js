@@ -9,6 +9,7 @@ const messages = Object.freeze({
   "ui.actions_2": "操作",
   "ui.active_days": "生效日期",
   "ui.active_player_helper": "活动播放器辅助实体",
+  "ui.follow_active_player_helper": "跟随活动播放器辅助实体的变化",
   "ui.active_player_helper_must_be_an_input_text_entity": "活动播放器辅助实体必须是 input_text",
   "ui.active_players": "活动播放器",
   "ui.add": "添加",

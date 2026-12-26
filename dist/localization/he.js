@@ -54,6 +54,7 @@ const messages = Object.freeze({
   "ui.actions_2": "פעולות",
   "ui.active_days": "ימים פעילים",
   "ui.active_player_helper": "Helper לנגן פעיל",
+  "ui.follow_active_player_helper": "עקוב אחר בחירת נגן דרך ה־Helper",
   "ui.active_player_helper_must_be_an_input_text_entity": "ה־helper של הנגן הפעיל חייב להיות מסוג input_text",
   "ui.active_players": "נגנים פעילים",
   "ui.add": "הוסף",

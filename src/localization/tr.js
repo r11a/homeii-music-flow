@@ -55,6 +55,7 @@ const messages = Object.freeze({
   "ui.actions_2": "Eylemler",
   "ui.active_days": "Etkin günler",
   "ui.active_player_helper": "Etkin oynatıcı yardımcısı",
+  "ui.follow_active_player_helper": "Etkin oynatıcı yardımcısındaki değişiklikleri izle",
   "ui.active_player_helper_must_be_an_input_text_entity": "Etkin oynatıcı yardımcısı bir input_text olmalı",
   "ui.active_players": "Etkin Oynatıcılar",
   "ui.add": "Ekle",

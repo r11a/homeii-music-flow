@@ -133,9 +133,9 @@ function ensureHaEditorComponents() {
   } catch (_) {}
 }
 
-const HOMEII_CARD_VERSION = "6.5.1";
-const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v651";
-const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v651";
+const HOMEII_CARD_VERSION = "6.5.2";
+const HOMEII_BROWSER_EDITOR_TAG = "homeii-music-flow-browser-editor-v652";
+const HOMEII_MOBILE_EDITOR_TAG = "homeii-music-flow-editor-v652";
 const AMBIENT_LIGHT_PAIR_PLAYER_PREFIX = "__homeii_ambient_light_pair_player_";
 const AMBIENT_LIGHT_PAIR_LIGHTS_PREFIX = "__homeii_ambient_light_pair_lights_";
 
@@ -771,6 +771,7 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       night_mode_days: [0, 1, 2, 3, 4, 5, 6],
       mobile_show_up_next: false,
       active_player_helper_entity: "",
+      active_player_helper_follow: false,
       performance_profile: "full",
       performance_mode: false,
       mobile_custom_color: "#f5a623",
@@ -6510,7 +6511,15 @@ class HomeiiMusicFlowBaseCard extends HomeiiBaseMusicCard {
       const cover = this._normalizeArtworkUrl(player?.attributes?.entity_picture, {
         size, cacheKey: this._currentArtworkCacheKey(player, item),
       });
-      return this._rememberArtworkFallback(cover || playerArt, [playerArt, queueArt], { live: true });
+      // The Engine token can fail while HA still has the exact current radio cover.
+      // Never reuse another song's artwork when the two snapshots arrive out of order.
+      const ha = this._hass?.states?.[player?.entity_id]?.attributes;
+      const title = player?.attributes?.media_title;
+      const sameSong = title && title === ha?.media_title
+        && (!ha.media_artist || !player.attributes.media_artist || ha.media_artist === player.attributes.media_artist);
+      const archive = sameSong && /^https:\/\/archive\.org\/download\/mbid-[^?#\s]+$/i.test(ha.entity_picture)
+        ? ha.entity_picture : "";
+      return this._rememberArtworkFallback(cover || playerArt, [archive, playerArt, queueArt], { live: true });
     }
     if (!item) return playerArt;
     if (!pending && playerArt) return playerArt;

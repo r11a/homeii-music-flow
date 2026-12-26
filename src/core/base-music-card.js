@@ -165,6 +165,7 @@ export function createHomeiiBaseMusicCard({
         homeii_engine_profile_id: "",
         homeii_engine_timeout_ms: 3500,
         active_player_helper_entity: "",
+        active_player_helper_follow: false,
         show_ma_button: true,
         ma_interface_url: "/music-assistant",
         ma_interface_target: "_self",
@@ -606,6 +607,7 @@ export function createHomeiiBaseMusicCard({
       return {
         config_entry_id: "",
         active_player_helper_entity: "",
+        active_player_helper_follow: false,
         rtl: true,
         language: "en",
         show_ma_button: true,
@@ -912,6 +914,7 @@ export function createHomeiiBaseMusicCard({
       const fallbackValues = (Array.isArray(fallbackUrl) ? fallbackUrl : [fallbackUrl])
         .map((value) => String(value || "").trim())
         .filter((value, index, list) => value && value !== primary && list.indexOf(value) === index);
+      if (live && primary) this._artworkFallbackUrls?.delete(primary);
       if (!primary || !fallbackValues.length || (!live && !this._isMaImageProxyPath(primary))) return primary;
       if (!this._artworkFallbackUrls) this._artworkFallbackUrls = new Map();
       const existing = this._artworkFallbackUrls.get(primary);
@@ -2408,13 +2411,29 @@ export function createHomeiiBaseMusicCard({
     _scheduleThisDevicePlayerDiscovery() {
       this._clearLocalSendspinDiscoveryTimers();
       const delays = [500, 1500, 3000, 6000, 10000];
-      this._localSendspinDiscoveryTimers = delays.map((delay) => setTimeout(() => {
-        this._loadPlayers();
-        this._refreshDirectMaPlayers({ renderMenu: true }).catch(() => {});
-        if (this._state.menuOpen && typeof this._renderMobileMenu === "function") {
-          this._renderMobileMenu().catch(() => {});
+      const generation = this._deviceConnectionGeneration;
+      this._localSendspinDiscoveryTimers = delays.map((delay) => setTimeout(async () => {
+        if (!this._localSendspinConnected || generation !== this._deviceConnectionGeneration) return;
+        if (!this._homeiiEngineRequired?.()) {
+          await this._refreshDirectMaPlayers({ renderMenu: true }).catch(() => {});
+          return;
         }
+        await this._refreshEnginePlayers({ force: true }).catch(() => {});
+        if (!this._localSendspinConnected || generation !== this._deviceConnectionGeneration) return;
+        this._loadPlayers();
+        const local = this._getThisDevicePlayer(this._state.players);
+        if (!local || !this._isLocalSendspinPlayer(local)) return;
+        this._clearLocalSendspinDiscoveryTimers();
+        this._refreshThisDeviceViews();
       }, delay));
+    }
+
+    _refreshThisDeviceViews() {
+      if (this._state.playerModalOpen) this._renderPlayerModal();
+      if (this._state.controlRoomOpen) this._syncControlRoomUi({ force: true });
+      if (this._state.menuOpen && ["players", "players_active"].includes(this._state.menuPage)) {
+        this._renderMobileMenu().catch(() => {});
+      }
     }
 
     _scheduleLocalSendspinReconnect(reason = "lifecycle", delayMs = 900) {
@@ -2659,7 +2678,7 @@ export function createHomeiiBaseMusicCard({
         this._syncLocalSendspinGlobalSession();
         if (!automatic) this._toastSuccess(this._localText("Local Sendspin player connected from this card.", "נגן Sendspin המקומי חובר מתוך הכרטיס."));
         if (!this._thisDeviceFocusPromise) this._scheduleThisDevicePlayerDiscovery();
-        this._refreshDirectMaPlayers({ renderMenu: true }).catch(() => {});
+        if (!this._homeiiEngineRequired?.()) this._refreshDirectMaPlayers({ renderMenu: true }).catch(() => {});
       } catch (error) {
         if (!current()) return;
         this._stopLocalSendspinPlayer("shutdown");
@@ -2704,6 +2723,9 @@ export function createHomeiiBaseMusicCard({
       const localPlayerId = this._peekLocalSendspinPlayerId();
       if (!localPlayerId) return false;
       const localId = localPlayerId.toLowerCase();
+      // The native client ID survives renaming the speaker in Music Assistant.
+      if ([attrs.mass_player_id, attrs.player_id, player.raw_player_id, raw.player_id]
+        .some((id) => String(id || "").trim().toLowerCase() === localId)) return true;
       const identityValues = [
         player.entity_id,
         attrs.mass_player_id,
@@ -3001,11 +3023,18 @@ export function createHomeiiBaseMusicCard({
       const pending = this._startLocalSendspinPlayer().then(async () => {
         for (let attempt = 0; attempt < 12; attempt++) {
           if (!current() || this._state.localSendspinStatus === "error" || this._state.localSendspinDisconnecting) return false;
-          if (this._homeiiEngineRequired?.()) await this._refreshEnginePlayers({ force: true });
+          let refreshed = true;
+          if (this._homeiiEngineRequired?.()) {
+            // The in-flight catalog can predate the Sendspin handshake.
+            try { await this._refreshEnginePlayers({ force: true, requireFresh: true }); }
+            catch { refreshed = false; }
+          }
           else await this._refreshDirectMaPlayers();
           if (!current()) return false;
-          this._loadPlayers();
-          if (this._focusConnectedThisDevicePlayer()) return true;
+          if (refreshed) {
+            this._loadPlayers();
+            if (this._focusConnectedThisDevicePlayer()) return true;
+          }
           await new Promise((resolve) => setTimeout(resolve, [150,300,550][attempt] || 900));
         }
         throw new Error(this._localText("The local player is not available yet. Please try again.", "הנגן המקומי עדיין אינו זמין לבחירה. נסה שוב."));
@@ -3016,7 +3045,13 @@ export function createHomeiiBaseMusicCard({
         this._state.controlRoomRevealThisDevicePending = false;
         this._toastError(error?.message || this._localText("Local Sendspin connection failed.", "חיבור Sendspin המקומי נכשל."));
         return false;
-      }).finally(() => { if (this._thisDeviceFocusPromise === pending) this._thisDeviceFocusPromise = null; });
+      }).finally(() => {
+        if (this._thisDeviceFocusPromise !== pending) return;
+        this._thisDeviceFocusPromise = null;
+        if (!current() && this._localSendspinConnected && !this._state.localSendspinDisconnecting) {
+          this._scheduleThisDevicePlayerDiscovery();
+        }
+      });
       this._thisDeviceFocusPromise = pending;
       return pending;
     }
@@ -3035,7 +3070,9 @@ export function createHomeiiBaseMusicCard({
         const restore = this._screenPlayerReturn;
         this._screenPlayerReturn = null;
         restore();
-      } else if (!this._state.menuOpen || ["players","players_active","main"].includes(this._state.menuPage)) this._closeMobileMenu?.();
+      } else if (this._state.menuOpen && ["players", "players_active"].includes(this._state.menuPage)) {
+        this._refreshThisDeviceViews();
+      } else if (!this._state.menuOpen || this._state.menuPage === "main") this._closeMobileMenu?.();
       if (this._state.controlRoomOpen) this._closeControlRoom?.({ silent: true });
       return true;
     }
@@ -10472,6 +10509,32 @@ export function createHomeiiBaseMusicCard({
       return String(this._config?.active_player_helper_entity || "").trim();
     }
 
+    _followActivePlayerHelper(entities, locked) {
+      const helper = this._activePlayerHelperEntity();
+      if (this._config?.active_player_helper_follow !== true || !helper.startsWith("input_text.")) {
+        this._playerHelperObserver = null;
+        return;
+      }
+      const value = String(this._hass?.states?.[helper]?.state || "").trim();
+      const observer = this._playerHelperObserver;
+      if (observer?.helper !== helper) {
+        this._playerHelperObserver = { helper, value, writes: new Map() };
+        this._state.activePlayerHelperLastValue = undefined;
+        return;
+      }
+      if (observer.value === value) return;
+      observer.value = value;
+      const echo = observer.writes.get(value) > Date.now();
+      observer.writes.delete(value);
+      if (locked || echo || !value || ["unknown", "unavailable"].includes(value)) return;
+      const player = entities.find((item) => item.entity_id === value);
+      if (!player || !HomeiiPlayersFoundation.isPlayerAvailable(player)
+          || !this._isUsableMusicAssistantTarget(player)) return;
+      // A followed pick uses the normal manual hold. Never write it back to HA.
+      this._state.activePlayerHelperLastValue = value;
+      this._selectPlayer(value, true);
+    }
+
     _syncActivePlayerHelper(player = this._getSelectedPlayer()) {
       const helperEntity = this._activePlayerHelperEntity();
       if (!helperEntity || !this._hass?.callService) return;
@@ -10486,12 +10549,25 @@ export function createHomeiiBaseMusicCard({
       }
       const value = String(player?.entity_id || this._state.selectedPlayer || "").trim();
       if (this._state.activePlayerHelperLastValue === value) return;
+      const observer = this._config?.active_player_helper_follow === true
+        && this._playerHelperObserver?.helper === helperEntity ? this._playerHelperObserver : null;
+      if (observer) {
+        if (!value) return;
+        const now = Date.now();
+        for (const [id, until] of observer.writes) if (until <= now) observer.writes.delete(id);
+        if (observer.value === value && !observer.writes.size) {
+          this._state.activePlayerHelperLastValue = value;
+          return;
+        }
+        observer.writes.set(value, now + 5000);
+      }
       this._state.activePlayerHelperLastValue = value;
       this._hass.callService("input_text", "set_value", {
         entity_id: helperEntity,
         value,
       }).catch((error) => {
-        this._state.activePlayerHelperLastValue = undefined;
+        observer?.writes.delete(value);
+        if (this._state.activePlayerHelperLastValue === value) this._state.activePlayerHelperLastValue = undefined;
         this._notifyCardIssue(
           "active-player-helper-update",
           error?.message || this._i18n("ui.could_not_update_active_player_helper"),
@@ -10892,7 +10968,9 @@ export function createHomeiiBaseMusicCard({
       }
       const rememberedThisDevice = this._getThisDevicePlayer(entities);
       const pinnedEntities = typeof this._resolvedPinnedPlayerEntities === "function" ? this._resolvedPinnedPlayerEntities(entities) : [];
-      if (this._state.awaitingThisDevicePlayer) {
+      // Explicit connection uses _selectPlayer below the discovery read, so the
+      // previous speaker's queue is invalidated before the new row is painted.
+      if (this._state.awaitingThisDevicePlayer && !this._thisDeviceFocusPromise) {
         const localThisDevice = this._getThisDevicePlayer(entities);
         const newcomer = this._localSendspinConnected && this._isLocalSendspinPlayer(localThisDevice) ? localThisDevice : null;
         if (newcomer) {
@@ -10957,6 +11035,7 @@ export function createHomeiiBaseMusicCard({
         }).join("");
         sel.value = this._state.selectedPlayer || "";
       }
+      this._followActivePlayerHelper(entities, !!urlPlayerOverride || !!pendingPlayerLock.lockedPlayerId);
       this._syncActivePlayerHelper();
       applyStartupLibraryView(this);
     }

@@ -986,6 +986,25 @@ describe("runtime baseline", () => {
     }
   });
 
+  it("keeps HA live cover fallback when the Engine supplies a failing opaque artwork token", async () => {
+    await import("../src/homeii-music-flow.js?live-archive-entity");
+    const Card = globalThis.customElements.get("homeii-music-flow");
+    const card = new Card();
+    const cover = "https://archive.org/download/mbid-test/mbid-test_thumb1200.jpg";
+    const proxy = "/api/homeii_flow/artwork/item/fixture";
+    const player = {entity_id:"media_player.radio",attributes:{entity_picture:proxy,media_title:"Current song"}};
+    const attributes = {entity_picture:cover,media_title:"Current song"};
+    card._hass = {states:{[player.entity_id]:{attributes}}};
+    card._queueItemArtworkUrl = () => "/station.jpg";
+    const item = {media_item:{media_type:"radio"}};
+    const url = card._displayArtworkForQueueItem(player,item);
+    expect(url).toContain(proxy);
+    expect(card._artworkFallbackCandidates(url)).toEqual([cover,"/station.jpg"]);
+    attributes.media_title = "Yesterday";
+    card._displayArtworkForQueueItem(player,item);
+    expect(card._artworkFallbackCandidates(url)).not.toContain(cover);
+  });
+
   it("keeps live archive covers intact and falls back to station art without replacing pending tracks", async () => {
     await import("../src/homeii-music-flow.js?live-archive");
     const Card = globalThis.customElements.get("homeii-music-flow");

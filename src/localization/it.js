@@ -9,6 +9,7 @@ const messages = Object.freeze({
   "ui.actions_2": "Azioni",
   "ui.active_days": "Giorni attivi",
   "ui.active_player_helper": "Aiutante riproduttore attivo",
+  "ui.follow_active_player_helper": "Segui le modifiche all’assistente del lettore attivo",
   "ui.active_player_helper_must_be_an_input_text_entity": "L'aitante del riproduttore attivo deve essere un'entità input_text",
   "ui.active_players": "Riproduttori attivi",
   "ui.add": "Aggiungi",

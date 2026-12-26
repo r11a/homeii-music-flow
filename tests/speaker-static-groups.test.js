@@ -10,6 +10,16 @@ it("uses the server coordinator instead of the first member for a pre-existing S
  expect(_currentSpeakerGroupMemberIds.call(card)).toEqual([leader.entity_id,child.entity_id]);
  expect(_currentSpeakerGroupOwnerId.call(card,leader.entity_id)).toBe(leader.entity_id);
 });
+it("includes all Sonos followers even when only their sync target is available",()=>{
+ const leader={entity_id:"living",attributes:{mass_player_id:"sonos-1",mass_player_type:"player"}};
+ const children=["kitchen","balcony"].map(entity_id=>({entity_id,attributes:{synced_to:"sonos-1",mass_player_type:"player"}}));
+ const players=[...children,leader,{entity_id:"all",attributes:{mass_player_type:"group",group_members:["all","living"]}}];
+ const card={_state:{players},_playerByEntityId:id=>players.find(p=>p.entity_id===id),_playerGroupMemberIds:playerGroupMemberIds};
+ for (const id of ["living","kitchen","balcony"]) {
+   expect(_currentSpeakerGroupOwnerId.call(card,id)).toBe("living");
+   expect(_currentSpeakerGroupMemberIds.call(card,id)).toEqual(["living","kitchen","balcony"]);
+ }
+});
 it("does not mistake configured static membership for an active sync group",()=>{
  const kitchen={entity_id:"kitchen",attributes:{mass_player_type:"player"}};
  const center={entity_id:"center",attributes:{mass_player_type:"player"}};

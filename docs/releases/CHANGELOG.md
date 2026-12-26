@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.5.2](RELEASE_NOTES_6.5.2.md)
+
+- Follow an active player helper across dashboards when enabled.
+- Improve local playback selection, iOS audio routing, Sonos group detection and file library filters.
+- Try a matching track cover when a radio image fails. Install Engine 1.5.1 for the Cover Art Archive fix.
+
+## [6.5.1](RELEASE_NOTES_6.5.1.md)
+
+- Save active speaker groups and reach queue controls faster on tablets.
+- Improve Favorites, radio covers, MilkDrop setup and German and Turkish translations.
+
 ## [6.5.0](RELEASE_NOTES_6.5.0.md)
 
 - My Flow, weekly charts, optional room learning and dynamic playlists.

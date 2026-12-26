@@ -2,7 +2,7 @@
 
 # HOMEii Music Flow
 
-[Card 6.5.0](releases/RELEASE_NOTES_6.5.0.md) · [Flow Engine 1.5.0](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.0)
+[Card 6.5.2](releases/RELEASE_NOTES_6.5.2.md) · [Flow Engine 1.5.1](https://github.com/r11a/homeii-flow-engine/releases/tag/v1.5.1)
 
 ## Set up your player
 

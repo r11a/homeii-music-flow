@@ -9,6 +9,7 @@ const messages = Object.freeze({
   "ui.actions_2": "Veiksmai",
   "ui.active_days": "Aktyvios dienos",
   "ui.active_player_helper": "Aktyvaus grotuvo pagalbininkas",
+  "ui.follow_active_player_helper": "Sekti aktyvaus grotuvo pagalbininko pakeitimus",
   "ui.active_player_helper_must_be_an_input_text_entity": "Aktyvaus grotuvo pagalbininkas turi būti „input_text“ objektas",
   "ui.active_players": "Aktyvūs grotuvai",
   "ui.add": "Pridėti",

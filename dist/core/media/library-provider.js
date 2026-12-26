@@ -5,8 +5,10 @@ const libraryCommand = type => roots[type] ? `music/${roots[type]}/library_items
 export const selectedLibraryProvider = card => String(card._state?.libraryProviderInstance || "");
 
 function musicProviders(card) {
-  return (card._state.maCapabilities?.providers || []).filter(provider => provider.instance_id
-    && (provider.type === "music" || provider.supported_features?.some(feature => feature.startsWith("library_"))));
+  return (card._state.maCapabilities?.providers || []).filter(provider => provider?.instance_id
+    && (provider.type === "music"
+      || (!provider.type && provider.domain === "filesystem_local")
+      || provider.supported_features?.some(feature => typeof feature === "string" && feature.startsWith("library_"))));
 }
 
 export function libraryProviderSelectorHtml(card, type) {

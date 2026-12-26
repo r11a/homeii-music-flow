@@ -88,6 +88,7 @@ export class AudioScheduler {
         this.outputMode = options.outputMode ?? "direct";
         this.audioElement = options.audioElement;
         this.isAndroid = options.isAndroid ?? false;
+        this.isIOS = options.isIOS ?? false;
         this.isCastRuntime = options.isCastRuntime ?? false;
         this.ownsAudioElement = options.ownsAudioElement ?? false;
         this.silentAudioSrc = options.silentAudioSrc;
@@ -406,7 +407,10 @@ export class AudioScheduler {
             navigator.audioSession.type = "playback";
         }
         const streamSampleRate = this.stateManager.currentStreamFormat?.sample_rate || 48000;
-        this.audioContext = new AudioContext({ sampleRate: streamSampleRate });
+        // Let iOS choose the route's native clock for local media playback.
+        // Each decoded buffer still carries its own source rate in handleDecodedChunk.
+        const localIOS = this.isIOS && this.outputMode === "media-element" && this._correctionMode === "quality-local";
+        this.audioContext = new AudioContext(localIOS ? { latencyHint: "playback" } : { sampleRate: streamSampleRate });
         this.gainNode = this.audioContext.createGain();
         const audioElement = this.audioElement;
         if (this.outputMode === "direct") {
